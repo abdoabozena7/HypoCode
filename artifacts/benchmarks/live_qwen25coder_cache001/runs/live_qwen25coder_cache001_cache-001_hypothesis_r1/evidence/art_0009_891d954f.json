@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0009_891d954f",
+  "invocation_id": "inv_0009_891d954f",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\live_qwen25coder_cache001_cache-001_hypothesis_r1\\.hypocode_probes\\probe_e1.py\", line 12, in <module>\n    resolver = FeatureFlagResolver(CacheBackend())\n                                   ^^^^^^^^^^^^\nNameError: name 'CacheBackend' is not defined\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20510769984684885,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T21:12:21.425459+00:00"
+}

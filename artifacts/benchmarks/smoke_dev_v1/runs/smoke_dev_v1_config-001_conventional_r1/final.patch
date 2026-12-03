@@ -1,0 +1,15 @@
+diff --git a/cfgstack/loader.py b/cfgstack/loader.py
+index 147a86f..846c5af 100644
+--- a/cfgstack/loader.py
++++ b/cfgstack/loader.py
+@@ -10,9 +10,7 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:
+     merged: dict[str, Any] = {}
+     for layer in layers:
+         for key, value in layer.items():
+-            if value:
+-                merged[key] = value
+-            elif key not in merged and value is not None:
++            if value is not None:
+                 merged[key] = value
+     return merged
+ 

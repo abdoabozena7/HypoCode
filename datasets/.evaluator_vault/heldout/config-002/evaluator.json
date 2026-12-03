@@ -1,0 +1,19 @@
+{
+  "case_id": "config-002",
+  "known_root_cause": "VAULT_TRUTH_CONFIG_002: profmerge/merger.py::deep_merge mutates nested dictionaries in place via existing.update(override_val) and leaves untouched nested structures aliased to base, corrupting shared preset templates across tenants.",
+  "root_cause_files": [
+    "profmerge/merger.py"
+  ],
+  "root_cause_functions": [
+    "deep_merge"
+  ],
+  "root_cause_keywords": [
+    "deep_merge",
+    "deepcopy",
+    "existing.update",
+    "Mapping"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_config_002.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_config_002.py"
+}

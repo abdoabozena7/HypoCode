@@ -1,0 +1,17 @@
+diff --git a/netconf/builder.py b/netconf/builder.py
+index 33e8930..52d72fb 100644
+--- a/netconf/builder.py
++++ b/netconf/builder.py
+@@ -26,11 +26,7 @@ def build_timeout_config(
+ 
+     connect_ms = parse_duration_ms(merged["connect_timeout"])
+     read_ms = parse_duration_ms(merged["read_timeout"])
+-    total_ms = (
+-        int(parse_duration_seconds(merged["total_timeout"]))
+-        if overrides and "total_timeout" in overrides
+-        else parse_duration_ms(merged["total_timeout"])
+-    )
++    total_ms = parse_duration_ms(merged["total_timeout"])
+ 
+     cfg = ClientTimeoutConfig(
+         connect_timeout_ms=connect_ms,

@@ -1,0 +1,129 @@
+{
+  "benchmark_id": "live_qwen25coder_cache001",
+  "created_at": "2026-12-03T21:12:48.601338+00:00",
+  "split": "development",
+  "repeats": 1,
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:3b",
+  "is_scripted_smoke_benchmark": false,
+  "engineering_split_disclaimer": "Development/held-out is an engineering evaluation split and does not guarantee that a pretrained model never encountered public bugs during training.",
+  "strategy_metrics": [
+    {
+      "strategy": "conventional",
+      "provider_kind": "ollama",
+      "model_name": "qwen2.5-coder:3b",
+      "is_scripted_provider": false,
+      "total_runs": 1,
+      "eligible_runs_denominator": 1,
+      "blocked_runs": 0,
+      "infrastructure_failures": 0,
+      "verified_repair_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "root_cause_localization_rate": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "inconclusive_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "regression_failure_rate": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "mean_experiments": 0.0,
+      "mean_tool_calls": 25.0,
+      "mean_model_calls": 20.0,
+      "mean_source_code_edits": 1.0,
+      "mean_time_to_supported_root_cause_seconds": null,
+      "mean_total_duration_seconds": 30.78627,
+      "total_input_tokens": 51666,
+      "total_output_tokens": 1419,
+      "runs_with_token_usage": 1
+    },
+    {
+      "strategy": "hypothesis",
+      "provider_kind": "ollama",
+      "model_name": "qwen2.5-coder:3b",
+      "is_scripted_provider": false,
+      "total_runs": 1,
+      "eligible_runs_denominator": 1,
+      "blocked_runs": 0,
+      "infrastructure_failures": 0,
+      "verified_repair_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "root_cause_localization_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "inconclusive_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "regression_failure_rate": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "mean_experiments": 1.0,
+      "mean_tool_calls": 14.0,
+      "mean_model_calls": 5.0,
+      "mean_source_code_edits": 1.0,
+      "mean_time_to_supported_root_cause_seconds": 15.435166,
+      "mean_total_duration_seconds": 21.588153,
+      "total_input_tokens": 8893,
+      "total_output_tokens": 1771,
+      "runs_with_token_usage": 1
+    },
+    {
+      "strategy": "hypocode",
+      "provider_kind": "ollama",
+      "model_name": "qwen2.5-coder:3b",
+      "is_scripted_provider": false,
+      "total_runs": 1,
+      "eligible_runs_denominator": 1,
+      "blocked_runs": 0,
+      "infrastructure_failures": 0,
+      "verified_repair_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "root_cause_localization_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "inconclusive_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "regression_failure_rate": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "mean_experiments": 1.0,
+      "mean_tool_calls": 14.0,
+      "mean_model_calls": 4.0,
+      "mean_source_code_edits": 1.0,
+      "mean_time_to_supported_root_cause_seconds": 14.920659,
+      "mean_total_duration_seconds": 20.553865,
+      "total_input_tokens": 8519,
+      "total_output_tokens": 1823,
+      "runs_with_token_usage": 1
+    }
+  ]
+}

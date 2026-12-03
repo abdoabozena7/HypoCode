@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_0d765140",
+  "invocation_id": "inv_0008_0d765140",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache.resolver import _build_cache_key\n\n# Test case 1: Different traits\nkey1 = _build_cache_key(\"tenant123\", \"test_flag\", {\"plan_tier\": \"pro\"})\nkey2 = _build_cache_key(\"tenant123\", \"test_flag\", {\"plan_tier\": \"free\"})\n\n# Test case 2: Different tenants\nkey3 = _build_cache_key(\"tenant456\", \"test_flag\", {\"plan_tier\": \"pro\"})\n\nprint(f\"Key 1 (Pro): {key1}\")\nprint(f\"Key 2 (Free): {key2}\")\nprint(f\"Key 3 (Tenant): {key3}\")\n\n# Assertion check: If H1 is true, key1 != key2. If H2 is true, key1 == key2.",
+    "description": "Test cache key generation with varying traits"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test cache key generation with varying traits)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.325995699968189,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T20:24:04.553372+00:00"
+}

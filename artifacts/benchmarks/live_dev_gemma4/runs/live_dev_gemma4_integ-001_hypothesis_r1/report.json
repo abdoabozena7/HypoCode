@@ -1,0 +1,194 @@
+{
+  "run_id": "live_dev_gemma4_integ-001_hypothesis_r1",
+  "case_id": "integ-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Orders without promo codes or with a 50% promo ('HALF50') charge the expected total, but orders using asymmetric percentage promos such as 'SAVE20' (20% off $100.00) charge $20.00 + tax instead of $80.00 + tax.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T20:59:33.376229+00:00",
+  "completed_at": "2026-12-03T21:08:03.946542+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 480.0s exceeded (510.57s).",
+  "reproduction_evidence_ref": "art_0002_f69a1a05",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `compute_promo_cents` function incorrectly calculates the discount for asymmetric percentage promos by applying the percentage to the gross subtotal, but the expected behavior for these promos is to calculate the discount based on the subtotal *after* any potential fixed deductions or to use a different calculation logic entirely (e.g., applying the percentage to the item price before summing, or applying it only to the base price before tax calculation).",
+      "suspected_files": [
+        "orderflow/discounts.py"
+      ],
+      "suspected_functions": [
+        "compute_promo_cents"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test 'SAVE20' discount calculation logic): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.32142857142857145,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `finalize_checkout` function incorrectly assumes that the discount calculated by `compute_promo_cents` is the final discount amount to be recorded, when for asymmetric promos, the discount calculation might need to be context-aware (e.g., if the promo is meant to apply only to certain items or if the discount calculation needs to account for how the promo interacts with taxability).",
+      "suspected_files": [
+        "orderflow/checkout.py"
+      ],
+      "suspected_functions": [
+        "finalize_checkout"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.17857142857142858,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue stems from how the discount is calculated when the promo code is applied. The test case implies that for 'SAVE20' on $100.00, the discount should be $8000 cents (20% of $10000), but the assertion failure shows the code calculates $2000 cents, suggesting the promo logic might be dividing the subtotal by 5 (100/20=5) or using a fixed divisor instead of the percentage calculation.",
+      "suspected_files": [
+        "orderflow/discounts.py"
+      ],
+      "suspected_functions": [
+        "compute_promo_cents"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test 'SAVE20' discount calculation logic): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.32142857142857145,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.17857142857142858,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test 'SAVE20' discount calculation logic",
+      "what_is_tested": "Whether `compute_promo_cents` correctly calculates the discount for 'SAVE20' (20% off) when the subtotal is $100.00 (10000 cents).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The discount should be 20% of 10000, resulting in 2000 cents discount."
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The discount should be 20% of 10000, resulting in 2000 cents discount."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "subtotal_cents": 10000,
+        "promo_code": "SAVE20"
+      },
+      "probe_code": "from orderflow.discounts import compute_promo_cents\nprint(f'DISCOUNT:{compute_promo_cents(10000, \"SAVE20\")[0]}')\nprint('END')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.2,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DISCOUNT:2000",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DISCOUNT:2000",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.853206897563948,
+      "expected_information_gain": 0.14679310243605204,
+      "selection_score": 0.7339655121802602,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_f69a1a05",
+      "invocation_id": "inv_0002_f69a1a05",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T20:59:34.094044+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test 'SAVE20' discount calculation logic) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0009_6864b2cc",
+      "invocation_id": "inv_0009_6864b2cc",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "inconclusive",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T21:00:21.231335+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 9,
+    "model_calls": 11,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 510.570318,
+    "input_tokens": 23671,
+    "output_tokens": 9073,
+    "total_tokens": 32744,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_integ-001_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_integ-001_hypothesis_r1\\events.jsonl"
+}

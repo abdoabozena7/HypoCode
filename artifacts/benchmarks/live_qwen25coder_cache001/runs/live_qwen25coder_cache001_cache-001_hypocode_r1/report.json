@@ -1,0 +1,249 @@
+{
+  "run_id": "live_qwen25coder_cache001_cache-001_hypocode_r1",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:3b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T21:12:28.035688+00:00",
+  "completed_at": "2026-12-03T21:12:48.589555+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in flagcache/backend.py",
+  "reproduction_evidence_ref": "art_0002_ae7b6a4b",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `FeatureFlagResolver.evaluate()` method does not correctly handle tenant-specific overrides when evaluating flags for users with different trait attributes.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test FeatureFlagResolver.evaluate() with different trait attributes): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "There is a bug in the `CacheBackend` implementation that causes stale data to be returned when evaluating flags for users with different trait attributes.",
+      "suspected_files": [
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "get"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test FeatureFlagResolver.evaluate() with different trait attributes): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.4736842105263158,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `SegmentRule` class does not correctly handle the order of traits in the `required_traits` dictionary when evaluating flags for users with different trait attributes.",
+      "suspected_files": [
+        "flagcache/models.py"
+      ],
+      "suspected_functions": [
+        "matches"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.2631578947368421,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.2631578947368421,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test FeatureFlagResolver.evaluate() with different trait attributes",
+      "what_is_tested": "The `FeatureFlagResolver.evaluate()` method's ability to handle tenant-specific overrides correctly when evaluating flags for users with different trait attributes.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The 'free' request is granted 'pro' access."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The 'free' request is not granted 'pro' access."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver\nfrom flagcache.models import FlagDefinition, SegmentRule\nimport json\n\ndef setup_flag(flag_name, default_enabled=False, default_variant='control', rules=[], tenant_overrides={}):\n    return FlagDefinition(\n        name=flag_name,\n        default_enabled=default_enabled,\n        default_variant=default_variant,\n        rules=[SegmentRule(name=r['name'], required_traits=r['required_traits'], enabled=r['enabled']) for r in rules],\n        tenant_overrides=tenant_overrides\n    )\n\ndef test_evaluate(flag_name, tenant_id, traits, expected_result):\n    resolver = FeatureFlagResolver(CacheBackend())\n    flag_def = setup_flag(flag_name)\n    resolver.register(flag_def)\n    result = resolver.evaluate(flag_name, tenant_id, traits)\n    assert result == expected_result\n\n# Test case 1: 'free' request is granted 'pro' access due to tenant override\nsetup_flag('my_flag', default_enabled=False, rules=[], tenant_overrides={'tenant1': True})\ntest_evaluate('my_flag', 'tenant1', {'plan_tier': 'free'}, EvaluationResult(flag_name='my_flag', tenant_id='tenant1', enabled=True, variant='pro', matched_rule='tenant_override'))\n\n# Test case 2: 'free' request is not granted 'pro' access due to no override\nsetup_flag('my_flag', default_enabled=False, rules=[], tenant_overrides={})\ntest_evaluate('my_flag', 'tenant1', {'plan_tier': 'free'}, EvaluationResult(flag_name='my_flag', tenant_id='tenant1', enabled=False, variant='disabled', matched_rule=None))",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "PASS",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints PASS",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.6637555080133983,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=1)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test FeatureFlagResolver.evaluate() with different trait attributes and rules",
+      "what_is_tested": "The `FeatureFlagResolver.evaluate()` method's ability to handle tenant-specific overrides correctly when evaluating flags for users with different trait attributes and rules.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The 'free' request is granted 'pro' access."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The 'free' request is not granted 'pro' access."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver\nfrom flagcache.models import FlagDefinition, SegmentRule\nimport json\n\ndef setup_flag(flag_name, default_enabled=False, default_variant='control', rules=[], tenant_overrides={}):\n    return FlagDefinition(\n        name=flag_name,\n        default_enabled=default_enabled,\n        default_variant=default_variant,\n        rules=[SegmentRule(name=r['name'], required_traits=r['required_traits'], enabled=r['enabled']) for r in rules],\n        tenant_overrides=tenant_overrides\n    )\n\ndef test_evaluate(flag_name, tenant_id, traits, expected_result):\n    resolver = FeatureFlagResolver(CacheBackend())\n    flag_def = setup_flag(flag_name)\n    resolver.register(flag_def)\n    result = resolver.evaluate(flag_name, tenant_id, traits)\n    assert result == expected_result\n\n# Test case 1: 'free' request is granted 'pro' access due to rule match and tenant override\nsetup_flag('my_flag', default_enabled=False, rules=[{'name': 'rule1', 'required_traits': {'plan_tier': 'free'}, 'enabled': True}], tenant_overrides={'tenant1': True})\ntest_evaluate('my_flag', 'tenant1', {'plan_tier': 'free'}, EvaluationResult(flag_name='my_flag', tenant_id='tenant1', enabled=True, variant='pro', matched_rule='rule1'))\n\n# Test case 2: 'free' request is not granted 'pro' access due to no rule match and no override\nsetup_flag('my_flag', default_enabled=False, rules=[{'name': 'rule1', 'required_traits': {'plan_tier': 'free'}, 'enabled': False}], tenant_overrides={})\ntest_evaluate('my_flag', 'tenant1', {'plan_tier': 'free'}, EvaluationResult(flag_name='my_flag', tenant_id='tenant1', enabled=False, variant='disabled', matched_rule=None))",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "PASS",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints PASS",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.6637555080133983,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_ae7b6a4b",
+      "invocation_id": "inv_0002_ae7b6a4b",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T21:12:28.806750+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test FeatureFlagResolver.evaluate() with different trait attributes) -> mismatched_assertion (exit=1)",
+      "artifact_ref": "art_0009_72956615",
+      "invocation_id": "inv_0009_72956615",
+      "exit_status": 1,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T21:12:42.956210+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The bug in the `CacheBackend` implementation causes stale data to be returned when evaluating flags for users with different trait attributes. This results in incorrect rollout results.",
+  "root_cause_evidence_refs": [
+    "art_0002_ae7b6a4b",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "flagcache/backend.py"
+  ],
+  "suspected_root_cause_functions": [
+    "get"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________________ test_different_tenants_are_isolated _____________________\n\n    def test_different_tenants_are_isolated() -> None:\n        resolver, _, _ = _setup_resolver()\n>       pro_res = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:34: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nflagcache\\resolver.py:33: in evaluate\n    cached = self._backend.get(cache_key, now=now)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <flagcache.backend.CacheBackend object at 0x000001C508BB9A90>\nkey = 'acme::ai_search', now = 10.0\n\n    def get(self, key: str, now: float = 0.0) -> Any | None:\n        entry = self._entries.get(key)\n        if entry is not None and now < entry.expires_at:\n            return entry.value\n>       del self._entries[key]\n            ^^^^^^^^^^^^^^^^^^\nE       KeyError: 'acme::ai_search'\n\nflagcache\\backend.py:23: KeyError\n___________ test_same_tenant_distinct_user_segments_do_not_collide ____________\n\n    def test_same_tenant_distinct_user_segments_do_not_collide() -> None:\n        resolver, _, _ = _setup_resolver()\n>       first = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:42: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nflagcache\\resolver.py:33: in evaluate\n    cached = self._backend.get(cache_key, now=now)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <flagcache.backend.CacheBackend object at 0x000001C508B9DE50>\nkey = 'acme::ai_search', now = 10.0\n\n    def get(self, key: str, now: float = 0.0) -> Any | None:\n        entry = self._entries.get(key)\n        if entry is not None and now < entry.expires_at:\n            return entry.value\n>       del self._entries[key]\n            ^^^^^^^^^^^^^^^^^^\nE       KeyError: 'acme::ai_search'\n\nflagcache\\backend.py:23: KeyError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_different_tenants_are_isolated - KeyErro...\nFAILED tests/test_reproduce.py::test_same_tenant_distinct_user_segments_do_not_collide\n2 failed in 0.08s\n",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+    "duration_seconds": 0.7493035001680255,
+    "artifact_ref": "art_0012_3ac5927a",
+    "is_independent": false,
+    "regression_failures": 2,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 14,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 14.920659,
+    "total_duration_seconds": 20.553865,
+    "input_tokens": 8519,
+    "output_tokens": 1823,
+    "total_tokens": 10342,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_qwen25coder_cache001\\runs\\live_qwen25coder_cache001_cache-001_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_qwen25coder_cache001\\runs\\live_qwen25coder_cache001_cache-001_hypocode_r1\\events.jsonl"
+}

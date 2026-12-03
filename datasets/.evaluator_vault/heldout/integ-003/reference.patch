@@ -1,0 +1,10 @@
+diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py
+index a67522d..2085ad1 100644
+--- a/metricpipe/aggregator.py
++++ b/metricpipe/aggregator.py
+@@ -46,4 +46,5 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:
+         p50=_percentile(ordered, 50.0),
+         p95=_percentile(ordered, 95.0),
+         max_value=ordered[-1],
++        unit=first_unit,
+     )

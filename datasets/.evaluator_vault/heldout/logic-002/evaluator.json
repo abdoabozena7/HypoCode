@@ -1,0 +1,19 @@
+{
+  "case_id": "logic-002",
+  "known_root_cause": "VAULT_TRUTH_LOGIC_002: ratelimit/bucket.py::WindowBucket.prune compares timestamps with strict '<' (self._timestamps[0] < cutoff) instead of '<=', failing to expire entries whose age equals window_seconds.",
+  "root_cause_files": [
+    "ratelimit/bucket.py"
+  ],
+  "root_cause_functions": [
+    "WindowBucket.prune"
+  ],
+  "root_cause_keywords": [
+    "prune",
+    "cutoff",
+    "window_seconds",
+    "_timestamps"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_logic_002.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_logic_002.py"
+}

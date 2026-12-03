@@ -1,0 +1,20 @@
+{
+  "case_id": "real-003",
+  "known_root_cause": "VAULT_TRUTH_REAL_003: cookiecutter/hooks.py::find_hook returns immediately on the first matching hook file instead of collecting all valid hook scripts for hook_name, and run_hook invokes only a single script instead of iterating through all returned scripts.",
+  "root_cause_files": [
+    "cookiecutter/hooks.py"
+  ],
+  "root_cause_functions": [
+    "find_hook",
+    "run_hook"
+  ],
+  "root_cause_keywords": [
+    "find_hook",
+    "run_hook",
+    "scripts",
+    "valid_hook"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_003.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_003.py"
+}

@@ -1,0 +1,31 @@
+{
+  "artifact_id": "art_0002_ace0bbbc",
+  "invocation_id": "inv_0002_ace0bbbc",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n___________ test_same_tenant_distinct_user_segments_do_not_collide ____________\n\n    def test_same_tenant_distinct_user_segments_do_not_collide() -> None:\n        resolver, _, _ = _setup_resolver()\n        first = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n        second = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=12.0)\n    \n        assert first.enabled is True\n        assert first.variant == \"vector_v2\"\n>       assert second.enabled is False\nE       AssertionError: assert True is False\nE        +  where True = EvaluationResult(flag_name='ai_search', tenant_id='acme', enabled=True, variant='vector_v2', matched_rule='pro_tier').enabled\n\ntests\\test_reproduce.py:47: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_same_tenant_distinct_user_segments_do_not_collide\n1 failed, 1 passed in 0.08s\n",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7077422000002116,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T20:24:33.590019+00:00"
+}

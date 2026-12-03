@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0009_13168487",
+  "invocation_id": "inv_0009_13168487",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from telemparse.lexer import split_csv_record\n# Test case mimicking Windows path ending in backslash within quotes\n# The expected output for the field should be 'C:\\ProgramData\\Agent\\' (including the final backslash)\nmalformed_line = 'header1,\"C:\\ProgramData\\Agent\\\\\",header3'\nresult = split_csv_record(malformed_line)\nprint(f'RESULT: {result}')\nprint('SUCCESS_MARKER')",
+    "description": "Test CSV parsing with trailing backslash in quoted field"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test CSV parsing with trailing backslash in quoted field)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19506170018576086,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T20:27:17.227435+00:00"
+}

@@ -1,0 +1,13 @@
+diff --git a/ratelimit/bucket.py b/ratelimit/bucket.py
+index 64d32a5..8f9c120 100644
+--- a/ratelimit/bucket.py
++++ b/ratelimit/bucket.py
+@@ -9,7 +9,7 @@ class WindowBucket:
+ 
+     def prune(self, now: float, window_seconds: float) -> None:
+         cutoff = now - window_seconds
+-        while self._timestamps and self._timestamps[0] < cutoff:
++        while self._timestamps and self._timestamps[0] <= cutoff:
+             self._timestamps.popleft()
+ 
+     def count(self) -> int:

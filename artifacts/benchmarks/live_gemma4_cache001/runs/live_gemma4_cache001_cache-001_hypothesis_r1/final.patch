@@ -1,0 +1,23 @@
+diff --git a/flagcache/resolver.py b/flagcache/resolver.py
+index 55a7486..a396a50 100644
+--- a/flagcache/resolver.py
++++ b/flagcache/resolver.py
+@@ -38,17 +38,7 @@ class FeatureFlagResolver:
+         if definition is None:
+             raise KeyError(f"Unknown feature flag: {flag_name}")
+ 
+-        if tenant_id in definition.tenant_overrides:
+-            forced = definition.tenant_overrides[tenant_id]
+-            result = EvaluationResult(
+-                flag_name=flag_name,
+-                tenant_id=tenant_id,
+-                enabled=forced,
+-                variant="tenant_override" if forced else "disabled",
+-                matched_rule="tenant_override",
+-            )
+-        else:
+-            result = self._evaluate_rules(definition, tenant_id, effective_traits)
++        result = self._evaluate_rules(definition, tenant_id, effective_traits)
+ 
+         self._backend.put(
+             cache_key,

@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0005_b7d6a24a",
+  "invocation_id": "inv_0005_b7d6a24a",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tierbill/invoice.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: from tierbill.brackets import BracketAllocation, allocate_bracket_units\n6: from tierbill.plans import PricingPlan\n7: \n8: \n9: @dataclass(frozen=True)\n10: class InvoiceSummary:\n11:     plan_id: str\n12:     total_units: int\n13:     base_fee_cents: int\n14:     usage_fee_cents: int\n15:     total_cents: int\n16:     lines: tuple[BracketAllocation, ...]\n17: \n18: \n19: def generate_invoice(plan: PricingPlan, total_units: int) -> InvoiceSummary:\n20:     lines = allocate_bracket_units(total_units, plan.brackets)\n21:     usage_fee = sum(line.subtotal_cents for line in lines)\n22:     return InvoiceSummary(\n23:         plan_id=plan.plan_id,\n24:         total_units=total_units,\n25:         base_fee_cents=plan.base_fee_cents,\n26:         usage_fee_cents=usage_fee,\n27:         total_cents=plan.base_fee_cents + usage_fee,\n28:         lines=tuple(lines),\n29:     )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0012682999949902296,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T20:28:54.512419+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "integ-003",
+  "known_root_cause": "VAULT_TRUTH_INTEG_003: metricpipe/aggregator.py::summarize_route normalizes samples to first_unit ('ms' for LatencyCollector.record_seconds) but omits unit=first_unit when instantiating RouteSummary, causing RouteSummary.unit to default to 's' and triggering a second 1000x multiplication in metricpipe/exporter.py.",
+  "root_cause_files": [
+    "metricpipe/aggregator.py"
+  ],
+  "root_cause_functions": [
+    "summarize_route"
+  ],
+  "root_cause_keywords": [
+    "summarize_route",
+    "first_unit",
+    "RouteSummary",
+    "unit"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_integ_003.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_integ_003.py"
+}

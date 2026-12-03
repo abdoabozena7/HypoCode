@@ -1,0 +1,31 @@
+{
+  "artifact_id": "art_0002_a3d2d2b4",
+  "invocation_id": "inv_0002_a3d2d2b4",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n___________ test_exact_bracket_boundary_and_second_tier_allocation ____________\n\n    def test_exact_bracket_boundary_and_second_tier_allocation() -> None:\n        plan = standard_api_plan()\n    \n        at_boundary = generate_invoice(plan, total_units=1000)\n>       assert at_boundary.usage_fee_cents == 0\nE       AssertionError: assert 5 == 0\nE        +  where 5 = InvoiceSummary(plan_id='api-standard', total_units=1000, base_fee_cents=1000, usage_fee_cents=5, total_cents=1005, lin...me='growth_tier', units=1, subtotal_cents=5), BracketAllocation(bracket_name='scale_tier', units=0, subtotal_cents=0))).usage_fee_cents\n\ntests\\test_reproduce.py:14: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_exact_bracket_boundary_and_second_tier_allocation\n1 failed, 1 passed in 0.14s\n",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.105439699953422,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T20:38:26.390176+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0013_8ee35983",
+  "invocation_id": "inv_0013_8ee35983",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..2198ab2 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,12 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    if not traits:\n+        return f\"{normalized_tenant}::{normalized_flag}::*\"\n+    serialized_traits = \"|\".join(\n+        f\"{k}={repr(traits[k])}\" for k in sorted(traits.keys())\n+    )\n+    return f\"{normalized_tenant}::{normalized_flag}::{serialized_traits}\"\n \n \n class FeatureFlagResolver:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17107219994068146,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..2198ab2 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,12 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    if not traits:\n+        return f\"{normalized_tenant}::{normalized_flag}::*\"\n+    serialized_traits = \"|\".join(\n+        f\"{k}={repr(traits[k])}\" for k in sorted(traits.keys())\n+    )\n+    return f\"{normalized_tenant}::{normalized_flag}::{serialized_traits}\"\n \n \n class FeatureFlagResolver:\n",
+  "error_info": null,
+  "created_at": "2026-12-03T18:59:18.916685+00:00"
+}

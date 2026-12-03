@@ -1,0 +1,28 @@
+diff --git a/profmerge/merger.py b/profmerge/merger.py
+index 85ba6a8..a168b20 100644
+--- a/profmerge/merger.py
++++ b/profmerge/merger.py
+@@ -1,18 +1,16 @@
+ from __future__ import annotations
+ 
++import copy
+ from typing import Any, Mapping
+ 
+ 
+ def deep_merge(base: Mapping[str, Any], overrides: Mapping[str, Any]) -> dict[str, Any]:
+     """Return a merged configuration dictionary without mutating input mappings."""
+-    result = dict(base)
++    result: dict[str, Any] = {k: copy.deepcopy(v) for k, v in base.items()}
+     for key, override_val in overrides.items():
+         existing = result.get(key)
+-        if isinstance(existing, dict) and isinstance(override_val, Mapping):
+-            existing.update(override_val)
+-            result[key] = existing
+-        elif isinstance(override_val, list):
+-            result[key] = list(override_val)
++        if isinstance(existing, Mapping) and isinstance(override_val, Mapping):
++            result[key] = deep_merge(existing, override_val)
+         else:
+-            result[key] = override_val
++            result[key] = copy.deepcopy(override_val)
+     return result

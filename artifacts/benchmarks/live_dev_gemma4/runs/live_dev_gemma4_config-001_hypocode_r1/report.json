@@ -1,0 +1,322 @@
+{
+  "run_id": "live_dev_gemma4_config-001_hypocode_r1",
+  "case_id": "config-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Setting APP_VERIFY_SSL='false', APP_MAX_RETRIES='0', or APP_CORS_ORIGINS='' in environment variables fails to override truthy values from defaults or file configuration, leaving verify_ssl=True and max_retries=4.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T20:50:20.283298+00:00",
+  "completed_at": "2026-12-03T20:58:50.868672+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 480.0s exceeded (510.58s).",
+  "reproduction_evidence_ref": "art_0002_8b81f9b8",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `merge_layers` function incorrectly handles type coercion or overwriting when merging environment variables. Specifically, when `env_layer` provides a value (like 'false' for boolean or '0' for integer), the subsequent type casting in `load_runtime_settings` might be failing to correctly interpret the string representation of 'false' or '0' into the desired Python boolean/integer type, causing the default value to persist.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "merge_layers",
+        "load_runtime_settings"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-003] E1 (Test explicit 'false' and '0' override for boolean and integer settings): mismatched_assertion (L=0.30)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `parse_env_layer` function is not correctly handling the string 'false' or '0' when converting them to Python types. While `_parse_bool` handles 'false' correctly, the subsequent casting in `load_runtime_settings` might be implicitly converting the string 'false' (which is stored in `env_layer`) into a truthy value when it should be explicitly cast to `False` before the final `RuntimeSettings` construction.",
+      "suspected_files": [
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "parse_env_layer",
+        "load_runtime_settings"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-003] E1 (Test explicit 'false' and '0' override for boolean and integer settings): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `merge_layers` function's logic for merging layers is flawed. The current implementation seems to prioritize non-empty values, but when an environment variable is explicitly set to an empty string (e.g., `APP_CORS_ORIGINS=''`), `parse_env_layer` correctly sets it to `[]` (an empty list), but the subsequent merge logic might treat this empty list as 'falsy' and incorrectly discard it or fail to overwrite the default value if the default value is also considered 'falsy' in some context.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "merge_layers"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E2 (Test explicit empty string override for CORS origins): mismatched_assertion (L=0.20)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H4",
+      "description": "The `merge_layers` function incorrectly handles the precedence or type conversion when merging layers. Specifically, if `env_layer` contains a value that evaluates to a 'falsy' Python type (like `False` or `[]` from `parse_env_layer`), the `merge_layers` logic might incorrectly discard it if it's not explicitly checked for 'falsy' status, allowing the default value from `base` to persist.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "merge_layers"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H5",
+      "description": "The `load_runtime_settings` function relies too heavily on Python's implicit type casting (`bool(final_map[\"verify_ssl\"])`, `int(final_map[\"max_retries\"])`) after merging. If `parse_env_layer` successfully converts 'false' to the boolean `False` and '0' to the integer `0`, the subsequent explicit casting in `load_runtime_settings` might be redundant or masking an issue where the merged dictionary still contains the original string representation that causes the final `bool()` or `int()` cast to fail or revert to the default.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "load_runtime_settings"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 5,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H6",
+      "description": "The `parse_env_layer` function fails to correctly handle the string representation of '0' for `max_retries`. Although it uses `int()`, if the environment variable is set to '0', the resulting `env_layer` dictionary might contain `0` (integer), but the `merge_layers` function might treat this integer `0` as 'falsy' and discard it, allowing the default value (which is `3`) to persist.",
+      "suspected_files": [
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "parse_env_layer",
+        "merge_layers"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 6,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [
+        "[EV-002] E2 (Test explicit empty string override for CORS origins): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 1
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test explicit 'false' and '0' override for boolean and integer settings",
+      "what_is_tested": "Whether setting environment variables to 'false' (for boolean) or '0' (for integer) correctly overrides the default values in `load_runtime_settings`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.7,
+          "expected_observation": "The final settings should reflect the environment variable values (e.g., verify_ssl=False, max_retries=0)."
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The final settings should reflect the environment variable values (e.g., verify_ssl=False, max_retries=0). "
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "env_vars": {
+          "APP_VERIFY_SSL": "false",
+          "APP_MAX_RETRIES": "0"
+        }
+      },
+      "probe_code": "from cfgstack.loader import load_runtime_settings\nfrom cfgstack.defaults import default_layer\n\n# Simulate environment variables: APP_VERIFY_SSL='false', APP_MAX_RETRIES='0'\n# We need to pass a mock environment dictionary to simulate the failure case.\nmock_environ = {\n    \"APP_VERIFY_SSL\": \"false\",\n    \"APP_MAX_RETRIES\": \"0\"\n}\n\n# Load settings using the mocked environment\nsettings = load_runtime_settings(environ=mock_environ)\n\nprint(f\"VERIFY_SSL: {settings.verify_ssl}\")\nprint(f\"MAX_RETRIES: {settings.max_retries}\")\n",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "VERIFY_SSL: False",
+        "case_sensitive": true
+      },
+      "observable_assertion": "The probe must print VERIFY_SSL: False and MAX_RETRIES: 0 to confirm override.",
+      "current_entropy": 1.5243166733459839,
+      "expected_remaining_entropy": 1.4265203706498208,
+      "expected_information_gain": 0.09779630269616302,
+      "selection_score": 0.32598767565387676,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E2",
+      "title": "Test explicit empty string override for CORS origins",
+      "what_is_tested": "Whether setting the CORS origins environment variable to an empty string (`APP_CORS_ORIGINS=''`) correctly overrides the default list, resulting in an empty tuple.",
+      "distinguishes_hypotheses": [
+        "H3"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.8,
+          "expected_observation": "The final cors_origins should be an empty tuple or list, indicating successful override with an empty value."
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The final cors_origins should remain the default value."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "env_vars": {
+          "APP_CORS_ORIGINS": ""
+        }
+      },
+      "probe_code": "from cfgstack.loader import load_runtime_settings\nfrom cfgstack.defaults import default_layer\n\n# Simulate environment variables: APP_CORS_ORIGINS='' (empty string)\nmock_environ = {\n    \"APP_CORS_ORIGINS\": \"\"\n}\n\n# Load settings using the mocked environment\nsettings = load_runtime_settings(environ=mock_environ)\n\nprint(f\"CORS_ORIGINS: {settings.cors_origins}\")\n",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "CORS_ORIGINS: ()",
+        "case_sensitive": true
+      },
+      "observable_assertion": "The probe must print CORS_ORIGINS: () to confirm empty string override.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.799535043076351,
+      "expected_information_gain": 0.20046495692364896,
+      "selection_score": 0.66821652307883,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_8b81f9b8",
+      "invocation_id": "inv_0002_8b81f9b8",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T20:50:21.308871+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test explicit empty string override for CORS origins) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0008_9b7570b9",
+      "invocation_id": "inv_0008_9b7570b9",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "contradicting",
+        "H_UNK": "supporting"
+      },
+      "timestamp": "2026-12-03T20:51:41.628840+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test explicit 'false' and '0' override for boolean and integer settings) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0010_32f270e1",
+      "invocation_id": "inv_0010_32f270e1",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:51:42.072792+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 10,
+    "model_calls": 10,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 510.585377,
+    "input_tokens": 19992,
+    "output_tokens": 8922,
+    "total_tokens": 28914,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_config-001_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_config-001_hypocode_r1\\events.jsonl"
+}

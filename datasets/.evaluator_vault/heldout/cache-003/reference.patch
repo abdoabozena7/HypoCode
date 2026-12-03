@@ -1,0 +1,10 @@
+diff --git a/depgraph/graph.py b/depgraph/graph.py
+index e24599a..56f4af6 100644
+--- a/depgraph/graph.py
++++ b/depgraph/graph.py
+@@ -30,4 +30,5 @@ class DependencyGraph:
+             for parent in self._reverse_deps.get(current, set()):
+                 if parent not in visited:
+                     visited.add(parent)
++                    queue.append(parent)
+         return visited

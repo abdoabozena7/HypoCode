@@ -1,0 +1,21 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Local secrets
+.env
+
+# Temporary runtime workspaces & downloaded external repos cache
+.hypocode_tmp/
+datasets/.cache/
+datasets/heldout/real-*/repo/
+
+# Keep committed demo/smoke benchmark evidence while ignoring scratch runs if needed
+artifacts/scratch/

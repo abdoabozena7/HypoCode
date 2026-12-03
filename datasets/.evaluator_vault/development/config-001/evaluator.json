@@ -1,0 +1,20 @@
+{
+  "case_id": "config-001",
+  "known_root_cause": "VAULT_TRUTH_CONFIG_001: cfgstack/loader.py::merge_layers tests 'if value:' instead of 'if value is not None:', causing legitimate falsy overrides such as False, 0, '', and [] from higher-precedence config layers to be discarded.",
+  "root_cause_files": [
+    "cfgstack/loader.py"
+  ],
+  "root_cause_functions": [
+    "merge_layers",
+    "load_runtime_settings"
+  ],
+  "root_cause_keywords": [
+    "merge_layers",
+    "is not None",
+    "value",
+    "falsy"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_config_001.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_config_001.py"
+}

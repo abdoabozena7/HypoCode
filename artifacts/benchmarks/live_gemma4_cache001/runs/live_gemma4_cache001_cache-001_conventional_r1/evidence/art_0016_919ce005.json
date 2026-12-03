@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0016_919ce005",
+  "invocation_id": "inv_0016_919ce005",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "pkg/mod.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "File does not exist: pkg/mod.py",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0008998999837785959,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "File does not exist: pkg/mod.py",
+  "created_at": "2026-12-03T21:17:34.566775+00:00"
+}

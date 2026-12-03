@@ -1,0 +1,19 @@
+{
+  "case_id": "cache-003",
+  "known_root_cause": "VAULT_TRUTH_CACHE_003: depgraph/graph.py::DependencyGraph.affected_ancestors records direct reverse dependents in visited without appending them to queue, preventing transitive invalidation beyond 1 hop.",
+  "root_cause_files": [
+    "depgraph/graph.py"
+  ],
+  "root_cause_functions": [
+    "DependencyGraph.affected_ancestors"
+  ],
+  "root_cause_keywords": [
+    "affected_ancestors",
+    "queue",
+    "_reverse_deps",
+    "append"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_cache_003.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_cache_003.py"
+}

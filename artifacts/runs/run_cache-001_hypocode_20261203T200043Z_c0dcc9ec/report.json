@@ -1,0 +1,517 @@
+{
+  "run_id": "run_cache-001_hypocode_20261203T200043Z_c0dcc9ec",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen3.5:2b-q4_K_M",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T20:00:44.340607+00:00",
+  "completed_at": "2026-12-03T20:02:36.115884+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_b155cae1",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The FeatureFlagResolver is incorrectly using the `tenant_id` as a cache key when it should be using only the flag name and traits, causing stale data from a previous evaluation (where 'pro' was evaluated) to persist for subsequent evaluations with different traits ('free') on the same tenant.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `tenant_overrides` mechanism in the resolver is being misapplied or incorrectly checked, causing the resolver to fall back to a cached result instead of evaluating rules for the new trait combination.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "evaluate",
+        "_evaluate_rules"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `now` parameter passed to the resolver's `evaluate` method is being ignored or treated as a timestamp for cache expiration rather than an absolute time point, causing the resolver to return cached results based on relative time differences instead of absolute state.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Verify Cache Key Construction Logic",
+      "what_is_tested": "Confirm whether the `_build_cache_key` function in `flagcache/resolver.py` correctly constructs a key based on flag name and traits, ignoring `tenant_id`. If it ignores `tenant_id`, the cache will persist stale 'pro' results for new 'free' requests.",
+      "distinguishes_hypotheses": [
+        "H1: Cache key ignores tenant_id (stale data persists)",
+        "H2: Cache key includes tenant_id but logic is flawed elsewhere"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "Running the reproduction case twice with different traits (pro then free) will show that the second 'free' request returns the cached 'pro' result."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The cache key includes tenant_id, but the logic inside `evaluate` or `_evaluate_rules` fails to handle the trait change correctly, leading to incorrect fallback behavior."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id": "test-tenant-id",
+        "flag_name": "feature_flag_1",
+        "trait_attributes": [
+          "plan_tier='pro'"
+        ],
+        "expected_behavior": "First call returns 'pro'. Second call (with trait='free') should return 'free', but currently returns 'pro'."
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "\"feature_flag_1\" is granted to user with trait 'free' but should be 'pro'",
+        "case_sensitive": true
+      },
+      "observable_assertion": "The second evaluation of the same flag on a tenant with different traits must return the correct trait-based result, not the stale cached result from the previous evaluation.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.5310044064107187,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Isolate `tenant_id` Impact via Direct Evaluation",
+      "what_is_tested": "Directly invoke the resolver's internal logic to bypass any caching layer and verify if the issue stems from how `tenant_id` is used during rule evaluation or if it is simply a cache key artifact.",
+      "distinguishes_hypotheses": [
+        "H1: The bug is purely a caching key error (H1)",
+        "H2: The bug involves incorrect logic in the evaluation loop (H2)"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "Calling `evaluate` directly without relying on the cache returns the correct result for the new trait combination."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "Direct evaluation still fails to correctly evaluate the new traits, indicating a deeper logic flaw in rule processing."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id": "test-tenant-id",
+        "flag_name": "feature_flag_1",
+        "trait_attributes": [
+          "plan_tier='pro'"
+        ],
+        "expected_behavior": "Direct evaluation of 'free' trait should succeed, but currently fails."
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_nonzero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "If the direct evaluation of a flag with different traits returns an error or incorrect result, it confirms that the bug is not solely due to stale cache data but involves logic errors in rule processing.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.5310044064107187,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Verify `now` Parameter Semantics in Feature Flag Resolver",
+      "what_is_tested": "Determine if the `now` parameter passed to `FeatureFlagResolver.evaluate()` is treated as an absolute timestamp for cache expiration or a relative time offset. If it's treated as a relative offset, returning cached results will persist across trait changes.",
+      "distinguishes_hypotheses": [
+        "H1: Cache key includes `now` (or uses it for relative expiry), causing stale data from previous evaluations to persist incorrectly.",
+        "H2: `now` is ignored entirely and the resolver relies solely on a fixed or incorrect cache key logic, making trait changes irrelevant to expiration."
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "Cache hit occurs for both 'pro' and 'free' evaluations within the same session, but subsequent calls with different traits return stale 'pro' results instead of fresh evaluations."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The resolver returns a cached result for both trait combinations without any dependency on the `now` parameter, or fails to update cache entries based on trait changes."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id": "test-tenant",
+        "flag_name": "pro_feature",
+        "trait1": "free",
+        "trait2": "pro",
+        "now_param": 0,
+        "expected_behavior": "Hypothesis: If `now` is relative offset, the second call (trait=pro) should return stale 'pro' data. If H2, it should return fresh 'pro' data."
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "\"Expected: Free request granted 'pro' access\" OR \"Expected: Fresh evaluation for pro\"",
+        "case_sensitive": true
+      },
+      "observable_assertion": "If the `now` parameter is treated as a relative offset, the second trait evaluation should return stale data (H1). If it's ignored, the result should be fresh regardless of previous traits.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.5310044064107187,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Isolate Cache Key Construction Logic for Tenant ID",
+      "what_is_tested": "Verify whether `tenant_id` is part of the cache key used by `FeatureFlagResolver`. If included, it causes cross-tenant or intra-tenant staleness issues when traits change.",
+      "distinguishes_hypotheses": [
+        "H1: Cache key construction includes `tenant_id`, causing data from a previous trait evaluation to persist incorrectly for new traits.",
+        "H2: Cache key construction excludes `tenant_id` (or uses a different logic), making the issue unrelated to tenant ID inclusion."
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "When evaluating 'pro' then 'free', the second call returns stale 'pro' results due to a cached entry from the first evaluation."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The resolver correctly evaluates both trait combinations independently without relying on a single persistent cache entry across traits."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id": "test-tenant",
+        "flag_name": "pro_feature",
+        "trait1": "free",
+        "trait2": "pro",
+        "now_param": 0,
+        "expected_behavior": "Hypothesis: If tenant_id is in the key, 'free' should return stale 'pro' data. If not, it should return fresh 'pro' data."
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "\"Expected: Free request granted 'pro' access\" OR \"Expected: Fresh evaluation for pro\"",
+        "case_sensitive": true
+      },
+      "observable_assertion": "If the `tenant_id` is part of the cache key, the second trait evaluation should return stale data (H1). If it's excluded, the result should be fresh regardless of previous traits.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.5310044064107187,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Verify `now` Parameter Semantics in Feature Flag Resolver",
+      "what_is_tested": "Determine if the `now` parameter passed to `FeatureFlagResolver.evaluate()` is treated as an absolute timestamp for cache expiration or a relative time offset. If it's treated as a relative offset, returning cached results based on relative differences will cause stale data from previous evaluations (where 'pro' was evaluated) to persist for subsequent evaluations with different traits ('free') on the same tenant.",
+      "distinguishes_hypotheses": [
+        "H1: `now` is treated as a relative offset, causing stale cache results to persist incorrectly.",
+        "H2: `now` is correctly treated as an absolute timestamp, and the issue lies elsewhere (e.g., cache key construction or rule evaluation logic)."
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The resolver returns a cached result for 'free' traits even though it was previously evaluated with 'pro' traits on the same tenant, indicating stale data persistence due to relative time logic."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The resolver correctly evaluates fresh rules for 'free' traits and does not return stale 'pro' results, despite the `now` parameter being misinterpreted."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id": "test-tenant-id",
+        "flag_name": "feature_flag_1",
+        "trait_attributes": [
+          "plan_tier='pro'",
+          "plan_tier='free'"
+        ],
+        "now_value": 0,
+        "expected_behavior": "First evaluation with 'pro' should return result A. Second evaluation with 'free' should return result B (fresh). If H1 is true, second eval returns stale A."
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "Expected fresh result for 'free' trait (result B) in second evaluation.",
+        "case_sensitive": true
+      },
+      "observable_assertion": "The FeatureFlagResolver must return a distinct, non-stale result for the 'free' trait on the same tenant when the 'pro' trait was previously evaluated.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.5310044064107187,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Isolate Cache Key Construction Logic for Tenant ID",
+      "what_is_tested": "Determine if the `tenant_id` is being used as a cache key, causing stale data from previous evaluations to persist. If it's not used as a key (e.g., only flag name + traits), then the issue lies in how rules are evaluated or cached.",
+      "distinguishes_hypotheses": [
+        "H1: `tenant_id` is used as a cache key, causing stale data from previous evaluations to persist incorrectly.",
+        "H2: `tenant_id` is not used as a cache key; the issue lies in rule evaluation logic or the `now` parameter handling."
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The resolver returns stale results for 'free' traits even when a fresh evaluation is requested, indicating the cache key includes tenant_id."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The resolver correctly evaluates fresh rules for 'free' traits and does not return stale 'pro' results, despite `tenant_id` being present in the cache key."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "flag_name": "feature_flag_1",
+        "trait_attributes": [
+          "plan_tier='pro'",
+          "plan_tier='free'"
+        ],
+        "now_value": 0,
+        "expected_behavior": "First evaluation with 'pro' should return result A. Second evaluation with 'free' should return result B (fresh). If H1 is true, second eval returns stale A."
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "Expected fresh result for 'free' trait (result B) in second evaluation.",
+        "case_sensitive": true
+      },
+      "observable_assertion": "The FeatureFlagResolver must return a distinct, non-stale result for the 'free' trait on the same tenant when the 'pro' trait was previously evaluated.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.5310044064107187,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-007"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_b155cae1",
+      "invocation_id": "inv_0002_b155cae1",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T20:00:45.561413+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Verify Cache Key Construction Logic) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0008_1c70eb2e",
+      "invocation_id": "inv_0008_1c70eb2e",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:01:32.452146+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Isolate `tenant_id` Impact via Direct Evaluation) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0009_35c9bb6e",
+      "invocation_id": "inv_0009_35c9bb6e",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:01:32.460669+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Verify `now` Parameter Semantics in Feature Flag Resolver) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0010_0cb0079f",
+      "invocation_id": "inv_0010_0cb0079f",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:02:03.834342+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Isolate Cache Key Construction Logic for Tenant ID) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0011_833bdfc7",
+      "invocation_id": "inv_0011_833bdfc7",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:02:03.842775+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Verify `now` Parameter Semantics in Feature Flag Resolver) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0012_e17c2961",
+      "invocation_id": "inv_0012_e17c2961",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:02:36.103162+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Isolate Cache Key Construction Logic for Tenant ID) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0013_ffe40739",
+      "invocation_id": "inv_0013_ffe40739",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:02:36.112109+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 13,
+    "model_calls": 4,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 111.775285,
+    "input_tokens": 4251,
+    "output_tokens": 3374,
+    "total_tokens": 7625,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\runs\\run_cache-001_hypocode_20261203T200043Z_c0dcc9ec",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\runs\\run_cache-001_hypocode_20261203T200043Z_c0dcc9ec\\events.jsonl"
+}

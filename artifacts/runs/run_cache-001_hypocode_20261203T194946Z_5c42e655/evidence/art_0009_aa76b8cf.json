@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0009_aa76b8cf",
+  "invocation_id": "inv_0009_aa76b8cf",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "flagcache/resolver.py",
+    "old_text": "        if tenant_id in definition.tenant_overrides:\n            forced = definition.tenant_overrides[tenant_id]\n            result = EvaluationResult(\n                flag_name=flag_name,\n                tenant_id=tenant_id,\n                enabled=forced,\n                variant=\"tenant_override\" if forced else \"disabled\",\n                matched_rule=\"tenant_override\",\n            )\n        else:\n            result = self._evaluate_rules(definition, tenant_id, effective_traits)",
+    "new_text": "        if tenant_id in definition.tenant_overrides:\n            forced = definition.tenant_overrides[tenant_id]\n            result = EvaluationResult(\n                flag_name=flag_name,\n                tenant_id=tenant_id,\n                enabled=forced,\n                variant=\"tenant_override\" if forced else \"disabled\",\n                matched_rule=\"tenant_override\",\n            )\n        else:\n            result = self._evaluate_rules(definition, tenant_id, traits)",
+    "edits": [
+      {
+        "old_text": "        if tenant_id in definition.tenant_overrides:\n            forced = definition.tenant_overrides[tenant_id]\n            result = EvaluationResult(\n                flag_name=flag_name,\n                tenant_id=tenant_id,\n                enabled=forced,\n                variant=\"tenant_override\" if forced else \"disabled\",\n                matched_rule=\"tenant_override\",\n            )\n        else:\n            result = self._evaluate_rules(definition, tenant_id, effective_traits)",
+        "new_text": "        if tenant_id in definition.tenant_overrides:\n            forced = definition.tenant_overrides[tenant_id]\n            result = EvaluationResult(\n                flag_name=flag_name,\n                tenant_id=tenant_id,\n                enabled=forced,\n                variant=\"tenant_override\" if forced else \"disabled\",\n                matched_rule=\"tenant_override\",\n            )\n        else:\n            result = self._evaluate_rules(definition, tenant_id, traits)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to flagcache/resolver.py\ndiff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..0ce6de6 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -48,7 +48,7 @@ class FeatureFlagResolver:\n                 matched_rule=\"tenant_override\",\n             )\n         else:\n-            result = self._evaluate_rules(definition, tenant_id, effective_traits)\n+            result = self._evaluate_rules(definition, tenant_id, traits)\n \n         self._backend.put(\n             cache_key,\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.36900189984589815,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..0ce6de6 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -48,7 +48,7 @@ class FeatureFlagResolver:\n                 matched_rule=\"tenant_override\",\n             )\n         else:\n-            result = self._evaluate_rules(definition, tenant_id, effective_traits)\n+            result = self._evaluate_rules(definition, tenant_id, traits)\n \n         self._backend.put(\n             cache_key,\n",
+  "error_info": null,
+  "created_at": "2026-12-03T19:50:11.390820+00:00"
+}

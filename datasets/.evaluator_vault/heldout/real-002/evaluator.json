@@ -1,0 +1,19 @@
+{
+  "case_id": "real-002",
+  "known_root_cause": "VAULT_TRUTH_REAL_002: cookiecutter/prompt.py::read_user_choice calls click.prompt(prompt, type=click.Choice(choices), default=default) without show_choices=False, causing Click >=7.0 to append redundant choice labels after Cookiecutter's formatted menu.",
+  "root_cause_files": [
+    "cookiecutter/prompt.py"
+  ],
+  "root_cause_functions": [
+    "read_user_choice"
+  ],
+  "root_cause_keywords": [
+    "read_user_choice",
+    "show_choices",
+    "click.prompt",
+    "Choice"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_002.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_002.py"
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "cache-002",
+  "known_root_cause": "VAULT_TRUTH_CACHE_002: sessionvault/store.py performs shallow dict(payload) copies inside SessionStore.save() and SessionStore.load(), leaving nested mutable lists and mappings aliased between caller objects and cached session snapshots.",
+  "root_cause_files": [
+    "sessionvault/store.py"
+  ],
+  "root_cause_functions": [
+    "SessionStore.save",
+    "SessionStore.load"
+  ],
+  "root_cause_keywords": [
+    "deepcopy",
+    "SessionStore",
+    "payload",
+    "restored"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_cache_002.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_cache_002.py"
+}

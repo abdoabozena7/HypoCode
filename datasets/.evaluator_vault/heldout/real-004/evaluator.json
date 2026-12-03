@@ -1,0 +1,20 @@
+{
+  "case_id": "real-004",
+  "known_root_cause": "VAULT_TRUTH_REAL_004: youtube_dl/utils.py::_match_one defines UNARY_OPERATORS '' as 'v is not None' and '!' as 'v is None' without checking isinstance(v, bool), causing boolean False fields to evaluate as present/matched instead of False.",
+  "root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "root_cause_functions": [
+    "_match_one",
+    "match_str"
+  ],
+  "root_cause_keywords": [
+    "UNARY_OPERATORS",
+    "_match_one",
+    "match_str",
+    "bool"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_004.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_004.py"
+}

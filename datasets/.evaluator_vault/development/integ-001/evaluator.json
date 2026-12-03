@@ -1,0 +1,19 @@
+{
+  "case_id": "integ-001",
+  "known_root_cause": "VAULT_TRUTH_INTEG_001: orderflow/checkout.py::finalize_checkout unpacks compute_promo_cents(gross_subtotal, promo_code) as (net_subtotal, discount_cents) instead of (discount_cents, net_subtotal), swapping the discount and net subtotal for all asymmetric percentage promos.",
+  "root_cause_files": [
+    "orderflow/checkout.py"
+  ],
+  "root_cause_functions": [
+    "finalize_checkout"
+  ],
+  "root_cause_keywords": [
+    "finalize_checkout",
+    "compute_promo_cents",
+    "discount_cents",
+    "net_subtotal"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_integ_001.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_integ_001.py"
+}

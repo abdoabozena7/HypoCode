@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_eee05ab4",
+  "invocation_id": "inv_0007_eee05ab4",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from cfgstack.loader import load_runtime_settings\nfrom cfgstack.defaults import default_layer\n\n# Simulate environment variables: APP_CORS_ORIGINS='' (empty string)\nmock_environ = {\n    \"APP_CORS_ORIGINS\": \"\"\n}\n\n# Load settings using the mocked environment\nsettings = load_runtime_settings(environ=mock_environ)\n\nprint(f\"CORS_ORIGINS: {settings.cors_origins}\")\n",
+    "description": "Test explicit empty string override for CORS origins"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test explicit empty string override for CORS origins)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2524226000532508,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T20:51:41.368060+00:00"
+}

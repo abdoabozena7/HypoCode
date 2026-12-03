@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_1f3996b4",
+  "invocation_id": "inv_0008_1f3996b4",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from orderflow.discounts import compute_promo_cents\nfrom orderflow.checkout import LineItem, finalize_checkout\nfrom orderflow.ledger import LedgerBook\nraw_tuple = compute_promo_cents(10000, 'SAVE20')\nreceipt = finalize_checkout('ord-1', [LineItem('sku', 10000, 1)], 1000, LedgerBook(), 'SAVE20')\nswapped = (raw_tuple == (2000, 8000) and receipt.net_subtotal_cents == 2000 and receipt.discount_cents == 8000)\nprint('TUPLE_SWAP_CONFIRMED' if swapped else 'NO_SWAP', raw_tuple, receipt)\n",
+    "description": "Compare compute_promo_cents return tuple against finalize_checkout unpacking"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Compare compute_promo_cents return tuple against finalize_checkout unpacking)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1821672001387924,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T19:00:23.398550+00:00"
+}

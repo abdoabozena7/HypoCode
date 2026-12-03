@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0007_6f808e25",
+  "invocation_id": "inv_0007_6f808e25",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "orderflow/tax.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: \n4: def calculate_sales_tax(taxable_cents: int, rate_bps: int) -> int:\n5:     \"\"\"Compute sales tax in cents from basis points (e.g., 800 bps = 8.00%).\"\"\"\n6:     if taxable_cents < 0 or rate_bps < 0:\n7:         raise ValueError(\"Taxable amount and rate must be non-negative\")\n8:     return (taxable_cents * rate_bps + 5_000) // 10_000",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010276001412421465,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T19:00:17.595845+00:00"
+}

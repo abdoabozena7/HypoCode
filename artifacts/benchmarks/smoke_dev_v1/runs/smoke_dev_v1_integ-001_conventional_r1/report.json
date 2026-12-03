@@ -1,0 +1,120 @@
+{
+  "run_id": "smoke_dev_v1_integ-001_conventional_r1",
+  "case_id": "integ-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "scripted",
+  "model_name": "scripted-deterministic",
+  "is_scripted_provider": true,
+  "bug_report": "Orders without promo codes or with a 50% promo ('HALF50') charge the expected total, but orders using asymmetric percentage promos such as 'SAVE20' (20% off $100.00) charge $20.00 + tax instead of $80.00 + tax.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T19:00:11.519483+00:00",
+  "completed_at": "2026-12-03T19:00:16.267535+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_c3036234",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_c3036234",
+      "invocation_id": "inv_0002_c3036234",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T19:00:12.310197+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_36a71f4d",
+      "invocation_id": "inv_0003_36a71f4d",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T19:00:12.313133+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_5c431d53",
+      "invocation_id": "inv_0004_5c431d53",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T19:00:12.315106+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_578222e5",
+      "invocation_id": "inv_0005_578222e5",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T19:00:12.316956+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "compute_promo_cents in orderflow/discounts.py returns `(discount_cents, net_subtotal_cents)`, but finalize_checkout in orderflow/checkout.py unpacked the tuple in reversed order as `net_subtotal, discount_cents`, masking the bug on symmetric 50% promos while inverting asymmetric discounts.",
+  "root_cause_evidence_refs": [
+    "art_0002_c3036234"
+  ],
+  "suspected_root_cause_files": [
+    "orderflow/checkout.py"
+  ],
+  "suspected_root_cause_functions": [
+    "finalize_checkout"
+  ],
+  "final_patch": "diff --git a/orderflow/checkout.py b/orderflow/checkout.py\nindex 6dd6650..29b2eb4 100644\n--- a/orderflow/checkout.py\n+++ b/orderflow/checkout.py\n@@ -33,7 +33,7 @@ def finalize_checkout(\n ) -> OrderReceipt:\n     gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)\n     if promo_code:\n-        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n+        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)\n     else:\n         discount_cents, net_subtotal = 0, gross_subtotal\n \n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+    "duration_seconds": 0.7115966000128537,
+    "artifact_ref": "art_0009_961d3953",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_integ_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.07s\n[independent] exit=0\n...                                                                      [100%]\n3 passed in 0.02s",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\nD:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+    "duration_seconds": 1.688896,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_integ-001_conventional_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 9,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 4.748055,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_integ-001_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_integ-001_conventional_r1\\events.jsonl"
+}

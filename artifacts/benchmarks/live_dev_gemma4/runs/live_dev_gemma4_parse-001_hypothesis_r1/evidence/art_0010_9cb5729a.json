@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0010_9cb5729a",
+  "invocation_id": "inv_0010_9cb5729a",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\live_dev_gemma4_parse-001_hypothesis_r1\\.hypocode_probes\\probe_e2.py:4: SyntaxWarning: invalid escape sequence '\\P'\n  malformed_line = 'header1,\"C:\\ProgramData\\Agent\\\\\",header3'\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\live_dev_gemma4_parse-001_hypothesis_r1\\.hypocode_probes\\probe_e2.py\", line 5, in <module>\n    result = split_csv_record(malformed_line)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\live_dev_gemma4_parse-001_hypothesis_r1\\telemparse\\lexer.py\", line 29, in split_csv_record\n    raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\nValueError: Unterminated quoted field in CSV line: 'header1,\"C:\\\\ProgramData\\\\Agent\\\\\",header3'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.16937700007110834,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T20:27:17.398059+00:00"
+}

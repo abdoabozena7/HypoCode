@@ -1,0 +1,298 @@
+{
+  "run_id": "smoke_dev_v1_integ-001_hypothesis_r1",
+  "case_id": "integ-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "scripted",
+  "model_name": "scripted-deterministic",
+  "is_scripted_provider": true,
+  "bug_report": "Orders without promo codes or with a 50% promo ('HALF50') charge the expected total, but orders using asymmetric percentage promos such as 'SAVE20' (20% off $100.00) charge $20.00 + tax instead of $80.00 + tax.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T19:00:16.788858+00:00",
+  "completed_at": "2026-12-03T19:00:21.887413+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_b2cae6db",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "finalize_checkout in orderflow/checkout.py unpacks compute_promo_cents() as `(net_subtotal, discount_cents)` in reversed order relative to orderflow/discounts.py's `(discount_cents, net_subtotal_cents)` return contract.",
+      "suspected_files": [
+        "orderflow/checkout.py",
+        "orderflow/discounts.py"
+      ],
+      "suspected_functions": [
+        "finalize_checkout",
+        "compute_promo_cents"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test calculate_sales_tax basis-point math in isolation): mismatched_assertion (L=0.90)",
+        "[EV-003] E2 (Compare compute_promo_cents return tuple against finalize_checkout unpacking): matched_assertion (L=0.95)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.7434782608695653,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "compute_promo_cents in orderflow/discounts.py sets `net_subtotal_cents = discount_cents` or multiplies by `(100 - pct)` inverted.",
+      "suspected_files": [
+        "orderflow/discounts.py"
+      ],
+      "suspected_functions": [
+        "compute_promo_cents"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test calculate_sales_tax basis-point math in isolation): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Compare compute_promo_cents return tuple against finalize_checkout unpacking): matched_assertion (L=0.05)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0391304347826087,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "calculate_sales_tax in orderflow/tax.py applies tax against discount_cents or mutates subtotal scaling.",
+      "suspected_files": [
+        "orderflow/tax.py"
+      ],
+      "suspected_functions": [
+        "calculate_sales_tax"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test calculate_sales_tax basis-point math in isolation): mismatched_assertion (L=0.15)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.21739130434782608,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test calculate_sales_tax basis-point math in isolation",
+      "what_is_tested": "Check whether calculate_sales_tax(8000, 1000) returns 800 cents",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "Tax math returns 800 cents accurately"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "Tax math returns 800 cents accurately"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "Tax math miscomputes cents"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.tax import calculate_sales_tax\nt = calculate_sales_tax(8000, 1000)\nprint('TAX_BUG' if t != 800 else 'TAX_OK', t)\n",
+      "probe_name": "probe_e1",
+      "estimated_cost": 1.7,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "TAX_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints TAX_BUG if calculate_sales_tax fails",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6737906278818575,
+      "expected_information_gain": 0.3262093721181425,
+      "selection_score": 0.19188786595184854,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Compare compute_promo_cents return tuple against finalize_checkout unpacking",
+      "what_is_tested": "Inspect actual tuple returned by compute_promo_cents(10000, 'SAVE20') vs receipt fields",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "discounts returns (2000, 8000) while checkout assigns net_subtotal=2000"
+        },
+        "H2": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "discounts itself returns inverted values"
+        },
+        "H3": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "Both discounts and checkout net_subtotal equal 8000"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.discounts import compute_promo_cents\nfrom orderflow.checkout import LineItem, finalize_checkout\nfrom orderflow.ledger import LedgerBook\nraw_tuple = compute_promo_cents(10000, 'SAVE20')\nreceipt = finalize_checkout('ord-1', [LineItem('sku', 10000, 1)], 1000, LedgerBook(), 'SAVE20')\nswapped = (raw_tuple == (2000, 8000) and receipt.net_subtotal_cents == 2000 and receipt.discount_cents == 8000)\nprint('TUPLE_SWAP_CONFIRMED' if swapped else 'NO_SWAP', raw_tuple, receipt)\n",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "TUPLE_SWAP_CONFIRMED",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe confirms compute_promo_cents returns (2000, 8000) which finalize_checkout swaps",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 0.9795121616086988,
+      "expected_information_gain": 0.5584719466049037,
+      "selection_score": 1.595634133156868,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_b2cae6db",
+      "invocation_id": "inv_0002_b2cae6db",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T19:00:17.586199+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test calculate_sales_tax basis-point math in isolation) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0009_4ca1cd56",
+      "invocation_id": "inv_0009_4ca1cd56",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T19:00:17.944477+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Compare compute_promo_cents return tuple against finalize_checkout unpacking) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0011_2e384a1f",
+      "invocation_id": "inv_0011_2e384a1f",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T19:00:18.296396+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "compute_promo_cents in orderflow/discounts.py returns `(discount_cents, net_subtotal_cents)`, but finalize_checkout in orderflow/checkout.py unpacked the tuple in reversed order as `net_subtotal, discount_cents`, masking the bug on symmetric 50% promos while inverting asymmetric discounts.",
+  "root_cause_evidence_refs": [
+    "art_0002_b2cae6db",
+    "EV-002",
+    "EV-003"
+  ],
+  "suspected_root_cause_files": [
+    "orderflow/checkout.py"
+  ],
+  "suspected_root_cause_functions": [
+    "finalize_checkout"
+  ],
+  "final_patch": "diff --git a/orderflow/checkout.py b/orderflow/checkout.py\nindex 6dd6650..29b2eb4 100644\n--- a/orderflow/checkout.py\n+++ b/orderflow/checkout.py\n@@ -33,7 +33,7 @@ def finalize_checkout(\n ) -> OrderReceipt:\n     gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)\n     if promo_code:\n-        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n+        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)\n     else:\n         discount_cents, net_subtotal = 0, gross_subtotal\n \n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.02s\n",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+    "duration_seconds": 0.7244484999682754,
+    "artifact_ref": "art_0015_3d4e6df6",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_integ_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n...                                                                      [100%]\n3 passed in 0.02s",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\nD:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+    "duration_seconds": 1.325224,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_integ-001_hypothesis_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 15,
+    "model_calls": 5,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 1.507627,
+    "total_duration_seconds": 5.09856,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_integ-001_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_integ-001_hypothesis_r1\\events.jsonl"
+}

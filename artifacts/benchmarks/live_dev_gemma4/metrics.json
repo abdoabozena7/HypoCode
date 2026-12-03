@@ -1,0 +1,129 @@
+{
+  "benchmark_id": "live_dev_gemma4",
+  "created_at": "2026-12-03T21:10:17.550326+00:00",
+  "split": "development",
+  "repeats": 1,
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_smoke_benchmark": false,
+  "engineering_split_disclaimer": "Development/held-out is an engineering evaluation split and does not guarantee that a pretrained model never encountered public bugs during training.",
+  "strategy_metrics": [
+    {
+      "strategy": "conventional",
+      "provider_kind": "ollama",
+      "model_name": "gemma4:e4b",
+      "is_scripted_provider": false,
+      "total_runs": 5,
+      "eligible_runs_denominator": 0,
+      "blocked_runs": 0,
+      "infrastructure_failures": 5,
+      "verified_repair_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "root_cause_localization_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "inconclusive_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "regression_failure_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "mean_experiments": null,
+      "mean_tool_calls": null,
+      "mean_model_calls": null,
+      "mean_source_code_edits": null,
+      "mean_time_to_supported_root_cause_seconds": null,
+      "mean_total_duration_seconds": null,
+      "total_input_tokens": null,
+      "total_output_tokens": null,
+      "runs_with_token_usage": 0
+    },
+    {
+      "strategy": "hypothesis",
+      "provider_kind": "ollama",
+      "model_name": "gemma4:e4b",
+      "is_scripted_provider": false,
+      "total_runs": 5,
+      "eligible_runs_denominator": 4,
+      "blocked_runs": 0,
+      "infrastructure_failures": 1,
+      "verified_repair_rate": {
+        "numerator": 1,
+        "denominator": 4,
+        "rate": 0.25
+      },
+      "root_cause_localization_rate": {
+        "numerator": 1,
+        "denominator": 4,
+        "rate": 0.25
+      },
+      "inconclusive_rate": {
+        "numerator": 3,
+        "denominator": 4,
+        "rate": 0.75
+      },
+      "regression_failure_rate": {
+        "numerator": 0,
+        "denominator": 4,
+        "rate": 0.0
+      },
+      "mean_experiments": 1.0,
+      "mean_tool_calls": 9.5,
+      "mean_model_calls": 9.0,
+      "mean_source_code_edits": 0.25,
+      "mean_time_to_supported_root_cause_seconds": 61.549454,
+      "mean_total_duration_seconds": 404.56468,
+      "total_input_tokens": 67801,
+      "total_output_tokens": 28148,
+      "runs_with_token_usage": 4
+    },
+    {
+      "strategy": "hypocode",
+      "provider_kind": "ollama",
+      "model_name": "gemma4:e4b",
+      "is_scripted_provider": false,
+      "total_runs": 5,
+      "eligible_runs_denominator": 4,
+      "blocked_runs": 0,
+      "infrastructure_failures": 1,
+      "verified_repair_rate": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "root_cause_localization_rate": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "inconclusive_rate": {
+        "numerator": 1,
+        "denominator": 4,
+        "rate": 0.25
+      },
+      "regression_failure_rate": {
+        "numerator": 1,
+        "denominator": 4,
+        "rate": 0.25
+      },
+      "mean_experiments": 1.5,
+      "mean_tool_calls": 12.25,
+      "mean_model_calls": 5.0,
+      "mean_source_code_edits": 0.5,
+      "mean_time_to_supported_root_cause_seconds": 63.74268,
+      "mean_total_duration_seconds": 203.951811,
+      "total_input_tokens": 41143,
+      "total_output_tokens": 14124,
+      "runs_with_token_usage": 4
+    }
+  ]
+}

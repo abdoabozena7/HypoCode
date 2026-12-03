@@ -1,0 +1,19 @@
+{
+  "case_id": "parse-002",
+  "known_root_cause": "VAULT_TRUTH_PARSE_002: chronoparse/tzoffset.py::parse_offset_seconds parses signed_hours via int(compact[:3]) and adds positive minutes * 60 instead of multiplying the total (hours * 3600 + minutes * 60) by the sign factor.",
+  "root_cause_files": [
+    "chronoparse/tzoffset.py"
+  ],
+  "root_cause_functions": [
+    "parse_offset_seconds"
+  ],
+  "root_cause_keywords": [
+    "parse_offset_seconds",
+    "sign",
+    "minutes",
+    "3600"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_parse_002.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_parse_002.py"
+}

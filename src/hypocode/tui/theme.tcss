@@ -1,0 +1,344 @@
+/* HypoCode Textual TUI Stylesheet — High-Contrast Scientific Dark Theme */
+
+Screen {
+    background: #0d1117;
+    color: #e6edf3;
+    layout: vertical;
+}
+
+#workspace-root {
+    width: 100%;
+    height: 100%;
+    layout: vertical;
+    background: #0d1117;
+}
+
+/* Top Status Header Bar */
+#status-header-bar {
+    width: 100%;
+    height: 2;
+    background: #161b22;
+    color: #e6edf3;
+    border-bottom: solid #30363d;
+    padding: 0 2;
+    content-align: left middle;
+}
+
+/* Prominent Mode Banners */
+.mode-banner {
+    width: 100%;
+    height: 1;
+    padding: 0 2;
+    text-style: bold;
+    display: none;
+}
+
+.mode-banner.visible {
+    display: block;
+}
+
+#replay-banner {
+    background: #342608;
+    color: #d29922;
+}
+
+#scripted-banner {
+    background: #0d233a;
+    color: #58a6ff;
+}
+
+/* Collapsible Configuration / Launch Bar */
+#launch-config-panel {
+    width: 100%;
+    height: auto;
+    max-height: 14;
+    background: #161b22;
+    border-bottom: solid #30363d;
+    padding: 0 1;
+    overflow-y: auto;
+}
+
+#launch-config-panel.collapsed {
+    display: none;
+}
+
+.config-row {
+    width: 100%;
+    height: auto;
+    layout: horizontal;
+    margin-top: 0;
+}
+
+#workspace-root.narrow-layout .config-row {
+    layout: vertical;
+}
+
+.config-field {
+    width: 1fr;
+    height: auto;
+    padding: 0 1;
+}
+
+#workspace-root.narrow-layout .config-field {
+    width: 100%;
+}
+
+.field-label {
+    height: 1;
+    color: #8b949e;
+    text-style: bold;
+}
+
+#bug-report-input {
+    height: 3;
+    background: #0d1117;
+    color: #e6edf3;
+    border: tall #30363d;
+}
+
+#bug-report-input:focus {
+    border: tall #58a6ff;
+}
+
+#pause-between-checkbox {
+    margin-top: 1;
+    background: #161b22;
+    border: none;
+}
+
+/* Main Tabbed Views */
+#main-tabs {
+    width: 100%;
+    height: 1fr;
+    background: #0d1117;
+}
+
+#main-tabs > ContentSwitcher {
+    width: 100%;
+    height: 1fr;
+}
+
+TabPane {
+    padding: 0;
+    width: 100%;
+    height: 1fr;
+}
+
+/* Responsive Split Views (>= 100 cols horizontal, < 100 cols stacked vertical) */
+#investigation-split {
+    width: 100%;
+    height: 100%;
+    layout: horizontal;
+}
+
+#workspace-root.narrow-layout #investigation-split {
+    layout: vertical;
+}
+
+#investigation-left {
+    width: 1fr;
+    height: 100%;
+    layout: vertical;
+    border-right: solid #30363d;
+    padding: 0 1;
+}
+
+#workspace-root.narrow-layout #investigation-left {
+    width: 100%;
+    height: 1fr;
+    border-right: none;
+    border-bottom: solid #30363d;
+}
+
+#investigation-right {
+    width: 1fr;
+    height: 100%;
+    layout: vertical;
+    padding: 0 1;
+}
+
+#workspace-root.narrow-layout #investigation-right {
+    width: 100%;
+    height: 1fr;
+}
+
+.section-heading {
+    width: 100%;
+    height: 1;
+    color: #58a6ff;
+    text-style: bold;
+    background: #161b22;
+    padding: 0 1;
+}
+
+#bug-summary-pane {
+    width: 100%;
+    height: auto;
+    max-height: 4;
+    background: #161b22;
+    color: #e6edf3;
+    border: solid #30363d;
+    padding: 0 1;
+}
+
+#investigation-tree {
+    width: 100%;
+    height: 1fr;
+    background: #0d1117;
+    color: #e6edf3;
+    border: solid #30363d;
+    padding: 0 1;
+}
+
+#investigation-tree:focus {
+    border: solid #58a6ff;
+}
+
+#live-terminal-log {
+    width: 100%;
+    height: 1fr;
+    background: #090d13;
+    color: #e6edf3;
+    border: solid #30363d;
+    padding: 0 1;
+}
+
+#selected-evidence-scroll {
+    width: 100%;
+    height: 1fr;
+    background: #161b22;
+    border: solid #30363d;
+    padding: 0 1;
+}
+
+#selected-evidence-pane {
+    width: 100%;
+    height: auto;
+    color: #e6edf3;
+}
+
+/* Full Terminal Tab */
+#terminal-tab-container {
+    width: 100%;
+    height: 100%;
+    layout: vertical;
+    padding: 0 1;
+}
+
+#full-terminal-log {
+    width: 100%;
+    height: 1fr;
+    background: #090d13;
+    color: #e6edf3;
+    border: solid #30363d;
+    padding: 0 1;
+}
+
+/* Master-Detail Tabs (Hypotheses, Experiments, Evidence, Benchmarks) */
+.tab-split-container {
+    width: 100%;
+    height: 100%;
+    layout: vertical;
+    padding: 0 1;
+}
+
+.disclaimer-note {
+    width: 100%;
+    height: auto;
+    background: #1c2128;
+    color: #d29922;
+    padding: 0 1;
+    border-bottom: solid #30363d;
+}
+
+DataTable {
+    width: 100%;
+    height: 1fr;
+    background: #0d1117;
+    color: #e6edf3;
+    border: solid #30363d;
+}
+
+DataTable:focus {
+    border: solid #58a6ff;
+}
+
+.detail-scroll {
+    width: 100%;
+    height: 1fr;
+    background: #161b22;
+    border: solid #30363d;
+    padding: 0 1;
+}
+
+/* Patch Tab */
+#patch-tab-container {
+    width: 100%;
+    height: 100%;
+    layout: vertical;
+    padding: 0 1;
+}
+
+#patch-toolbar {
+    width: 100%;
+    height: 3;
+    layout: horizontal;
+    background: #161b22;
+    border: solid #30363d;
+    padding: 0 1;
+    align: left middle;
+}
+
+#export-dir-input {
+    width: 1fr;
+    margin-right: 1;
+}
+
+#export-status-label {
+    width: auto;
+    min-width: 24;
+    padding: 0 1;
+    color: #3fb950;
+}
+
+#patch-diff-scroll {
+    width: 100%;
+    height: 1fr;
+    background: #090d13;
+    border: solid #30363d;
+    padding: 0 1;
+}
+
+#patch-diff-view {
+    width: 100%;
+    height: auto;
+}
+
+/* Bottom Control & Progress Footer Bar */
+#control-footer-bar {
+    width: 100%;
+    height: auto;
+    background: #161b22;
+    border-top: solid #30363d;
+    padding: 0 1;
+}
+
+#footer-progress-row {
+    width: 100%;
+    height: 1;
+    color: #e6edf3;
+    padding: 0 1;
+}
+
+#footer-actions-row {
+    width: 100%;
+    height: 3;
+    layout: horizontal;
+    align: left middle;
+}
+
+.footer-btn {
+    min-width: 9;
+    height: 3;
+    margin-right: 1;
+}

@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0010_7ca0e369",
+  "invocation_id": "inv_0010_7ca0e369",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "flagcache/resolver.py",
+    "old_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"",
+    "new_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    traits_hash = hash(frozenset(traits.items())) if traits else 'no_traits'\n    return f\"{normalized_tenant}::{normalized_flag}::{traits_hash}\"",
+    "edits": [
+      {
+        "old_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"",
+        "new_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    traits_hash = hash(frozenset(traits.items())) if traits else 'no_traits'\n    return f\"{normalized_tenant}::{normalized_flag}::{traits_hash}\""
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to flagcache/resolver.py\ndiff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..371f800 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,8 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    traits_hash = hash(frozenset(traits.items())) if traits else 'no_traits'\n+    return f\"{normalized_tenant}::{normalized_flag}::{traits_hash}\"\n \n \n class FeatureFlagResolver:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.24726820015348494,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..371f800 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,8 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    traits_hash = hash(frozenset(traits.items())) if traits else 'no_traits'\n+    return f\"{normalized_tenant}::{normalized_flag}::{traits_hash}\"\n \n \n class FeatureFlagResolver:\n",
+  "error_info": null,
+  "created_at": "2026-12-03T21:26:42.498499+00:00"
+}

@@ -1,0 +1,276 @@
+{
+  "run_id": "smoke_dev_v1_cache-001_hypocode_r1",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "scripted",
+  "model_name": "scripted-deterministic",
+  "is_scripted_provider": true,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T18:59:22.282016+00:00",
+  "completed_at": "2026-12-03T18:59:27.017846+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_aef9337f",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "_build_cache_key in flagcache/resolver.py omits user trait attributes, causing different trait segments under the same tenant/flag to collide on one cache key.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [
+        "[EV-002] E2 (Compare _build_cache_key outputs for distinct user trait dicts): matched_assertion (L=0.95)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6551724137931034,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "CacheBackend.get in flagcache/backend.py ignores entry expiration or returns aliased mutable EvaluationResult instances across keys.",
+      "suspected_files": [
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "CacheBackend.get",
+        "CacheBackend.put"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E2 (Compare _build_cache_key outputs for distinct user trait dicts): matched_assertion (L=0.05)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "SegmentRule.matches in flagcache/models.py evaluates plan_tier predicates incorrectly even when uncached.",
+      "suspected_files": [
+        "flagcache/models.py"
+      ],
+      "suspected_functions": [
+        "SegmentRule.matches"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E2 (Compare _build_cache_key outputs for distinct user trait dicts): matched_assertion (L=0.05)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.34482758620689663,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test CacheBackend key isolation and TTL boundaries",
+      "what_is_tested": "Check whether CacheBackend mixes distinct keys or ignores TTL",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "Backend isolates distinct keys properly"
+        },
+        "H2": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "Backend mixes keys or ignores TTL"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "Backend isolates distinct keys properly"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.backend import CacheBackend\nb = CacheBackend(ttl_seconds=10.0)\nb.put('k1', 'v1', tags={'t'}, now=0.0)\nb.put('k2', 'v2', tags={'t'}, now=0.0)\nisolated = (b.get('k1', now=1.0) == 'v1' and b.get('k2', now=1.0) == 'v2' and b.get('k1', now=10.0) is None)\nprint('BACKEND_BUG' if not isolated else 'BACKEND_OK')\n",
+      "probe_name": "probe_e1",
+      "estimated_cost": 1.8,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "BACKEND_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints BACKEND_BUG if CacheBackend fails key/TTL isolation",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.729585658245912,
+      "expected_information_gain": 0.2704143417540881,
+      "selection_score": 0.15023018986338227,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E2",
+      "title": "Compare _build_cache_key outputs for distinct user trait dicts",
+      "what_is_tested": "Directly compare cache keys generated for plan_tier='pro' vs plan_tier='free'",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "Identical cache keys emitted for distinct traits"
+        },
+        "H2": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "Distinct cache keys emitted"
+        },
+        "H3": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "Distinct cache keys emitted"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import _build_cache_key\nk_pro = _build_cache_key('acme', 'ai_search', {'plan_tier': 'pro'})\nk_free = _build_cache_key('acme', 'ai_search', {'plan_tier': 'free'})\nprint(f'k_pro={k_pro} k_free={k_free}')\nprint('KEY_COLLISION_CONFIRMED' if k_pro == k_free else 'KEYS_DISTINCT')\n",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "KEY_COLLISION_CONFIRMED",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe confirms _build_cache_key produces identical keys for pro and free traits",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.501630472745084,
+      "expected_information_gain": 0.498369527254916,
+      "selection_score": 1.4239129350140458,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_aef9337f",
+      "invocation_id": "inv_0002_aef9337f",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T18:59:23.023781+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Compare _build_cache_key outputs for distinct user trait dicts) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0009_c3d2cd36",
+      "invocation_id": "inv_0009_c3d2cd36",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T18:59:23.379631+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "_build_cache_key in flagcache/resolver.py discarded the traits dictionary and keyed entries solely by tenant_id and flag_name, causing subsequent evaluations with different user traits to receive stale cached segment decisions.",
+  "root_cause_evidence_refs": [
+    "art_0002_aef9337f",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "flagcache/resolver.py"
+  ],
+  "suspected_root_cause_functions": [
+    "_build_cache_key"
+  ],
+  "final_patch": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..2198ab2 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,12 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    if not traits:\n+        return f\"{normalized_tenant}::{normalized_flag}::*\"\n+    serialized_traits = \"|\".join(\n+        f\"{k}={repr(traits[k])}\" for k in sorted(traits.keys())\n+    )\n+    return f\"{normalized_tenant}::{normalized_flag}::{serialized_traits}\"\n \n \n class FeatureFlagResolver:\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.02s\n",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+    "duration_seconds": 0.8183505998458713,
+    "artifact_ref": "art_0013_c4acf560",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_cache_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n....                                                                     [100%]\n4 passed in 0.02s",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\nD:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+    "duration_seconds": 1.26144,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_cache-001_hypocode_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 13,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 1.097719,
+    "total_duration_seconds": 4.735833,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_cache-001_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_cache-001_hypocode_r1\\events.jsonl"
+}

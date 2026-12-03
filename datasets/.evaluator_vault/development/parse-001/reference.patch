@@ -1,0 +1,41 @@
+diff --git a/telemparse/lexer.py b/telemparse/lexer.py
+index 5780448..588dcc3 100644
+--- a/telemparse/lexer.py
++++ b/telemparse/lexer.py
+@@ -5,25 +5,26 @@ def split_csv_record(line: str, delimiter: str = ",") -> list[str]:
+     fields: list[str] = []
+     buf: list[str] = []
+     in_quotes = False
+-    escaped = False
++    idx = 0
++    length = len(line)
+ 
+-    for ch in line:
+-        if escaped:
+-            buf.append(ch)
+-            escaped = False
+-            continue
+-        if ch == "\\":
+-            buf.append(ch)
+-            escaped = True
+-            continue
++    while idx < length:
++        ch = line[idx]
+         if ch == '"':
++            if in_quotes and idx + 1 < length and line[idx + 1] == '"':
++                buf.append('"')
++                idx += 2
++                continue
+             in_quotes = not in_quotes
++            idx += 1
+             continue
+         if ch == delimiter and not in_quotes:
+             fields.append("".join(buf))
+             buf = []
++            idx += 1
+             continue
+         buf.append(ch)
++        idx += 1
+ 
+     if in_quotes:
+         raise ValueError(f"Unterminated quoted field in CSV line: {line!r}")

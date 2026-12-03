@@ -1,0 +1,19 @@
+{
+  "case_id": "real-001",
+  "known_root_cause": "VAULT_TRUTH_REAL_001: pysnooper/pysnooper.py::get_write_function references an undefined variable 'output_path' instead of parameter 'output' inside write(s) when output is a PathLike or str.",
+  "root_cause_files": [
+    "pysnooper/pysnooper.py"
+  ],
+  "root_cause_functions": [
+    "get_write_function",
+    "write"
+  ],
+  "root_cause_keywords": [
+    "get_write_function",
+    "output_path",
+    "output"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_001.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_001.py"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0012_f1f20863",
+  "invocation_id": "inv_0012_f1f20863",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..cb0ea04 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -38,7 +38,7 @@ class FeatureFlagResolver:\n         if definition is None:\n             raise KeyError(f\"Unknown feature flag: {flag_name}\")\n \n-        if tenant_id in definition.tenant_overrides:\n+        if tenant_id not in definition.tenant_overrides:\n             forced = definition.tenant_overrides[tenant_id]\n             result = EvaluationResult(\n                 flag_name=flag_name,\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13790259999223053,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..cb0ea04 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -38,7 +38,7 @@ class FeatureFlagResolver:\n         if definition is None:\n             raise KeyError(f\"Unknown feature flag: {flag_name}\")\n \n-        if tenant_id in definition.tenant_overrides:\n+        if tenant_id not in definition.tenant_overrides:\n             forced = definition.tenant_overrides[tenant_id]\n             result = EvaluationResult(\n                 flag_name=flag_name,\n",
+  "error_info": null,
+  "created_at": "2026-12-03T21:11:50.437898+00:00"
+}

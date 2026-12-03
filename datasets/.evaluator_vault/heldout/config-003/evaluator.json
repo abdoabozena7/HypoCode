@@ -1,0 +1,19 @@
+{
+  "case_id": "config-003",
+  "known_root_cause": "VAULT_TRUTH_CONFIG_003: netconf/builder.py::build_timeout_config converts an overridden total_timeout with parse_duration_seconds() instead of parse_duration_ms(), storing seconds in total_timeout_ms and causing false ConfigValidationError failures.",
+  "root_cause_files": [
+    "netconf/builder.py"
+  ],
+  "root_cause_functions": [
+    "build_timeout_config"
+  ],
+  "root_cause_keywords": [
+    "build_timeout_config",
+    "parse_duration_ms",
+    "parse_duration_seconds",
+    "total_timeout"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_config_003.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_config_003.py"
+}

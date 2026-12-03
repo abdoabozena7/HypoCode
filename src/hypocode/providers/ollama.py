@@ -1,0 +1,164 @@
+"""Local Ollama HTTP model provider implementation."""
+
+from __future__ import annotations
+
+import json
+import time
+from typing import Any
+
+import httpx
+
+from hypocode.contracts import ModelResponse, ProviderKind, TokenUsage
+from hypocode.providers.base import ModelProvider, ProviderError, extract_json_payload
+
+
+def _optional_nonnegative_int(value: Any) -> int | None:
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    return None
+
+
+class OllamaProvider(ModelProvider):
+    """HTTP client for local Ollama ``/api/chat`` JSON completions."""
+
+    def __init__(
+        self,
+        model_name: str,
+        base_url: str = "http://localhost:11434",
+        timeout_seconds: float = 90.0,
+        think: bool = False,
+        http_client: httpx.Client | None = None,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self._model_name = model_name
+        self._base_url = base_url.rstrip("/")
+        self._timeout_seconds = timeout_seconds
+        self._think = think
+        self._http_client = http_client
+        self._transport = transport
+
+    @property
+    def provider_kind(self) -> ProviderKind:
+        return ProviderKind.OLLAMA
+
+    @property
+    def model_name(self) -> str:
+        return self._model_name
+
+    @property
+    def is_scripted(self) -> bool:
+        return False
+
+    def complete_json(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        task_tag: str,
+        context_metadata: dict[str, Any] | None = None,
+    ) -> ModelResponse:
+        del task_tag, context_metadata
+        url = f"{self._base_url}/api/chat"
+        payload: dict[str, Any] = {
+            "model": self._model_name,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "format": "json",
+            "stream": False,
+            "think": self._think,
+            "options": {"temperature": 0.0, "num_predict": 2048, "repeat_penalty": 1.1},
+        }
+
+        start_time = time.perf_counter()
+
+        def _post_chat(req_payload: dict[str, Any]) -> httpx.Response:
+            if self._http_client is not None:
+                return self._http_client.post(url, json=req_payload, timeout=self._timeout_seconds)
+            with httpx.Client(timeout=self._timeout_seconds, transport=self._transport) as client:
+                return client.post(url, json=req_payload)
+
+        try:
+            response = _post_chat(payload)
+            if response.status_code == 500 and "token repeat limit" in response.text.lower():
+                retry_payload = {
+                    **payload,
+                    "options": {"temperature": 0.2, "num_predict": 2048, "repeat_penalty": 1.2},
+                }
+                response = _post_chat(retry_payload)
+        except httpx.TimeoutException as exc:
+            raise ProviderError(
+                f"Ollama request timed out after {self._timeout_seconds}s: {exc}",
+                provider_kind=self.provider_kind,
+                cause=exc,
+            ) from exc
+        except httpx.HTTPError as exc:
+            raise ProviderError(
+                f"Ollama HTTP transport failure: {exc}",
+                provider_kind=self.provider_kind,
+                cause=exc,
+            ) from exc
+
+        latency = max(0.0, time.perf_counter() - start_time)
+
+        if response.status_code < 200 or response.status_code >= 300:
+            raise ProviderError(
+                f"Ollama returned HTTP {response.status_code}: {response.text[:300]}",
+                provider_kind=self.provider_kind,
+                status_code=response.status_code,
+                raw_content=response.text,
+            )
+
+        try:
+            body = response.json()
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise ProviderError(
+                f"Ollama response body is not valid JSON: {exc}",
+                provider_kind=self.provider_kind,
+                status_code=response.status_code,
+                raw_content=response.text,
+                cause=exc,
+            ) from exc
+
+        if not isinstance(body, dict):
+            raise ProviderError(
+                "Ollama response body must be a JSON object.",
+                provider_kind=self.provider_kind,
+                raw_content=response.text,
+            )
+
+        message_obj = body.get("message")
+        content = message_obj.get("content") if isinstance(message_obj, dict) else body.get("response")
+        if not isinstance(content, str):
+            raise ProviderError(
+                "Ollama response missing string 'message.content'.",
+                provider_kind=self.provider_kind,
+                raw_content=response.text,
+            )
+
+        parsed_json = extract_json_payload(content, provider_kind=self.provider_kind)
+
+        input_tokens = _optional_nonnegative_int(body.get("prompt_eval_count"))
+        output_tokens = _optional_nonnegative_int(body.get("eval_count"))
+        total_tokens = (
+            input_tokens + output_tokens
+            if input_tokens is not None and output_tokens is not None
+            else None
+        )
+
+        usage = TokenUsage(
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            total_tokens=total_tokens,
+            estimated_cost_usd=None,
+        )
+
+        return ModelResponse(
+            content=content,
+            parsed_json=parsed_json,
+            provider_kind=self.provider_kind,
+            model_name=self._model_name,
+            is_scripted=False,
+            usage=usage,
+            latency_seconds=latency,
+        )

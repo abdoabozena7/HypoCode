@@ -1,0 +1,19 @@
+{
+  "case_id": "parse-001",
+  "known_root_cause": "VAULT_TRUTH_PARSE_001: telemparse/lexer.py::split_csv_record treats backslash as an escape character instead of implementing RFC-4180 doubled quotes, causing quoted fields ending in a backslash to consume the closing quote.",
+  "root_cause_files": [
+    "telemparse/lexer.py"
+  ],
+  "root_cause_functions": [
+    "split_csv_record"
+  ],
+  "root_cause_keywords": [
+    "split_csv_record",
+    "in_quotes",
+    "escaped",
+    "delimiter"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_parse_001.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_parse_001.py"
+}

@@ -1,0 +1,127 @@
+{
+  "run_id": "run_cache-001_hypocode_20261203T195037Z_304a8b38",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T19:50:38.292392+00:00",
+  "completed_at": "2026-12-03T19:55:41.428921+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "Provider error in PLAN_EXPERIMENTS: Ollama request timed out after 180.0s: timed out",
+  "reproduction_evidence_ref": "art_0002_54fb25aa",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The cache key generation function (`_build_cache_key`) fails to incorporate the `traits` dictionary into the cache key, causing cache collisions. When the same tenant evaluates a flag with different trait sets (e.g., 'pro' vs 'free'), they generate the same cache key, leading to the incorrect serving of the first result for subsequent, different evaluations.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `FeatureFlagResolver.evaluate` method relies on a cache key that is insufficiently granular. To fix this, the cache key must be updated to include a canonical, stable representation of the `traits` dictionary (e.g., a sorted JSON dump or a hash of the traits) to ensure that distinct trait sets generate distinct cache keys.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `_build_cache_key` function should be refactored to serialize the `traits` dictionary into a stable string representation (e.g., sorting keys and values before JSON dumping) and append this representation to the cache key, ensuring that the cache key is unique to the combination of (tenant_id, flag_name, traits).",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_54fb25aa",
+      "invocation_id": "inv_0002_54fb25aa",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T19:50:39.394262+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 303.136536,
+    "input_tokens": 2273,
+    "output_tokens": 1196,
+    "total_tokens": 3469,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\runs\\run_cache-001_hypocode_20261203T195037Z_304a8b38",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\runs\\run_cache-001_hypocode_20261203T195037Z_304a8b38\\events.jsonl"
+}

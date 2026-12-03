@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0013_24efa70d",
+  "invocation_id": "inv_0013_24efa70d",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "flagcache/resolver.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from typing import Any\n4: \n5: from flagcache.backend import CacheBackend\n6: from flagcache.models import EvaluationResult, FlagDefinition\n7: \n8: \n9: def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n10:     normalized_tenant = tenant_id.strip().lower()\n11:     normalized_flag = flag_name.strip()\n12:     return f\"{normalized_tenant}::{normalized_flag}\"\n13: \n14: \n15: class FeatureFlagResolver:\n16:     def __init__(self, backend: CacheBackend) -> None:\n17:         self._backend = backend\n18:         self._flags: dict[str, FlagDefinition] = {}\n19: \n20:     def register(self, definition: FlagDefinition) -> None:\n21:         self._flags[definition.name] = definition\n22:         self._backend.delete_by_tag(f\"flag:{definition.name}\")\n23: \n24:     def evaluate(\n25:         self,\n26:         flag_name: str,\n27:         tenant_id: str,\n28:         traits: dict[str, Any] | None = None,\n29:         now: float = 0.0,\n30:     ) -> EvaluationResult:\n31:         effective_traits = dict(traits or {})\n32:         cache_key = _build_cache_key(tenant_id, flag_name, effective_traits)\n33:         cached = self._backend.get(cache_key, now=now)\n34:         if cached is not None:\n35:             return cached\n36: \n37:         definition = self._flags.get(flag_name)\n38:         if definition is None:\n39:             raise KeyError(f\"Unknown feature flag: {flag_name}\")\n40: \n41:         if tenant_id in definition.tenant_overrides:\n42:             forced = definition.tenant_overrides[tenant_id]\n43:             result = EvaluationResult(\n44:                 flag_name=flag_name,\n45:                 tenant_id=tenant_id,\n46:                 enabled=forced,\n47:                 variant=\"tenant_override\" if forced else \"disabled\",\n48:                 matched_rule=\"tenant_override\",\n49:             )\n50:         else:\n51:             result = self._evaluate_rules(definition, tenant_id, effective_traits)\n52: \n53:         self._backend.put(\n54:             cache_key,\n55:             result,\n56:             tags={f\"tenant:{tenant_id}\", f\"flag:{flag_name}\"},\n57:             now=now,\n58:         )\n59:         return result\n60: \n61:     @staticmethod\n62:     def _evaluate_rules(\n63:         definition: FlagDefinition,\n64:         tenant_id: str,\n65:         traits: dict[str, Any],\n66:     ) -> EvaluationResult:\n67:         for rule in definition.rules:\n68:             if rule.matches(traits):\n69:                 return EvaluationResult(\n70:                     flag_name=definition.name,\n71:                     tenant_id=tenant_id,\n72:                     enabled=rule.enabled,\n73:                     variant=rule.variant,\n74:                     matched_rule=rule.name,\n75:                 )\n76:         return EvaluationResult(\n77:             flag_name=definition.name,\n78:             tenant_id=tenant_id,\n79:             enabled=definition.default_enabled,\n80:             variant=definition.default_variant,\n81:             matched_rule=None,\n82:         )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0012081998866051435,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T20:20:56.135724+00:00"
+}

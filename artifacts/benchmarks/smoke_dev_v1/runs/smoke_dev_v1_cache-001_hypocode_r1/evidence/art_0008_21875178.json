@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_21875178",
+  "invocation_id": "inv_0008_21875178",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from flagcache.resolver import _build_cache_key\nk_pro = _build_cache_key('acme', 'ai_search', {'plan_tier': 'pro'})\nk_free = _build_cache_key('acme', 'ai_search', {'plan_tier': 'free'})\nprint(f'k_pro={k_pro} k_free={k_free}')\nprint('KEY_COLLISION_CONFIRMED' if k_pro == k_free else 'KEYS_DISTINCT')\n",
+    "description": "Compare _build_cache_key outputs for distinct user trait dicts"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Compare _build_cache_key outputs for distinct user trait dicts)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1742313001304865,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T18:59:23.209160+00:00"
+}

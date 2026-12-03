@@ -1,0 +1,20 @@
+{
+  "case_id": "cache-001",
+  "known_root_cause": "VAULT_TRUTH_CACHE_001: flagcache/resolver.py::_build_cache_key constructs the lookup key strictly from tenant_id and flag_name while omitting canonicalized user traits, causing segment-dependent evaluations for the same tenant to collide in CacheBackend.",
+  "root_cause_files": [
+    "flagcache/resolver.py"
+  ],
+  "root_cause_functions": [
+    "_build_cache_key",
+    "FeatureFlagResolver.evaluate"
+  ],
+  "root_cause_keywords": [
+    "_build_cache_key",
+    "traits",
+    "cache_key",
+    "sort_keys"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_cache_001.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_cache_001.py"
+}

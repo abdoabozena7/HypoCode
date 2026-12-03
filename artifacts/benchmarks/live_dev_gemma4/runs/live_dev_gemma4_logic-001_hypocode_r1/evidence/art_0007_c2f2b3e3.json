@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_c2f2b3e3",
+  "invocation_id": "inv_0007_c2f2b3e3",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tierbill.plans import standard_api_plan\nfrom tierbill.brackets import allocate_bracket_units\n\nplan = standard_api_plan()\ntotal_units = 1000\nallocations = allocate_bracket_units(total_units, plan.brackets)\n\n# Check the first bracket (free_tier: 0-1000)\nfree_tier_alloc = next((a for a in allocations if a.bracket_name == 'free_tier'), None)\n\n# Expected units for 0-1000 inclusive is 1001 units.\n# The bug report suggests it bills 1 extra unit, implying the calculation is off by 1.\nprint(f\"Free Tier Units: {free_tier_alloc.units}\")\nprint(f\"Total Allocations: {allocations}\")",
+    "description": "Test boundary condition at 1000 units (Free to Growth Tier)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test boundary condition at 1000 units (Free to Growth Tier))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.27348989993333817,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T20:39:36.142913+00:00"
+}

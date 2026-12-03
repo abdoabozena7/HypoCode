@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0006_6d6c82ba",
+  "invocation_id": "inv_0006_6d6c82ba",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tierbill/plans.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: \n6: @dataclass(frozen=True)\n7: class UsageBracket:\n8:     name: str\n9:     start_unit: int\n10:     end_unit: int | None\n11:     unit_price_cents: int\n12: \n13: \n14: @dataclass(frozen=True)\n15: class PricingPlan:\n16:     plan_id: str\n17:     base_fee_cents: int\n18:     brackets: tuple[UsageBracket, ...]\n19: \n20: \n21: def standard_api_plan() -> PricingPlan:\n22:     return PricingPlan(\n23:         plan_id=\"api-standard\",\n24:         base_fee_cents=1000,\n25:         brackets=(\n26:             UsageBracket(\"free_tier\", start_unit=0, end_unit=1000, unit_price_cents=0),\n27:             UsageBracket(\"growth_tier\", start_unit=1000, end_unit=5000, unit_price_cents=5),\n28:             UsageBracket(\"scale_tier\", start_unit=5000, end_unit=None, unit_price_cents=3),\n29:         ),\n30:     )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0008622000459581614,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T20:30:09.686060+00:00"
+}

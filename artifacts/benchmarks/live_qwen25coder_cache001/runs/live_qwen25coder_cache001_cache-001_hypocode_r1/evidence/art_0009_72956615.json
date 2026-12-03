@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0009_72956615",
+  "invocation_id": "inv_0009_72956615",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\live_qwen25coder_cache001_cache-001_hypocode_r1\\.hypocode_probes\\probe_e1.py\", line 23, in <module>\n    test_evaluate('my_flag', 'tenant1', {'plan_tier': 'free'}, EvaluationResult(flag_name='my_flag', tenant_id='tenant1', enabled=True, variant='pro', matched_rule='tenant_override'))\n                                                               ^^^^^^^^^^^^^^^^\nNameError: name 'EvaluationResult' is not defined\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19262290000915527,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T21:12:42.947185+00:00"
+}

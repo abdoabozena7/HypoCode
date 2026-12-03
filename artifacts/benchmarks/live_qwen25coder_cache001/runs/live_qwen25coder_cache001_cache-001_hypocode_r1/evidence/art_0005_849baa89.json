@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0005_849baa89",
+  "invocation_id": "inv_0005_849baa89",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "flagcache/invalidator.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from flagcache.backend import CacheBackend\n4: \n5: \n6: class TagInvalidator:\n7:     def __init__(self, backend: CacheBackend) -> None:\n8:         self._backend = backend\n9: \n10:     def invalidate_tenant(self, tenant_id: str) -> int:\n11:         return self._backend.delete_by_tag(f\"tenant:{tenant_id}\")\n12: \n13:     def invalidate_flag(self, flag_name: str) -> int:\n14:         return self._backend.delete_by_tag(f\"flag:{flag_name}\")",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.000876300036907196,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T21:12:28.811716+00:00"
+}

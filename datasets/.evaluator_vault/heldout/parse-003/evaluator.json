@@ -1,0 +1,19 @@
+{
+  "case_id": "parse-003",
+  "known_root_cause": "VAULT_TRUTH_PARSE_003: dslquery/ast_nodes.py::build_comparison runs _coerce_unquoted_scalar on val_tok.value regardless of val_tok.quoted, coercing quoted string literals like '07030' and '2e4' into int and float.",
+  "root_cause_files": [
+    "dslquery/ast_nodes.py"
+  ],
+  "root_cause_functions": [
+    "build_comparison"
+  ],
+  "root_cause_keywords": [
+    "build_comparison",
+    "quoted",
+    "_coerce_unquoted_scalar",
+    "val_tok"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_parse_003.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_parse_003.py"
+}

@@ -1,0 +1,33 @@
+{
+  "artifact_id": "art_0012_3ac5927a",
+  "invocation_id": "inv_0012_3ac5927a",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________________ test_different_tenants_are_isolated _____________________\n\n    def test_different_tenants_are_isolated() -> None:\n        resolver, _, _ = _setup_resolver()\n>       pro_res = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:34: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nflagcache\\resolver.py:33: in evaluate\n    cached = self._backend.get(cache_key, now=now)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <flagcache.backend.CacheBackend object at 0x000001C508BB9A90>\nkey = 'acme::ai_search', now = 10.0\n\n    def get(self, key: str, now: float = 0.0) -> Any | None:\n        entry = self._entries.get(key)\n        if entry is not None and now < entry.expires_at:\n            return entry.value\n>       del self._entries[key]\n            ^^^^^^^^^^^^^^^^^^\nE       KeyError: 'acme::ai_search'\n\nflagcache\\backend.py:23: KeyError\n___________ test_same_tenant_distinct_user_segments_do_not_collide ____________\n\n    def test_same_tenant_distinct_user_segments_do_not_collide() -> None:\n        resolver, _, _ = _setup_resolver()\n>       first = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:42: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nflagcache\\resolver.py:33: in evaluate\n    cached = self._backend.get(cache_key, now=now)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <flagcache.backend.CacheBackend object at 0x000001C508B9DE50>\nkey = 'acme::ai_search', now = 10.0\n\n    def get(self, key: str, now: float = 0.0) -> Any | None:\n        entry = self._entries.get(key)\n        if entry is not None and now < entry.expires_at:\n            return entry.value\n>       del self._entries[key]\n            ^^^^^^^^^^^^^^^^^^\nE       KeyError: 'acme::ai_search'\n\nflagcache\\backend.py:23: KeyError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_different_tenants_are_isolated - KeyErro...\nFAILED tests/test_reproduce.py::test_same_tenant_distinct_user_segments_do_not_collide\n2 failed in 0.08s\n",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7493035001680255,
+  "affected_files": [
+    "flagcache/backend.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T21:12:46.318078+00:00"
+}

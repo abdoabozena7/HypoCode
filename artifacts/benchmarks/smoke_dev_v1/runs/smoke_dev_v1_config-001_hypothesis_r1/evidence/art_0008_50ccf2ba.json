@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0008_50ccf2ba",
+  "invocation_id": "inv_0008_50ccf2ba",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "ENV_PARSER_OK {'verify_ssl': False, 'max_retries': 0, 'cors_origins': []}\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18392960005439818,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T19:00:01.814117+00:00"
+}

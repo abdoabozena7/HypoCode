@@ -1,0 +1,21 @@
+diff --git a/flagcache/resolver.py b/flagcache/resolver.py
+index 55a7486..8abafd8 100644
+--- a/flagcache/resolver.py
++++ b/flagcache/resolver.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import json
+ from typing import Any
+ 
+ from flagcache.backend import CacheBackend
+@@ -9,7 +10,8 @@ from flagcache.models import EvaluationResult, FlagDefinition
+ def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:
+     normalized_tenant = tenant_id.strip().lower()
+     normalized_flag = flag_name.strip()
+-    return f"{normalized_tenant}::{normalized_flag}"
++    canonical_traits = json.dumps(traits or {}, sort_keys=True, separators=(",", ":"), default=repr)
++    return f"{normalized_tenant}::{normalized_flag}::{canonical_traits}"
+ 
+ 
+ class FeatureFlagResolver:

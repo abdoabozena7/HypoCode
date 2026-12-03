@@ -1,0 +1,19 @@
+{
+  "case_id": "real-005",
+  "known_root_cause": "VAULT_TRUTH_REAL_005: youtube_dl/extractor/common.py::InfoExtractor._parse_mpd_formats searches formats for a matching representation_id and mutates existing_format via existing_format.update(f), overwriting earlier AdaptationSet representations sharing the same @id instead of appending each representation.",
+  "root_cause_files": [
+    "youtube_dl/extractor/common.py"
+  ],
+  "root_cause_functions": [
+    "_parse_mpd_formats"
+  ],
+  "root_cause_keywords": [
+    "_parse_mpd_formats",
+    "existing_format",
+    "representation_id",
+    "formats_dict"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_005.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_005.py"
+}

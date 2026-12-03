@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0007_bf8cb2a3",
+  "invocation_id": "inv_0007_bf8cb2a3",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/telemparse/lexer.py b/telemparse/lexer.py\nindex 5780448..4d17d5e 100644\n--- a/telemparse/lexer.py\n+++ b/telemparse/lexer.py\n@@ -5,25 +5,26 @@ def split_csv_record(line: str, delimiter: str = \",\") -> list[str]:\n     fields: list[str] = []\n     buf: list[str] = []\n     in_quotes = False\n-    escaped = False\n+    i = 0\n+    n = len(line)\n \n-    for ch in line:\n-        if escaped:\n-            buf.append(ch)\n-            escaped = False\n-            continue\n-        if ch == \"\\\\\":\n-            buf.append(ch)\n-            escaped = True\n-            continue\n+    while i < n:\n+        ch = line[i]\n         if ch == '\"':\n+            if in_quotes and i + 1 < n and line[i + 1] == '\"':\n+                buf.append('\"')\n+                i += 2\n+                continue\n             in_quotes = not in_quotes\n+            i += 1\n             continue\n         if ch == delimiter and not in_quotes:\n             fields.append(\"\".join(buf))\n             buf = []\n+            i += 1\n             continue\n         buf.append(ch)\n+        i += 1\n \n     if in_quotes:\n         raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13623740011826158,
+  "affected_files": [
+    "telemparse/lexer.py"
+  ],
+  "git_diff_after": "diff --git a/telemparse/lexer.py b/telemparse/lexer.py\nindex 5780448..4d17d5e 100644\n--- a/telemparse/lexer.py\n+++ b/telemparse/lexer.py\n@@ -5,25 +5,26 @@ def split_csv_record(line: str, delimiter: str = \",\") -> list[str]:\n     fields: list[str] = []\n     buf: list[str] = []\n     in_quotes = False\n-    escaped = False\n+    i = 0\n+    n = len(line)\n \n-    for ch in line:\n-        if escaped:\n-            buf.append(ch)\n-            escaped = False\n-            continue\n-        if ch == \"\\\\\":\n-            buf.append(ch)\n-            escaped = True\n-            continue\n+    while i < n:\n+        ch = line[i]\n         if ch == '\"':\n+            if in_quotes and i + 1 < n and line[i + 1] == '\"':\n+                buf.append('\"')\n+                i += 2\n+                continue\n             in_quotes = not in_quotes\n+            i += 1\n             continue\n         if ch == delimiter and not in_quotes:\n             fields.append(\"\".join(buf))\n             buf = []\n+            i += 1\n             continue\n         buf.append(ch)\n+        i += 1\n \n     if in_quotes:\n         raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n",
+  "error_info": null,
+  "created_at": "2026-12-03T18:59:28.508768+00:00"
+}

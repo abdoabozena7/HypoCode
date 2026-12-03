@@ -1,0 +1,260 @@
+{
+  "run_id": "live_dev_gemma4_logic-001_hypocode_r1",
+  "case_id": "logic-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Generating an invoice for progressive usage plans (free 0..1000 units, $0.05/unit for the next 4000 units up to 5000, $0.03/unit above 5000) bills 1 extra unit when usage is exactly 1000 (charging $0.05 instead of $0.00) and bills 501 units in tier 2 at 1500 total units instead of 500.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T20:38:25.281767+00:00",
+  "completed_at": "2026-12-03T20:40:05.953769+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_a3d2d2b4",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `allocate_bracket_units` function incorrectly calculates the number of units for the first bracket (or subsequent brackets) when the `total_units` exactly matches the `start_unit` of a bracket, leading to an off-by-one error or miscalculation of the unit count.",
+      "suspected_files": [
+        "tierbill/brackets.py"
+      ],
+      "suspected_functions": [
+        "allocate_bracket_units"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test boundary condition at 1000 units (Free to Growth Tier)): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The unit calculation logic in `allocate_bracket_units` fails to correctly handle the boundary condition where `total_units` equals the `end_unit` of a bracket, causing the unit count for the preceding bracket to be inflated by one unit.",
+      "suspected_files": [
+        "tierbill/brackets.py"
+      ],
+      "suspected_functions": [
+        "allocate_bracket_units"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test boundary condition at 1000 units (Free to Growth Tier)): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.4736842105263158,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The logic for calculating units in `allocate_bracket_units` uses an incorrect formula for determining the number of units covered by a bracket, specifically the term `(1 if bracket.start_unit > 0 else 0)` is flawed when calculating units for the first bracket or when the unit count should simply be `capped - bracket.start_unit + 1` (or similar adjustment) for inclusive ranges.",
+      "suspected_files": [
+        "tierbill/brackets.py"
+      ],
+      "suspected_functions": [
+        "allocate_bracket_units"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.2631578947368421,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.2631578947368421,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test boundary condition at 1000 units (Free to Growth Tier)",
+      "what_is_tested": "The calculation of units in `allocate_bracket_units` when `total_units` exactly equals the start unit of the second bracket (1000).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The 'free_tier' should calculate 1001 units (0 to 1000 inclusive) or the logic should correctly handle the transition, resulting in 0 cost for the free tier."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The 'free_tier' calculation is inflated, leading to an incorrect unit count for the first bracket."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tierbill.plans import standard_api_plan\nfrom tierbill.brackets import allocate_bracket_units\n\nplan = standard_api_plan()\ntotal_units = 1000\nallocations = allocate_bracket_units(total_units, plan.brackets)\n\n# Check the first bracket (free_tier: 0-1000)\nfree_tier_alloc = next((a for a in allocations if a.bracket_name == 'free_tier'), None)\n\n# Expected units for 0-1000 inclusive is 1001 units.\n# The bug report suggests it bills 1 extra unit, implying the calculation is off by 1.\nprint(f\"Free Tier Units: {free_tier_alloc.units}\")\nprint(f\"Total Allocations: {allocations}\")",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "Free Tier Units: 1001",
+        "case_sensitive": true
+      },
+      "observable_assertion": "The probe should print the expected unit count for the free tier at 1000 units.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.8850073440178645,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test boundary condition at 5000 units (Growth to Scale Tier)",
+      "what_is_tested": "The calculation of units in `allocate_bracket_units` when `total_units` exactly equals the end unit of the second bracket (5000).",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The 'growth_tier' should correctly calculate 401 units (1000 to 5000 inclusive)."
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The unit count for the 'growth_tier' is inflated by one unit due to flawed boundary logic."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tierbill.plans import standard_api_plan\nfrom tierbill.brackets import allocate_bracket_units\n\nplan = standard_api_plan()\ntotal_units = 5000\nallocations = allocate_bracket_units(total_units, plan.brackets)\n\n# Check the second bracket (growth_tier: 1000-5000)\ngrowth_tier_alloc = next((a for a in allocations if a.bracket_name == 'growth_tier'), None)\n\n# Expected units for 1000-5000 inclusive is 4001 units.\nprint(f\"Growth Tier Units: {growth_tier_alloc.units}\")\nprint(f\"Total Allocations: {allocations}\")",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "Growth Tier Units: 4001",
+        "case_sensitive": true
+      },
+      "observable_assertion": "The probe should print the expected unit count for the growth tier at 5000 units.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.8850073440178645,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_a3d2d2b4",
+      "invocation_id": "inv_0002_a3d2d2b4",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T20:38:26.391468+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test boundary condition at 1000 units (Free to Growth Tier)) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0008_1aa23a09",
+      "invocation_id": "inv_0008_1aa23a09",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:39:36.343607+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The original calculation for `units` was `(capped - bracket.start_unit) + (1 if bracket.start_unit > 0 else 0)`. This incorrectly adds 1 unit when `start_unit > 0`, causing an inflation of the unit count by one, especially at bracket boundaries. The correct calculation for units covered within a bracket, given `capped` usage up to `min(total_units, end_unit)`, is simply `capped - bracket.start_unit`, ensuring it's not negative using `max(0, ...)`. This fixes the boundary condition where usage exactly matches a start unit (e.g., 1000 units in `growth_tier` starting at 1000).",
+  "root_cause_evidence_refs": [
+    "art_0002_a3d2d2b4",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "tierbill/brackets.py"
+  ],
+  "suspected_root_cause_functions": [
+    "allocate_bracket_units"
+  ],
+  "final_patch": "diff --git a/tierbill/brackets.py b/tierbill/brackets.py\nindex 0e5d19c..73c6239 100644\n--- a/tierbill/brackets.py\n+++ b/tierbill/brackets.py\n@@ -25,7 +25,7 @@ def allocate_bracket_units(\n             allocations.append(BracketAllocation(bracket.name, 0, 0))\n             continue\n         capped = total_units if bracket.end_unit is None else min(total_units, bracket.end_unit)\n-        units = (capped - bracket.start_unit) + (1 if bracket.start_unit > 0 else 0)\n+        units = max(0, capped - bracket.start_unit)\n         allocations.append(\n             BracketAllocation(\n                 bracket_name=bracket.name,\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.02s\n",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+    "duration_seconds": 0.7174603999592364,
+    "artifact_ref": "art_0012_26ad76f1",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_logic_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.04s\n[independent] exit=0\n....                                                                     [100%]\n4 passed in 0.02s",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\nD:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+    "duration_seconds": 1.706798,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_logic-001_hypocode_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 12,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 71.061974,
+    "total_duration_seconds": 100.672004,
+    "input_tokens": 5084,
+    "output_tokens": 1678,
+    "total_tokens": 6762,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_logic-001_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_logic-001_hypocode_r1\\events.jsonl"
+}

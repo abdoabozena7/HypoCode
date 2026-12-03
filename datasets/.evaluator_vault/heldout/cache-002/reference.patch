@@ -1,0 +1,38 @@
+diff --git a/sessionvault/store.py b/sessionvault/store.py
+index 11f9d87..25f9638 100644
+--- a/sessionvault/store.py
++++ b/sessionvault/store.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import copy
+ from dataclasses import dataclass
+ from typing import Any
+ 
+@@ -25,7 +26,7 @@ class SessionStore:
+         now = self._clock.now()
+         existing = self._hot_cache.get(session_id)
+         next_rev = 1 if existing is None else existing.revision + 1
+-        snapshot_dict = dict(payload)
++        snapshot_dict = copy.deepcopy(payload)
+         self._backing_blobs[session_id] = encode_snapshot(snapshot_dict)
+         self._hot_cache[session_id] = _CachedSession(
+             payload=snapshot_dict,
+@@ -40,7 +41,7 @@ class SessionStore:
+         if entry is not None and now < entry.expires_at:
+             if touch:
+                 entry.expires_at = now + self._ttl_seconds
+-            return dict(entry.payload)
++            return copy.deepcopy(entry.payload)
+ 
+         if entry is not None:
+             del self._hot_cache[session_id]
+@@ -56,7 +57,7 @@ class SessionStore:
+             expires_at=now + self._ttl_seconds,
+             revision=1,
+         )
+-        return dict(restored)
++        return copy.deepcopy(restored)
+ 
+     def evict_hot(self, session_id: str) -> None:
+         self._hot_cache.pop(session_id, None)

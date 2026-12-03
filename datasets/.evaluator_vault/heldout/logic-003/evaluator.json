@@ -1,0 +1,20 @@
+{
+  "case_id": "logic-003",
+  "known_root_cause": "VAULT_TRUTH_LOGIC_003: cursorpage/paginator.py::_is_strictly_after compares tied descending scores using item.item_id < cursor_id instead of item.item_id > cursor_id, inverting the ascending item_id tie-breaker.",
+  "root_cause_files": [
+    "cursorpage/paginator.py"
+  ],
+  "root_cause_functions": [
+    "_is_strictly_after",
+    "KeysetPaginator.fetch_page"
+  ],
+  "root_cause_keywords": [
+    "_is_strictly_after",
+    "item_id",
+    "cursor_id",
+    "descending_score"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_logic_003.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_logic_003.py"
+}

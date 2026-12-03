@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_617fd0b6",
+  "invocation_id": "inv_0008_617fd0b6",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache.resolver import FeatureFlagResolver\nfrom flagcache.models import FlagDefinition, SegmentRule\nimport json\n\ndef setup_flag(flag_name, default_enabled=False, default_variant='control', rules=[], tenant_overrides={}):\n    return FlagDefinition(\n        name=flag_name,\n        default_enabled=default_enabled,\n        default_variant=default_variant,\n        rules=[SegmentRule(name=r['name'], required_traits=r['required_traits'], enabled=r['enabled']) for r in rules],\n        tenant_overrides=tenant_overrides\n    )\n\ndef test_evaluate(flag_name, tenant_id, traits, expected_result):\n    resolver = FeatureFlagResolver(CacheBackend())\n    flag_def = setup_flag(flag_name)\n    resolver.register(flag_def)\n    result = resolver.evaluate(flag_name, tenant_id, traits)\n    assert result == expected_result\n\n# Test case 1: 'free' request is granted 'pro' access due to tenant override\nsetup_flag('my_flag', default_enabled=False, rules=[], tenant_overrides={'tenant1': True})\ntest_evaluate('my_flag', 'tenant1', {'plan_tier': 'free'}, EvaluationResult(flag_name='my_flag', tenant_id='tenant1', enabled=True, variant='pro', matched_rule='tenant_override'))\n\n# Test case 2: 'free' request is not granted 'pro' access due to no override\nsetup_flag('my_flag', default_enabled=False, rules=[], tenant_overrides={})\ntest_evaluate('my_flag', 'tenant1', {'plan_tier': 'free'}, EvaluationResult(flag_name='my_flag', tenant_id='tenant1', enabled=False, variant='disabled', matched_rule=None))",
+    "description": "Test FeatureFlagResolver.evaluate() with different trait attributes"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test FeatureFlagResolver.evaluate() with different trait attributes)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19352549989707768,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T21:12:42.753356+00:00"
+}

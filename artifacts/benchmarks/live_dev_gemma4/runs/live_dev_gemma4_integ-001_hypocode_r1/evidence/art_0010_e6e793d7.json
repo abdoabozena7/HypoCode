@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_e6e793d7",
+  "invocation_id": "inv_0010_e6e793d7",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from orderflow.discounts import compute_promo_cents\n# Test case: $100.00 subtotal (10000 cents), 'SAVE20' promo, expecting 8000 discount\nsubtotal = 10000\npromo = 'SAVE20'\n# We expect the discount to be 8000 cents based on the bug report's implied logic.\n# We will check if the function *can* be forced to return this, or if we can observe the failure point.\ntry:\n    discount, net = compute_promo_cents(subtotal, promo)\n    print(f'DISCOUNT:{discount},NET:{net}')\nexcept Exception as e:\n    print(f'ERROR:{str(e)}')",
+    "description": "Test 'SAVE20' discount calculation with expected outcome"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test 'SAVE20' discount calculation with expected outcome)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17459680000320077,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T21:09:16.464257+00:00"
+}

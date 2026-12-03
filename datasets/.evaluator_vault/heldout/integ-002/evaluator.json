@@ -1,0 +1,19 @@
+{
+  "case_id": "integ-002",
+  "known_root_cause": "VAULT_TRUTH_INTEG_002: hookauth/headers.py::extract_webhook_headers reads 'x-webhook-event-type' whereas hookauth/signer.py::sign_webhook emits 'X-Webhook-Event', causing non-empty event_type values to default to '' during HMAC verification.",
+  "root_cause_files": [
+    "hookauth/headers.py"
+  ],
+  "root_cause_functions": [
+    "extract_webhook_headers"
+  ],
+  "root_cause_keywords": [
+    "extract_webhook_headers",
+    "x-webhook-event",
+    "event_type",
+    "X-Webhook-Event"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_integ_002.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_integ_002.py"
+}

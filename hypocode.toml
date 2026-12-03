@@ -1,0 +1,26 @@
+# HypoCode Default Configuration File
+# Environment variables (HYPOCODE_*) and CLI flags (--provider, --model) override values here.
+
+provider_kind = "scripted"
+model_name = "scripted-deterministic"
+
+# OpenAI-compatible frontier model endpoint (set HYPOCODE_OPENAI_API_KEY in .env or environment)
+openai_base_url = "https://api.openai.com/v1"
+
+# Local Ollama endpoint
+ollama_base_url = "http://localhost:11434"
+
+model_timeout_seconds = 90.0
+command_timeout_seconds = 30.0
+artifacts_dir = "artifacts"
+datasets_dir = "datasets"
+isolation_mode = "subprocess_sandbox"
+
+[budget]
+max_model_calls = 20
+max_tool_calls = 35
+max_experiments = 6
+max_repair_attempts = 2
+max_revision_rounds = 1
+max_wall_clock_seconds = 180.0
+command_timeout_seconds = 30.0

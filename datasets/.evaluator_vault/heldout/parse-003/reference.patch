@@ -1,0 +1,13 @@
+diff --git a/dslquery/ast_nodes.py b/dslquery/ast_nodes.py
+index 381be9f..2a84c31 100644
+--- a/dslquery/ast_nodes.py
++++ b/dslquery/ast_nodes.py
+@@ -38,7 +38,7 @@ def build_comparison(field_tok: Token, op_tok: Token, val_tok: Token) -> Compari
+         raise ValueError(f"Expected operator, got: {op_tok.value!r}")
+     if val_tok.kind != "WORD":
+         raise ValueError(f"Expected literal value, got: {val_tok.value!r}")
+-    literal_val = _coerce_unquoted_scalar(val_tok.value)
++    literal_val = val_tok.value if val_tok.quoted else _coerce_unquoted_scalar(val_tok.value)
+     return ComparisonExpr(field=field_tok.value, op=op_tok.value, literal=literal_val)
+ 
+ 

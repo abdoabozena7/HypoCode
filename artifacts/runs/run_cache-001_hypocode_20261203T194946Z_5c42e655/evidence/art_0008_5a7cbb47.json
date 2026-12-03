@@ -1,0 +1,40 @@
+{
+  "artifact_id": "art_0008_5a7cbb47",
+  "invocation_id": "inv_0008_5a7cbb47",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "command": "python tests/test_reproduce.py -t FeatureFlagResolver.evaluate() -a 'plan_tier=free' -b 'plan_tier=pro'",
+    "argv": [
+      "python",
+      "tests/test_reproduce.py",
+      "-t",
+      "FeatureFlagResolver.evaluate()",
+      "-a",
+      "plan_tier=free",
+      "-b",
+      "plan_tier=pro"
+    ],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "tests/test_reproduce.py",
+      "-t",
+      "FeatureFlagResolver.evaluate()",
+      "-a",
+      "plan_tier=free",
+      "-b",
+      "plan_tier=pro"
+    ],
+    "cwd_relpath": ".",
+    "timeout_seconds": 30.0
+  },
+  "exit_status": 0,
+  "raw_stdout": "",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5513119001407176,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T19:50:06.906580+00:00"
+}

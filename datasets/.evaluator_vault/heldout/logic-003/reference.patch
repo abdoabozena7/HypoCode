@@ -1,0 +1,13 @@
+diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py
+index 6da8537..c199fc9 100644
+--- a/cursorpage/paginator.py
++++ b/cursorpage/paginator.py
+@@ -21,7 +21,7 @@ def _is_strictly_after(
+     if descending_score:
+         if item.score != cursor_score:
+             return item.score < cursor_score
+-        return item.item_id < cursor_id
++        return item.item_id > cursor_id
+     if item.score != cursor_score:
+         return item.score > cursor_score
+     return item.item_id > cursor_id

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0009_35c9bb6e",
+  "invocation_id": "inv_0009_35c9bb6e",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "tenant_id": "test-tenant-id",
+    "flag_name": "feature_flag_1",
+    "trait_attributes": [
+      "plan_tier='pro'"
+    ],
+    "expected_behavior": "Direct evaluation of 'free' trait should succeed, but currently fails."
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Invalid probe_name '': must match [A-Za-z0-9_-]+",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.00002259993925690651,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Invalid probe_name '': must match [A-Za-z0-9_-]+",
+  "created_at": "2026-12-03T20:01:32.458201+00:00"
+}

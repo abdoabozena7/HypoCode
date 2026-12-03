@@ -1,0 +1,296 @@
+{
+  "run_id": "smoke_dev_v1_config-001_hypothesis_r1",
+  "case_id": "config-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "scripted",
+  "model_name": "scripted-deterministic",
+  "is_scripted_provider": true,
+  "bug_report": "Setting APP_VERIFY_SSL='false', APP_MAX_RETRIES='0', or APP_CORS_ORIGINS='' in environment variables fails to override truthy values from defaults or file configuration, leaving verify_ssl=True and max_retries=4.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T19:00:00.626536+00:00",
+  "completed_at": "2026-12-03T19:00:05.862383+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_a55faa56",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "merge_layers in cfgstack/loader.py uses `if value:` truthiness filtering instead of `if value is not None:`, discarding valid falsy overrides (`False`, `0`, `()`).",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "merge_layers"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Probe parse_env_layer output on APP_VERIFY_SSL='false' and APP_MAX_RETRIES='0'): mismatched_assertion (L=0.95)",
+        "[EV-003] E2 (Probe merge_layers with explicit falsy override dictionary): matched_assertion (L=0.95)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.7520833333333333,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "parse_env_layer in cfgstack/env_parser.py parses 'false' as non-empty truthy string or omits keys whose values are '0' or ''.",
+      "suspected_files": [
+        "cfgstack/env_parser.py"
+      ],
+      "suspected_functions": [
+        "parse_env_layer"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Probe parse_env_layer output on APP_VERIFY_SSL='false' and APP_MAX_RETRIES='0'): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "load_runtime_settings in cfgstack/loader.py passes layers in reversed precedence order (`env_layer` before `base`).",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "load_runtime_settings"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Probe parse_env_layer output on APP_VERIFY_SSL='false' and APP_MAX_RETRIES='0'): mismatched_assertion (L=0.95)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Probe merge_layers with explicit falsy override dictionary): matched_assertion (L=0.05)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.03958333333333334,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.20833333333333334,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Probe parse_env_layer output on APP_VERIFY_SSL='false' and APP_MAX_RETRIES='0'",
+      "what_is_tested": "Check whether parse_env_layer itself drops or misparses falsy env values",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "parse_env_layer returns False and 0 accurately"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "parse_env_layer drops or misparses falsy values"
+        },
+        "H3": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "parse_env_layer returns False and 0 accurately"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.env_parser import parse_env_layer\nparsed = parse_env_layer({'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0', 'APP_CORS_ORIGINS': ''})\nbad = (parsed.get('verify_ssl') is not False or parsed.get('max_retries') != 0)\nprint('ENV_PARSER_BAD' if bad else 'ENV_PARSER_OK', parsed)\n",
+      "probe_name": "probe_e1",
+      "estimated_cost": 1.6,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "ENV_PARSER_BAD",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints ENV_PARSER_BAD if env_parser fails on falsy strings",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.5560133740303335,
+      "expected_information_gain": 0.44398662596966654,
+      "selection_score": 0.2774916412310416,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Probe merge_layers with explicit falsy override dictionary",
+      "what_is_tested": "Test merge_layers({'verify_ssl': True, 'max_retries': 4}, {'verify_ssl': False, 'max_retries': 0})",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "merge_layers ignores False and 0 overrides"
+        },
+        "H2": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "merge_layers preserves False and 0 overrides"
+        },
+        "H3": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "merge_layers preserves False and 0 overrides"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.loader import merge_layers\nres = merge_layers({'verify_ssl': True, 'max_retries': 4}, {'verify_ssl': False, 'max_retries': 0})\nprint('MERGE_DROPPED_FALSY' if (res['verify_ssl'] is True or res['max_retries'] == 4) else 'MERGE_OK', res)\n",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "MERGE_DROPPED_FALSY",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe confirms merge_layers drops False and 0 overrides",
+      "current_entropy": 1.5299515328101172,
+      "expected_remaining_entropy": 0.9650157905269159,
+      "expected_information_gain": 0.5649357422832013,
+      "selection_score": 1.6141021208091466,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_a55faa56",
+      "invocation_id": "inv_0002_a55faa56",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T19:00:01.428803+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Probe parse_env_layer output on APP_VERIFY_SSL='false' and APP_MAX_RETRIES='0') -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0008_50ccf2ba",
+      "invocation_id": "inv_0008_50ccf2ba",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T19:00:01.815193+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Probe merge_layers with explicit falsy override dictionary) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0010_92ca7df4",
+      "invocation_id": "inv_0010_92ca7df4",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T19:00:02.175326+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "merge_layers in cfgstack/loader.py guarded overrides with `if value:` instead of `if value is not None:`, preventing legitimate falsy settings (`False`, `0`, empty tuples/strings) in higher-precedence layers from overriding earlier truthy values.",
+  "root_cause_evidence_refs": [
+    "art_0002_a55faa56",
+    "EV-002",
+    "EV-003"
+  ],
+  "suspected_root_cause_files": [
+    "cfgstack/loader.py"
+  ],
+  "suspected_root_cause_functions": [
+    "merge_layers"
+  ],
+  "final_patch": "diff --git a/cfgstack/loader.py b/cfgstack/loader.py\nindex 147a86f..846c5af 100644\n--- a/cfgstack/loader.py\n+++ b/cfgstack/loader.py\n@@ -10,9 +10,7 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n     merged: dict[str, Any] = {}\n     for layer in layers:\n         for key, value in layer.items():\n-            if value:\n-                merged[key] = value\n-            elif key not in merged and value is not None:\n+            if value is not None:\n                 merged[key] = value\n     return merged\n \n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+    "duration_seconds": 0.710579999955371,
+    "artifact_ref": "art_0014_7b7f497e",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_config_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n....                                                                     [100%]\n4 passed in 0.02s",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\nD:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+    "duration_seconds": 1.451438,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_config-001_hypothesis_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 14,
+    "model_calls": 5,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 1.548874,
+    "total_duration_seconds": 5.235856,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_config-001_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\smoke_dev_v1\\runs\\smoke_dev_v1_config-001_hypothesis_r1\\events.jsonl"
+}

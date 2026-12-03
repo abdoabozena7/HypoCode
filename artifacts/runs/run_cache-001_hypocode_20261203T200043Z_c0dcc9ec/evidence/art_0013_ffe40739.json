@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0013_ffe40739",
+  "invocation_id": "inv_0013_ffe40739",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "flag_name": "feature_flag_1",
+    "trait_attributes": [
+      "plan_tier='pro'",
+      "plan_tier='free'"
+    ],
+    "now_value": 0,
+    "expected_behavior": "First evaluation with 'pro' should return result A. Second evaluation with 'free' should return result B (fresh). If H1 is true, second eval returns stale A."
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Invalid probe_name '': must match [A-Za-z0-9_-]+",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.000018799910321831703,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Invalid probe_name '': must match [A-Za-z0-9_-]+",
+  "created_at": "2026-12-03T20:02:36.109674+00:00"
+}

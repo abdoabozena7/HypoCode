@@ -1,0 +1,19 @@
+{
+  "case_id": "logic-001",
+  "known_root_cause": "VAULT_TRUTH_LOGIC_001: tierbill/brackets.py::allocate_bracket_units uses '<' instead of '<=' when checking total_units against half-open bracket.start_unit and adds an erroneous '+ 1' offset for brackets with start_unit > 0.",
+  "root_cause_files": [
+    "tierbill/brackets.py"
+  ],
+  "root_cause_functions": [
+    "allocate_bracket_units"
+  ],
+  "root_cause_keywords": [
+    "allocate_bracket_units",
+    "start_unit",
+    "capped",
+    "end_unit"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_logic_001.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_logic_001.py"
+}

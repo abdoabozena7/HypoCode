@@ -1,0 +1,223 @@
+{
+  "run_id": "live_dev_gemma4_cache-001_hypocode_r1",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-03T20:24:32.879944+00:00",
+  "completed_at": "2026-12-03T20:25:44.326924+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_ace0bbbc",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The cache key generation in `_build_cache_key` does not correctly incorporate the `traits` dictionary into the cache key, leading to different trait sets for the same tenant/flag combination being treated as the same key if the traits are not explicitly part of the key structure. This causes subsequent evaluations with different traits to incorrectly retrieve the result from the first evaluation.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test cache key generation with varying traits): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.4736842105263158,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `FeatureFlagResolver.evaluate` method relies on the cache key being unique for a given combination of (tenant_id, flag_name, traits). If the traits dictionary is mutable or its representation in the cache key is insufficient (e.g., only using a simple string concatenation that ignores trait order or content differences), subsequent calls with different traits but similar key components will incorrectly hit the cache.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test cache key generation with varying traits): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The logic for determining the final result when multiple rules match (or when the cache is hit) incorrectly prioritizes the result from the first successful evaluation, even if a subsequent evaluation with different traits should override or modify the result. The current implementation seems to cache the result based on the initial traits, and subsequent calls might be incorrectly using the cached result if the cache key is too broad.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "FeatureFlagResolver.evaluate",
+        "FeatureFlagResolver._evaluate_rules"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.2631578947368421,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.2631578947368421,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test cache key generation with varying traits",
+      "what_is_tested": "Whether the cache key generation in `_build_cache_key` correctly incorporates the `traits` dictionary, ensuring that different trait sets result in different keys.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "The cache key must change when traits change."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "The cache key might incorrectly remain the same if traits are not part of the key."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import _build_cache_key\n\n# Test case 1: Base key\nkey1 = _build_cache_key(\"tenantA\", \"flagX\", None)\n\n# Test case 2: Different traits (should change key)\nkey2 = _build_cache_key(\"tenantA\", \"flagX\", {\"plan_tier\": \"pro\"})\n\n# Test case 3: Different traits (should change key from key2)\nkey3 = _build_cache_key(\"tenantA\", \"flagX\", {\"plan_tier\": \"free\"})\n\nprint(f\"Key 1 (None traits): {key1}\")\nprint(f\"Key 2 (Pro traits): {key2}\")\nprint(f\"Key 3 (Free traits): {key3}\")\n\n# Assertion check: key2 and key3 must be different from each other and from key1 if traits are present.",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.2,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "Key 2 (Pro traits):",
+        "case_sensitive": true
+      },
+      "observable_assertion": "The probe prints three distinct keys, indicating trait inclusion in the key.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 1.3275110160267967,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_ace0bbbc",
+      "invocation_id": "inv_0002_ace0bbbc",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-03T20:24:33.591229+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test cache key generation with varying traits) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0009_f547d274",
+      "invocation_id": "inv_0009_f547d274",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-03T20:25:20.845980+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The original `_build_cache_key` function ignored the `traits` dictionary when constructing the cache key, leading to cache collisions. If the same tenant and flag are evaluated with different trait sets (e.g., `{'plan_tier': 'pro'}` vs `{'plan_tier': 'free'}`), they would generate the same cache key, causing subsequent evaluations to incorrectly retrieve the result from the first evaluation. The fix incorporates a sorted, string representation of the traits dictionary into the cache key to ensure uniqueness based on the full context.",
+  "root_cause_evidence_refs": [
+    "art_0002_ace0bbbc",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "flagcache/resolver.py"
+  ],
+  "suspected_root_cause_functions": [
+    "_build_cache_key"
+  ],
+  "final_patch": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..b164351 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,8 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    trait_signature = str(sorted(traits.items())) if traits else \"{}\"\n+    return f\"{normalized_tenant}::{normalized_flag}::{trait_signature}\"\n \n \n class FeatureFlagResolver:\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.02s\n",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n",
+    "duration_seconds": 0.7054610000923276,
+    "artifact_ref": "art_0013_f8a639c1",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_cache_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n....                                                                     [100%]\n4 passed in 0.02s",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\nD:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+    "duration_seconds": 1.170844,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_cache-001_hypocode_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 13,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 47.966138,
+    "total_duration_seconds": 71.446984,
+    "input_tokens": 6935,
+    "output_tokens": 1190,
+    "total_tokens": 8125,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_cache-001_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\live_dev_gemma4\\runs\\live_dev_gemma4_cache-001_hypocode_r1\\events.jsonl"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_92b1d007",
+  "invocation_id": "inv_0008_92b1d007",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from orderflow.discounts import compute_promo_cents\n# Test case: $100.00 subtotal (10000 cents), 'SAVE20' promo\nsubtotal = 10000\npromo = 'SAVE20'\ndiscount, net = compute_promo_cents(subtotal, promo)\nprint(f'DISCOUNT:{discount},NET:{net}')",
+    "description": "Test 'SAVE20' discount calculation with known inputs"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test 'SAVE20' discount calculation with known inputs)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19248809991404414,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-03T21:09:16.112736+00:00"
+}

@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0005_70729b87",
+  "invocation_id": "inv_0005_70729b87",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "telemparse/ingest.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from telemparse.coercer import TelemetryRow, coerce_row\n4: from telemparse.lexer import split_csv_record\n5: \n6: \n7: def ingest_csv_batch(raw_csv: str) -> list[TelemetryRow]:\n8:     lines = [ln for ln in raw_csv.splitlines() if ln.strip()]\n9:     if not lines:\n10:         return []\n11:     headers = [h.strip() for h in split_csv_record(lines[0])]\n12:     results: list[TelemetryRow] = []\n13:     for line_no, raw_line in enumerate(lines[1:], start=2):\n14:         values = split_csv_record(raw_line)\n15:         if len(values) != len(headers):\n16:             raise ValueError(\n17:                 f\"Line {line_no}: expected {len(headers)} columns, got {len(values)}\"\n18:             )\n19:         mapped = dict(zip(headers, values))\n20:         results.append(coerce_row(mapped))\n21:     return results",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0008599001448601484,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-03T20:26:09.387760+00:00"
+}
