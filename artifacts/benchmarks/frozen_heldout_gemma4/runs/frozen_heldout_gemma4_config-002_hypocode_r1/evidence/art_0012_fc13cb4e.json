@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0012_fc13cb4e",
+  "invocation_id": "inv_0012_fc13cb4e",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from profmerge.registry import TenantProfileRegistry\n# Setup: Configure two tenants using the same 'starter' preset.\nregistry = TenantProfileRegistry()\nregistry.configure_tenant('tenant_A', 'starter', {'limits': {'max_connections': 75}})\nregistry.configure_tenant('tenant_B', 'starter') # No overrides for B\n\n# Probe: Resolve A, then resolve B. If mutation occurs, B will inherit A's change.\ntry:\n    # Capture state before resolution (for debugging/logging if needed)\n    print('DIAG_SETUP_COMPLETE')\n    \n    # 1. Resolve Tenant A (This is expected to cause the bug if H1 or H3 is true)\n    result_a = registry.resolve('tenant_A')\n    \n    # 2. Resolve Tenant B (Check if this result reflects mutation from A)\n    result_b = registry.resolve('tenant_B')\n    \n    # Check the 'max_connections' in the final result for tenant B.\n    # If H1/H3 is true, result_b['limits']['max_connections'] will be 75 instead of 10.\n    if result_b.get('limits', {}).get('max_connections') == 75:\n        print('DIAG_H1_BUG') # Marker for H1/H3 failure\n    else:\n        print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    print(f'DIAG_ERROR: {str(e)}')",
+    "description": "Test for shared mutation of nested dicts across multiple tenant resolutions"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test for shared mutation of nested dicts across multiple tenant resolutions)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1826774999499321,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:25:41.598462+00:00"
+}

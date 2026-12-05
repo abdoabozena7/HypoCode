@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0014_c4ba5a40",
+  "invocation_id": "inv_0014_c4ba5a40",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cfgstack/env_parser.py",
+    "edits": [
+      {
+        "old_text": "if key not in _BOOL_MAP:",
+        "new_text": "if key.lower() not in _BOOL_MAP:"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cfgstack/env_parser.py\ndiff --git a/cfgstack/env_parser.py b/cfgstack/env_parser.py\nindex 81791f9..b2e1454 100644\n--- a/cfgstack/env_parser.py\n+++ b/cfgstack/env_parser.py\n@@ -16,7 +16,7 @@ _BOOL_MAP = {\n \n def _parse_bool(raw: str) -> bool:\n     key = raw.strip().lower()\n-    if key not in _BOOL_MAP:\n+    if key.lower() not in _BOOL_MAP:\n         raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n     return _BOOL_MAP[key]\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23862210009247065,
+  "affected_files": [
+    "cfgstack/env_parser.py"
+  ],
+  "git_diff_after": "diff --git a/cfgstack/env_parser.py b/cfgstack/env_parser.py\nindex 81791f9..b2e1454 100644\n--- a/cfgstack/env_parser.py\n+++ b/cfgstack/env_parser.py\n@@ -16,7 +16,7 @@ _BOOL_MAP = {\n \n def _parse_bool(raw: str) -> bool:\n     key = raw.strip().lower()\n-    if key not in _BOOL_MAP:\n+    if key.lower() not in _BOOL_MAP:\n         raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n     return _BOOL_MAP[key]\n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:34:48.357429+00:00"
+}

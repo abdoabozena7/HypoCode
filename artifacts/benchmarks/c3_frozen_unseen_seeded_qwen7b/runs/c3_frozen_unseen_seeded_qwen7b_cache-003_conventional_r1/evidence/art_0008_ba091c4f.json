@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_ba091c4f",
+  "invocation_id": "inv_0008_ba091c4f",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/depgraph/planner.py b/depgraph/planner.py\nindex fcefdc5..b224978 100644\n--- a/depgraph/planner.py\n+++ b/depgraph/planner.py\n@@ -45,7 +45,7 @@ class BuildPlanner:\n         hasher.update(f\"self:{name}:{self._sources[name]}\\n\".encode(\"utf-8\"))\n         for dep in sorted(self._graph.dependencies_of(name)):\n             dep_digest = self.target_digest(dep)\n-            hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))\n+            hasher.update(f\"dep:{dep}:{dep_digest}\".encode(\"utf-8\"))\n         digest = hasher.hexdigest()[:16]\n         self._memo.put(name, digest)\n         return digest\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14333310001529753,
+  "affected_files": [
+    "depgraph/planner.py"
+  ],
+  "git_diff_after": "diff --git a/depgraph/planner.py b/depgraph/planner.py\nindex fcefdc5..b224978 100644\n--- a/depgraph/planner.py\n+++ b/depgraph/planner.py\n@@ -45,7 +45,7 @@ class BuildPlanner:\n         hasher.update(f\"self:{name}:{self._sources[name]}\\n\".encode(\"utf-8\"))\n         for dep in sorted(self._graph.dependencies_of(name)):\n             dep_digest = self.target_digest(dep)\n-            hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))\n+            hasher.update(f\"dep:{dep}:{dep_digest}\".encode(\"utf-8\"))\n         digest = hasher.hexdigest()[:16]\n         self._memo.put(name, digest)\n         return digest\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:47:09.776694+00:00"
+}

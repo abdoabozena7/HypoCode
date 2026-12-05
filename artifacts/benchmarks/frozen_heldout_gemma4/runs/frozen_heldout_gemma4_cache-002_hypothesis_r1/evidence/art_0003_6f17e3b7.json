@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0003_6f17e3b7",
+  "invocation_id": "inv_0003_6f17e3b7",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tests/test_reproduce.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from sessionvault import MonotonicClock, SessionStore\n2: \n3: \n4: def test_top_level_key_mutation_does_not_leak() -> None:\n5:     clock = MonotonicClock(100.0)\n6:     store = SessionStore(clock, ttl_seconds=60.0)\n7:     store.save(\"s-1\", {\"user\": \"alice\", \"context\": {\"roles\": [\"reader\"]}})\n8: \n9:     loaded = store.load(\"s-1\")\n10:     assert loaded is not None\n11:     loaded[\"user\"] = \"mallory\"\n12: \n13:     reloaded = store.load(\"s-1\")\n14:     assert reloaded is not None\n15:     assert reloaded[\"user\"] == \"alice\"\n16: \n17: \n18: def test_nested_dry_run_mutation_does_not_corrupt_cached_session() -> None:\n19:     clock = MonotonicClock(100.0)\n20:     store = SessionStore(clock, ttl_seconds=60.0)\n21:     initial = {\"user\": \"alice\", \"context\": {\"roles\": [\"reader\"], \"flags\": {\"sudo\": False}}}\n22:     store.save(\"s-2\", initial)\n23: \n24:     dry_run_view = store.load(\"s-2\")\n25:     assert dry_run_view is not None\n26:     dry_run_view[\"context\"][\"roles\"].append(\"superadmin\")\n27:     dry_run_view[\"context\"][\"flags\"][\"sudo\"] = True\n28: \n29:     subsequent = store.load(\"s-2\")\n30:     assert subsequent is not None\n31:     assert subsequent[\"context\"][\"roles\"] == [\"reader\"]\n32:     assert subsequent[\"context\"][\"flags\"][\"sudo\"] is False",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009902999736368656,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:10:58.905676+00:00"
+}

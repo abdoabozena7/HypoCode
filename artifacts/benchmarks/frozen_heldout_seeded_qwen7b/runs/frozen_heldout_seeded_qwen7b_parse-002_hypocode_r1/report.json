@@ -1,0 +1,293 @@
+{
+  "run_id": "frozen_heldout_seeded_qwen7b_parse-002_hypocode_r1",
+  "case_id": "parse-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "normalize_iso_to_utc() converts timestamps with positive fractional offsets (+05:30) and whole-hour negative offsets (-04:00) accurately, but timestamps carrying negative minute offsets such as '2026-05-10T12:00:00-03:30' or '2026-05-10T12:00:00-00:30' are off by up to an hour in UTC.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T16:55:52.134455+00:00",
+  "completed_at": "2026-12-04T16:56:54.852960+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after applying repair patch.",
+  "reproduction_evidence_ref": "art_0002_5081d527",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises from the `normalize_iso_to_utc` function not correctly handling negative minute offsets. The function might be incorrectly interpreting or applying the offset, leading to an off-by-one hour error.",
+      "suspected_files": [
+        "chronoparse/normalizer.py"
+      ],
+      "suspected_functions": [
+        "normalize_iso_to_utc"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test normalize_iso_to_utc with negative minute offsets): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem could be in the `parse_offset_seconds` function, which might not correctly parse or apply negative minute offsets. This could lead to incorrect time calculations when converting to UTC.",
+      "suspected_files": [
+        "chronoparse/tzoffset.py"
+      ],
+      "suspected_functions": [
+        "parse_offset_seconds"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test normalize_iso_to_utc with negative minute offsets): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue might be in the `split_datetime_and_tz` function, which could be incorrectly splitting the timestamp and timezone parts. This could lead to incorrect handling of negative minute offsets when parsing.",
+      "suspected_files": [
+        "chronoparse/tokens.py"
+      ],
+      "suspected_functions": [
+        "split_datetime_and_tz"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test normalize_iso_to_utc with negative minute offsets): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test normalize_iso_to_utc with negative minute offsets",
+      "what_is_tested": "The behavior of the `normalize_iso_to_utc` function when handling timestamps with negative minute offsets.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from chronoparse.normalizer import normalize_iso_to_utc\nres = normalize_iso_to_utc('2026-05-10T12:00:00-03:30')\nprint('DIAG_H1_BUG' if res != '2026-05-10T19:30:00Z' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test parse_offset_seconds with negative minute offsets",
+      "what_is_tested": "The behavior of the `parse_offset_seconds` function when parsing timestamps with negative minute offsets.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from chronoparse.tzoffset import parse_offset_seconds\nres = parse_offset_seconds('-03:30')\nprint('DIAG_H1_BUG' if res != -12600 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7585777234438839,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Test split_datetime_and_tz with negative minute offsets",
+      "what_is_tested": "The behavior of the `split_datetime_and_tz` function when splitting timestamps with negative minute offsets.",
+      "distinguishes_hypotheses": [
+        "H3"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from chronoparse.tokens import split_datetime_and_tz\ndt_part, tz_part = split_datetime_and_tz('2026-05-10T12:00:00-03:30')\nprint('DIAG_H1_BUG' if dt_part != '2026-05-10T12:00:00' or tz_part != '-03:30' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.8962983039426518,
+      "expected_information_gain": 0.10370169605734825,
+      "selection_score": 0.29629056016385213,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_5081d527",
+      "invocation_id": "inv_0002_5081d527",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:55:52.942785+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test normalize_iso_to_utc with negative minute offsets) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0009_ce10fffe",
+      "invocation_id": "inv_0009_ce10fffe",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:56:40.142537+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The issue arises from the `normalize_iso_to_utc` function not correctly handling negative minute offsets. The function might be incorrectly interpreting or applying the offset, leading to an off-by-one hour error.",
+  "root_cause_evidence_refs": [
+    "art_0002_5081d527",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "chronoparse/normalizer.py"
+  ],
+  "suspected_root_cause_functions": [
+    "normalize_iso_to_utc"
+  ],
+  "final_patch": "diff --git a/chronoparse/normalizer.py b/chronoparse/normalizer.py\nindex 2a322e6..16db1d0 100644\n--- a/chronoparse/normalizer.py\n+++ b/chronoparse/normalizer.py\n@@ -17,5 +17,5 @@ def parse_epoch_seconds(raw: str) -> int:\n \n def normalize_iso_to_utc(raw: str) -> str:\n     epoch = parse_epoch_seconds(raw)\n-    utc_dt = datetime.fromtimestamp(epoch, tz=timezone.utc)\n+    utc_dt = datetime.fromtimestamp(epoch).astimezone(timezone.utc)\n     return utc_dt.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n____________ test_negative_half_hour_offsets_normalize_accurately _____________\n\n    def test_negative_half_hour_offsets_normalize_accurately() -> None:\n>       assert normalize_iso_to_utc(\"2026-05-10T12:00:00-03:30\") == \"2026-05-10T15:30:00Z\"\nE       AssertionError: assert '2026-05-10T14:30:00Z' == '2026-05-10T15:30:00Z'\nE         \nE         - 2026-05-10T15:30:00Z\nE         ?             ^\nE         + 2026-05-10T14:30:00Z\nE         ?             ^\n\ntests\\test_reproduce.py:10: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_negative_half_hour_offsets_normalize_accurately\n1 failed, 1 passed in 0.10s\n",
+    "stderr": "",
+    "duration_seconds": 1.2181321000680327,
+    "artifact_ref": "art_0016_56b4324b",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 16,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": 48.008209,
+    "total_duration_seconds": 62.718513,
+    "input_tokens": 6603,
+    "output_tokens": 1433,
+    "total_tokens": 8036,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_parse-002_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_parse-002_hypocode_r1\\events.jsonl"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0015_045a64e3",
+  "invocation_id": "inv_0015_045a64e3",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cfgstack/loader.py b/cfgstack/loader.py\nindex 147a86f..bb51ebe 100644\n--- a/cfgstack/loader.py\n+++ b/cfgstack/loader.py\n@@ -10,7 +10,7 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n     merged: dict[str, Any] = {}\n     for layer in layers:\n         for key, value in layer.items():\n-            if value:\n+            if value is not None and value:\n                 merged[key] = value\n             elif key not in merged and value is not None:\n                 merged[key] = value\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13860579999163747,
+  "affected_files": [
+    "cfgstack/loader.py"
+  ],
+  "git_diff_after": "diff --git a/cfgstack/loader.py b/cfgstack/loader.py\nindex 147a86f..bb51ebe 100644\n--- a/cfgstack/loader.py\n+++ b/cfgstack/loader.py\n@@ -10,7 +10,7 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n     merged: dict[str, Any] = {}\n     for layer in layers:\n         for key, value in layer.items():\n-            if value:\n+            if value is not None and value:\n                 merged[key] = value\n             elif key not in merged and value is not None:\n                 merged[key] = value\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:23:12.949412+00:00"
+}

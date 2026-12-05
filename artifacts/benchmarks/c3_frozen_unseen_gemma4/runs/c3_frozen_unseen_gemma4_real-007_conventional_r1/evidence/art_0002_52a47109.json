@@ -1,0 +1,32 @@
+{
+  "artifact_id": "art_0002_52a47109",
+  "invocation_id": "inv_0002_52a47109",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_hooks.py::TestExternalHooks::test_run_failing_hook"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_hooks.py::TestExternalHooks::test_run_failing_hook"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "F                                                                        [100%]\n================================== FAILURES ===================================\n___________________ TestExternalHooks.test_run_failing_hook ___________________\n\nself = <tests.test_hooks.TestExternalHooks object at 0x000002A62B9E9B50>\n\n    def test_run_failing_hook(self):\n        hook_path = os.path.join(self.hooks_path, 'pre_gen_project.py')\n        tests_dir = os.path.join(self.repo_path, 'input{{hooks}}')\n    \n        with open(hook_path, 'w') as f:\n            f.write(\"#!/usr/bin/env python\\n\")\n            f.write(\"import sys; sys.exit(1)\\n\")\n    \n        with utils.work_in(self.repo_path):\n>           with pytest.raises(exceptions.FailedHookException) as excinfo:\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           AttributeError: module 'cookiecutter.exceptions' has no attribute 'FailedHookException'\n\ntests\\test_hooks.py:180: AttributeError\n============================== warnings summary ===============================\n..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids: Filesystem write outside workspace blocked by HypoCode sandbox: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:439\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:439: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\lastfailed: Filesystem write outside workspace blocked by HypoCode sandbox: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\lastfailed\n    config.cache.set(\"cache/lastfailed\", current_lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ===========================\nFAILED tests\\test_hooks.py::TestExternalHooks::test_run_failing_hook - Attrib...\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.9882374999579042,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:16:27.486277+00:00"
+}

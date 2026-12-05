@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0016_bb48f4c2",
+  "invocation_id": "inv_0016_bb48f4c2",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/orderflow/checkout.py b/orderflow/checkout.py\nindex 6dd6650..29b2eb4 100644\n--- a/orderflow/checkout.py\n+++ b/orderflow/checkout.py\n@@ -33,7 +33,7 @@ def finalize_checkout(\n ) -> OrderReceipt:\n     gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)\n     if promo_code:\n-        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n+        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)\n     else:\n         discount_cents, net_subtotal = 0, gross_subtotal\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13542489986866713,
+  "affected_files": [
+    "orderflow/checkout.py"
+  ],
+  "git_diff_after": "diff --git a/orderflow/checkout.py b/orderflow/checkout.py\nindex 6dd6650..29b2eb4 100644\n--- a/orderflow/checkout.py\n+++ b/orderflow/checkout.py\n@@ -33,7 +33,7 @@ def finalize_checkout(\n ) -> OrderReceipt:\n     gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)\n     if promo_code:\n-        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n+        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)\n     else:\n         discount_cents, net_subtotal = 0, gross_subtotal\n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:25:01.368434+00:00"
+}

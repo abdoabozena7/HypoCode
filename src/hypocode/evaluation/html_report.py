@@ -250,6 +250,21 @@ def generate_html_report(
             "</tr>"
         )
 
+    efficiency_rows: list[str] = []
+    for sm in summary.strategy_metrics:
+        efficiency_rows.append(
+            "<tr>"
+            f"<td><code>{html.escape(sm.strategy.value)}</code></td>"
+            f"<td>{sm.verified_repair_rate.numerator}/{sm.total_runs}</td>"
+            f"<td>{_fmt_int_or_null(sm.total_tokens_all_runs)}</td>"
+            f"<td>{_fmt_float(sm.tokens_per_verified_repair)}</td>"
+            f"<td>{_fmt_float(sm.total_duration_all_runs_seconds, 's')}</td>"
+            f"<td>{_fmt_float(sm.seconds_per_verified_repair, 's')}</td>"
+            f"<td>{_fmt_float(sm.model_calls_per_verified_repair)}</td>"
+            f"<td>{sm.wasted_source_edits_unverified}</td>"
+            "</tr>"
+        )
+
     case_rows: list[str] = []
     for res in results:
         status_cls = (
@@ -431,6 +446,27 @@ def generate_html_report(
       </thead>
       <tbody>
         {"".join(strategy_rows)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Resource Efficiency &amp; Sustainability Accounting (All Attempted Runs Included)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Strategy</th>
+          <th>Verified Fixes</th>
+          <th>Total Tokens (All Runs)</th>
+          <th>Tokens / Verified Fix</th>
+          <th>Total Time (All Runs)</th>
+          <th>Seconds / Verified Fix</th>
+          <th>Model Calls / Verified Fix</th>
+          <th>Wasted Edits (Unverified Runs)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {"".join(efficiency_rows)}
       </tbody>
     </table>
   </div>

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0001_49e4e6db",
+  "invocation_id": "inv_0001_49e4e6db",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": "cfgstack/__init__.py\ncfgstack/defaults.py\ncfgstack/env_parser.py\ncfgstack/loader.py\npyproject.toml\ntests/test_reproduce.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0007862001657485962,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:44:33.231495+00:00"
+}

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
+import shutil
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -27,7 +29,8 @@ from hypocode.contracts import (
     StrategyName,
 )
 from hypocode.evaluation import BenchmarkRunner, DatasetRepository, prepare_all_datasets
-from hypocode.providers import create_provider
+from hypocode.evaluation.triage_report import write_developer_triage_markdown
+from hypocode.providers import create_provider, discover_ollama_models, resolve_auto_provider_spec
 from hypocode.runtime import (
     load_benchmark_summaries,
     load_replay_bundle,
@@ -37,6 +40,7 @@ from hypocode.runtime import (
     run_prepared_case,
 )
 from hypocode.tui import HypoCodeApp
+from hypocode.web import export_static_workbench, serve_workbench
 
 
 def _parse_strategies(raw: str) -> list[StrategyName]:
@@ -292,6 +296,11 @@ def _cmd_run(args: argparse.Namespace, config: HypoCodeConfig, console: Console)
         out_rep.parent.mkdir(parents=True, exist_ok=True)
         out_rep.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
+    if getattr(args, "export_pr_report", None):
+        out_md = write_developer_triage_markdown(report, Path(args.export_pr_report))
+        if not args.json and not args.quiet:
+            console.print(f"[bold green]Exported PR/CI diagnostic brief:[/bold green] {out_md}")
+
     if args.json:
         console.print_json(report.model_dump_json())
     else:
@@ -328,7 +337,11 @@ def _cmd_benchmark(args: argparse.Namespace, config: HypoCodeConfig, console: Co
         python_executable=sys.executable,
         benchmark_id=args.benchmark_id,
     )
-    summary, results = runner.run(cases=selected_cases, split=split)
+    summary, results = runner.run(
+        cases=selected_cases,
+        split=split,
+        resume_existing=bool(getattr(args, "resume", False)),
+    )
 
     if args.json:
         console.print_json(summary.model_dump_json())
@@ -382,6 +395,13 @@ def _cmd_benchmark(args: argparse.Namespace, config: HypoCodeConfig, console: Co
 def _cmd_replay(args: argparse.Namespace, config: HypoCodeConfig, console: Console) -> int:
     run_dir, events, report = load_replay_bundle(args.run, config.artifacts_dir)
 
+    if getattr(args, "export_pr_report", None) and report is not None:
+        out_md = write_developer_triage_markdown(report, Path(args.export_pr_report))
+        if not args.json:
+            console.print(f"[bold green]Exported PR/CI diagnostic brief:[/bold green] {out_md}")
+        if not args.summary and not args.json:
+            return 0
+
     if args.summary or args.json:
         payload = {
             "mode": "replay",
@@ -419,6 +439,88 @@ def _cmd_replay(args: argparse.Namespace, config: HypoCodeConfig, console: Conso
     return 0
 
 
+def _cmd_doctor(args: argparse.Namespace, config: HypoCodeConfig, console: Console) -> int:
+    """Inspect sandbox security, Git/Docker tools, dataset readiness, and live AI model endpoints."""
+    git_path = shutil.which("git")
+    docker_path = shutil.which("docker")
+    audit_hook_supported = hasattr(sys, "addaudithook")
+
+    repo = DatasetRepository(config.datasets_dir)
+    all_cases = repo.list_cases()
+    prepared_count = sum(1 for c in all_cases if c.is_prepared)
+
+    ollama_models = discover_ollama_models(config.ollama_base_url, timeout_seconds=2.0)
+    has_openai_key = bool(config.openai_api_key.strip())
+    auto_kind, auto_model = resolve_auto_provider_spec(config, probe_timeout_seconds=2.0)
+
+    status_payload = {
+        "python_version": platform.python_version(),
+        "platform": sys.platform,
+        "pep578_audit_sandbox_supported": audit_hook_supported,
+        "git_available": bool(git_path),
+        "docker_available": bool(docker_path),
+        "configured_isolation_mode": config.isolation_mode.value,
+        "configured_provider": config.provider_kind.value,
+        "configured_model": config.model_name,
+        "openai_api_key_configured": has_openai_key,
+        "ollama_base_url": config.ollama_base_url,
+        "ollama_reachable": len(ollama_models) > 0,
+        "ollama_models": ollama_models,
+        "auto_resolved_provider": auto_kind.value,
+        "auto_resolved_model": auto_model,
+        "real_llm_ready": auto_kind != ProviderKind.SCRIPTED,
+        "datasets_prepared": prepared_count,
+        "datasets_total": len(all_cases),
+    }
+
+    if args.json:
+        console.print_json(json.dumps(status_payload))
+        return 0 if git_path and audit_hook_supported else 1
+
+    table = Table(title="HypoCode Competition & Production Readiness Check", header_style="bold")
+    table.add_column("Subsystem", style="cyan")
+    table.add_column("Status")
+    table.add_column("Details")
+
+    table.add_row(
+        "Python & PEP 578 Sandbox",
+        "[bold green]READY[/bold green]" if audit_hook_supported else "[bold red]MISSING[/bold red]",
+        f"Python {status_payload['python_version']} (`sys.addaudithook` C-runtime guard active)",
+    )
+    table.add_row(
+        "Git Workspace Isolation",
+        "[bold green]READY[/bold green]" if git_path else "[bold red]MISSING[/bold red]",
+        git_path or "git executable not found on PATH",
+    )
+    table.add_row(
+        "Docker Container Mode",
+        "[bold green]AVAILABLE[/bold green]" if docker_path else "[yellow]OPTIONAL (Subprocess Active)[/yellow]",
+        docker_path or "Docker CLI not detected; hardened PEP 578 subprocess sandbox active",
+    )
+    table.add_row(
+        "Benchmark Datasets",
+        "[bold green]READY[/bold green]" if prepared_count == len(all_cases) and all_cases else "[yellow]PARTIAL[/yellow]",
+        f"{prepared_count}/{len(all_cases)} cases prepared (.evaluator_vault isolated)",
+    )
+    table.add_row(
+        "Local Ollama Endpoint",
+        "[bold green]ONLINE[/bold green]" if ollama_models else "[yellow]OFFLINE / EMPTY[/yellow]",
+        f"{config.ollama_base_url} -> {', '.join(ollama_models[:5])}" if ollama_models else f"No models detected at {config.ollama_base_url}",
+    )
+    table.add_row(
+        "OpenAI-Compatible API",
+        "[bold green]KEY CONFIGURED[/bold green]" if has_openai_key else "[dim]NOT SET[/dim]",
+        config.openai_base_url,
+    )
+    table.add_row(
+        "`--provider auto` Target",
+        "[bold green]LIVE AI MODEL[/bold green]" if auto_kind != ProviderKind.SCRIPTED else "[bold yellow]FALLBACK SCRIPTED[/bold yellow]",
+        f"{auto_kind.value} / {auto_model}",
+    )
+    console.print(table)
+    return 0 if git_path and audit_hook_supported else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hypocode",
@@ -430,7 +532,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--provider",
         choices=[p.value for p in ProviderKind],
         default=None,
-        help="Override model provider (scripted | ollama | openai_compatible)",
+        help="Override model provider (auto | scripted | ollama | openai_compatible)",
     )
     parser.add_argument("--model", type=str, default=None, help="Override model identifier")
     parser.add_argument("--artifacts-dir", type=Path, default=None, help="Override artifacts directory")
@@ -482,6 +584,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--pause-between-actions", action="store_true", help="Initialize RunControl in step/pause mode")
     p_run.add_argument("--export-patch", type=str, default=None, help="Write final Git patch to file path")
     p_run.add_argument("--export-report", type=str, default=None, help="Write JSON report to file path")
+    p_run.add_argument(
+        "--export-pr-report",
+        type=str,
+        default=None,
+        help="Write actionable Markdown PR/CI root-cause diagnostic brief to file path",
+    )
     p_run.add_argument("--quiet", action="store_true", help="Suppress live phase progress lines")
     p_run.add_argument("--json", action="store_true", help="Emit machine-readable InvestigationReport JSON")
 
@@ -503,6 +611,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--cases", type=str, default=None, help="Optional comma-separated subset of case IDs")
     p_bench.add_argument("--benchmark-id", type=str, default=None, help="Explicit benchmark run identifier")
     p_bench.add_argument("--output-dir", type=str, default=None, help="Custom benchmark output directory")
+    p_bench.add_argument("--resume", action="store_true", help="Resume benchmark by reusing completed run reports")
     p_bench.add_argument("--json", action="store_true", help="Emit BenchmarkSuiteSummary JSON")
 
     # hypocode replay
@@ -513,7 +622,29 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Render replay summary in terminal instead of opening interactive TUI",
     )
+    p_rep.add_argument(
+        "--export-pr-report",
+        type=str,
+        default=None,
+        help="Export Markdown PR/CI root-cause diagnostic brief from recorded run and exit",
+    )
     p_rep.add_argument("--json", action="store_true", help="Emit replay metadata and report JSON")
+
+    # hypocode doctor
+    p_doc = sub.add_parser("doctor", help="Verify sandbox security, live AI models, and competition readiness")
+    p_doc.add_argument("--json", action="store_true", help="Emit readiness diagnostics as JSON")
+
+    # hypocode web
+    p_web = sub.add_parser("web", help="Launch interactive browser demo workbench or export static GitHub Pages bundle")
+    p_web.add_argument("--host", type=str, default="127.0.0.1", help="Bind host for live web server")
+    p_web.add_argument("--port", type=int, default=8765, help="Bind port for live web server")
+    p_web.add_argument("--open", action="store_true", help="Open default web browser automatically")
+    p_web.add_argument(
+        "--export-static",
+        type=str,
+        default=None,
+        help="Export self-contained static interactive demo HTML to path and exit",
+    )
 
     return parser
 
@@ -550,6 +681,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_benchmark(args, config, console)
     if args.command == "replay":
         return _cmd_replay(args, config, console)
+    if args.command == "doctor":
+        return _cmd_doctor(args, config, console)
+    if args.command == "web":
+        if args.export_static:
+            out_path = export_static_workbench(config, Path(args.export_static))
+            console.print(f"[bold green]Exported static interactive workbench:[/bold green] {out_path}")
+            return 0
+        url = f"http://{args.host}:{args.port}/"
+        console.print(f"[bold cyan]Serving HypoCode Interactive Web Workbench at:[/bold cyan] {url}")
+        serve_workbench(config, host=args.host, port=args.port, open_browser=bool(args.open))
+        return 0
 
     parser.print_help()
     return 2

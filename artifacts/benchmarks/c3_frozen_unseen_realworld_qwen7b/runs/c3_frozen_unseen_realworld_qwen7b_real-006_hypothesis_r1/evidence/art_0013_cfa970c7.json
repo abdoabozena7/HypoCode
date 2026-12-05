@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_cfa970c7",
+  "invocation_id": "inv_0013_cfa970c7",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from pysnooper import snoop\n@pysnooper.snoop(custom_repr=((list, lambda x: 'list'),))\ndef test_func():\n    return [1, 2, 3]\ntest_func()",
+    "description": "Test Nested Tuple of Pairs in custom_repr"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test Nested Tuple of Pairs in custom_repr)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21097169979475439,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:16:52.399637+00:00"
+}

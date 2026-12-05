@@ -1,0 +1,18 @@
+diff --git a/flagcache/resolver.py b/flagcache/resolver.py
+index 55a7486..4232454 100644
+--- a/flagcache/resolver.py
++++ b/flagcache/resolver.py
+@@ -9,7 +9,12 @@ from flagcache.models import EvaluationResult, FlagDefinition
+ def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:
+     normalized_tenant = tenant_id.strip().lower()
+     normalized_flag = flag_name.strip()
+-    return f"{normalized_tenant}::{normalized_flag}"
++    if traits is None or not traits:
++        return f"{normalized_tenant}::{normalized_flag}:empty"
++    # Sort traits to ensure canonical key generation regardless of input order
++    sorted_traits = sorted(traits.items()) 
++    trait_string = "|".join([f"{k}={v}" for k, v in sorted_traits])
++    return f"{normalized_tenant}::{normalized_flag}:{trait_string}"
+ 
+ 
+ class FeatureFlagResolver:

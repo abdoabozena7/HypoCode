@@ -21,6 +21,8 @@ def _optional_nonnegative_int(value: Any) -> int | None:
 class OllamaProvider(ModelProvider):
     """HTTP client for local Ollama ``/api/chat`` JSON completions."""
 
+    _LEARNED_MODEL_OPTIONS: dict[tuple[str, str], dict[str, Any]] = {}
+
     def __init__(
         self,
         model_name: str,
@@ -58,6 +60,18 @@ class OllamaProvider(ModelProvider):
     ) -> ModelResponse:
         del task_tag, context_metadata
         url = f"{self._base_url}/api/chat"
+        cache_key = (self._base_url, self._model_name)
+        use_option_cache = self._http_client is None and self._transport is None
+        base_opts: dict[str, Any] = {
+            "temperature": 0.0,
+            "num_ctx": 6144,
+            "num_predict": 1536,
+            "repeat_penalty": 1.1,
+            "use_mmap": True,
+        }
+        if use_option_cache and cache_key in self._LEARNED_MODEL_OPTIONS:
+            base_opts.update(self._LEARNED_MODEL_OPTIONS[cache_key])
+
         payload: dict[str, Any] = {
             "model": self._model_name,
             "messages": [
@@ -67,7 +81,7 @@ class OllamaProvider(ModelProvider):
             "format": "json",
             "stream": False,
             "think": self._think,
-            "options": {"temperature": 0.0, "num_predict": 2048, "repeat_penalty": 1.1},
+            "options": dict(base_opts),
         }
 
         start_time = time.perf_counter()
@@ -76,14 +90,57 @@ class OllamaProvider(ModelProvider):
             if self._http_client is not None:
                 return self._http_client.post(url, json=req_payload, timeout=self._timeout_seconds)
             with httpx.Client(timeout=self._timeout_seconds, transport=self._transport) as client:
-                return client.post(url, json=req_payload)
+                return client.post(url, json=payload if req_payload is payload else req_payload)
+
+        def _is_oom_500(resp: httpx.Response) -> bool:
+            if resp.status_code != 500:
+                return False
+            low = resp.text.lower()
+            return (
+                "out of memory" in low
+                or "out-of-memory" in low
+                or "failed to allocate" in low
+                or "bad_alloc" in low
+                or "0xc0000409" in low
+            )
 
         try:
             response = _post_chat(payload)
+            if _is_oom_500(response):
+                # Automatic hybrid GPU/RAM split discovery for 4GB-8GB consumer GPUs
+                for fallback_gpu, fallback_ctx in (
+                    (38, 6144),
+                    (24, 6144),
+                    (18, 6144),
+                    (12, 6144),
+                    (8, 4096),
+                    (0, 4096),
+                ):
+                    oom_payload = {
+                        **payload,
+                        "options": {
+                            **base_opts,
+                            "num_gpu": fallback_gpu,
+                            "num_ctx": fallback_ctx,
+                        },
+                    }
+                    response = _post_chat(oom_payload)
+                    if not _is_oom_500(response):
+                        learned = {"num_gpu": fallback_gpu, "num_ctx": fallback_ctx}
+                        base_opts.update(learned)
+                        if use_option_cache:
+                            self._LEARNED_MODEL_OPTIONS[cache_key] = learned
+                        break
+            elif use_option_cache and 200 <= response.status_code < 300 and cache_key not in self._LEARNED_MODEL_OPTIONS:
+                self._LEARNED_MODEL_OPTIONS[cache_key] = {}
             if response.status_code == 500 and "token repeat limit" in response.text.lower():
                 retry_payload = {
                     **payload,
-                    "options": {"temperature": 0.2, "num_predict": 2048, "repeat_penalty": 1.2},
+                    "options": {
+                        **base_opts,
+                        "temperature": 0.2,
+                        "repeat_penalty": 1.2,
+                    },
                 }
                 response = _post_chat(retry_payload)
         except httpx.TimeoutException as exc:
@@ -136,8 +193,6 @@ class OllamaProvider(ModelProvider):
                 raw_content=response.text,
             )
 
-        parsed_json = extract_json_payload(content, provider_kind=self.provider_kind)
-
         input_tokens = _optional_nonnegative_int(body.get("prompt_eval_count"))
         output_tokens = _optional_nonnegative_int(body.get("eval_count"))
         total_tokens = (
@@ -152,6 +207,12 @@ class OllamaProvider(ModelProvider):
             total_tokens=total_tokens,
             estimated_cost_usd=None,
         )
+
+        try:
+            parsed_json = extract_json_payload(content, provider_kind=self.provider_kind)
+        except ProviderError as exc:
+            exc.usage = usage
+            raise
 
         return ModelResponse(
             content=content,

@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0005_461d4cea",
+  "invocation_id": "inv_0005_461d4cea",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/YoutubeDL.py",
+    "old_text": "self.assertEqual(fname('%%%%'), '%%')",
+    "new_text": "self.assertEqual(fname('%%%%'), '%%%%')",
+    "edits": [
+      {
+        "old_text": "self.assertEqual(fname('%%%%'), '%%')",
+        "new_text": "self.assertEqual(fname('%%%%'), '%%%%')"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in youtube_dl/YoutubeDL.py (Closest verbatim lines 932-938 in youtube_dl/YoutubeDL.py:\n                entries = entries[::-1]\n\n            if self.params.get('playlistrandom', False):\n                random.shuffle(entries)\n\n            x_forwarded_for = ie_result.get('__x_forwarded_for_ip')\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 2.1842849000822753,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in youtube_dl/YoutubeDL.py (Closest verbatim lines 932-938 in youtube_dl/YoutubeDL.py:\n                entries = entries[::-1]\n\n            if self.params.get('playlistrandom', False):\n                random.shuffle(entries)\n\n            x_forwarded_for = ie_result.get('__x_forwarded_for_ip')\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:40:57.219930+00:00"
+}

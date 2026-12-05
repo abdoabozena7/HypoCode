@@ -1,0 +1,60 @@
+{
+  "artifact_id": "art_0016_155648c9",
+  "invocation_id": "inv_0016_155648c9",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_realworld_breadth_gemma4_real-003_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_realworld_breadth_gemma4_real-003_hypocode_r1\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_RETURNED: D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_realworld_breadth_gemma4\\runs\\c3_realworld_breadth_gemma4_real-003_hypocode_r1\\_netguard\\_tmp\\tmpaa2vwrad\\hooks\\pre_gen_project.py\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 4.010578099871054,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cookiecutter/__init__.py",
+      "cookiecutter/environment.py",
+      "cookiecutter/exceptions.py",
+      "cookiecutter/hooks.py",
+      "cookiecutter/prompt.py",
+      "cookiecutter/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "cookiecutter/environment.py:ExtensionLoaderMixin",
+      "cookiecutter/environment.py:StrictEnvironment",
+      "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+      "cookiecutter/exceptions.py:ContextDecodingException",
+      "cookiecutter/exceptions.py:CookiecutterException",
+      "cookiecutter/exceptions.py:FailedHookException",
+      "cookiecutter/exceptions.py:InvalidConfiguration",
+      "cookiecutter/exceptions.py:InvalidModeException",
+      "cookiecutter/exceptions.py:InvalidZipRepository",
+      "cookiecutter/exceptions.py:MissingProjectDir",
+      "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+      "cookiecutter/exceptions.py:OutputDirExistsException",
+      "cookiecutter/exceptions.py:RepositoryCloneFailed",
+      "cookiecutter/exceptions.py:RepositoryNotFound",
+      "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+      "cookiecutter/exceptions.py:UnknownExtension",
+      "cookiecutter/exceptions.py:UnknownRepoType",
+      "cookiecutter/exceptions.py:UnknownTemplateDirException",
+      "cookiecutter/exceptions.py:VCSNotInstalled",
+      "cookiecutter/hooks.py:find_hook",
+      "cookiecutter/hooks.py:valid_hook"
+    ]
+  },
+  "created_at": "2026-12-04T21:50:52.010432+00:00"
+}

@@ -1,0 +1,26 @@
+{
+  "artifact_id": "art_0005_0aebce79",
+  "invocation_id": "inv_0005_0aebce79",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/utils.py",
+    "old_text": "    UNARY_OPERATORS = {\n        '': lambda v: v is not None,\n        '!': lambda v: v is None,\n    }\n    operator_rex = re.compile(r'''(?x)\\s*\n        (?P<op>%s)\\s*(?P<key>[a-z_]+)\\s*$\n        ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys()))),\n    m = operator_rex.search(filter_part)\n    if m:\n        op = UNARY_OPERATORS[m.group('op')]\n        actual_value = dct.get(m.group('key'))\n        return op(actual_value)\n\n    raise ValueError('Invalid filter part %r' % filter_part)",
+    "new_text": "    UNARY_OPERATORS = {\n        '': lambda v: v is not None,\n        '!': lambda v: v is None,\n    }\n    # Escape the keys for regex construction, ensuring they are treated as literal operators\n    op_keys = list(UNARY_OPERATORS.keys())\n    operator_rex = re.compile(r'''(?x)\\s*(?P<op>%s)\\s*(?P<key>[a-z_]+)\\s*$\n        ''' % '|'.join(map(re.escape, op_keys))),\n    m = operator_rex.search(filter_part)\n    if m:\n        op = UNARY_OPERATORS[m.group('op')]\n        actual_value = dct.get(m.group('key'))\n        return op(actual_value)\n\n    raise ValueError('Invalid filter part %r' % filter_part)",
+    "edits": [
+      {
+        "old_text": "    UNARY_OPERATORS = {\n        '': lambda v: v is not None,\n        '!': lambda v: v is None,\n    }\n    operator_rex = re.compile(r'''(?x)\\s*\n        (?P<op>%s)\\s*(?P<key>[a-z_]+)\\s*$\n        ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys()))),\n    m = operator_rex.search(filter_part)\n    if m:\n        op = UNARY_OPERATORS[m.group('op')]\n        actual_value = dct.get(m.group('key'))\n        return op(actual_value)\n\n    raise ValueError('Invalid filter part %r' % filter_part)",
+        "new_text": "    UNARY_OPERATORS = {\n        '': lambda v: v is not None,\n        '!': lambda v: v is None,\n    }\n    # Escape the keys for regex construction, ensuring they are treated as literal operators\n    op_keys = list(UNARY_OPERATORS.keys())\n    operator_rex = re.compile(r'''(?x)\\s*(?P<op>%s)\\s*(?P<key>[a-z_]+)\\s*$\n        ''' % '|'.join(map(re.escape, op_keys))),\n    m = operator_rex.search(filter_part)\n    if m:\n        op = UNARY_OPERATORS[m.group('op')]\n        actual_value = dct.get(m.group('key'))\n        return op(actual_value)\n\n    raise ValueError('Invalid filter part %r' % filter_part)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in youtube_dl/utils.py (Closest verbatim lines 2576-2592 in youtube_dl/utils.py:\n    UNARY_OPERATORS = {\n        '': lambda v: v is not None,\n        '!': lambda v: v is None,\n    }\n    operator_rex = re.compile(r'''(?x)\\s*\n        (?P<op>%s)\\s*(?P<key>[a-z_]+)\n        \\s*$\n        ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys())))\n    m = operator_rex.search(filter_part)\n    if m:\n        op = UNARY_OPERATORS[m.group('op')]\n        actual_value = dct.get(m.group('key'))\n        return op(actual_value)\n\n    raise ValueError('Invalid filter part %r' % filter_part)\n\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 2.020899600116536,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in youtube_dl/utils.py (Closest verbatim lines 2576-2592 in youtube_dl/utils.py:\n    UNARY_OPERATORS = {\n        '': lambda v: v is not None,\n        '!': lambda v: v is None,\n    }\n    operator_rex = re.compile(r'''(?x)\\s*\n        (?P<op>%s)\\s*(?P<key>[a-z_]+)\n        \\s*$\n        ''' % '|'.join(map(re.escape, UNARY_OPERATORS.keys())))\n    m = operator_rex.search(filter_part)\n    if m:\n        op = UNARY_OPERATORS[m.group('op')]\n        actual_value = dct.get(m.group('key'))\n        return op(actual_value)\n\n    raise ValueError('Invalid filter part %r' % filter_part)\n\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "created_at": "2026-12-04T17:32:42.995669+00:00"
+}

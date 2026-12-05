@@ -1,0 +1,193 @@
+{
+  "run_id": "frozen_heldout_gemma4_integ-002_conventional_r1",
+  "case_id": "integ-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Anonymous ping webhooks (event_type='') signed with sign_webhook() pass verify_webhook(), but any domain event webhook with a non-empty event_type such as 'invoice.paid' fails with SignatureVerificationError('Webhook HMAC signature mismatch').",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:26:06.265480+00:00",
+  "completed_at": "2026-12-04T17:27:09.733344+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "Provider error in EXECUTE: Ollama returned HTTP 500: {\"error\":\"prediction aborted, token repeat limit reached\"}",
+  "reproduction_evidence_ref": "art_0002_1a4c745f",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_1a4c745f",
+      "invocation_id": "inv_0002_1a4c745f",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:07.029441+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_45ad08ae",
+      "invocation_id": "inv_0003_45ad08ae",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:09.578070+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_15442691",
+      "invocation_id": "inv_0004_15442691",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:12.448098+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_132684e0",
+      "invocation_id": "inv_0005_132684e0",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:15.250248+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 1.",
+      "artifact_ref": "art_0006_dd87a256",
+      "invocation_id": "inv_0006_dd87a256",
+      "exit_status": 1,
+      "observed_outcome": "non_zero_or_error",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:19.853461+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0007_54235b1b",
+      "invocation_id": "inv_0007_54235b1b",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:23.530114+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0012_f4c72eb4",
+      "invocation_id": "inv_0012_f4c72eb4",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:35.394998+00:00"
+    },
+    {
+      "evidence_id": "EV-008",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0013_414cd25a",
+      "invocation_id": "inv_0013_414cd25a",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:44.080193+00:00"
+    },
+    {
+      "evidence_id": "EV-009",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0014_ffb95629",
+      "invocation_id": "inv_0014_ffb95629",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:48.666398+00:00"
+    },
+    {
+      "evidence_id": "EV-010",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0015_c8ae9983",
+      "invocation_id": "inv_0015_c8ae9983",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:51.494131+00:00"
+    },
+    {
+      "evidence_id": "EV-011",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0016_db2a30a5",
+      "invocation_id": "inv_0016_db2a30a5",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:26:54.326936+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug report indicates that when `event_type` is non-empty (e.g., 'invoice.paid'), the signature verification fails. The HMAC prefix construction in `compute_hmac_hex` seems to incorrectly append an extra dot (`.`) after the event type, resulting in a mismatch with how the signature was generated by `sign_webhook`. \n\nIn `sign_webhook`, the call is: `digest = compute_hmac_hex(secret, timestamp=timestamp, event_type=event_type, body_bytes=body)`.\n\nIf `event_type` is 'invoice.paid', the current implementation in `compute_hmac_hex` creates a prefix like `f\"{timestamp}.{event_type}.\"`, which results in bytes like `b'1700000100.invoice.paid.'`. \n\nThe expected format, based on how signatures are usually constructed and to match the failing test case structure (where 'invoice.paid' is used), should likely be just joining timestamp and event type with a dot: `f\"{timestamp}.{event_type}\"`, resulting in bytes like `b'1700000100.invoice.paid'`.\n\nI am removing the trailing dot from the prefix construction in `compute_hmac_hex`.",
+  "root_cause_evidence_refs": [
+    "art_0002_1a4c745f"
+  ],
+  "suspected_root_cause_files": [
+    "hookauth/signer.py"
+  ],
+  "suspected_root_cause_functions": [
+    "compute_hmac_hex"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_typed_domain_event_webhook_roundtrip_verifies ______________\n\n    def test_typed_domain_event_webhook_roundtrip_verifies() -> None:\n        secret = \"whsec_prod_9981\"\n        payload = {\"invoice_id\": \"inv_42\", \"amount_cents\": 19_900, \"currency\": \"USD\"}\n        headers = sign_webhook(\n            secret,\n            payload,\n            timestamp=1_700_000_100,\n            event_type=\"invoice.paid\",\n        )\n        proxy_headers = {k.lower(): v for k, v in headers.items()}\n    \n>       verified_event = verify_webhook(\n            secret,\n            {\"currency\": \"USD\", \"invoice_id\": \"inv_42\", \"amount_cents\": 19_900},\n            proxy_headers,\n            now=1_700_000_120,\n        )\n\ntests\\test_reproduce.py:23: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nsecret = 'whsec_prod_9981'\npayload = {'currency': 'USD', 'invoice_id': 'inv_42', 'amount_cents': 19900}\nraw_headers = {'x-webhook-timestamp': '1700000100', 'x-webhook-event': 'invoice.paid', 'x-webhook-signature': 'v1=747ecc9bce293ad5556a54b065d48145510e74f444bd3b35547f9442e14275ae'}\nnow = 1700000120, tolerance_seconds = 300\n\n    def verify_webhook(\n        secret: str,\n        payload: Mapping[str, Any],\n        raw_headers: Mapping[str, str],\n        now: int,\n        tolerance_seconds: int = 300,\n    ) -> str:\n        try:\n            parsed = extract_webhook_headers(raw_headers)\n        except ValueError as exc:\n            raise SignatureVerificationError(str(exc)) from exc\n    \n        if abs(now - parsed.timestamp) > tolerance_seconds:\n            raise SignatureVerificationError(\"Webhook timestamp outside replay tolerance\")\n    \n        expected = compute_hmac_hex(\n            secret=secret,\n            timestamp=parsed.timestamp,\n            event_type=parsed.event_type,\n            body_bytes=canonical_json_bytes(payload),\n        )\n        if not hmac.compare_digest(expected, parsed.signature_hex):\n>           raise SignatureVerificationError(\"Webhook HMAC signature mismatch\")\nE           hookauth.receiver.SignatureVerificationError: Webhook HMAC signature mismatch\n\nhookauth\\receiver.py:37: SignatureVerificationError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_typed_domain_event_webhook_roundtrip_verifies\n1 failed, 1 passed in 0.07s\n",
+    "stderr": "",
+    "duration_seconds": 0.7661434998735785,
+    "artifact_ref": "art_0010_268633cc",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 16,
+    "model_calls": 12,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 63.467867,
+    "input_tokens": 31803,
+    "output_tokens": 2360,
+    "total_tokens": 34163,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_integ-002_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_integ-002_conventional_r1\\events.jsonl"
+}

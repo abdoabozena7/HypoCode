@@ -1,0 +1,309 @@
+{
+  "run_id": "c3_accessibility_gpu_energy_qwen2_5-coder_3b_config-001_hypocode",
+  "case_id": "config-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:3b",
+  "is_scripted_provider": false,
+  "bug_report": "Setting APP_VERIFY_SSL='false', APP_MAX_RETRIES='0', or APP_CORS_ORIGINS='' in environment variables fails to override truthy values from defaults or file configuration, leaving verify_ssl=True and max_retries=4.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:34:31.197217+00:00",
+  "completed_at": "2026-12-04T21:34:51.743644+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in cfgstack/env_parser.py (Closest verbatim lines 19-25 in cfgstack/env_parser.py:\n    if key not in _BOOL_MAP:\n        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n    return _BOOL_MAP[key]\n\n\ndef _parse_csv_list(raw: str) -> list[str]:\n    stripped = raw.strip()\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_ca8992d7",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `load_runtime_settings` function does not correctly handle the conversion of environment variables to boolean values.",
+      "suspected_files": [
+        "cfgstack/env_parser.py"
+      ],
+      "suspected_functions": [
+        "_parse_bool"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test Environment Variable Overrides for Boolean Values): matched_assertion (L=0.90)",
+        "[EV-003] E2 (Test Environment Variable Overrides for Integer Values): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.7641509433962264,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `merge_layers` function does not correctly handle the merging of layers when an empty string is provided for a boolean value.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "merge_layers"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test Environment Variable Overrides for Boolean Values): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `parse_env_layer` function does not correctly handle the conversion of environment variables to integer values when they are provided as strings.",
+      "suspected_files": [
+        "cfgstack/env_parser.py"
+      ],
+      "suspected_functions": [
+        "_parse_int"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test Environment Variable Overrides for Integer Values): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.23584905660377356,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test Environment Variable Overrides for Boolean Values",
+      "what_is_tested": "Environment variable overrides for boolean values in `load_runtime_settings`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack import load_runtime_settings\nres = load_runtime_settings(\n    environ={\n        'APP_VERIFY_SSL': 'false',\n        'APP_MAX_RETRIES': '0',\n        'APP_CORS_ORIGINS': ''\n    }\n)\nprint('DIAG_H1_BUG' if res.verify_ssl else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7585777234438839,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/defaults.py:default_layer, cfgstack/env_parser.py:_parse_bool)",
+      "executed_workspace_files": [
+        "cfgstack/__init__.py",
+        "cfgstack/defaults.py",
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "executed_workspace_functions": [
+        "cfgstack/defaults.py:RuntimeSettings",
+        "cfgstack/defaults.py:default_layer",
+        "cfgstack/env_parser.py:_parse_bool",
+        "cfgstack/env_parser.py:_parse_csv_list",
+        "cfgstack/env_parser.py:parse_env_layer",
+        "cfgstack/loader.py:load_runtime_settings",
+        "cfgstack/loader.py:merge_layers"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test Environment Variable Overrides for Integer Values",
+      "what_is_tested": "Environment variable overrides for integer values in `load_runtime_settings`.",
+      "distinguishes_hypotheses": [
+        "H3"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack import load_runtime_settings\nres = load_runtime_settings(\n    environ={\n        'APP_MAX_RETRIES': '0'\n    }\n)\nprint('DIAG_H1_BUG' if res.max_retries == 0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.5243166733459836,
+      "expected_remaining_entropy": 1.153609609085311,
+      "expected_information_gain": 0.3707070642606727,
+      "selection_score": 1.0591630407447792,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/defaults.py:default_layer, cfgstack/env_parser.py:parse_env_layer)",
+      "executed_workspace_files": [
+        "cfgstack/__init__.py",
+        "cfgstack/defaults.py",
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "executed_workspace_functions": [
+        "cfgstack/defaults.py:RuntimeSettings",
+        "cfgstack/defaults.py:default_layer",
+        "cfgstack/env_parser.py:parse_env_layer",
+        "cfgstack/loader.py:load_runtime_settings",
+        "cfgstack/loader.py:merge_layers"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_ca8992d7",
+      "invocation_id": "inv_0002_ca8992d7",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:34:32.032363+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test Environment Variable Overrides for Boolean Values) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/defaults.py:default_layer, cfgstack/env_parser.py:_parse_bool))",
+      "artifact_ref": "art_0009_186ac70f",
+      "invocation_id": "inv_0009_186ac70f",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/defaults.py:default_layer, cfgstack/env_parser.py:_parse_bool)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:34:41.099046+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test Environment Variable Overrides for Integer Values) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/defaults.py:default_layer, cfgstack/env_parser.py:parse_env_layer))",
+      "artifact_ref": "art_0011_251a4ab1",
+      "invocation_id": "inv_0011_251a4ab1",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/defaults.py:default_layer, cfgstack/env_parser.py:parse_env_layer)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:34:41.870959+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The `_parse_bool` function was not correctly handling the conversion of environment variables to boolean values. The `get` method was used to retrieve the value from the environment, with a default of 'true'. This ensures that if the environment variable is not set, it defaults to True.",
+  "root_cause_evidence_refs": [
+    "art_0002_ca8992d7",
+    "EV-002",
+    "EV-003"
+  ],
+  "suspected_root_cause_files": [
+    "cfgstack/env_parser.py"
+  ],
+  "suspected_root_cause_functions": [
+    "_parse_bool"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n___ test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults ____\n\n    def test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults() -> None:\n        cfg = load_runtime_settings(\n            file_config={\"verify_ssl\": True, \"max_retries\": 4},\n            environ={\n                \"APP_VERIFY_SSL\": \"false\",\n                \"APP_MAX_RETRIES\": \"0\",\n                \"APP_CORS_ORIGINS\": \"\",\n            },\n        )\n>       assert cfg.verify_ssl is False\nE       AssertionError: assert True is False\nE        +  where True = RuntimeSettings(service_name='core-gateway', verify_ssl=True, max_retries=4, timeout_seconds=15.0, cors_origins=('https://portal.internal',)).verify_ssl\n\ntests\\test_reproduce.py:24: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults\n1 failed, 1 passed in 0.08s\n",
+    "stderr": "",
+    "duration_seconds": 0.8733034001197666,
+    "artifact_ref": "art_0016_759881e4",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 18,
+    "model_calls": 6,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 10.67385,
+    "total_duration_seconds": 20.546431,
+    "input_tokens": 11618,
+    "output_tokens": 1454,
+    "total_tokens": 13072,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_config-001_hypocode",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_config-001_hypocode\\events.jsonl"
+}

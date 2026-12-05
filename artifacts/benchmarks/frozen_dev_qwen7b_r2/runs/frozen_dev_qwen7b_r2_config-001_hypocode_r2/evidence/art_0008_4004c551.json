@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_4004c551",
+  "invocation_id": "inv_0008_4004c551",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cfgstack.loader import merge_layers\nres = merge_layers({'verify_ssl': False}, {'verify_ssl': True})\nprint('DIAG_H1_BUG' if res['verify_ssl'] else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Test H1"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment to Test H1)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23899560002610087,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:22:12.359828+00:00"
+}

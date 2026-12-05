@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0012_12810b52",
+  "invocation_id": "inv_0012_12810b52",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\n",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-004_hypocode_r1\\youtube_dl\\extractor\\motherless.py:123: SyntaxWarning: invalid escape sequence '\\.'\n  _VALID_URL = 'https?://(?:www\\.)?motherless\\.com/gv?/(?P<id>[a-z0-9_]+)'\nD:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-004_hypocode_r1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if error_code is not 0:\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.2060285001061857,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:42:40.485110+00:00"
+}

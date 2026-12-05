@@ -1,0 +1,44 @@
+{
+  "artifact_id": "art_0014_931a1227",
+  "invocation_id": "inv_0014_931a1227",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_integ-001_cheapest_first",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_integ-001_cheapest_first\\.hypocode_probes\\probe_e3.trace.json",
+      ".hypocode_probes/probe_e3.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_CLEAN\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6200636001303792,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "orderflow/__init__.py",
+      "orderflow/checkout.py",
+      "orderflow/discounts.py",
+      "orderflow/ledger.py",
+      "orderflow/tax.py"
+    ],
+    "executed_workspace_functions": [
+      "orderflow/checkout.py:LineItem",
+      "orderflow/checkout.py:OrderReceipt",
+      "orderflow/ledger.py:LedgerBook",
+      "orderflow/ledger.py:LedgerEntry",
+      "orderflow/ledger.py:LedgerReconciliationError",
+      "orderflow/tax.py:calculate_sales_tax"
+    ]
+  },
+  "created_at": "2026-12-04T22:24:54.616031+00:00"
+}

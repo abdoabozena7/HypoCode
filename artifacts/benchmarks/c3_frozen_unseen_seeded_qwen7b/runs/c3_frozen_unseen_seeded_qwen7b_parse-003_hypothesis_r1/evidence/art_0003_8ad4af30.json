@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0003_8ad4af30",
+  "invocation_id": "inv_0003_8ad4af30",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tests/test_reproduce.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from dslquery import filter_records\n2: \n3: \n4: def test_numeric_and_boolean_unquoted_clauses() -> None:\n5:     rows = [\n6:         {\"id\": 1, \"retries\": 4, \"active\": True},\n7:         {\"id\": 2, \"retries\": 1, \"active\": True},\n8:         {\"id\": 3, \"retries\": 5, \"active\": False},\n9:     ]\n10:     matched = filter_records(rows, \"retries >= 3 AND active == true\")\n11:     assert [r[\"id\"] for r in matched] == [1]\n12: \n13: \n14: def test_quoted_leading_zero_zip_and_scientific_sku_preserved_as_strings() -> None:\n15:     rows = [\n16:         {\"order_id\": \"A1\", \"postal_code\": \"07030\", \"bin_code\": \"2e4\"},\n17:         {\"order_id\": \"A2\", \"postal_code\": \"10001\", \"bin_code\": \"9b1\"},\n18:     ]\n19:     by_zip = filter_records(rows, 'postal_code == \"07030\"')\n20:     by_bin = filter_records(rows, 'bin_code == \"2e4\"')\n21: \n22:     assert [r[\"order_id\"] for r in by_zip] == [\"A1\"]\n23:     assert [r[\"order_id\"] for r in by_bin] == [\"A1\"]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009374001529067755,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:52:10.869267+00:00"
+}

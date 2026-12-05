@@ -1,0 +1,37 @@
+{
+  "benchmark_id": "c3_frozen_unseen_seeded_qwen7b",
+  "recorded_at": "2026-12-04T20:46:50.926334+00:00",
+  "code_fingerprint": "6672ae55c7106267",
+  "git_head": "c09e218bd091f384f776da5ec174344eee75d9f1",
+  "git_src_dirty": true,
+  "python_version": "3.13.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "split": "heldout",
+  "case_ids": [
+    "cache-003",
+    "parse-003",
+    "logic-003",
+    "config-003",
+    "integ-003"
+  ],
+  "strategies": [
+    "conventional",
+    "hypothesis",
+    "hypocode"
+  ],
+  "repeats": 1,
+  "provider_kind": "scripted",
+  "model_name": "scripted-deterministic",
+  "is_scripted_provider": true,
+  "isolation_mode": "subprocess_sandbox",
+  "budget": {
+    "max_model_calls": 20,
+    "max_tool_calls": 35,
+    "max_experiments": 6,
+    "max_repair_attempts": 2,
+    "max_revision_rounds": 1,
+    "max_wall_clock_seconds": 240.0,
+    "max_total_tokens": null,
+    "command_timeout_seconds": 30.0
+  }
+}

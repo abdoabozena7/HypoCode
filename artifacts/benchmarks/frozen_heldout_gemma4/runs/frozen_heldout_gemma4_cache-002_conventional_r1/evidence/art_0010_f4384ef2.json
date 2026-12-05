@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0010_f4384ef2",
+  "invocation_id": "inv_0010_f4384ef2",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "sessionvault/store.py",
+    "old_text": "        if entry is not None and now < entry.expires_at:\n            if touch:\n                entry.expires_at = now + self._ttl_seconds\n            return dict(entry.payload)\n\n        if entry is not None:\n            del self._hot_cache[session_id]\n            self._backing_blobs.pop(session_id, None)\n            return None",
+    "new_text": "        if entry is not None and now < entry.expires_at:\n            # Return a deep copy to prevent mutations from affecting the cached object\n            payload_copy = dict(entry.payload)\n            # Deep copy nested mutable structures like lists/dicts within payload\n            if 'context' in payload_copy and isinstance(payload_copy['context'], dict):\n                context = payload_copy['context']\n                if 'roles' in context and isinstance(context['roles'], list):\n                    context['roles'] = list(context['roles'])\n                if 'flags' in context and isinstance(context['flags'], dict):\n                    context['flags'] = dict(context['flags'])\n            return payload_copy\n\n        if entry is not None:\n            del self._hot_cache[session_id]\n            self._backing_blobs.pop(session_id, None)\n            return None",
+    "edits": [
+      {
+        "old_text": "        if entry is not None and now < entry.expires_at:\n            if touch:\n                entry.expires_at = now + self._ttl_seconds\n            return dict(entry.payload)\n\n        if entry is not None:\n            del self._hot_cache[session_id]\n            self._backing_blobs.pop(session_id, None)\n            return None",
+        "new_text": "        if entry is not None and now < entry.expires_at:\n            # Return a deep copy to prevent mutations from affecting the cached object\n            payload_copy = dict(entry.payload)\n            # Deep copy nested mutable structures like lists/dicts within payload\n            if 'context' in payload_copy and isinstance(payload_copy['context'], dict):\n                context = payload_copy['context']\n                if 'roles' in context and isinstance(context['roles'], list):\n                    context['roles'] = list(context['roles'])\n                if 'flags' in context and isinstance(context['flags'], dict):\n                    context['flags'] = dict(context['flags'])\n            return payload_copy\n\n        if entry is not None:\n            del self._hot_cache[session_id]\n            self._backing_blobs.pop(session_id, None)\n            return None"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to sessionvault/store.py\ndiff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..0609875 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -38,9 +38,16 @@ class SessionStore:\n         now = self._clock.now()\n         entry = self._hot_cache.get(session_id)\n         if entry is not None and now < entry.expires_at:\n-            if touch:\n-                entry.expires_at = now + self._ttl_seconds\n-            return dict(entry.payload)\n+            # Return a deep copy to prevent mutations from affecting the cached object\n+            payload_copy = dict(entry.payload)\n+            # Deep copy nested mutable structures like lists/dicts within payload\n+            if 'context' in payload_copy and isinstance(payload_copy['context'], dict):\n+                context = payload_copy['context']\n+                if 'roles' in context and isinstance(context['roles'], list):\n+                    context['roles'] = list(context['roles'])\n+                if 'flags' in context and isinstance(context['flags'], dict):\n+                    context['flags'] = dict(context['flags'])\n+            return payload_copy\n \n         if entry is not None:\n             del self._hot_cache[session_id]\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2713111999910325,
+  "affected_files": [
+    "sessionvault/store.py"
+  ],
+  "git_diff_after": "diff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..0609875 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -38,9 +38,16 @@ class SessionStore:\n         now = self._clock.now()\n         entry = self._hot_cache.get(session_id)\n         if entry is not None and now < entry.expires_at:\n-            if touch:\n-                entry.expires_at = now + self._ttl_seconds\n-            return dict(entry.payload)\n+            # Return a deep copy to prevent mutations from affecting the cached object\n+            payload_copy = dict(entry.payload)\n+            # Deep copy nested mutable structures like lists/dicts within payload\n+            if 'context' in payload_copy and isinstance(payload_copy['context'], dict):\n+                context = payload_copy['context']\n+                if 'roles' in context and isinstance(context['roles'], list):\n+                    context['roles'] = list(context['roles'])\n+                if 'flags' in context and isinstance(context['flags'], dict):\n+                    context['flags'] = dict(context['flags'])\n+            return payload_copy\n \n         if entry is not None:\n             del self._hot_cache[session_id]\n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:10:53.704373+00:00"
+}

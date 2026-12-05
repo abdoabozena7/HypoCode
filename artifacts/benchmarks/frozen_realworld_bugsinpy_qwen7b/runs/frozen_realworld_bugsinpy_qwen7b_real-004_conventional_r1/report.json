@@ -1,0 +1,97 @@
+{
+  "run_id": "frozen_realworld_bugsinpy_qwen7b_real-004_conventional_r1",
+  "case_id": "real-004",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In youtube_dl.utils.match_str, unary filter expressions such as 'is_live' and '!is_live' evaluate {'is_live': False} using 'is not None' / 'is None', causing 'is_live' to match False boolean fields and '!is_live' to reject False boolean fields.",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+  "started_at": "2026-12-04T16:40:01.749382+00:00",
+  "completed_at": "2026-12-04T16:40:42.307525+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after conventional patch.",
+  "reproduction_evidence_ref": "art_0002_11ef847e",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_11ef847e",
+      "invocation_id": "inv_0002_11ef847e",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:40:10.573208+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_f74a0067",
+      "invocation_id": "inv_0003_f74a0067",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:40:13.247553+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_6a3ce507",
+      "invocation_id": "inv_0004_6a3ce507",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:40:16.928144+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The unary filter expressions 'is_live' and '!is_live' were incorrectly evaluating boolean fields using 'is not None' / 'is None', causing 'is_live' to match False boolean fields and '!is_live' to reject False boolean fields.",
+  "root_cause_evidence_refs": [
+    "art_0002_11ef847e"
+  ],
+  "suspected_root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "match_str"
+  ],
+  "final_patch": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 027d127..03a6b21 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2575,7 +2575,7 @@ def _match_one(filter_part, dct):\n \n     UNARY_OPERATORS = {\n         '': lambda v: v is not None,\n-        '!': lambda v: v is None,\n+        '!': lambda v: v is False,\n     }\n     operator_rex = re.compile(r'''(?x)\\s*\n         (?P<op>%s)\\s*(?P<key>[a-z_]+)\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+    "exit_status": 1,
+    "stdout": "",
+    "stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-004_conventional_r1\\youtube_dl\\extractor\\motherless.py:123: SyntaxWarning: invalid escape sequence '\\.'\n  _VALID_URL = 'https?://(?:www\\.)?motherless\\.com/gv?/(?P<id>[a-z0-9_]+)'\nD:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-004_conventional_r1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_match_str (test.test_utils.TestUtil.test_match_str)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-004_conventional_r1\\test\\test_utils.py\", line 1048, in test_match_str\n    self.assertTrue(match_str('!xy', {'x': 1200}))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n",
+    "duration_seconds": 1.1583757000043988,
+    "artifact_ref": "art_0012_e43efb98",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 40.558144,
+    "input_tokens": 12001,
+    "output_tokens": 610,
+    "total_tokens": 12611,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_realworld_bugsinpy_qwen7b\\runs\\frozen_realworld_bugsinpy_qwen7b_real-004_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_realworld_bugsinpy_qwen7b\\runs\\frozen_realworld_bugsinpy_qwen7b_real-004_conventional_r1\\events.jsonl"
+}

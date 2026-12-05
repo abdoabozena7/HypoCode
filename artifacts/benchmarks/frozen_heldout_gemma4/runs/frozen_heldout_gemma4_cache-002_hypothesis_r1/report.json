@@ -1,0 +1,271 @@
+{
+  "run_id": "frozen_heldout_gemma4_cache-002_hypothesis_r1",
+  "case_id": "cache-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Middleware calling SessionStore.load(session_id) temporarily attaches request-local keys to session['context']['flags'] or mutates nested role lists during dry-run checks without calling SessionStore.save(). Subsequent load(session_id) calls unexpectedly see those uncommitted nested mutations.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:10:58.122154+00:00",
+  "completed_at": "2026-12-04T17:15:21.577739+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 260.0s exceeded (263.45s).",
+  "reproduction_evidence_ref": "art_0002_da61f882",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `load` method in `SessionStore` returns a shallow copy of the cached payload (`dict(entry.payload)`), but when nested mutable structures (like lists or dictionaries within 'context') are modified by the caller, these modifications mutate the underlying dictionary object referenced by `entry.payload`. Since this reference is shared between the cache entry and the returned dictionary view, subsequent calls to `load` read the mutated state.",
+      "suspected_files": [
+        "sessionvault/store.py"
+      ],
+      "suspected_functions": [
+        "SessionStore.load"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test for Mutation Leakage on Nested Mutable Structures): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test for Mutation Leakage via Nested List Modification): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.16143497757847536,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The issue stems from how Python handles object references when returning a 'view' of cached data. When `dict(entry.payload)` is called, it creates a shallow copy of the top-level dictionary keys/values. If any value (like `context`) is itself a mutable container (list or dict), modifying that nested container in the caller modifies the object stored inside `entry.payload` within the cache structure.",
+      "suspected_files": [
+        "sessionvault/store.py"
+      ],
+      "suspected_functions": [
+        "SessionStore.load"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test for Mutation Leakage on Nested Mutable Structures): matched_assertion (direct, L=0.85)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test for Mutation Leakage via Nested List Modification): mismatched_assertion (indirect, L=0.15)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.22869955156950675,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The contract for 'dry-run' operations implies that modifications should only affect a temporary, isolated view of the session data without touching the actual cached state until an explicit save occurs. The current implementation fails this because `load` returns a reference (or shallow copy) to mutable objects within the cache structure, allowing side effects across calls.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [
+        "[EV-002] E1 (Test for Mutation Leakage on Nested Mutable Structures): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test for Mutation Leakage via Nested List Modification): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.16143497757847536,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.4484304932735426,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test for Mutation Leakage on Nested Mutable Structures",
+      "what_is_tested": "Whether modifying a nested mutable structure (like a list or dict within 'context') in the returned session object during a dry-run load call mutates the underlying cached state, which is then visible on subsequent calls to `load`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "session_id": "test_leakage_session"
+      },
+      "probe_code": "from sessionvault.store import SessionStore\nfrom sessionvault.clock import MonotonicClock\n\n# Setup: Initialize store and pre-populate with a known structure containing nested mutables\nclock = MonotonicClock(0.0)\nstore = SessionStore(clock, ttl_seconds=10.0)\ninitial_payload = {\"user_id\": 123, \"context\": {\"flags\": [\"A\", \"B\"]}}\nstore.save(\"test_leakage_session\", initial_payload)\n\n# --- Probe Logic ---\n# 1. First load (establishes the state to be potentially mutated)\nsession_data = store.load(\"test_leakage_session\")\n\n# 2. Simulate caller modifying a nested list/dict in the returned view (Dry-run mutation)\nif session_data and 'context' in session_data and isinstance(session_data['context'], dict) and 'flags' in session_data['context']:\n    # Mutate the list within the context dictionary\n    session_data['context']['flags'].append(\"MUTATED_BY_CALLER\")\n\n# 3. Second load (checks if mutation persisted to cache)\nsecond_load = store.load(\"test_leakage_session\")\n\n# Check for the presence of the appended item in the second load result\nprint('DIAG_H1_BUG' if second_load and 'MUTATED_BY_CALLER' in str(second_load) else 'DIAG_H1_CLEAN')\nprint('DIAG_H2_BUG' if second_load and 'MUTATED_BY_CALLER' in str(second_load) else 'DIAG_H2_CLEAN')\nprint('DIAG_H3_BUG' if second_load and 'MUTATED_BY_CALLER' in str(second_load) else 'DIAG_H3_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (and similarly for H2/H3 based on their specific mechanism)",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.8907235716082598,
+      "expected_information_gain": 0.10927642839174023,
+      "selection_score": 0.21855285678348046,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test for Mutation Leakage via Nested List Modification",
+      "what_is_tested": "Whether modifying a nested list within the session context (e.g., `context['flags']`) after calling `load()` but before any save operation mutates the underlying cached state, which is then visible on a subsequent `load()` call.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "session_id": "test_leakage_id"
+      },
+      "probe_code": "from sessionvault.store import SessionStore\nfrom sessionvault.clock import MonotonicClock\n\n# Setup: Initialize store and pre-populate cache with a known structure containing a mutable list.\nclock = MonotonicClock()\nstore = SessionStore(clock)\ninitial_payload = {\"context\": {\"flags\": [\"A\", \"B\"]}, \"user_id\": 123}\nstore.save(\"test_leakage_id\", initial_payload)\n\n# --- Step 1: First load (establishes the reference/view) ---\nsession_data = store.load(\"test_leakage_id\")\n\n# --- Step 2: Mutate a nested structure in the returned view (The suspected bug trigger) ---\nif session_data and 'context' in session_data and isinstance(session_data['context'], dict):\n    # This mutation should ideally be isolated if H3 is true, or it proves shared reference.\n    session_data['context']['flags'].append(\"MUTATED\")\n\n# --- Step 3: Second load (checks for leakage) ---\nsession_data_after_mutation = store.load(\"test_leakage_id\")\n\n# Diagnostic Check:\n# H1/H2 predict that the list in session_data_after_mutation will contain 'MUTATED' if mutation leaked.\nprint('DIAG_H1_BUG' if session_data_after_mutation and 'context' in session_data_after_mutation.get('context', {}) and 'MUTATED' in session_data_after_mutation['context']['flags'] else 'DIAG_H1_CLEAN')\nprint('DIAG_H2_BUG' if session_data_after_mutation and 'context' in session_data_after_mutation.get('context', {}) and 'MUTATED' in session_data_after_mutation['context']['flags'] else 'DIAG_H2_CLEAN')\nprint('DIAG_H3_BUG' if session_data_after_mutation and 'context' in session_data_after_mutation.get('context', {}) and 'MUTATED' in session_data_after_mutation['context']['flags'] else 'DIAG_H3_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (and similarly for H2/H3 based on the structure of the probe).",
+      "current_entropy": 1.9642092996578113,
+      "expected_remaining_entropy": 1.88206222896847,
+      "expected_information_gain": 0.08214707068934124,
+      "selection_score": 0.18254904597631386,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_da61f882",
+      "invocation_id": "inv_0002_da61f882",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:10:58.903967+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test for Mutation Leakage on Nested Mutable Structures) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0009_fa066a1d",
+      "invocation_id": "inv_0009_fa066a1d",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:11:19.847979+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test for Mutation Leakage via Nested List Modification) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0011_16598c52",
+      "invocation_id": "inv_0011_16598c52",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:11:36.196102+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 11,
+    "model_calls": 15,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 263.455588,
+    "input_tokens": 26747,
+    "output_tokens": 17693,
+    "total_tokens": 44440,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_cache-002_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_cache-002_hypothesis_r1\\events.jsonl"
+}

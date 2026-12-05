@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_57619456",
+  "invocation_id": "inv_0008_57619456",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tierbill.brackets import allocate_bracket_units\nres = allocate_bracket_units(1000, (UsageBracket('free_tier', 0, 1000, 0), UsageBracket('growth_tier', 1000, 5000, 5), UsageBracket('scale_tier', 5000, None, 3)))\nprint('DIAG_H1_BUG' if res[0].units == 1 else 'DIAG_H1_CLEAN')",
+    "description": "Test Boundary Condition in allocate_bracket_units"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test Boundary Condition in allocate_bracket_units)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20040380000136793,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:11:22.745945+00:00"
+}

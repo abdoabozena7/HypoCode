@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0012_a5035762",
+  "invocation_id": "inv_0012_a5035762",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "netconf/builder.py",
+    "old_text": "    total_ms = (\n        int(parse_duration_seconds(merged[\"total_timeout\"]))\n        if overrides and \"total_timeout\" in overrides\n        else parse_duration_ms(merged[\"total_timeout\"])\n    )",
+    "new_text": "    total_ms = (\n        int(parse_duration_seconds(overrides[\"total_timeout\"]))\n        if overrides and \"total_timeout\" in overrides\n        else parse_duration_ms(merged[\"total_timeout\"])\n    )",
+    "edits": [
+      {
+        "old_text": "    total_ms = (\n        int(parse_duration_seconds(merged[\"total_timeout\"]))\n        if overrides and \"total_timeout\" in overrides\n        else parse_duration_ms(merged[\"total_timeout\"])\n    )",
+        "new_text": "    total_ms = (\n        int(parse_duration_seconds(overrides[\"total_timeout\"]))\n        if overrides and \"total_timeout\" in overrides\n        else parse_duration_ms(merged[\"total_timeout\"])\n    )"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to netconf/builder.py\ndiff --git a/netconf/builder.py b/netconf/builder.py\nindex 33e8930..76fc800 100644\n--- a/netconf/builder.py\n+++ b/netconf/builder.py\n@@ -27,7 +27,7 @@ def build_timeout_config(\n     connect_ms = parse_duration_ms(merged[\"connect_timeout\"])\n     read_ms = parse_duration_ms(merged[\"read_timeout\"])\n     total_ms = (\n-        int(parse_duration_seconds(merged[\"total_timeout\"]))\n+        int(parse_duration_seconds(overrides[\"total_timeout\"]))\n         if overrides and \"total_timeout\" in overrides\n         else parse_duration_ms(merged[\"total_timeout\"])\n     )\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20933920005336404,
+  "affected_files": [
+    "netconf/builder.py"
+  ],
+  "git_diff_after": "diff --git a/netconf/builder.py b/netconf/builder.py\nindex 33e8930..76fc800 100644\n--- a/netconf/builder.py\n+++ b/netconf/builder.py\n@@ -27,7 +27,7 @@ def build_timeout_config(\n     connect_ms = parse_duration_ms(merged[\"connect_timeout\"])\n     read_ms = parse_duration_ms(merged[\"read_timeout\"])\n     total_ms = (\n-        int(parse_duration_seconds(merged[\"total_timeout\"]))\n+        int(parse_duration_seconds(overrides[\"total_timeout\"]))\n         if overrides and \"total_timeout\" in overrides\n         else parse_duration_ms(merged[\"total_timeout\"])\n     )\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:22:04.221762+00:00"
+}

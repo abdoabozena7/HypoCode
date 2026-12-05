@@ -1,0 +1,41 @@
+{
+  "artifact_id": "art_0009_3527fcde",
+  "invocation_id": "inv_0009_3527fcde",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_config-003_hypothesis_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_config-003_hypothesis_r1\\.hypocode_probes\\probe_e3.trace.json",
+      ".hypocode_probes/probe_e3.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_CLEAN\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5873426001053303,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "netconf/__init__.py",
+      "netconf/builder.py",
+      "netconf/schema.py",
+      "netconf/units.py"
+    ],
+    "executed_workspace_functions": [
+      "netconf/schema.py:ClientTimeoutConfig",
+      "netconf/schema.py:ConfigValidationError",
+      "netconf/units.py:parse_duration_ms",
+      "netconf/units.py:parse_duration_seconds"
+    ]
+  },
+  "created_at": "2026-12-04T21:02:42.791654+00:00"
+}

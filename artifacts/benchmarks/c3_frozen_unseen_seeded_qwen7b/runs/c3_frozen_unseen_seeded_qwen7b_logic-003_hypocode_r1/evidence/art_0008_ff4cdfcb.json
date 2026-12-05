@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_ff4cdfcb",
+  "invocation_id": "inv_0008_ff4cdfcb",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cursorpage import KeysetPaginator, LeaderboardItem\nitems = [LeaderboardItem('item-a', 100), LeaderboardItem('item-b', 100), LeaderboardItem('item-c', 100)]\npaginator = KeysetPaginator(items)\np1 = paginator.fetch_page(limit=2)\np2 = paginator.fetch_page(limit=2, after_cursor=p1.next_cursor)\nprint('DIAG_H1_BUG' if [x.item_id for x in p1.items] + [x.item_id for x in p2.items] != ['item-a', 'item-b', 'item-c'] else 'DIAG_H1_CLEAN')",
+    "description": "Test Tied Scores Across Page Boundary with Unique IDs"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test Tied Scores Across Page Boundary with Unique IDs)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2020215999800712,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:01:09.106389+00:00"
+}

@@ -1,0 +1,12 @@
+diff --git a/hookauth/headers.py b/hookauth/headers.py
+index f6aaa04..c2d1380 100644
+--- a/hookauth/headers.py
++++ b/hookauth/headers.py
+@@ -25,6 +25,6 @@ def extract_webhook_headers(raw_headers: Mapping[str, str]) -> WebhookHeaders:
+ 
+     return WebhookHeaders(
+         timestamp=int(lowered["x-webhook-timestamp"]),
+-        event_type=lowered.get("x-webhook-event-type", ""),
++        event_type=lowered.get("x-webhook-event", ""),
+         signature_hex=sig_raw[3:],
+     )

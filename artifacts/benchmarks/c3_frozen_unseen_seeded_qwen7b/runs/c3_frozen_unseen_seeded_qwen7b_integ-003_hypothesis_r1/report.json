@@ -1,0 +1,597 @@
+{
+  "run_id": "c3_frozen_unseen_seeded_qwen7b_integ-003_hypothesis_r1",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:07:21.301441+00:00",
+  "completed_at": "2026-12-04T21:09:47.552490+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in metricpipe/aggregator.py (Closest verbatim lines 44-49 in metricpipe/aggregator.py:\n        route=route,\n        count=len(ordered),\n        p50=_percentile(ordered, 50.0),\n        p95=_percentile(ordered, 95.0),\n        max_value=ordered[-1],\n    )\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_4ed39206",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises from the `_to_ms` function in `exporter.py`, which incorrectly scales the values when converting units. Specifically, it seems to be multiplying by 1000 twice instead of once.",
+      "suspected_files": [
+        "metricpipe/exporter.py"
+      ],
+      "suspected_functions": [
+        "_to_ms"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Experiment to Discriminate H1 from H2 and H3): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem might lie in the `summarize_route` function in `aggregator.py`, where it incorrectly normalizes the values. It seems to be converting seconds to milliseconds twice, leading to an incorrect final value.",
+      "suspected_files": [
+        "metricpipe/aggregator.py"
+      ],
+      "suspected_functions": [
+        "summarize_route"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Experiment to Discriminate H1 from H2 and H3): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.4545454545454545,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-005",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue could be in the `record_seconds` method of the `LatencyCollector` class in `collector.py`. It might be incorrectly converting seconds to milliseconds twice, leading to an incorrect value being recorded.",
+      "suspected_files": [
+        "metricpipe/collector.py"
+      ],
+      "suspected_functions": [
+        "record_seconds"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Experiment to Discriminate H1 from H2 and H3): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-004] E3 (Experiment to Discriminate H3 from H_UNK): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0909090909090909,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [
+        "[EV-004] E3 (Experiment to Discriminate H3 from H_UNK): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.45454545454545453,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-004",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment to Discriminate H1 from H2 and H3",
+      "what_is_tested": "The behavior of the `_to_ms` function in `exporter.py` when converting seconds to milliseconds.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe.exporter import _to_ms\nprint('DIAG_H1_BUG' if _to_ms(0.250, 's') == 250000.0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/collector.py:LatencyCollector, metricpipe/collector.py:MetricSample)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/aggregator.py:RouteSummary",
+        "metricpipe/collector.py:LatencyCollector",
+        "metricpipe/collector.py:MetricSample",
+        "metricpipe/exporter.py:_to_ms"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment to Discriminate H2 from H3",
+      "what_is_tested": "The behavior of the `summarize_route` function in `aggregator.py` when normalizing values.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe.aggregator import summarize_route\nsummary = summarize_route('/v1/search', [{'route': '/v1/search', 'value': 0.250, 'unit': 's'}])\nprint('DIAG_H1_BUG' if summary.p95 == 250000.0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (AttributeError)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/aggregator.py:RouteSummary",
+        "metricpipe/aggregator.py:summarize_route",
+        "metricpipe/collector.py:LatencyCollector",
+        "metricpipe/collector.py:MetricSample"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment to Discriminate H3 from H_UNK",
+      "what_is_tested": "The behavior of the `record_seconds` method in `collector.py` when recording durations.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe.collector import LatencyCollector\ncollector = LatencyCollector()\ncollector.record_seconds('/v1/search', 0.250)\nsummary = collector.drain_route('/v1/search')[0]\nprint('DIAG_H1_BUG' if summary.value == 250000.0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.2287727602769958,
+      "expected_information_gain": 0.30921134793660676,
+      "selection_score": 0.8834609941045908,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/collector.py:LatencyCollector, metricpipe/collector.py:MetricSample)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/aggregator.py:RouteSummary",
+        "metricpipe/collector.py:LatencyCollector",
+        "metricpipe/collector.py:MetricSample",
+        "metricpipe/collector.py:__init__",
+        "metricpipe/collector.py:drain_route",
+        "metricpipe/collector.py:record_seconds"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Experiment to Discriminate H2 from H3",
+      "what_is_tested": "The behavior of the `summarize_route` function in `aggregator.py` when handling latency samples.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe import summarize_route\nsamples = [{'route': '/v1/search', 'value': 0.250, 'unit': 's'}]\nsummary = summarize_route('/v1/search', samples)\nprint('DIAG_H1_BUG' if summary.max_value == 250000.0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.3485878960124222,
+      "expected_remaining_entropy": 1.120886979177008,
+      "expected_information_gain": 0.22770091683541427,
+      "selection_score": 0.6505740481011837,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (AttributeError)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/aggregator.py:RouteSummary",
+        "metricpipe/aggregator.py:summarize_route",
+        "metricpipe/collector.py:LatencyCollector",
+        "metricpipe/collector.py:MetricSample"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Experiment to Discriminate H3 from H_UNK",
+      "what_is_tested": "The behavior of the `record_seconds` method in `collector.py` when recording latency samples.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe import LatencyCollector\ncollector = LatencyCollector()\ncollector.record_seconds('/v1/search', 0.250)\nsamples = collector.drain_route('/v1/search')\nprint('DIAG_H1_BUG' if samples[0]['value'] == 250000.0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.3485878960124222,
+      "expected_remaining_entropy": 1.1208869791770082,
+      "expected_information_gain": 0.22770091683541405,
+      "selection_score": 0.650574048101183,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/aggregator.py:RouteSummary",
+        "metricpipe/collector.py:LatencyCollector",
+        "metricpipe/collector.py:MetricSample",
+        "metricpipe/collector.py:__init__",
+        "metricpipe/collector.py:drain_route",
+        "metricpipe/collector.py:record_seconds"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Experiment to Discriminate H2 from H3",
+      "what_is_tested": "The behavior of the `summarize_route` function in `aggregator.py` when handling latency samples.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe import summarize_route\nsamples = [{'value': 0.250, 'unit': 's'}]\nres = summarize_route('/v1/search', samples)\nprint('DIAG_H1_BUG' if res.max_value == 250000.0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.3485878960124222,
+      "expected_remaining_entropy": 1.120886979177008,
+      "expected_information_gain": 0.22770091683541427,
+      "selection_score": 0.6505740481011837,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (AttributeError)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/aggregator.py:RouteSummary",
+        "metricpipe/aggregator.py:summarize_route",
+        "metricpipe/collector.py:LatencyCollector",
+        "metricpipe/collector.py:MetricSample"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-007"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_4ed39206",
+      "invocation_id": "inv_0002_4ed39206",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:07:22.039375+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment to Discriminate H1 from H2 and H3) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/collector.py:LatencyCollector, metricpipe/collector.py:MetricSample))",
+      "artifact_ref": "art_0009_654900af",
+      "invocation_id": "inv_0009_654900af",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/collector.py:LatencyCollector, metricpipe/collector.py:MetricSample)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:08:07.393079+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment to Discriminate H2 from H3) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (AttributeError))",
+      "artifact_ref": "art_0011_cffd92c3",
+      "invocation_id": "inv_0011_cffd92c3",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (AttributeError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:08:12.808728+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Experiment to Discriminate H3 from H_UNK) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/collector.py:LatencyCollector, metricpipe/collector.py:MetricSample))",
+      "artifact_ref": "art_0013_4ab3a511",
+      "invocation_id": "inv_0013_4ab3a511",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/collector.py:LatencyCollector, metricpipe/collector.py:MetricSample)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "contradicting",
+        "H_UNK": "supporting"
+      },
+      "timestamp": "2026-12-04T21:08:16.337706+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Experiment to Discriminate H2 from H3) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (AttributeError))",
+      "artifact_ref": "art_0015_9dff80f0",
+      "invocation_id": "inv_0015_9dff80f0",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (AttributeError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:08:42.817475+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Experiment to Discriminate H3 from H_UNK) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (TypeError))",
+      "artifact_ref": "art_0017_dd0c28b1",
+      "invocation_id": "inv_0017_dd0c28b1",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "hypothesis_impacts": {
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:08:46.524170+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Experiment to Discriminate H2 from H3) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (AttributeError))",
+      "artifact_ref": "art_0019_0cfa3508",
+      "invocation_id": "inv_0019_0cfa3508",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (AttributeError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:09:13.546620+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `summarize_route` function incorrectly normalizes the values to milliseconds twice, leading to an incorrect final value. By changing the unit from \"ms\" to \"s\", we ensure that the durations are recorded and rendered correctly in seconds.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "metricpipe/aggregator.py"
+  ],
+  "suspected_root_cause_functions": [
+    "summarize_route"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 24,
+    "model_calls": 14,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 146.251051,
+    "input_tokens": 25709,
+    "output_tokens": 3864,
+    "total_tokens": 29573,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_integ-003_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_integ-003_hypothesis_r1\\events.jsonl"
+}

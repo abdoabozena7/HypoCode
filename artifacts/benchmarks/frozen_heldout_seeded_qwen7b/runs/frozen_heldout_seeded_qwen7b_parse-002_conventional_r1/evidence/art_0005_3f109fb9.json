@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0005_3f109fb9",
+  "invocation_id": "inv_0005_3f109fb9",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "chronoparse/normalizer.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from datetime import datetime, timedelta, timezone\n4: \n5: from chronoparse.tokens import split_datetime_and_tz\n6: from chronoparse.tzoffset import parse_offset_seconds\n7: \n8: \n9: def parse_epoch_seconds(raw: str) -> int:\n10:     dt_part, tz_part = split_datetime_and_tz(raw)\n11:     naive = datetime.strptime(dt_part, \"%Y-%m-%dT%H:%M:%S\")\n12:     offset_sec = parse_offset_seconds(tz_part)\n13:     tz = timezone(timedelta(seconds=offset_sec))\n14:     aware = naive.replace(tzinfo=tz)\n15:     return int(aware.astimezone(timezone.utc).timestamp())\n16: \n17: \n18: def normalize_iso_to_utc(raw: str) -> str:\n19:     epoch = parse_epoch_seconds(raw)\n20:     utc_dt = datetime.fromtimestamp(epoch, tz=timezone.utc)\n21:     return utc_dt.strftime(\"%Y-%m-%dT%H:%M:%SZ\")",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0017661999445408583,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:54:17.870793+00:00"
+}

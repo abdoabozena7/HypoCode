@@ -202,6 +202,7 @@ class TuiInvestigationState(BaseModel):
     def clear_for_replay(self) -> None:
         """Clear accumulated state while preserving replay mode prior to stepping."""
         self.is_replay = True
+        self.is_scripted = False
         self.current_phase = WorkflowPhase.INITIALIZE
         self.elapsed_seconds = 0.0
         self.hypotheses.clear()
@@ -303,12 +304,13 @@ class TuiInvestigationState(BaseModel):
             if payload.get("provider_kind"):
                 try:
                     self.provider_kind = ProviderKind(payload["provider_kind"])
-                    if self.provider_kind == ProviderKind.SCRIPTED:
-                        self.is_scripted = True
+                    self.is_scripted = self.provider_kind == ProviderKind.SCRIPTED
                 except ValueError:
                     pass
-            if payload.get("is_scripted") is True or payload.get("is_scripted_provider") is True:
-                self.is_scripted = True
+            if "is_scripted_provider" in payload and isinstance(payload["is_scripted_provider"], bool):
+                self.is_scripted = payload["is_scripted_provider"]
+            elif "is_scripted" in payload and isinstance(payload["is_scripted"], bool):
+                self.is_scripted = payload["is_scripted"]
             if payload.get("strategy"):
                 try:
                     self.strategy = StrategyName(payload["strategy"])
@@ -654,8 +656,7 @@ class TuiInvestigationState(BaseModel):
         self.strategy = report.strategy
         self.provider_kind = report.provider_kind
         self.model_name = report.model_name
-        if report.is_scripted_provider or report.provider_kind == ProviderKind.SCRIPTED:
-            self.is_scripted = True
+        self.is_scripted = bool(report.is_scripted_provider or report.provider_kind == ProviderKind.SCRIPTED)
         if report.bug_report:
             self.bug_report = report.bug_report
         if report.reproduction_command:

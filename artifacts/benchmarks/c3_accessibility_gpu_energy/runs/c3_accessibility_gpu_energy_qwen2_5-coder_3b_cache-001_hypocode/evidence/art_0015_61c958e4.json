@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_61c958e4",
+  "invocation_id": "inv_0015_61c958e4",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from flagcache import FeatureFlagResolver\nresolver = FeatureFlagResolver(CacheBackend())\nres = resolver.evaluate('ai_search', 'globex', traits={'plan_tier': 'free'}, now=11.0)\nprint('DIAG_H1_BUG' if res.enabled else 'DIAG_H1_CLEAN')",
+    "description": "Test FeatureFlagResolver.evaluate() with different user traits"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test FeatureFlagResolver.evaluate() with different user traits)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17449639993719757,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:32:43.023393+00:00"
+}

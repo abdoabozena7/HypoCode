@@ -268,6 +268,25 @@ def test_evaluate_observable_check_all_kinds_and_crash_handling() -> None:
         ObservableCheck(kind=ObservableCheckKind.STDOUT_NOT_CONTAINS, value="x"), crashed
     ) == (None, "inconclusive_execution_error")
 
+    # Probe script authoring error (NameError/ImportError/SyntaxError on stderr with empty stdout)
+    # must be inconclusive rather than falsely supporting/contradicting stdout assertions!
+    broken_probe = base.model_copy(
+        update={
+            "exit_status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nNameError: name 'CacheBackend' is not defined\n",
+            "error_info": None,
+        }
+    )
+    assert evaluate_observable_check(
+        ObservableCheck(kind=ObservableCheckKind.STDOUT_CONTAINS, value="variant"),
+        broken_probe,
+    ) == (None, "inconclusive_execution_error")
+    assert evaluate_observable_check(
+        ObservableCheck(kind=ObservableCheckKind.STDOUT_NOT_CONTAINS, value="variant"),
+        broken_probe,
+    ) == (None, "inconclusive_execution_error")
+
 
 def test_unreproducible_bug_exits_immediately_without_model_calls(tmp_path: Path) -> None:
     executor = FakeWorkspaceExecutor(
@@ -793,5 +812,172 @@ def test_qa003_probe_tool_budget_boundary_and_qa007_test_dir_protection(tmp_path
     # H1 must NOT have been falsely contradicted by create_probe stdout!
     h1 = next(h for h in report.hypotheses if h.id == "H1")
     assert h1.status != HypothesisStatus.CONTRADICTED
+
+
+def test_live_provider_json_self_healing_and_focused_large_file_window(tmp_path: Path) -> None:
+    import json
+    import httpx
+    from hypocode.providers import OllamaProvider
+
+    call_count = 0
+
+    def flaky_json_handler(_req: httpx.Request) -> httpx.Response:
+        nonlocal call_count
+        call_count += 1
+        if call_count == 1:
+            # First response is truncated/invalid JSON — controller must self-heal AND retain its 150 tokens!
+            return httpx.Response(
+                200,
+                json={
+                    "message": {"role": "assistant", "content": "Sure! Here is broken {json"},
+                    "prompt_eval_count": 100,
+                    "eval_count": 50,
+                },
+            )
+        if call_count == 2:
+            return httpx.Response(
+                200,
+                json={
+                    "message": {
+                        "role": "assistant",
+                        "content": json.dumps(
+                            {
+                                "hypotheses": [
+                                    {
+                                        "id": "H1",
+                                        "description": "tail_discount adds instead of subtracting",
+                                        "suspected_files": ["billing.py"],
+                                        "suspected_functions": ["tail_discount"],
+                                    }
+                                ]
+                            }
+                        ),
+                    },
+                    "prompt_eval_count": 100,
+                    "eval_count": 50,
+                },
+            )
+        if call_count == 3:
+            return httpx.Response(
+                200,
+                json={
+                    "message": {
+                        "role": "assistant",
+                        "content": json.dumps(
+                            {
+                                "experiments": [
+                                    {
+                                        "id": "E1",
+                                        "title": "Check tail_discount",
+                                        "what_is_tested": "Sign check",
+                                        "predictions": {"H1": {"pass_likelihood": 0.95}},
+                                        "tool_name": "run_probe",
+                                        "probe_code": "print('PROBE_MATCH')",
+                                        "observable_check": {
+                                            "kind": "stdout_contains",
+                                            "value": "PROBE_MATCH",
+                                        },
+                                    }
+                                ]
+                            }
+                        ),
+                    },
+                    "prompt_eval_count": 100,
+                    "eval_count": 50,
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "message": {
+                    "role": "assistant",
+                    "content": json.dumps(
+                        {
+                            "file_path": "billing.py",
+                            "old_text": "return price + discount",
+                            "new_text": "return price - discount",
+                            "root_cause_explanation": "Fixed sign in tail_discount",
+                        }
+                    ),
+                },
+                "prompt_eval_count": 100,
+                "eval_count": 50,
+            },
+        )
+
+    padding = "\n".join(f"CONST_{i} = {i}" for i in range(900))
+    large_source = f"{padding}\n\ndef tail_discount(price: int, discount: int) -> int:\n    return price + discount\n"
+    executor = FakeWorkspaceExecutor(
+        tmp_path / "ws_large",
+        tmp_path / "raw_large",
+        {"billing.py": large_source},
+    )
+    live_provider = OllamaProvider(
+        model_name="gemma4:e4b",
+        transport=httpx.MockTransport(flaky_json_handler),
+    )
+    ctrl = InvestigationController(
+        strategy=StrategyName.HYPOCODE,
+        selection_mode="information_gain",
+        tool_executor=executor,
+        provider=live_provider,
+        bug_report="tail_discount adds discount",
+        reproduction_command="pytest tests/test_billing.py",
+        run_artifacts_dir=tmp_path / "run_self_heal",
+    )
+    snippet = ctrl._extract_focused_file_snippet(
+        "billing.py",
+        large_source,
+        max_chars=4000,
+        focus_symbols=["tail_discount"],
+    )
+    assert "def tail_discount" in snippet
+
+    report = ctrl.run()
+    assert report.final_status == FinalStatus.VISIBLE_TESTS_PASSED
+    assert report.metrics.model_calls == 4
+    # Audit Finding N1: All 4 responses (including malformed call #1) must be accounted in token totals!
+    assert report.metrics.input_tokens == 400
+    assert report.metrics.output_tokens == 200
+    assert report.metrics.total_tokens == 600
+
+
+def test_select_experiment_prompt_includes_untruncated_probe_and_prediction_details(tmp_path: Path) -> None:
+    from hypocode.contracts import ExperimentPlan, ObservableCheck, ObservableCheckKind, OutcomePrediction, ToolName
+
+    executor = FakeWorkspaceExecutor(tmp_path / "ws_b5", tmp_path / "raw_b5", {"billing.py": "x = 1\n"})
+    ctrl = InvestigationController(
+        strategy=StrategyName.HYPOTHESIS,
+        selection_mode="llm",
+        tool_executor=executor,
+        provider=ScriptedProvider(),
+        bug_report="Bug",
+        reproduction_command="pytest",
+        run_artifacts_dir=tmp_path / "run_b5",
+    )
+    long_probe = "\n".join([f"step_{i} = {i}" for i in range(45)] + ["print('TAIL_SENTINEL_MARKER_999')"])
+    assert len(long_probe) > 400
+    cand = ExperimentPlan(
+        id="E1",
+        title="Long probe candidate",
+        what_is_tested="Full probe visibility",
+        predictions={
+            "H1": OutcomePrediction(pass_likelihood=0.9, expected_observation="TAIL_SENTINEL_MARKER_999"),
+        },
+        tool_name=ToolName.RUN_PROBE,
+        probe_code=long_probe,
+        estimated_cost=0.35,
+        observable_check=ObservableCheck(
+            kind=ObservableCheckKind.STDOUT_CONTAINS,
+            value="TAIL_SENTINEL_MARKER_999",
+            case_sensitive=False,
+        ),
+    )
+    prompt_text = ctrl._build_select_experiment_prompt([cand])
+    assert "TAIL_SENTINEL_MARKER_999" in prompt_text
+    assert "case_sensitive=False" in prompt_text
+    assert "H1:p=0.90 (TAIL_SENTINEL_MARKER_999)" in prompt_text
+
+
 
 

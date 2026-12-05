@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0006_8fe96cab",
+  "invocation_id": "inv_0006_8fe96cab",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 027d127..8657d2e 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2569,6 +2569,10 @@ def _match_one(filter_part, dct):\n                     raise ValueError(\n                         'Invalid integer value %r in filter part %r' % (\n                             m.group('intval'), filter_part))\n+\n+                # Handle boolean values for unary operators\n+                if isinstance(comparison_value, bool):\n+                    return op(comparison_value)\n         if actual_value is None:\n             return m.group('none_inclusive')\n         return op(actual_value, comparison_value)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.16845560004003346,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 027d127..8657d2e 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2569,6 +2569,10 @@ def _match_one(filter_part, dct):\n                     raise ValueError(\n                         'Invalid integer value %r in filter part %r' % (\n                             m.group('intval'), filter_part))\n+\n+                # Handle boolean values for unary operators\n+                if isinstance(comparison_value, bool):\n+                    return op(comparison_value)\n         if actual_value is None:\n             return m.group('none_inclusive')\n         return op(actual_value, comparison_value)\n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:40:31.470781+00:00"
+}

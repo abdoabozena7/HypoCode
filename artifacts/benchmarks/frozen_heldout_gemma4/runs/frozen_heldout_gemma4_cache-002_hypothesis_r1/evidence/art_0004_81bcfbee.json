@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0004_81bcfbee",
+  "invocation_id": "inv_0004_81bcfbee",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "sessionvault/store.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: from typing import Any\n5: \n6: from sessionvault.clock import MonotonicClock\n7: from sessionvault.serializer import decode_snapshot, encode_snapshot\n8: \n9: \n10: @dataclass\n11: class _CachedSession:\n12:     payload: dict[str, Any]\n13:     expires_at: float\n14:     revision: int\n15: \n16: \n17: class SessionStore:\n18:     def __init__(self, clock: MonotonicClock, ttl_seconds: float = 300.0) -> None:\n19:         self._clock = clock\n20:         self._ttl_seconds = ttl_seconds\n21:         self._hot_cache: dict[str, _CachedSession] = {}\n22:         self._backing_blobs: dict[str, str] = {}\n23: \n24:     def save(self, session_id: str, payload: dict[str, Any]) -> int:\n25:         now = self._clock.now()\n26:         existing = self._hot_cache.get(session_id)\n27:         next_rev = 1 if existing is None else existing.revision + 1\n28:         snapshot_dict = dict(payload)\n29:         self._backing_blobs[session_id] = encode_snapshot(snapshot_dict)\n30:         self._hot_cache[session_id] = _CachedSession(\n31:             payload=snapshot_dict,\n32:             expires_at=now + self._ttl_seconds,\n33:             revision=next_rev,\n34:         )\n35:         return next_rev\n36: \n37:     def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:\n38:         now = self._clock.now()\n39:         entry = self._hot_cache.get(session_id)\n40:         if entry is not None and now < entry.expires_at:\n41:             if touch:\n42:                 entry.expires_at = now + self._ttl_seconds\n43:             return dict(entry.payload)\n44: \n45:         if entry is not None:\n46:             del self._hot_cache[session_id]\n47:             self._backing_blobs.pop(session_id, None)\n48:             return None\n49: \n50:         raw = self._backing_blobs.get(session_id)\n51:         if raw is None:\n52:             return None\n53:         restored = decode_snapshot(raw)\n54:         self._hot_cache[session_id] = _CachedSession(\n55:             payload=restored,\n56:             expires_at=now + self._ttl_seconds,\n57:             revision=1,\n58:         )\n59:         return dict(restored)\n60: \n61:     def evict_hot(self, session_id: str) -> None:\n62:         self._hot_cache.pop(session_id, None)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010112000163644552,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:10:58.916320+00:00"
+}

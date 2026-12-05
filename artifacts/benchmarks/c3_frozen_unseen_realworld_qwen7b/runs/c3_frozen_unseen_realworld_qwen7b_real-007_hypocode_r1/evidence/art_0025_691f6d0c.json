@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0025_691f6d0c",
+  "invocation_id": "inv_0025_691f6d0c",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cookiecutter/exceptions.py b/cookiecutter/exceptions.py\nindex 0ad6b58..d7eb217 100644\n--- a/cookiecutter/exceptions.py\n+++ b/cookiecutter/exceptions.py\n@@ -9,6 +9,9 @@ All exceptions used in the Cookiecutter code base are defined here.\n \"\"\"\n \n \n+class FailedHookException(CookiecutterException):\n+    pass\n+\n class CookiecutterException(Exception):\n     \"\"\"\n     Base exception class. All Cookiecutter-specific exceptions should subclass\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1491274000145495,
+  "affected_files": [
+    "cookiecutter/exceptions.py"
+  ],
+  "git_diff_after": "diff --git a/cookiecutter/exceptions.py b/cookiecutter/exceptions.py\nindex 0ad6b58..d7eb217 100644\n--- a/cookiecutter/exceptions.py\n+++ b/cookiecutter/exceptions.py\n@@ -9,6 +9,9 @@ All exceptions used in the Cookiecutter code base are defined here.\n \"\"\"\n \n \n+class FailedHookException(CookiecutterException):\n+    pass\n+\n class CookiecutterException(Exception):\n     \"\"\"\n     Base exception class. All Cookiecutter-specific exceptions should subclass\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:32:46.599560+00:00"
+}

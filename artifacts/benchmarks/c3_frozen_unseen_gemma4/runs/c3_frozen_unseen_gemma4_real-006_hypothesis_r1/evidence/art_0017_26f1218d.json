@@ -1,0 +1,25 @@
+{
+  "artifact_id": "art_0017_26f1218d",
+  "invocation_id": "inv_0017_26f1218d",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "pysnooper/utils.py",
+    "edits": [
+      {
+        "old_text": "def get_repr_function(item, custom_repr):\n    for condition, action in custom_repr:",
+        "new_text": "def get_repr_function(item, custom_repr):\n    if not isinstance(custom_repr, collections_abc.Iterable) or \n            type(custom_repr) is str: # Handle single non-iterable case\n        # Assume it's a single (condition, action) pair if iterable check fails\n        try:\n            condition, action = custom_repr\n            if isinstance(condition, type): condition = lambda x, y=condition: isinstance(x, y)\n            if condition(item):\n                return action\n            return repr\n        except (TypeError, ValueError):\n            # If unpacking fails, assume it's not structured as expected and fall through to default logic or return repr\n            pass\n    \n    for condition, action in custom_repr:\n        if isinstance(condition, type):\n            condition = lambda x, y=condition: isinstance(x, y)\n        if condition(item):\n            return action\n    return repr"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in pysnooper/utils.py at line 53: invalid syntax (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1599394001532346,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in pysnooper/utils.py at line 53: invalid syntax (check indentation and JSON backslash escaping)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:15:01.948428+00:00"
+}

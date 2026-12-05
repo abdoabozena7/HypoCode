@@ -1,0 +1,43 @@
+{
+  "artifact_id": "art_0019_0f489ee3",
+  "invocation_id": "inv_0019_0f489ee3",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1\\.hypocode_probes\\probe_e6.trace.json",
+      ".hypocode_probes/probe_e6.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e6.py\", line 2, in <module>\n    res = build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1\\netconf\\builder.py\", line 40, in build_timeout_config\n    cfg.validate()\n    ~~~~~~~~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1\\netconf\\schema.py\", line 18, in validate\n    raise ConfigValidationError(\n    ...<2 lines>...\n    )\nnetconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6090347999706864,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "netconf/__init__.py",
+      "netconf/builder.py",
+      "netconf/schema.py",
+      "netconf/units.py"
+    ],
+    "executed_workspace_functions": [
+      "netconf/builder.py:build_timeout_config",
+      "netconf/schema.py:ClientTimeoutConfig",
+      "netconf/schema.py:ConfigValidationError",
+      "netconf/schema.py:validate",
+      "netconf/units.py:parse_duration_ms",
+      "netconf/units.py:parse_duration_seconds"
+    ]
+  },
+  "created_at": "2026-12-04T21:05:53.162111+00:00"
+}

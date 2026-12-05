@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0013_57cd612c",
+  "invocation_id": "inv_0013_57cd612c",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "render_latency_lines",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "metricpipe/__init__.py:3: from metricpipe.exporter import render_latency_lines\nmetricpipe/__init__.py:9:     \"render_latency_lines\",\nmetricpipe/exporter.py:14: def render_latency_lines(summaries: list[RouteSummary]) -> list[str]:\ntests/test_reproduce.py:1: from metricpipe import LatencyCollector, render_latency_lines, summarize_route\ntests/test_reproduce.py:6:     lines = render_latency_lines([summary])\ntests/test_reproduce.py:16:     lines = render_latency_lines([summary])",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0026153000071644783,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:06:37.455391+00:00"
+}

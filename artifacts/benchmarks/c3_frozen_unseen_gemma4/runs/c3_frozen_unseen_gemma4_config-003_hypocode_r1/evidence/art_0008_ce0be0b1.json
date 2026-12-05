@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_ce0be0b1",
+  "invocation_id": "inv_0008_ce0be0b1",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from netconf.builder import build_timeout_config\nfrom unittest.mock import patch\n\ntry:\n    # Mocking the environment to isolate the call path for H1/H3 focus\n    with patch('netconf.units.parse_duration_seconds', side_effect=lambda x: float(x[:-1]) * 1000 / 1000):\n        cfg = build_timeout_config(\n            overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'},\n            profile='standard'\n        )\n    print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # We expect a ConfigValidationError if the bug manifests, which is an exception.\n    # For this probe structure, we check for any failure path that indicates incorrect logic flow.\n    if 'connect_timeout_ms' in str(e) and 'total_timeout_ms' in str(e):\n        print('DIAG_H1_BUG') # Catching the expected validation error marker\n    else:\n        print('DIAG_H1_CLEAN') # Or some other failure mode\n",
+    "description": "Test explicit total timeout override ('4s') causing validation failure."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test explicit total timeout override ('4s') causing validation failure.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18908669985830784,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:23:21.029689+00:00"
+}

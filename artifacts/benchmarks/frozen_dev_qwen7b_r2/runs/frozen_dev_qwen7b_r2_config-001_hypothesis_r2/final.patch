@@ -1,0 +1,15 @@
+diff --git a/cfgstack/env_parser.py b/cfgstack/env_parser.py
+index 81791f9..d1d1457 100644
+--- a/cfgstack/env_parser.py
++++ b/cfgstack/env_parser.py
+@@ -16,7 +16,9 @@ _BOOL_MAP = {
+ 
+ def _parse_bool(raw: str) -> bool:
+     key = raw.strip().lower()
+-    if key not in _BOOL_MAP:
++    if key == 'false':
++        return False
++    elif key not in _BOOL_MAP:
+         raise ValueError(f"Invalid boolean setting: {raw!r}")
+     return _BOOL_MAP[key]
+ 

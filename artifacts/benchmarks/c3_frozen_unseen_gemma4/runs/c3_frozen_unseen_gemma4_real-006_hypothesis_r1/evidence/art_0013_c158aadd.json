@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_c158aadd",
+  "invocation_id": "inv_0013_c158aadd",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from pysnooper.utils import get_repr_function\n\ndef test_single_pair():\n    # Simulate the problematic call: passing a single pair directly, not wrapped in a tuple.\n    # We must simulate the structure that causes iteration failure if H2 is true.\n    # The buggy code iterates over custom_repr assuming it's an iterable of pairs.\n    single_pair = (lambda x: True, lambda _: 'BUG_TRIGGER')\n    try:\n        get_repr_function(None, single_pair)\n    except TypeError as e:\n        # If H2 is true, the loop `for condition, action in custom_repr:` fails on unpacking.\n        print('DIAG_H2_BUG')\n    except Exception: \n        pass # Ignore other exceptions for clean exit if not the expected failure\nelse:\n    print('DIAG_H2_CLEAN')\n",
+    "description": "Test single (condition, transform) pair in custom_repr"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test single (condition, transform) pair in custom_repr)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19918529991991818,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:14:41.963921+00:00"
+}

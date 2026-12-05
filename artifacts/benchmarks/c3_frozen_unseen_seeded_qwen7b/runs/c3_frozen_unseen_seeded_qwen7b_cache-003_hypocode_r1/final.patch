@@ -1,0 +1,13 @@
+diff --git a/depgraph/planner.py b/depgraph/planner.py
+index fcefdc5..846a014 100644
+--- a/depgraph/planner.py
++++ b/depgraph/planner.py
+@@ -31,7 +31,7 @@ class BuildPlanner:
+             raise KeyError(f"Unregistered target: {name}")
+         self._sources[name] = new_content
+         impacted = self._graph.affected_ancestors(name)
+-        self._memo.invalidate_nodes(impacted)
++        self._memo.invalidate_nodes(self._graph.affected_ancestors(name))
+         return impacted
+ 
+     def target_digest(self, name: str) -> str:

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0019_c11ce526",
+  "invocation_id": "inv_0019_c11ce526",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from cookiecutter import hooks\nimport os\ntry:\n    # Simulate a directory structure containing both types of hooks for 'pre_gen_project'\n    # We must mock the environment to force multiple files into the search path.\n    # Since we cannot easily mock os.listdir() across all paths, we will test the logic flow\n    # by calling find_hook and observing if it returns only one result when two are expected.\n    # For this probe, we assume a controlled environment where hooks/ contains both pre_gen_project.py and pre_gen_project.sh\n    # We check if the returned path is *one* of the known paths, implying single return.\n    hook_path = hooks.find_hook('pre_gen_project', hooks_dir='hooks')\n    print(f'DIAG_H2_BUG' if hook_path and 'py' in hook_path else 'DIAG_H2_CLEAN')\nexcept Exception as e:\n    print(f'DIAG_ERROR: {type(e).__name__}')",
+    "description": "Test hook discovery with mixed shell/Python files"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test hook discovery with mixed shell/Python files)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1989690000191331,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:51:21.059038+00:00"
+}

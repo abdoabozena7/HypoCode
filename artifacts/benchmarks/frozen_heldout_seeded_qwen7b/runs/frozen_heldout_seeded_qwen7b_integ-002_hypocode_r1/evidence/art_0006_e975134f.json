@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0006_e975134f",
+  "invocation_id": "inv_0006_e975134f",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "hookauth/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from hookauth.canonical import canonical_json_bytes\n2: from hookauth.headers import WebhookHeaders, extract_webhook_headers\n3: from hookauth.receiver import SignatureVerificationError, verify_webhook\n4: from hookauth.signer import compute_hmac_hex, sign_webhook\n5: \n6: __all__ = [\n7:     \"SignatureVerificationError\",\n8:     \"WebhookHeaders\",\n9:     \"canonical_json_bytes\",\n10:     \"compute_hmac_hex\",\n11:     \"extract_webhook_headers\",\n12:     \"sign_webhook\",\n13:     \"verify_webhook\",\n14: ]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0022591000888496637,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:08:25.642780+00:00"
+}

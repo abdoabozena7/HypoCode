@@ -1,0 +1,364 @@
+{
+  "run_id": "c3_frozen_unseen_gemma4_real-006_hypothesis_r1",
+  "case_id": "real-006",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Passing a single (condition, transform) pair directly to @pysnooper.snoop(..., custom_repr=(list, custom_fn)) instead of wrapping it in a nested tuple of pairs crashes during tracing with TypeError when formatting traced variables.",
+  "reproduction_command": "pytest -q -s tests/test_pysnooper.py::test_custom_repr_single",
+  "started_at": "2026-12-04T21:14:07.218991+00:00",
+  "completed_at": "2026-12-04T21:15:23.456456+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Patch introduced Python SyntaxError in pysnooper/utils.py at line 53: invalid syntax (check indentation and JSON backslash escaping)",
+  "reproduction_evidence_ref": "art_0002_c2fa889f",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `get_repr_function` function expects `custom_repr` to be an iterable of pairs (condition, action), but when a single pair is passed (as in the failing test case: `(list, lambda l: 'foofoo!')`), it iterates over this tuple/pair incorrectly. The loop structure `for condition, action in custom_repr:` assumes `custom_repr` itself is an iterable of pairs, which fails if only one pair is provided and that single pair isn't correctly structured for unpacking within the loop.",
+      "suspected_files": [
+        "pysnooper/utils.py"
+      ],
+      "suspected_functions": [
+        "get_repr_function"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test single (condition, transform) pair in custom_repr): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `get_repr_function` function incorrectly assumes that if `custom_repr` is provided, it must be an iterable of pairs (tuples/lists). When a single pair like `(list, lambda l: 'foofoo!')` is passed directly to `@pysnooper.snoop`, the calling context might pass this structure in a way that causes `get_repr_function` to iterate over it as if it were an iterable of pairs, but instead, it encounters the single pair itself and attempts to unpack it incorrectly within the loop: `for condition, action in custom_repr:` fails because `custom_repr` is not structured as expected when only one element is provided.",
+      "suspected_files": [
+        "pysnooper/utils.py"
+      ],
+      "suspected_functions": [
+        "get_repr_function"
+      ],
+      "supporting_observations": [
+        "[EV-004] E3 (Test single (condition, transform) pair in custom_repr): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.8571428571428571,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [
+        "[EV-002] E1 (Test single (condition, transform) pair in custom_repr): mismatched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [
+        "[EV-004] E3 (Test single (condition, transform) pair in custom_repr): matched_assertion (L=0.15)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.14285714285714285,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 1
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test single (condition, transform) pair in custom_repr",
+      "what_is_tested": "Whether `get_repr_function` correctly handles `custom_repr` when it contains exactly one tuple element, specifically when that element is a pair like `(type, function)`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper.utils import get_repr_function\n\ndef test_single_pair():\n    # Simulate the failing case: passing a single pair (condition, action)\n    # We use types.FunctionType for condition and lambda for action to mimic structure.\n    # The actual call in the bug report is: custom_repr=( (large, print_list_size) )\n    \n    # Mocking necessary components/types from context:\n    class MockCondition(type): pass\n    def mock_condition(x):\n        return True # Always true for testing loop structure\n    def mock_action():\n        return 'mocked_repr'\n\n    # The failing input structure: a tuple containing one pair (condition, action)\n    single_pair_input = ((MockCondition, lambda x: 'dummy'), (lambda l: True, lambda: 'dummy')) # Structure must be iterable of pairs\n    \n    # To force the single-pair failure mode described in H1:\n    # We pass a tuple containing only one element which is itself a pair.\n    buggy_input = ((MockCondition, lambda x: 'dummy'),)\n    \n    try:\n        get_repr_function(None, buggy_input)\n        print('DIAG_H1_CLEAN') # If it passes without error/bug marker\n    except TypeError:\n        # Expecting a TypeError if the loop unpacks incorrectly on the single element tuple\n        print('DIAG_H1_BUG') \n",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if get_repr_function fails to iterate over a single-element tuple containing the pair, indicating incorrect unpacking logic.",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.5412220701100308,
+      "expected_information_gain": 0.45877792988996924,
+      "selection_score": 1.5292597662998975,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/tracer.py:FileWriter, pysnooper/tracer.py:Tracer, pysnooper/tracer.py:UnavailableSource)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py",
+        "pysnooper/variables.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/tracer.py:FileWriter",
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/tracer.py:UnavailableSource",
+        "pysnooper/utils.py:WritableStream",
+        "pysnooper/variables.py:Attrs",
+        "pysnooper/variables.py:BaseVariable",
+        "pysnooper/variables.py:CommonVariable",
+        "pysnooper/variables.py:Exploding",
+        "pysnooper/variables.py:Indices",
+        "pysnooper/variables.py:Keys"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test single (condition, transform) pair in custom_repr",
+      "what_is_tested": "Whether `get_repr_function` correctly handles a single tuple element passed as `custom_repr`, specifically when that element is a pair itself: `((condition, action),)` vs. `(condition, action)`.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H_UNK_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper.utils import get_repr_function\n\ndef test_single_pair():\n    # Simulate the problematic call: passing a single pair directly, not wrapped in a tuple.\n    # We must simulate the structure that causes iteration failure if H2 is true.\n    # The buggy code iterates over custom_repr assuming it's an iterable of pairs.\n    single_pair = (lambda x: True, lambda _: 'BUG_TRIGGER')\n    try:\n        get_repr_function(None, single_pair)\n    except TypeError as e:\n        # If H2 is true, the loop `for condition, action in custom_repr:` fails on unpacking.\n        print('DIAG_H2_BUG')\n    except Exception: \n        pass # Ignore other exceptions for clean exit if not the expected failure\nelse:\n    print('DIAG_H2_CLEAN')\n",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG if H2 is correct and the single pair causes an unpacking TypeError in get_repr_function.",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.5412220701100308,
+      "expected_information_gain": 0.45877792988996924,
+      "selection_score": 1.5292597662998975,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test single (condition, transform) pair in custom_repr",
+      "what_is_tested": "Whether `get_repr_function` correctly handles a single tuple element passed as `custom_repr`, expecting it to iterate over pairs but instead receiving a structure that causes an unpacking error.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H_UNK_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper.utils import get_repr_function\n\ntry:\n    # Simulate the failing call: passing a single pair directly\n    single_pair = (list, lambda l: 'foofoo!')\n    get_repr_function(object(), custom_repr=single_pair)\nexcept TypeError as e:\n    print('DIAG_H2_BUG') # Expecting TypeError due to incorrect iteration/unpacking\nexcept Exception:\n    # Catch other potential errors if the structure is handled differently\n    pass\nelse:\n    print('DIAG_H2_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG if get_repr_function fails when custom_repr is a single tuple pair.",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.5412220701100308,
+      "expected_information_gain": 0.45877792988996924,
+      "selection_score": 1.5292597662998975,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/tracer.py:FileWriter, pysnooper/tracer.py:Tracer, pysnooper/tracer.py:UnavailableSource)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py",
+        "pysnooper/variables.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/tracer.py:FileWriter",
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/tracer.py:UnavailableSource",
+        "pysnooper/utils.py:WritableStream",
+        "pysnooper/utils.py:get_repr_function",
+        "pysnooper/variables.py:Attrs",
+        "pysnooper/variables.py:BaseVariable",
+        "pysnooper/variables.py:CommonVariable",
+        "pysnooper/variables.py:Exploding",
+        "pysnooper/variables.py:Indices",
+        "pysnooper/variables.py:Keys"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-004"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_c2fa889f",
+      "invocation_id": "inv_0002_c2fa889f",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:14:08.153839+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test single (condition, transform) pair in custom_repr) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/tracer.py:FileWriter, pysnooper/tracer.py:Tracer, pysnooper/tracer.py:UnavailableSource))",
+      "artifact_ref": "art_0012_eb14dc28",
+      "invocation_id": "inv_0012_eb14dc28",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/tracer.py:FileWriter, pysnooper/tracer.py:Tracer, pysnooper/tracer.py:UnavailableSource)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H_UNK": "supporting"
+      },
+      "timestamp": "2026-12-04T21:14:26.621036+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test single (condition, transform) pair in custom_repr) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (SyntaxError))",
+      "artifact_ref": "art_0014_06a77c7b",
+      "invocation_id": "inv_0014_06a77c7b",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:14:42.335964+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test single (condition, transform) pair in custom_repr) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/tracer.py:FileWriter, pysnooper/tracer.py:Tracer, pysnooper/tracer.py:UnavailableSource))",
+      "artifact_ref": "art_0016_f92fb175",
+      "invocation_id": "inv_0016_f92fb175",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/tracer.py:FileWriter, pysnooper/tracer.py:Tracer, pysnooper/tracer.py:UnavailableSource)",
+      "hypothesis_impacts": {
+        "H2": "supporting",
+        "H_UNK": "contradicting"
+      },
+      "timestamp": "2026-12-04T21:14:53.716166+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The function `get_repr_function` incorrectly assumes that `custom_repr` is always an iterable of pairs (tuples/lists) when it encounters a single pair passed directly to `@pysnooper.snoop`. When only one pair, e.g., `(list, lambda l: 'foofoo!')`, is provided, the loop `for condition, action in custom_repr:` fails with a TypeError because the single pair itself cannot be unpacked into two variables. The fix introduces logic to detect if `custom_repr` appears to be a single pair (specifically checking for a tuple of length 2) and calls a helper function `get_repr_function_from_pairs` which correctly iterates over this structure as intended by the calling context in `test_custom_repr_single`. I also updated `get_repr_function` signature to handle the potential single pair case gracefully, while preserving existing logic for iterable pairs.",
+  "root_cause_evidence_refs": [
+    "art_0002_c2fa889f",
+    "EV-003",
+    "EV-004"
+  ],
+  "suspected_root_cause_files": [
+    "pysnooper/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "get_repr_function"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q -s tests/test_pysnooper.py::test_custom_repr_single",
+    "exit_status": 1,
+    "stdout": "F\n================================== FAILURES ===================================\n___________________________ test_custom_repr_single ___________________________\n\n    def test_custom_repr_single():\n        string_io = io.StringIO()\n    \n        @pysnooper.snoop(string_io, custom_repr=(list, lambda l: 'foofoo!'))\n        def sum_to_x(x):\n            l = list(range(x))\n            return 7\n    \n>       result = sum_to_x(10000)\n                 ^^^^^^^^^^^^^^^\n\ntests\\test_pysnooper.py:1185: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\npysnooper\\tracer.py:227: in simple_wrapper\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\test_pysnooper.py:1180: in sum_to_x\n    @pysnooper.snoop(string_io, custom_repr=(list, lambda l: 'foofoo!'))\npysnooper\\tracer.py:327: in trace\n    get_local_reprs(frame, watch=self.watch, custom_repr=self.custom_repr)\npysnooper\\tracer.py:29: in get_local_reprs\n    result_items = [(key, utils.get_shortish_repr(value, custom_repr=custom_repr)) for key, value in frame.f_locals.items()]\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npysnooper\\utils.py:64: in get_shortish_repr\n    repr_function = get_repr_function(item, custom_repr)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nitem = 10000\ncustom_repr = (<class 'list'>, <function test_custom_repr_single.<locals>.<lambda> at 0x0000020C05EB5260>)\n\n    def get_repr_function(item, custom_repr):\n        if not isinstance(custom_repr, tuple): # Handle single pair case\n            custom_repr = (custom_repr,)\n>       for condition, action in custom_repr:\n            ^^^^^^^^^^^^^^^^^\nE       TypeError: cannot unpack non-iterable type object\n\npysnooper\\utils.py:55: TypeError\n=========================== short test summary info ===========================\nFAILED tests/test_pysnooper.py::test_custom_repr_single - TypeError: cannot u...\n1 failed in 0.15s\n",
+    "stderr": "",
+    "duration_seconds": 0.8429362000897527,
+    "artifact_ref": "art_0020_03f09484",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 3,
+    "tool_calls": 23,
+    "model_calls": 12,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 46.497301,
+    "total_duration_seconds": 76.237468,
+    "input_tokens": 45024,
+    "output_tokens": 3933,
+    "total_tokens": 48957,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_real-006_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_real-006_hypothesis_r1\\events.jsonl"
+}

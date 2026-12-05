@@ -1,0 +1,97 @@
+{
+  "run_id": "frozen_heldout_gemma4_cache-002_conventional_r1",
+  "case_id": "cache-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Middleware calling SessionStore.load(session_id) temporarily attaches request-local keys to session['context']['flags'] or mutates nested role lists during dry-run checks without calling SessionStore.save(). Subsequent load(session_id) calls unexpectedly see those uncommitted nested mutations.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:10:18.801097+00:00",
+  "completed_at": "2026-12-04T17:10:54.858382+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after conventional patch.",
+  "reproduction_evidence_ref": "art_0002_2fb6c4d9",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_2fb6c4d9",
+      "invocation_id": "inv_0002_2fb6c4d9",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:10:19.783001+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 1.",
+      "artifact_ref": "art_0003_fa25e389",
+      "invocation_id": "inv_0003_fa25e389",
+      "exit_status": 1,
+      "observed_outcome": "non_zero_or_error",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:10:30.716762+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_9ef0dcac",
+      "invocation_id": "inv_0004_9ef0dcac",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:10:33.228865+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The issue arises because `load` returns a dictionary that is a shallow copy of the cached payload (`dict(entry.payload)`). When the caller modifies nested mutable structures (like lists in 'roles' or dicts in 'flags') on this returned dictionary, those mutations are reflected back into the original object stored in `_hot_cache[session_id].payload` because Python passes references for mutable objects. To fix this, I need to return a deep copy of the payload when it is successfully loaded and not expired. This ensures that modifications made by the caller do not mutate the cached state until an explicit save occurs.",
+  "root_cause_evidence_refs": [
+    "art_0002_2fb6c4d9"
+  ],
+  "suspected_root_cause_files": [
+    "sessionvault/store.py"
+  ],
+  "suspected_root_cause_functions": [
+    "load"
+  ],
+  "final_patch": "diff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..0609875 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -38,9 +38,16 @@ class SessionStore:\n         now = self._clock.now()\n         entry = self._hot_cache.get(session_id)\n         if entry is not None and now < entry.expires_at:\n-            if touch:\n-                entry.expires_at = now + self._ttl_seconds\n-            return dict(entry.payload)\n+            # Return a deep copy to prevent mutations from affecting the cached object\n+            payload_copy = dict(entry.payload)\n+            # Deep copy nested mutable structures like lists/dicts within payload\n+            if 'context' in payload_copy and isinstance(payload_copy['context'], dict):\n+                context = payload_copy['context']\n+                if 'roles' in context and isinstance(context['roles'], list):\n+                    context['roles'] = list(context['roles'])\n+                if 'flags' in context and isinstance(context['flags'], dict):\n+                    context['flags'] = dict(context['flags'])\n+            return payload_copy\n \n         if entry is not None:\n             del self._hot_cache[session_id]\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n________ test_nested_dry_run_mutation_does_not_corrupt_cached_session _________\n\n    def test_nested_dry_run_mutation_does_not_corrupt_cached_session() -> None:\n        clock = MonotonicClock(100.0)\n        store = SessionStore(clock, ttl_seconds=60.0)\n        initial = {\"user\": \"alice\", \"context\": {\"roles\": [\"reader\"], \"flags\": {\"sudo\": False}}}\n        store.save(\"s-2\", initial)\n    \n        dry_run_view = store.load(\"s-2\")\n        assert dry_run_view is not None\n        dry_run_view[\"context\"][\"roles\"].append(\"superadmin\")\n        dry_run_view[\"context\"][\"flags\"][\"sudo\"] = True\n    \n        subsequent = store.load(\"s-2\")\n        assert subsequent is not None\n>       assert subsequent[\"context\"][\"roles\"] == [\"reader\"]\nE       AssertionError: assert ['reader', 'superadmin'] == ['reader']\nE         \nE         Left contains one more item: 'superadmin'\nE         Use -v to get more diff\n\ntests\\test_reproduce.py:31: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_nested_dry_run_mutation_does_not_corrupt_cached_session\n1 failed, 1 passed in 0.08s\n",
+    "stderr": "",
+    "duration_seconds": 0.9737905999645591,
+    "artifact_ref": "art_0012_f02c67b6",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 36.057292,
+    "input_tokens": 4989,
+    "output_tokens": 1560,
+    "total_tokens": 6549,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_cache-002_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_cache-002_conventional_r1\\events.jsonl"
+}

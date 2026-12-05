@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_006a5160",
+  "invocation_id": "inv_0008_006a5160",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from unittest.mock import patch\nfrom cfgstack.loader import load_runtime_settings\n\ntry:\n    # Mocking the environment to simulate the failing test case\n    with patch('os.environ', {'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0', 'APP_CORS_ORIGINS': ''}):\n        cfg = load_runtime_settings(\n            file_config={'verify_ssl': True, 'max_retries': 4},\n            environ=None # We rely on the mock for environment variables\n        )\n    # Check if the resulting object reflects the expected failure mode (e.g., verify_ssl is not False or max_retries is not 0)\n    print('DIAG_H1_BUG' if cfg.verify_ssl != False or cfg.max_retries != 0 else 'DIAG_H1_CLEAN')\nexcept Exception as e:\n    print(f'DIAG_ERROR_{type(e).__name__}')",
+    "description": "Test explicit 'false' and empty string overrides for boolean/integer types."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test explicit 'false' and empty string overrides for boolean/integer types.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18587719998322427,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:46:48.357364+00:00"
+}

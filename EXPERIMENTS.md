@@ -9,6 +9,23 @@ Conventional LLM coding agents frequently enter an unstructured *inspect → edi
 
 We do **not** assume HypoCode outperforms baselines on every bug class; the benchmark harness records negative, inconclusive, blocked, and infrastructure-error outcomes honestly without post-hoc filtering.
 
+### 1.1 Positioning Against Prior Autonomous Debugging & Program Repair Systems
+
+HypoCode builds upon established automated debugging research while addressing specific epistemic and efficiency failure modes in existing systems:
+
+| System / Paradigm | Core Mechanism | Hypothesis & Uncertainty Representation | Experiment Selection Policy | Outcome Interpretation | Key Limitation Addressed by HypoCode |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **SWE-agent** *(Yang et al., 2024)* / **OpenHands** | Open-ended agent-computer interface (`inspect -> edit -> test`) | Implicit in free-form LLM chat history; no `H_UNK` | Unstructured next-tool LLM prediction | LLM interprets raw stdout/stderr | Speculative edits before falsifying alternatives inflate token usage and unverified mutations (modeled by **Strategy A: `conventional`**). |
+| **RepairAgent** *(Bouzenia et al., 2024)* | Finite-state machine gating read, localize, patch, and test tools | Single evolving repair focus inside FSM prompt state | LLM chooses state transition & tool action | Test pass/fail + LLM text judgment | FSM structure alone does not rank diagnostic probes by information value per unit execution cost. |
+| **ChatDBG** *(Levin et al., 2024/2025)* | LLM steers interactive debuggers (`pdb`/`gdb`/`lldb`) backward from crashes | Conversational root-cause Q&A over live stack frames | LLM chooses next debugger command | LLM + human developer review | Primarily interactive copilot workflow; relies on subjective LLM interpretation of debugger state. |
+| **AutoCodeRover** *(Zhang et al., 2024)* / **Agentless** *(Xia et al., 2024)* | AST structure navigation + spectrum-based fault localization -> patch | Ranked suspicious locations (no executable causal probes) | Fixed localization pipeline | Test suite pass/fail | Efficient on direct single-location bugs, but cannot synthesize custom behavioral probes to separate coupled runtime hypotheses. |
+| **AutoSD** *(Kang et al., EMSE 2025)* | LLM-driven scientific debugging (`hypothesize -> run debugger/code -> conclude -> fix`) | Sequential single-hypothesis loop (no explicit open-world `H_UNK`) | LLM proposes 1 experiment for current hypothesis (modeled closely by **Strategy B: `hypothesis`**) | **Subjective LLM prompt** decides `supported` / `rejected` / `undecided` | Subjective LLM conclusion-judging can hallucinate support; sequential testing misses multi-hypothesis `EIG / Cost` discrimination. |
+| **HypoCode** *(This Work — Strategy C)* | 11-state scientific FSM + disposable `.hypocode_probes/` + clean-room verifier | Simultaneous competing hypotheses ($H_1..H_3$) + explicit **`H_UNK`** placeholder | **Algorithmic $\arg\max \text{EIG}(E) / \text{Cost}(E)$** over grounded tool cost floors | **Deterministic `ObservableCheck`** + probe-crash invalidation + anti-redistribution support gate | Eliminates extra LLM selection calls, blocks crashed probes or passive redistribution from causing false diagnoses, and minimizes wasted edits. |
+
+**Explicit Attribution Distinction**:
+- *Previously established concepts*: Scientific debugging loops (Zeller, 2009; AutoSD, Kang et al., 2025), finite-state tool gating (RepairAgent, Bouzenia et al., 2024), and Bayesian optimal experimental design in general science.
+- *HypoCode's specific engineering & algorithmic contribution*: Combining **simultaneous competing code hypotheses + open-world `H_UNK`**, **cost-normalized Expected Information Gain (`Score = EIG / Cost`) over grounded tool cost floors**, and **strictly deterministic non-LLM execution checks** (with unhandled-traceback probe invalidation and complement-invariant support thresholds) inside an auditable clean-room benchmark harness.
+
 ---
 
 ## 2. Controlled Three-Strategy Experimental Design
@@ -125,6 +142,15 @@ All 12 required metrics are recorded per run (`results.json`, `results.csv`) and
 11. **Inconclusive Rate** (`inconclusive / eligible_runs`)
 12. **Infrastructure Failures & Blocked Cases** (reported separately from debugging failures)
 
+### 5.1 Sustainable AI & Total-Resource Efficiency Accounting (`Goal D`)
+To evaluate alignment with *Artificial Intelligence for Sustainable Innovation* without cherry-picking successful runs, `StrategyAggregateMetrics` (`src/hypocode/evaluation/metrics.py`) additionally computes **total-resource metrics across ALL attempted runs** (summing tokens, wall-clock seconds, model calls, and unverified edits across failed, inconclusive, and infrastructure-error runs alike):
+- **Total Tokens Across All Runs (`total_tokens_all_runs`)** & **Tokens per Verified Repair (`total_tokens_all_runs / verified_fixes`)**
+- **Total Wall-Clock Time (`total_duration_all_runs_seconds`)** & **Seconds per Verified Repair (`total_duration_all_runs_seconds / verified_fixes`)**
+- **Model Calls per Verified Repair (`total_model_calls_all_runs / verified_fixes`)**
+- **Wasted Unverified Source Edits (`wasted_source_edits_unverified`)** — production file mutations executed in runs that failed independent verification.
+
+> **Sustainability Measurement Boundary**: Token counts, model invocations, execution time, and local consumer-GPU (`6 GB VRAM`) viability are direct, reproducible software measurements. Because physical joules and grid carbon intensity depend on hardware P-states and regional power mix not instrumented here, HypoCode **never** fabricates or extrapolates kWh or $\text{CO}_2\text{e}$ figures from token counts.
+
 ---
 
 ## 6. Recorded Benchmark Results (Scripted Smoke + Live Ollama Models)
@@ -163,7 +189,39 @@ After adding `num_predict=2048, repeat_penalty=1.1` in `OllamaProvider`, all 3 s
 #### C. Small-Model Negative Result Disclosure — `ollama / qwen2.5-coder:3b` (`artifacts/benchmarks/live_qwen25coder_cache001/`)
 On the smaller 3B-parameter `qwen2.5-coder:3b` model (`0` infrastructure errors across all 3 strategies), structured strategies reduced input token consumption by **83%** (`8,519` vs `51,666` for `conventional`), but all three strategies recorded `0/1` verified repair due to patch synthesis inaccuracy (`old_text` mismatch / incomplete edit)—disclosed honestly per Section 11.
 
-### 6.3 Reproducible Command for Full Held-Out Evaluation (University Team)
+### 6.3 Cycle 1 & Cycle 2 Frozen Multi-Strategy Live Evaluation (`85` New Live Runs Across `qwen2.5-coder:7b` & `gemma4:e4b`)
+
+Executed on a consumer laptop (`NVIDIA GeForce RTX 3060 Laptop GPU 6 GB VRAM`, `16.37 GB RAM`) using adaptive hybrid GPU/RAM layer allocation (`OllamaProvider._LEARNED_MODEL_OPTIONS`), reducing `infrastructure_error` incidence from `46.7%` (`7/15` in `live_dev_gemma4`) to **`1.18%` (`1/85` across all 6 suites below)**. All 85 run directories, negative results, and raw evidence artifacts are retained on disk.
+
+| Benchmark Suite | Split & Cases | Model | Runs | `conventional` Verified | `hypothesis` Verified | **`hypocode` Verified** | Tokens / Verified Fix (`conv` / `hyp` / **`hypocode`**) | Wasted Edits (`conv` / `hyp` / **`hypocode`**) |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `frozen_dev_qwen7b_r2` | `development` (`5` cases, `repeats=2`) | `qwen2.5-coder:7b` | `30` (`0` infra) | `0.0%` (`0/10`) | `30.0%` (`3/10`) | **`60.0%` (`6/10`, `4/5` cases)** | `N/A` (`189,450` tok) / `34,516` / **`13,606`** | `4` / `4` / **`0`** |
+| `frozen_realworld_bugsinpy_qwen7b` | `heldout` `BugsInPy` (`real-001..005`, `repeats=1`) | `qwen2.5-coder:7b` | `15` (`0` infra) | **`40.0%` (`2/5`, `real-001,002`)** | `20.0%` (`1/5`, `real-001`) | `20.0%` (`1/5`, `real-001`) | `100,856` / `111,010` / **`90,343`** | `4` / `3` / **`1`** |
+| `frozen_heldout_seeded_qwen7b` | `heldout` seeded (`cache-002..integ-002`, `repeats=1`) | `qwen2.5-coder:7b` | `15` (`0` infra) | `0.0%` (`0/5`, `40%` loc) | `0.0%` (`0/5`, `60%` loc) | `0.0%` (`0/5`, **`60%` loc**) | `N/A` (`217,330` tok) / `N/A` (`86,932`) / `N/A` (**`78,348`**) | `3` / **`2`** / **`2`** |
+| `frozen_heldout_gemma4` | `heldout` mixed (`4` seeded + `real-001,004`, `repeats=1`) | `gemma4:e4b` | `18` (`1` infra) | `16.7%` (`1/6` all; `1/5` elig) | `16.7%` (`1/6`, `real-001`) | **`33.3%` (`2/6`, `integ-002` + `real-001`)** | `125,574` / `206,830` / **`73,932`** | **`0`** / `4` / `3` |
+| `cycle2_info_matched_ablation_qwen7b` | `development` (`cache-001, config-001, integ-001`, `repeats=1`) | `qwen2.5-coder:7b` | `6` (`0` infra) | — | `33.3%` (`1/3`, `3.33` exps) | **`100.0%` (`3/3`, `1.67` exps)** | — / `34,666` / **`7,546`** | — / `2` / **`0`** |
+| `cycle2_b1_click_abort_verify` | `heldout` (`real-002` Click abort safety check) | `qwen2.5-coder:7b` | `1` (`0` infra) | — | — | `0/1` (`inconclusive`, **`0` false refutations**) | — | **`0`** |
+
+**Methodological Qualifications & Regime Findings**:
+1. **When EIG Debugging Wins**: On multi-module bugs with competing candidate subsystems (`development` suite and unseen `integ-002` + `PySnooper #3` `real-001` on `gemma4:e4b`), `hypocode` doubles verified repair rate over `hypothesis` (`60%` vs `30%`; `33.3%` vs `16.7%`; `3/3` vs `1/3`) while cutting tokens per verified fix by **`1.70x–4.59x`**.
+2. **When Direct Editing Wins (`real-002`)**: When the bug report already names the exact faulty function (`cookiecutter.prompt.read_user_choice`), 7B `conventional` repaired `2/5` `BugsInPy` bugs (`127.8s`/fix) vs `1/5` (`431.7s`/fix) for `hypocode`, because non-interactive standalone probes calling `click.prompt` raise `click.exceptions.Abort` unless mocked (`cycle2_b1_click_abort_verify` confirms Cycle 2 classifies these safely as `inconclusive_execution_error` rather than false refutations).
+3. **Open Diagnostic Validity Boundaries**: Clean-room repair verification is strictly independent, and Cycle 3 added 4-state `ExperimentValidity` (`execution_failed`, `non_diagnostic`, `insufficient_evidence`, `valid_evidence`) backed by runtime `sys.setprofile` function tracing and 17 adversarial AST/runtime checks (`tests/test_probe_validity.py`), though general semantic/counterfactual equivalence checking remains heuristic.
+
+### 6.4 Cycle 3 Unseen Generalization, Snapshot-Forked Selector Study & Direct GPU Energy Telemetry (`107` Additional Live Runs)
+
+1. **Fresh Blind Unseen Evaluation (`24`-Case Catalog: `real-006..009` + `cache-003..integ-003`)**:
+   - `c3_frozen_unseen_realworld_qwen7b` (`real-006..009`, `12` runs + `4` at `480s`): `0` infra errors; `0/4` verified repairs across all 3 strategies on 7B Q4 (`50%–75%` localization by `hypocode`).
+   - `c3_frozen_unseen_seeded_qwen7b` (`cache-003..integ-003`, `15` runs): `0` infra errors, `0/5` repairs on 7B; on `integ-003`, `conventional` passed visible tests with a wrong symptom patch that failed clean-room verification (`2` hidden failures), while `hypocode` localized `metricpipe/aggregator.py` (`0.85`).
+   - `c3_frozen_unseen_gemma4` (`real-006..008, config-003, integ-003`, `15` runs on `gemma4:e4b`): **`hypocode` achieved `1/4` eligible (`1/5` all attempts, solving unseen `config-003`) vs `0/5` for `hypothesis` and `0/5` for `conventional`**, while reducing total tokens by **`45.0%` vs `conventional`** (`90,063` vs `163,828`) and **`62.7%` vs `hypothesis`** (`241,471`).
+   - **Distinct Open-Source `BugsInPy` Defects Verified Fixed**: `2` (`PySnooper #3` `real-001` and `cookiecutter #3` `real-002` in `exp_c3_reg_bugsinpy_v2/v3_qwen7b`).
+2. **Controlled Snapshot-Forked Selector Study (`c3_selector_isolation_qwen7b`, `30` runs across `5` cases)**:
+   Forking from identical `(hypotheses, candidate_experiments)` snapshots on `qwen2.5-coder:7b`: `hypocode_eig_cost` (`3/5 = 60%`, `25,403` tok/fix), `eig_only` (`3/5 = 60%`, `20,519` tok/fix), and full-information `llm_selector` (`3/5 = 60%`, `28,102` tok/fix) tied on repair rate while outperforming `cheapest_first` (`2/5 = 40%`, `48,242` tok/fix) and `random` (`2/10 = 20%`, `120,516` tok/fix). Because all 13 initial candidate probes had uniform estimated cost (`0.35`), cost-normalization value over `eig_only` requires mixed-tool candidate sets.
+3. **Direct Hardware GPU Energy Telemetry (`c3_accessibility_gpu_energy`, `18` runs sampled at `0.5s` via `nvidia-smi` on RTX 3060 6 GB)**:
+   - `qwen2.5-coder:3b` (`2,369 MiB` VRAM): `0/3` (`0%`) fixes for both strategies (`6.4 kJ` vs `30.9 kJ` — below probe-synthesis capability floor).
+   - `qwen2.5-coder:7b` (`4,251 MiB` VRAM): `1/3` (`33%`) fixes for both; `hypocode` used **`60.3%` fewer total tokens** (`41,642` vs `104,783`), **but `+56.9%` more discrete GPU energy** (`18,907 J` vs `12,048 J`) because autoregressive output generation draws higher GPU watts per token than prompt prefill.
+   - `gemma4:e4b` (`4,365 MiB` hybrid VRAM): `3/3` (`100%`) fixes for both (`15,830 J` vs `9,944 J` discrete GPU energy; CPU/DRAM watts excluded).
+
+### 6.5 Reproducible Command for Full Held-Out Evaluation (University Team)
 ```powershell
 # Using local Ollama:
 $env:HYPOCODE_MODEL_TIMEOUT = "240"

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_bcc381ef",
+  "invocation_id": "inv_0013_bcc381ef",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from flagcache.resolver import _build_cache_key\n\n# H3 suggests the key generation is insufficient because it only includes traits as a whole.\n# We test if changing one trait value changes the resulting key string significantly.\n\ntry:\n    # Key 1: Pro tier\n    key1 = _build_cache_key(\"acme\", \"ai_search\", {\"plan_tier\": \"pro\"})\n    # Key 2: Free tier (Should be different)\n    key2 = _build_cache_key(\"acme\", \"ai_search\", {\"plan_tier\": \"free\"})\n    \n    if key1 == key2:\n        print('DIAG_H3_BUG') # Keys are identical despite trait difference\n    else:\n        # If keys are different, we assume the structure is fine for this test case.\n        print('DIAG_H3_CLEAN')\nexcept Exception as e:\n    print(f'ERROR: {e}')",
+    "description": "Test Cache Key Generation with Trait Changes (Explicit Key Check)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test Cache Key Generation with Trait Changes (Explicit Key Check))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18410569988191128,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:46:19.204188+00:00"
+}

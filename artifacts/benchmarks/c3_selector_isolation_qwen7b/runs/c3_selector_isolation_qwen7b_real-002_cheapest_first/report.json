@@ -1,0 +1,462 @@
+{
+  "run_id": "c3_selector_isolation_qwen7b_real-002_cheapest_first",
+  "case_id": "real-002",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In cookiecutter.prompt.read_user_choice, click.prompt is invoked with click.Choice(choices) after the numbered options and 'Choose from ...' prompt string have already been formatted, without disabling Click's built-in choice suffix in Click >= 7.0.",
+  "reproduction_command": "pytest -q tests/test_read_user_choice.py::test_click_invocation",
+  "started_at": "2026-12-04T22:45:41.185727+00:00",
+  "completed_at": "2026-12-04T22:49:43.090610+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 240.0s exceeded (241.90s).",
+  "reproduction_evidence_ref": "art_0002_2355ed86",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `read_user_choice` function is incorrectly formatting the prompt string and passing it to `click.prompt`, which leads to a mismatch between the expected and actual arguments.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `read_user_choice` function is not correctly handling the `show_choices` parameter, which leads to a mismatch between the expected and actual arguments.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-003",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1: Check if `read_user_choice` function formats the prompt string correctly",
+      "what_is_tested": "The `read_user_choice` function's ability to format the prompt string correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('varname', ['hello', 'world'])\nprint('DIAG_H1_BUG' if res != 'Select varname:\\n1 - hello\\n2 - world\\nChoose from 1, 2' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.4598827883236778,
+      "expected_information_gain": 0.12507971239747828,
+      "selection_score": 0.357370606849938,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: interactive stdin prompt aborted (stdin is closed in sandbox; mock click.prompt / builtins.input via unittest.mock.patch)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/prompt.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled",
+        "cookiecutter/prompt.py:<genexpr>",
+        "cookiecutter/prompt.py:read_user_choice"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment 2: Check if `read_user_choice` function handles the `show_choices` parameter correctly",
+      "what_is_tested": "The `read_user_choice` function's ability to handle the `show_choices` parameter correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('varname', ['hello', 'world'], show_choices=False)\nprint('DIAG_H1_BUG' if res != 'Select varname:\\n1 - hello\\n2 - world' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/prompt.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Check if `read_user_choice` function formats the prompt string correctly",
+      "what_is_tested": "The `read_user_choice` function's ability to format the prompt string correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from unittest.mock import patch\nfrom cookiecutter.prompt import read_user_choice\nwith patch('click.prompt', return_value='1') as m:\n    res = read_user_choice('varname', ['hello', 'world'], show_choices=False)\nprint('DIAG_H1_BUG' if m.call_args[0][0] != EXPECTED_PROMPT else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.4598827883236778,
+      "expected_information_gain": 0.12507971239747828,
+      "selection_score": 0.357370606849938,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/prompt.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Check if `read_user_choice` function handles the `show_choices` parameter correctly",
+      "what_is_tested": "The `read_user_choice` function's ability to handle the `show_choices` parameter correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from unittest.mock import patch\nfrom cookiecutter.prompt import read_user_choice\nwith patch('click.prompt', return_value='1') as m:\n    res = read_user_choice('varname', ['hello', 'world'], show_choices=False)\nprint('DIAG_H1_BUG' if 'show_choices' in m.call_args[0][0] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/prompt.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_2355ed86",
+      "invocation_id": "inv_0002_2355ed86",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T22:45:42.499248+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1: Check if `read_user_choice` function formats the prompt string correctly) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: interactive stdin prompt aborted (stdin is closed in sandbox; mock click.prompt / builtins.input via unittest.mock.patch))",
+      "artifact_ref": "art_0012_395debed",
+      "invocation_id": "inv_0012_395debed",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: interactive stdin prompt aborted (stdin is closed in sandbox; mock click.prompt / builtins.input via unittest.mock.patch)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:45:46.730692+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment 2: Check if `read_user_choice` function handles the `show_choices` parameter correctly) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (TypeError))",
+      "artifact_ref": "art_0016_8abab3a9",
+      "invocation_id": "inv_0016_8abab3a9",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:45:50.587376+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Check if `read_user_choice` function formats the prompt string correctly) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (TypeError))",
+      "artifact_ref": "art_0018_dae4d25a",
+      "invocation_id": "inv_0018_dae4d25a",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:46:21.283342+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Check if `read_user_choice` function handles the `show_choices` parameter correctly) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (TypeError))",
+      "artifact_ref": "art_0020_22e8c4a3",
+      "invocation_id": "inv_0020_22e8c4a3",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:46:26.114371+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 20,
+    "model_calls": 9,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 241.904897,
+    "input_tokens": 40899,
+    "output_tokens": 5589,
+    "total_tokens": 46488,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_selector_isolation_qwen7b\\runs\\c3_selector_isolation_qwen7b_real-002_cheapest_first",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_selector_isolation_qwen7b\\runs\\c3_selector_isolation_qwen7b_real-002_cheapest_first\\events.jsonl"
+}

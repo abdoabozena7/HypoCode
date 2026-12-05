@@ -578,3 +578,107 @@ class TestSubprocessIsolationProbesAndEnvironment:
             assert bad_res.exit_status != 0
             assert "disallowed" in (bad_res.error_info or "").lower()
 
+    def test_pep578_audit_sandbox_blocks_csocket_and_outside_writes_and_indentation_patch_fallback(
+        self,
+        tool_env: tuple[WorkspaceToolExecutor, WorkspaceManager, ArtifactStore, Path],
+        tmp_path: Path,
+    ) -> None:
+        executor, wm, _, _ = tool_env
+
+        # 1. Even bypassing socket.socket via C _socket module directly is caught by PEP 578 audit hook
+        raw_csock = executor.execute(
+            ToolName.RUN_COMMAND,
+            {
+                "argv": [
+                    "python",
+                    "-c",
+                    "import _socket; s = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM); s.connect(('8.8.8.8', 53))",
+                ]
+            },
+        )
+        assert raw_csock.exit_status != 0
+        assert "Network access blocked by HypoCode sandbox" in raw_csock.stderr
+
+        # 2. Writing or deleting host files outside workspace via Python probe is blocked by PEP 578 audit hook
+        outside_victim = tmp_path / "host_secret.txt"
+        outside_victim.write_text("do_not_touch", encoding="utf-8")
+
+        write_escape = executor.execute(
+            ToolName.RUN_COMMAND,
+            {
+                "argv": [
+                    "python",
+                    "-c",
+                    f"open({str(outside_victim)!r}, 'w').write('pwned')",
+                ]
+            },
+        )
+        assert write_escape.exit_status != 0
+        assert "outside workspace blocked by HypoCode sandbox" in write_escape.stderr
+        assert outside_victim.read_text(encoding="utf-8") == "do_not_touch"
+
+        unlink_escape = executor.execute(
+            ToolName.RUN_COMMAND,
+            {
+                "argv": [
+                    "python",
+                    "-c",
+                    f"import os; os.remove({str(outside_victim)!r})",
+                ]
+            },
+        )
+        assert unlink_escape.exit_status != 0
+        assert outside_victim.exists()
+
+        # Tempfile writes inside OS temp dir remain allowed for pytest / probes
+        temp_ok = executor.execute(
+            ToolName.RUN_COMMAND,
+            {
+                "argv": [
+                    "python",
+                    "-c",
+                    "import tempfile\nwith tempfile.NamedTemporaryFile('w', delete=True) as f:\n    f.write('ok')\nprint('TEMP_OK')",
+                ]
+            },
+        )
+        assert temp_ok.succeeded
+        assert "TEMP_OK" in temp_ok.stdout
+
+        # 3. Unambiguous indentation-shifted apply_patch re-indents cleanly and preserves class indent
+        indented_module = wm.workspace_path / "src" / "demo_calc" / "indented_svc.py"
+        indented_module.write_text(
+            "class PricingService:\n"
+            "    def compute_net(self, gross: float, tax: float) -> float:\n"
+            "        if gross <= 0:\n"
+            "            return 0.0\n"
+            "        return gross + tax\n",
+            encoding="utf-8",
+        )
+        wm._run_git(["add", "-A"])
+        wm._run_git(["commit", "-m", "add indented_svc"])
+
+        # LLM omits the 4-space outer class indentation on old_text/new_text
+        indent_patch = executor.execute(
+            ToolName.APPLY_PATCH,
+            {
+                "file_path": "src/demo_calc/indented_svc.py",
+                "old_text": (
+                    "def compute_net(self, gross: float, tax: float) -> float:\n"
+                    "    if gross <= 0:\n"
+                    "        return 0.0\n"
+                    "    return gross + tax\n"
+                ),
+                "new_text": (
+                    "def compute_net(self, gross: float, tax: float) -> float:\n"
+                    "    if gross <= 0:\n"
+                    "        return 0.0\n"
+                    "    return gross - tax\n"
+                ),
+            },
+        )
+        assert indent_patch.succeeded
+        patched_svc = indented_module.read_text(encoding="utf-8")
+        assert "    def compute_net(self, gross: float, tax: float) -> float:\n" in patched_svc
+        assert "        return gross - tax\n" in patched_svc
+
+

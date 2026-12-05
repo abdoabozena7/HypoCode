@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_6fa3f768",
+  "invocation_id": "inv_0008_6fa3f768",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from profmerge.merger import deep_merge\nbase = {'limits': {'max_connections': 10}}\noverrides = {'limits': {'max_connections': 75}}\nres = deep_merge(base, overrides)\nprint('DIAG_H1_BUG' if base['limits']['max_connections'] == 75 else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to test if `deep_merge` is mutating input dictionaries"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment to test if `deep_merge` is mutating input dictionaries)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2703267000615597,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:03:46.818319+00:00"
+}

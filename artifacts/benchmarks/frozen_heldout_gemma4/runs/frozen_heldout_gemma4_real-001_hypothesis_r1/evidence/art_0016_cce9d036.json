@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0016_cce9d036",
+  "invocation_id": "inv_0016_cce9d036",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from pysnooper.pysnooper import get_write_function\n# We must simulate the call path that leads to the bug.\n# Since we cannot easily mock the internal state, we will probe the function directly.\nwrite = get_write_function('/tmp/test_snoop_output.log')\ntry:\n    # Attempting a write operation which triggers the buggy closure logic\n    write('Test content\\n')\nexcept NameError as e:\n    print(f'DIAG_H4_BUG: Caught expected error type {type(e).__name__}')\nexcept Exception as e:\n    # If it fails for a different reason, we capture that.\n    print(f'DIAG_OTHER_ERROR: {str(e)}')",
+    "description": "Test file path writing with explicit scope capture check"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Test file path writing with explicit scope capture check)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20635939994826913,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:30:46.941916+00:00"
+}

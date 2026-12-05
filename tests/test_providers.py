@@ -255,3 +255,28 @@ def test_create_provider_factory() -> None:
     assert isinstance(p_scripted, ModelProviderProtocol)
     assert isinstance(p_ollama, ModelProviderProtocol)
     assert isinstance(p_openai, ModelProviderProtocol)
+
+
+def test_think_blocks_trailing_commas_and_auto_provider_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
+    import hypocode.providers as prov_mod
+
+    parsed = extract_json_payload('<think>\nLet me analyze...\n</think>\n{"id": "H1", "items": [1, 2, ], }')
+    assert parsed == {"id": "H1", "items": [1, 2]}
+
+    # 1. Auto resolves to OpenAI-compatible when API key is configured
+    cfg_auto_key = HypoCodeConfig(provider_kind=ProviderKind.AUTO, openai_api_key="sk-live")
+    p_auto_openai = create_provider(cfg_auto_key)
+    assert isinstance(p_auto_openai, OpenAICompatibleProvider)
+    assert p_auto_openai.model_name == "gpt-4.1"
+
+    # 2. Auto resolves to ranked local Ollama model when Ollama daemon has models
+    monkeypatch.setattr(
+        prov_mod,
+        "discover_ollama_models",
+        lambda *_a, **_kw: ["gemma4:e4b", "qwen2.5-coder:3b"],
+    )
+    cfg_auto_ollama = HypoCodeConfig(provider_kind=ProviderKind.AUTO, openai_api_key="")
+    p_auto_ollama = create_provider(cfg_auto_ollama)
+    assert isinstance(p_auto_ollama, OllamaProvider)
+    assert p_auto_ollama.model_name == "gemma4:e4b"
+

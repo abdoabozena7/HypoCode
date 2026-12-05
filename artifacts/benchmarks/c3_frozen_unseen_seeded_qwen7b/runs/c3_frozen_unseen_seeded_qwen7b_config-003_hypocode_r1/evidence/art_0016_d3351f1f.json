@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_d3351f1f",
+  "invocation_id": "inv_0016_d3351f1f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from netconf import build_timeout_config\nres = build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\nprint('DIAG_H1_BUG' if res.connect_timeout_ms > res.total_timeout_ms else 'DIAG_H1_CLEAN')",
+    "description": "Experiment E5 - Validate Connect Timeout Comparison"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Experiment E5 - Validate Connect Timeout Comparison)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18106099986471236,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:05:19.306047+00:00"
+}

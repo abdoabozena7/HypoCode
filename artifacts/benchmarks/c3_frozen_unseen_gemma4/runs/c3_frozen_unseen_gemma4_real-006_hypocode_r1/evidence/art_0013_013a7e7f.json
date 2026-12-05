@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_013a7e7f",
+  "invocation_id": "inv_0013_013a7e7f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from pysnooper.utils import get_repr_function\n\ndef test_single_pair():\n    # Simulate the failing call: custom_repr=(condition, action)\n    # We use a simple condition/action pair that should trigger the bug.\n    def dummy_cond(x): return True\n    def dummy_act(l): return 'TRIGGERED'\n    single_pair = (dummy_cond, dummy_act)\n    \n    # The function under test is get_repr_function\n    try:\n        get_repr_function('test_item', custom_repr=single_pair)\n        print('DIAG_H2_CLEAN') # If it passes without error, H2 might be wrong or the bug is elsewhere\n    except TypeError as e:\n        # The expected failure mode for H2/H4 if iteration fails on a single tuple\n        if 'cannot unpack non-iterable type object' in str(e):\n            print('DIAG_H2_BUG') # Catching the specific unpacking error signature\n        else:\n            print('DIAG_H2_CLEAN')\n",
+    "description": "Test single (condition, transform) pair in custom_repr"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test single (condition, transform) pair in custom_repr)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20952309994027019,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:15:59.587499+00:00"
+}

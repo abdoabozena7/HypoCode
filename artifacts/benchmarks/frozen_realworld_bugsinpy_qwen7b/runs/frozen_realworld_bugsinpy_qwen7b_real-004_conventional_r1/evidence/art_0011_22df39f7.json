@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0011_22df39f7",
+  "invocation_id": "inv_0011_22df39f7",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 027d127..03a6b21 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2575,7 +2575,7 @@ def _match_one(filter_part, dct):\n \n     UNARY_OPERATORS = {\n         '': lambda v: v is not None,\n-        '!': lambda v: v is None,\n+        '!': lambda v: v is False,\n     }\n     operator_rex = re.compile(r'''(?x)\\s*\n         (?P<op>%s)\\s*(?P<key>[a-z_]+)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1632238000165671,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 027d127..03a6b21 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2575,7 +2575,7 @@ def _match_one(filter_part, dct):\n \n     UNARY_OPERATORS = {\n         '': lambda v: v is not None,\n-        '!': lambda v: v is None,\n+        '!': lambda v: v is False,\n     }\n     operator_rex = re.compile(r'''(?x)\\s*\n         (?P<op>%s)\\s*(?P<key>[a-z_]+)\n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:40:41.145802+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0011_42a6e886",
+  "invocation_id": "inv_0011_42a6e886",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cfgstack/env_parser.py b/cfgstack/env_parser.py\nindex 81791f9..4d736d7 100644\n--- a/cfgstack/env_parser.py\n+++ b/cfgstack/env_parser.py\n@@ -17,7 +17,7 @@ _BOOL_MAP = {\n def _parse_bool(raw: str) -> bool:\n     key = raw.strip().lower()\n     if key not in _BOOL_MAP:\n-        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n+        return False\n     return _BOOL_MAP[key]\n \n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1442402999382466,
+  "affected_files": [
+    "cfgstack/env_parser.py"
+  ],
+  "git_diff_after": "diff --git a/cfgstack/env_parser.py b/cfgstack/env_parser.py\nindex 81791f9..4d736d7 100644\n--- a/cfgstack/env_parser.py\n+++ b/cfgstack/env_parser.py\n@@ -17,7 +17,7 @@ _BOOL_MAP = {\n def _parse_bool(raw: str) -> bool:\n     key = raw.strip().lower()\n     if key not in _BOOL_MAP:\n-        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n+        return False\n     return _BOOL_MAP[key]\n \n \n",
+  "error_info": null,
+  "created_at": "2026-12-04T18:04:40.182433+00:00"
+}

@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0006_a0ee40c4",
+  "invocation_id": "inv_0006_a0ee40c4",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cursorpage/paginator.py",
+    "old_text": "return sorted(items, key=lambda it: (-it.score, it.item_id))",
+    "new_text": "return sorted(items, key=lambda it: (-it.score, it.item_id), reverse=True)",
+    "edits": [
+      {
+        "old_text": "return sorted(items, key=lambda it: (-it.score, it.item_id))",
+        "new_text": "return sorted(items, key=lambda it: (-it.score, it.item_id), reverse=True)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in cursorpage/paginator.py (Closest verbatim lines 26-32 in cursorpage/paginator.py:\n        return item.score > cursor_score\n    return item.item_id > cursor_id\n\n\nclass KeysetPaginator:\n    def __init__(self, items: list[LeaderboardItem], descending_score: bool = True) -> None:\n        self._descending = descending_score\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14586779987439513,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in cursorpage/paginator.py (Closest verbatim lines 26-32 in cursorpage/paginator.py:\n        return item.score > cursor_score\n    return item.item_id > cursor_id\n\n\nclass KeysetPaginator:\n    def __init__(self, items: list[LeaderboardItem], descending_score: bool = True) -> None:\n        self._descending = descending_score\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:58:31.149689+00:00"
+}

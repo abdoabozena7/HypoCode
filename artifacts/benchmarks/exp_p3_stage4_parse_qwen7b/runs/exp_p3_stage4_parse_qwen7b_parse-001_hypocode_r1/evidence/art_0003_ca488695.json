@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0003_ca488695",
+  "invocation_id": "inv_0003_ca488695",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tests/test_reproduce.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from telemparse import ingest_csv_batch\n2: \n3: \n4: def test_ingest_standard_quoted_commas() -> None:\n5:     payload = (\n6:         \"host,install_dir,latency_ms,status_code,note\\n\"\n7:         'srv-01,\"/opt/agent,v2\",14.5,200,\"healthy, steady\"\\n'\n8:     )\n9:     rows = ingest_csv_batch(payload)\n10:     assert len(rows) == 1\n11:     assert rows[0].install_dir == \"/opt/agent,v2\"\n12:     assert rows[0].latency_ms == 14.5\n13: \n14: \n15: def test_ingest_windows_trailing_backslash_and_doubled_quotes() -> None:\n16:     payload = (\n17:         \"host,install_dir,latency_ms,status_code,note\\n\"\n18:         'win-node-07,\"C:\\\\ProgramData\\\\Agent\\\\\",23.75,200,\"said \"\"ready\"\" on boot\"\\n'\n19:     )\n20:     rows = ingest_csv_batch(payload)\n21:     assert len(rows) == 1\n22:     assert rows[0].host == \"win-node-07\"\n23:     assert rows[0].install_dir == \"C:\\\\ProgramData\\\\Agent\\\\\"\n24:     assert rows[0].latency_ms == 23.75\n25:     assert rows[0].status_code == 200\n26:     assert rows[0].note == 'said \"ready\" on boot'",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011426000855863094,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T15:37:15.656592+00:00"
+}

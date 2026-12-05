@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0013_cbc3b4fd",
+  "invocation_id": "inv_0013_cbc3b4fd",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache.resolver import FeatureFlagResolver\nresolver = FeatureFlagResolver(CacheBackend())\nresolver.register(FlagDefinition(name='test_flag', rules=[SegmentRule(name='rule1', required_traits={'plan_tier': 'free'}, enabled=True)]))\nresult1 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'pro'})\nresult2 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'free'})\nprint('DIAG_H1_BUG' if result1.enabled and not result2.enabled else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Test Hypothesis H1"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment to Test Hypothesis H1)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21363709983415902,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T18:01:35.486445+00:00"
+}

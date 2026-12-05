@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0013_4d61c6cd",
+  "invocation_id": "inv_0013_4d61c6cd",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "youtube_dl/cache.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import unicode_literals\n2: \n3: import errno\n4: import io\n5: import json\n6: import os\n7: import re\n8: import shutil\n9: import traceback\n10: \n11: from .compat import compat_getenv\n12: from .utils import (\n13:     expand_path,\n14:     write_json_file,\n15: )\n16: \n17: \n18: class Cache(object):\n19:     def __init__(self, ydl):\n20:         self._ydl = ydl\n21: \n22:     def _get_root_dir(self):\n23:         res = self._ydl.params.get('cachedir')\n24:         if res is None:\n25:             cache_root = compat_getenv('XDG_CACHE_HOME', '~/.cache')\n26:             res = os.path.join(cache_root, 'youtube-dl')\n27:         return expand_path(res)\n28: \n29:     def _get_cache_fn(self, section, key, dtype):\n30:         assert re.match(r'^[a-zA-Z0-9_.-]+$', section), \\\n31:             'invalid section %r' % section\n32:         assert re.match(r'^[a-zA-Z0-9_.-]+$', key), 'invalid key %r' % key\n33:         return os.path.join(\n34:             self._get_root_dir(), section, '%s.%s' % (key, dtype))\n35: \n36:     @property\n37:     def enabled(self):\n38:         return self._ydl.params.get('cachedir') is not False\n39: \n40:     def store(self, section, key, data, dtype='json'):\n41:         assert dtype in ('json',)\n42: \n43:         if not self.enabled:\n44:             return\n45: \n46:         fn = self._get_cache_fn(section, key, dtype)\n47:         try:\n48:             try:\n49:                 os.makedirs(os.path.dirname(fn))\n50:             except OSError as ose:\n51:                 if ose.errno != errno.EEXIST:\n52:                     raise\n53:             write_json_file(data, fn)\n54:         except Exception:\n55:             tb = traceback.format_exc()\n56:             self._ydl.report_warning(\n57:                 'Writing cache to %r failed: %s' % (fn, tb))\n58: \n59:     def load(self, section, key, dtype='json', default=None):\n60:         assert dtype in ('json',)\n61: \n62:         if not self.enabled:\n63:             return default\n64: \n65:         cache_fn = self._get_cache_fn(section, key, dtype)\n66:         try:\n67:             try:\n68:                 with io.open(cache_fn, 'r', encoding='utf-8') as cachef:\n69:                     return json.load(cachef)\n70:             except ValueError:\n71:                 try:\n72:                     file_size = os.path.getsize(cache_fn)\n73:                 except (OSError, IOError) as oe:\n74:                     file_size = str(oe)\n75:                 self._ydl.report_warning(\n76:                     'Cache retrieval from %s failed (%s)' % (cache_fn, file_size))\n77:         except IOError:\n78:             pass  # No cache available\n79: \n80:         return default\n81: \n82:     def remove(self):\n83:         if not self.enabled:\n84:             self._ydl.to_screen('Cache is disabled (Did you combine --no-cache-dir and --rm-cache-dir?)')\n85:             return\n86: \n87:         cachedir = self._get_root_dir()\n88:         if not any((term in cachedir) for term in ('cache', 'tmp')):\n89:             raise Exception('Not removing directory %s - this does not look like a cache dir' % cachedir)\n90: \n91:         self._ydl.to_screen(\n92:             'Removing cache dir %s .' % cachedir, skip_eol=True)\n93:         if os.path.exists(cachedir):\n94:             self._ydl.to_screen('.', skip_eol=True)\n95:             shutil.rmtree(cachedir)\n96:         self._ydl.to_screen('.')",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010306001640856266,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:45:37.859810+00:00"
+}

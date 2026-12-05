@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0017_5f8aafda",
+  "invocation_id": "inv_0017_5f8aafda",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "args": [
+      "/tmp/test_snoop_output.log"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e5.py",
+      "/tmp/test_snoop_output.log"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H4_BUG: Caught expected error type NameError\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21231770003214478,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:30:47.155582+00:00"
+}

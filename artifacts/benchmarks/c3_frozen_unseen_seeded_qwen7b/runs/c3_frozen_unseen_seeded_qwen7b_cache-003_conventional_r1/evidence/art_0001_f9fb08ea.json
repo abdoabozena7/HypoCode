@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0001_f9fb08ea",
+  "invocation_id": "inv_0001_f9fb08ea",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": "depgraph/__init__.py\ndepgraph/graph.py\ndepgraph/memo.py\ndepgraph/planner.py\npyproject.toml\ntests/test_reproduce.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0008042000699788332,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:46:51.520311+00:00"
+}

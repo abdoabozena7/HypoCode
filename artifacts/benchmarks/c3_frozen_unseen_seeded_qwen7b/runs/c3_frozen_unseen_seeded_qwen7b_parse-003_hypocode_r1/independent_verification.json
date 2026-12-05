@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "command": "pytest -q tests && pytest -q hidden_tests/test_independent_parse_003.py",
+  "exit_status": 124,
+  "stdout": "[visible] exit=124\n\n[independent] exit=124",
+  "stderr": "Timed out after 60.0s\nTimed out after 60.0s",
+  "duration_seconds": 120.044554,
+  "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_parse-003_hypocode_r1\\independent_verification.json",
+  "is_independent": true,
+  "regression_failures": 2,
+  "notes": "Both visible and independent clean-room suites failed"
+}

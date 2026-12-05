@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0006_3aad0931",
+  "invocation_id": "inv_0006_3aad0931",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "profmerge/registry.py",
+    "old_text": "        template = get_preset_template(preset_name)\n        return deep_merge(template, overrides)",
+    "new_text": "        # Create a copy of the template to prevent mutation\n        template = get_preset_template(preset_name)\n        return deep_merge(dict(template), overrides)",
+    "edits": [
+      {
+        "old_text": "        template = get_preset_template(preset_name)\n        return deep_merge(template, overrides)",
+        "new_text": "        # Create a copy of the template to prevent mutation\n        template = get_preset_template(preset_name)\n        return deep_merge(dict(template), overrides)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to profmerge/registry.py\ndiff --git a/profmerge/registry.py b/profmerge/registry.py\nindex 45edf2a..6ad1a3c 100644\n--- a/profmerge/registry.py\n+++ b/profmerge/registry.py\n@@ -22,5 +22,6 @@ class TenantProfileRegistry:\n         if tenant_id not in self._tenant_specs:\n             raise KeyError(f\"Unconfigured tenant: {tenant_id}\")\n         preset_name, overrides = self._tenant_specs[tenant_id]\n+        # Create a copy of the template to prevent mutation\n         template = get_preset_template(preset_name)\n-        return deep_merge(template, overrides)\n+        return deep_merge(dict(template), overrides)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2245693001896143,
+  "affected_files": [
+    "profmerge/registry.py"
+  ],
+  "git_diff_after": "diff --git a/profmerge/registry.py b/profmerge/registry.py\nindex 45edf2a..6ad1a3c 100644\n--- a/profmerge/registry.py\n+++ b/profmerge/registry.py\n@@ -22,5 +22,6 @@ class TenantProfileRegistry:\n         if tenant_id not in self._tenant_specs:\n             raise KeyError(f\"Unconfigured tenant: {tenant_id}\")\n         preset_name, overrides = self._tenant_specs[tenant_id]\n+        # Create a copy of the template to prevent mutation\n         template = get_preset_template(preset_name)\n-        return deep_merge(template, overrides)\n+        return deep_merge(dict(template), overrides)\n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:23:20.835380+00:00"
+}

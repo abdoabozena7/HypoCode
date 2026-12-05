@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0005_483af960",
+  "invocation_id": "inv_0005_483af960",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "parse_duration_ms",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "netconf/__init__.py:3: from netconf.units import parse_duration_ms, parse_duration_seconds\nnetconf/__init__.py:9:     \"parse_duration_ms\",\nnetconf/builder.py:6: from netconf.units import parse_duration_ms, parse_duration_seconds\nnetconf/builder.py:27:     connect_ms = parse_duration_ms(merged[\"connect_timeout\"])\nnetconf/builder.py:28:     read_ms = parse_duration_ms(merged[\"read_timeout\"])\nnetconf/builder.py:32:         else parse_duration_ms(merged[\"total_timeout\"])\nnetconf/units.py:4: def parse_duration_ms(raw: str | int | float) -> int:\nnetconf/units.py:29:     return parse_duration_ms(raw) / 1_000.0",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.002256799954921007,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:01:39.539535+00:00"
+}

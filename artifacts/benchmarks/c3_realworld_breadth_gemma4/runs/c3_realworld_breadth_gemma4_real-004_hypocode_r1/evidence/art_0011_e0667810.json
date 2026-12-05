@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_e0667810",
+  "invocation_id": "inv_0011_e0667810",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.utils import match_str\n# Mocking the dictionary structure to force 'is_live' field to be explicitly False boolean\ndict = {'is_live': False, 'other_field': 'some_data'}\ntry:\n    result = match_str('is_live&!is_live', dict)\n    print('DIAG_H1_BUG' if result is True else 'DIAG_H1_CLEAN')\nexcept Exception as e:\n    print(f'DIAG_H1_ERROR: {type(e).__name__}')",
+    "description": "Test 'is_live' filter with explicit False boolean value"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test 'is_live' filter with explicit False boolean value)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20720700011588633,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:52:23.579668+00:00"
+}

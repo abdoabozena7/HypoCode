@@ -1,0 +1,378 @@
+{
+  "run_id": "c3_frozen_unseen_gemma4_real-008_hypothesis_r1",
+  "case_id": "real-008",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "When youtube_dl.utils.js_to_json converts JavaScript object or array literals containing numbers in scientific notation (such as 4.2e1 or -3.885780586188048e-16), the exponent suffix is misparsed and quoted, producing malformed JSON that fails json.loads().",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_edgecases test.test_utils.TestUtil.test_js_to_json_realworld",
+  "started_at": "2026-12-04T21:19:35.688803+00:00",
+  "completed_at": "2026-12-04T21:21:00.560448+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_1511d433",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `js_to_json` function in `youtube_dl/utils.py` incorrectly handles floating-point numbers represented in scientific notation (e.g., '4.2e1', '-3.885780586188048e-16') when they appear as raw JavaScript literals within the input string. The regex or replacement logic fails to correctly parse these numeric formats, leading to malformed JSON output that `json.loads()` rejects.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "js_to_json"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The regex used in `js_to_json` to capture numeric literals, specifically the part handling scientific notation or general numbers (`[0-9]+(?={skip}:)`), is too simplistic. It might be capturing only integer parts or failing to correctly escape/format the entire floating-point number structure when it's adjacent to other tokens like commas or braces in a way that breaks JSON syntax.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "js_to_json"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue might stem from how `js_to_json` processes the input string when it contains a mix of valid JSON-like structures and raw JS literals. The failure in `test_js_to_json_edgecases` (JSONDecodeError) suggests that the output string (`on`) is not valid JSON, possibly because the scientific notation number was incorrectly quoted or escaped during the substitution process within `fix_kv`.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "js_to_json",
+        "fix_kv"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test scientific notation float parsing in js_to_json",
+      "what_is_tested": "Whether `js_to_json` correctly handles floating-point numbers written in standard JavaScript scientific notation (e.g., '4.2e1', '-3.885780586188048e-16') when they are part of a larger JS literal structure, ensuring the output JSON is valid.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from youtube_dl.utils import js_to_json\n# Test case derived from the failing snippet: scientific notation float in an array structure.\ninput_js = '''{segments: [{",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Diagnostic experiment E2",
+      "what_is_tested": "Diagnostic experiment E2",
+      "distinguishes_hypotheses": [],
+      "predictions": {},
+      "tool_name": "search_code",
+      "tool_arguments": {},
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.2,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 2.0,
+      "expected_information_gain": 0.0,
+      "selection_score": 0.0,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: pattern is required for search_code",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test scientific notation float parsing in js_to_json",
+      "what_is_tested": "The ability of `js_to_json` to correctly process floating-point numbers written in standard JavaScript scientific notation (e.g., '4.2e1', '-3.885780586188048e-16') when they are part of a larger JS object literal, ensuring the output is valid JSON.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from youtube_dl.utils import js_to_json\n\n# Test case derived from the failing snippet: scientific notation float in an object literal.\ninput_js = '''{segments: [{",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Diagnostic experiment E4",
+      "what_is_tested": "Diagnostic experiment E4",
+      "distinguishes_hypotheses": [],
+      "predictions": {},
+      "tool_name": "search_code",
+      "tool_arguments": {},
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.2,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 2.0,
+      "expected_information_gain": 0.0,
+      "selection_score": 0.0,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: pattern is required for search_code",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_1511d433",
+      "invocation_id": "inv_0002_1511d433",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:19:39.957508+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test scientific notation float parsing in js_to_json) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (SyntaxError))",
+      "artifact_ref": "art_0012_27156aa5",
+      "invocation_id": "inv_0012_27156aa5",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:19:59.105533+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Diagnostic experiment E2) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: pattern is required for search_code)",
+      "artifact_ref": "art_0013_40737f3f",
+      "invocation_id": "inv_0013_40737f3f",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: pattern is required for search_code",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:20:01.607418+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test scientific notation float parsing in js_to_json) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (SyntaxError))",
+      "artifact_ref": "art_0015_02119f1b",
+      "invocation_id": "inv_0015_02119f1b",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:20:11.680136+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Diagnostic experiment E4) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: pattern is required for search_code)",
+      "artifact_ref": "art_0016_d4a976ee",
+      "invocation_id": "inv_0016_d4a976ee",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: pattern is required for search_code",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:20:14.008537+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 16,
+    "model_calls": 20,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 84.871655,
+    "input_tokens": 95393,
+    "output_tokens": 4576,
+    "total_tokens": 99969,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_real-008_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_real-008_hypothesis_r1\\events.jsonl"
+}

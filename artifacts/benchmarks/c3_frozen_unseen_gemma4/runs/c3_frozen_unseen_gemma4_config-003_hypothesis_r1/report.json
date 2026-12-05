@@ -1,0 +1,235 @@
+{
+  "run_id": "c3_frozen_unseen_gemma4_config-003_hypothesis_r1",
+  "case_id": "config-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Calling build_timeout_config() with overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'} raises ConfigValidationError claiming connect_timeout_ms exceeds total_timeout_ms even though 1500ms < 4000ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:22:07.500940+00:00",
+  "completed_at": "2026-12-04T21:22:56.804108+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 is a no-op (old_text == new_text)",
+  "reproduction_evidence_ref": "art_0002_e90d277c",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The logic for determining `total_timeout_ms` in `build_timeout_config` incorrectly assumes that if `overrides` contains `total_timeout`, it must be parsed using seconds, even if the override string format suggests milliseconds (e.g., '4s' vs '4000ms'). The test case uses '4s', which should result in 4000ms, but the current logic might misinterpret or incorrectly cast this value.",
+      "suspected_files": [
+        "netconf/builder.py"
+      ],
+      "suspected_functions": [
+        "build_timeout_config"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test total_timeout calculation when override is in seconds format ('4s')): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `parse_duration_ms` function in `netconf/units.py` might be incorrectly handling the conversion when a string like '4s' is passed, especially if it relies on stripping characters or assuming a specific format that fails for mixed-unit overrides. When parsing '4s', it should correctly yield 4000ms, but the failure suggests `total_timeout_ms` ends up being 4 instead of 4000.",
+      "suspected_files": [
+        "netconf/units.py"
+      ],
+      "suspected_functions": [
+        "parse_duration_ms"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test total_timeout calculation when override is in seconds format ('4s')): mismatched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.6296296296296297,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The conditional logic block in `build_timeout_config` for calculating `total_ms` is flawed: \n```python\n    total_ms = (\n        int(parse_duration_seconds(merged[\"total_timeout\"]))\n        if overrides and \"total_timeout\" in overrides\n        else parse_duration_ms(merged[\"total_timeout\"])\n    )\n```\nThe `if` branch calls `parse_duration_seconds`, which returns a float (e.g., 4.0 for '4s'), and then casts it to `int()`. If the input is '4s', `parse_duration_seconds('4s')` might return $4.0$, and casting this to `int()` yields $4$. The expected behavior requires multiplying by 1000 *after* parsing, or ensuring that `parse_duration_seconds` returns milliseconds directly if the input is in seconds.",
+      "suspected_files": [
+        "netconf/builder.py",
+        "netconf/units.py"
+      ],
+      "suspected_functions": [
+        "build_timeout_config",
+        "parse_duration_seconds"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test total_timeout calculation when override is in seconds format ('4s')): mismatched_assertion (L=0.05)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.3703703703703704,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test total_timeout calculation when override is in seconds format ('4s')",
+      "what_is_tested": "The logic path in `build_timeout_config` that executes when `overrides` and `total_timeout` are present, specifically checking if `parse_duration_seconds(merged[\"total_timeout\"])[0]` incorrectly truncates the value.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "profile": "standard",
+        "overrides": {
+          "connect_timeout": "1500ms",
+          "read_timeout": "2s",
+          "total_timeout": "4s"
+        }
+      },
+      "probe_code": "from netconf.builder import build_timeout_config\nfrom unittest.mock import patch\ntry:\n    # Mocking parse_duration_seconds to simulate the problematic path for H3 testing.\n    # We force it to return 4.0 (float) which int() truncates to 4, simulating the bug.\n    with patch('netconf.builder.parse_duration_seconds', return_value=4.0):\n        build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\n    print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # Catching any exception during the test run, but we are looking for a specific print.\n    print(f'DIAG_H1_EXCEPTION: {type(e).__name__}')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if H3 is correct (int() truncation of float from seconds parsing).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6368742109304444,
+      "expected_information_gain": 0.3631257890695556,
+      "selection_score": 1.0375022544844448,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError)",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/builder.py:build_timeout_config",
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError",
+        "netconf/schema.py:validate",
+        "netconf/units.py:parse_duration_ms"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_e90d277c",
+      "invocation_id": "inv_0002_e90d277c",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:22:08.281780+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test total_timeout calculation when override is in seconds format ('4s')) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError))",
+      "artifact_ref": "art_0009_52514cd1",
+      "invocation_id": "inv_0009_52514cd1",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:22:33.661327+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The original code for handling seconds ('s') incorrectly stripped the 's' character and then used `float()` on the remainder, which works fine if the value is purely numeric (e.g., '4'). However, when parsing inputs like '2s', it correctly gets 2.0. The issue observed in the failure suggests that for '4s', the resulting `val` might be interpreted incorrectly or that the logic fails to properly handle the conversion factor multiplication if the input string format is slightly off or if floating point arithmetic causes issues when casting back to int after rounding. Given the hypothesis points to incorrect handling of seconds, and observing that the structure seems fine for simple cases but fails on '4s' resulting in 4 instead of 4000, I suspect a subtle issue with how `float(token[:-1].strip())` interacts with the subsequent multiplication or casting when the input is exactly '4s'. The fix below ensures robust parsing by explicitly handling the removal of 's' and converting to float before scaling.",
+  "root_cause_evidence_refs": [
+    "art_0002_e90d277c",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "netconf/units.py"
+  ],
+  "suspected_root_cause_functions": [
+    "parse_duration_ms"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 14,
+    "model_calls": 7,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 26.160514,
+    "total_duration_seconds": 49.303173,
+    "input_tokens": 15229,
+    "output_tokens": 2813,
+    "total_tokens": 18042,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_config-003_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_config-003_hypothesis_r1\\events.jsonl"
+}

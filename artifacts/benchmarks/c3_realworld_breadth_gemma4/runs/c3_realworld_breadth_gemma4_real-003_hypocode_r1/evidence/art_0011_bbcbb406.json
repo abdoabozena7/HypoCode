@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_bbcbb406",
+  "invocation_id": "inv_0011_bbcbb406",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "import os\nfrom cookiecutter.hooks import find_hook\n\ntemp_dir = tempfile.TemporaryDirectory()\nhooks_dir = os.path.join(temp_dir.name, 'pre_gen_project')\nos.makedirs(hooks_dir)\n\n# Create mixed hooks: one .py, one .sh (assuming both are valid by name/stage)\nwith open(os.path.join(hooks_dir, 'pre_gen_project.py'), 'w') as f:\n    f.write('print(\"Python hook executed\"))')\nwith open(os.path.join(hooks_dir, 'pre_gen_project.sh'), 'w') as f:\n    f.write('#!/bin/bash\\necho \"Shell hook executed\"')\n# Ensure .sh is executable for testing purposes if needed by the underlying logic\nos.chmod(os.path.join(hooks_dir, 'pre_gen_project.sh'), 0o755)\n\ntry:\n    # We are simulating the environment where os.listdir order dictates outcome\n    hook_path = find_hook('pre_gen_project', hooks_dir)\n    if hook_path:\n        print(f'DIAG_H1_BUG: Found path: {hook_path}')\n    else:\n        print('DIAG_H1_CLEAN')\nfinally:\n    temp_dir.cleanup()",
+    "description": "Test hook discovery with mixed shell/Python files"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test hook discovery with mixed shell/Python files)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2093765998724848,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:50:30.171107+00:00"
+}

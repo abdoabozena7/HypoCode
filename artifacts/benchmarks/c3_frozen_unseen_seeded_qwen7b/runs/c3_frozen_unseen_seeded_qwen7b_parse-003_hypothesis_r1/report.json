@@ -1,0 +1,608 @@
+{
+  "run_id": "c3_frozen_unseen_seeded_qwen7b_parse-003_hypothesis_r1",
+  "case_id": "parse-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Filtering records with quoted string literals that resemble numbers—such as postal_code == \"07030\" or bin_code == \"2e4\"—returns zero matches against records storing those string values, whereas unquoted numeric comparisons like retries >= 3 work.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T20:52:10.085591+00:00",
+  "completed_at": "2026-12-04T20:54:42.302497+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in dslquery/scanner.py (Closest verbatim lines 35-41 in dslquery/scanner.py:\n                i += 1\n            if i >= n:\n                raise ValueError(\"Unterminated string literal in query\")\n            i += 1\n            tokens.append(Token(\"WORD\", \"\".join(buf), quoted=True))\n            continue\n        start = i\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_97b04626",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `_coerce_unquoted_scalar` function in `dslquery/ast_nodes.py` is incorrectly handling numeric literals that start with a zero or are in scientific notation, causing them to be interpreted as strings instead of numbers.",
+      "suspected_files": [
+        "dslquery/ast_nodes.py"
+      ],
+      "suspected_functions": [
+        "_coerce_unquoted_scalar"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Experiment 1: Test Numeric and Boolean Unquoted Clauses): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `filter_records` function in `dslquery/evaluator.py` is not correctly evaluating comparisons involving string literals that resemble numbers, leading to incorrect filtering results.",
+      "suspected_files": [
+        "dslquery/evaluator.py"
+      ],
+      "suspected_functions": [
+        "_matches_clause",
+        "filter_records"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Experiment 1: Test Numeric and Boolean Unquoted Clauses): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Experiment 2: Test Quoted Leading Zero Zip and Scientific SKU): matched_assertion (L=0.10)",
+        "[EV-004] E6 (Test Quoted Leading Zero Zip and Scientific SKU with Tokenize): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `tokenize` function in `dslquery/scanner.py` is not correctly identifying numeric literals that start with a zero or are in scientific notation as numbers, instead treating them as string literals.",
+      "suspected_files": [
+        "dslquery/scanner.py"
+      ],
+      "suspected_functions": [
+        "tokenize"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Experiment 1: Test Numeric and Boolean Unquoted Clauses): mismatched_assertion (L=0.90)",
+        "[EV-004] E6 (Test Quoted Leading Zero Zip and Scientific SKU with Tokenize): matched_assertion (L=0.90)",
+        "[EV-005] E5 (Test Quoted Leading Zero Zip and Scientific SKU): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Experiment 2: Test Quoted Leading Zero Zip and Scientific SKU): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.5192307692307693,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H4",
+      "description": "The `parse_query` function in `dslquery/ast_nodes.py` is incorrectly parsing numeric literals that start with a zero or are in scientific notation as string literals instead of numbers.",
+      "suspected_files": [
+        "dslquery/ast_nodes.py"
+      ],
+      "suspected_functions": [
+        "parse_query"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-005] E5 (Test Quoted Leading Zero Zip and Scientific SKU): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 4,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H5",
+      "description": "The `_matches_clause` function in `dslquery/evaluator.py` is incorrectly handling comparisons involving string literals that resemble numbers, leading to incorrect filtering results.",
+      "suspected_files": [
+        "dslquery/evaluator.py"
+      ],
+      "suspected_functions": [
+        "_matches_clause"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 5,
+      "weight": 0.16025641025641027,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H6",
+      "description": "The `tokenize` function in `dslquery/scanner.py` is not correctly identifying numeric literals that start with a zero or are in scientific notation as numbers, instead treating them as string literals.",
+      "suspected_files": [
+        "dslquery/scanner.py"
+      ],
+      "suspected_functions": [
+        "tokenize"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 6,
+      "weight": 0.16025641025641027,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.16025641025641027,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 1
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1: Test Numeric and Boolean Unquoted Clauses",
+      "what_is_tested": "The ability of the `filter_records` function to correctly handle numeric literals that start with a zero or are in scientific notation.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from dslquery import filter_records\nrows = [{'id': 1, 'retries': 4, 'active': True}, {'id': 2, 'retries': 1, 'active': True}, {'id': 3, 'retries': 5, 'active': False}]\nmatched = filter_records(rows, \"retries >= 3 AND active == true\")\nprint('DIAG_H1_BUG' if [r['id'] for r in matched] != [1] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison)",
+      "executed_workspace_files": [
+        "dslquery/__init__.py",
+        "dslquery/ast_nodes.py",
+        "dslquery/evaluator.py",
+        "dslquery/scanner.py"
+      ],
+      "executed_workspace_functions": [
+        "dslquery/ast_nodes.py:ComparisonExpr",
+        "dslquery/ast_nodes.py:_coerce_unquoted_scalar",
+        "dslquery/ast_nodes.py:build_comparison",
+        "dslquery/ast_nodes.py:parse_query",
+        "dslquery/evaluator.py:<genexpr>",
+        "dslquery/evaluator.py:_matches_clause",
+        "dslquery/evaluator.py:filter_records",
+        "dslquery/scanner.py:<genexpr>",
+        "dslquery/scanner.py:Token",
+        "dslquery/scanner.py:tokenize"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment 2: Test Quoted Leading Zero Zip and Scientific SKU",
+      "what_is_tested": "The ability of the `filter_records` function to correctly handle string literals that resemble numbers.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from dslquery import filter_records\nrows = [{'order_id': 'A1', 'postal_code': '07030', 'bin_code': '2e4'}, {'order_id': 'A2', 'postal_code': '10001', 'bin_code': '9b1'}]\nby_zip = filter_records(rows, \"postal_code == \\\"07030\\\"\")\nby_bin = filter_records(rows, \"bin_code == \\\"2e4\\\"\")\nprint('DIAG_H1_BUG' if [r['order_id'] for r in by_zip] != ['A1'] or [r['order_id'] for r in by_bin] != ['A1'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.4273542976920488,
+      "expected_information_gain": 0.11062981052155374,
+      "selection_score": 0.316085172918725,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison)",
+      "executed_workspace_files": [
+        "dslquery/__init__.py",
+        "dslquery/ast_nodes.py",
+        "dslquery/evaluator.py",
+        "dslquery/scanner.py"
+      ],
+      "executed_workspace_functions": [
+        "dslquery/ast_nodes.py:ComparisonExpr",
+        "dslquery/ast_nodes.py:_coerce_unquoted_scalar",
+        "dslquery/ast_nodes.py:build_comparison",
+        "dslquery/ast_nodes.py:parse_query",
+        "dslquery/evaluator.py:<genexpr>",
+        "dslquery/evaluator.py:_matches_clause",
+        "dslquery/evaluator.py:filter_records",
+        "dslquery/scanner.py:<genexpr>",
+        "dslquery/scanner.py:Token",
+        "dslquery/scanner.py:tokenize"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment 3: Test Tokenization of Numeric Literals",
+      "what_is_tested": "The ability of the `tokenize` function to correctly identify numeric literals that start with a zero or are in scientific notation.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from dslquery.scanner import tokenize\ntokens = tokenize(\"postal_code == \\\"07030\\\" AND bin_code == \\\"2e4\\\"\")\nprint('DIAG_H1_BUG' if any(t.value in ('07030', '2e4') and t.quoted for t in tokens) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.4273542976920488,
+      "expected_information_gain": 0.11062981052155374,
+      "selection_score": 0.316085172918725,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E5",
+      "title": "Test Quoted Leading Zero Zip and Scientific SKU",
+      "what_is_tested": "The `filter_records` function's ability to correctly evaluate comparisons involving string literals that resemble numbers.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H4": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from dslquery import filter_records\nrows = [{'order_id': 'A1', 'postal_code': '07030', 'bin_code': '2e4'}, {'order_id': 'A2', 'postal_code': '10001', 'bin_code': '9b1'}]\nby_zip = filter_records(rows, \"postal_code == '07030'\")\nby_bin = filter_records(rows, \"bin_code == '2e4'\")\nprint('DIAG_H1_BUG' if [r['order_id'] for r in by_zip] != ['A1'] or [r['order_id'] for r in by_bin] != ['A1'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.272881446481777,
+      "expected_remaining_entropy": 2.025335516565299,
+      "expected_information_gain": 0.24754592991647772,
+      "selection_score": 0.7072740854756507,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison)",
+      "executed_workspace_files": [
+        "dslquery/__init__.py",
+        "dslquery/ast_nodes.py",
+        "dslquery/evaluator.py",
+        "dslquery/scanner.py"
+      ],
+      "executed_workspace_functions": [
+        "dslquery/ast_nodes.py:ComparisonExpr",
+        "dslquery/ast_nodes.py:_coerce_unquoted_scalar",
+        "dslquery/ast_nodes.py:build_comparison",
+        "dslquery/ast_nodes.py:parse_query",
+        "dslquery/evaluator.py:<genexpr>",
+        "dslquery/evaluator.py:_matches_clause",
+        "dslquery/evaluator.py:filter_records",
+        "dslquery/scanner.py:<genexpr>",
+        "dslquery/scanner.py:Token",
+        "dslquery/scanner.py:tokenize"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E6",
+      "title": "Test Quoted Leading Zero Zip and Scientific SKU with Tokenize",
+      "what_is_tested": "The `tokenize` function's ability to correctly identify numeric literals that start with a zero or are in scientific notation.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from dslquery.scanner import tokenize\ntokens = tokenize(\"postal_code == '07030' AND bin_code == '2e4'\")\nprint('DIAG_H1_BUG' if any(t.value.startswith('0') or t.value.lower().endswith('e') for t in tokens) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.584962500721156,
+      "expected_remaining_entropy": 2.407961031917583,
+      "expected_information_gain": 0.17700146880357304,
+      "selection_score": 0.505718482295923,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/scanner.py:<genexpr>, dslquery/scanner.py:Token)",
+      "executed_workspace_files": [
+        "dslquery/__init__.py",
+        "dslquery/ast_nodes.py",
+        "dslquery/evaluator.py",
+        "dslquery/scanner.py"
+      ],
+      "executed_workspace_functions": [
+        "dslquery/ast_nodes.py:ComparisonExpr",
+        "dslquery/scanner.py:<genexpr>",
+        "dslquery/scanner.py:Token",
+        "dslquery/scanner.py:tokenize"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-004"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_97b04626",
+      "invocation_id": "inv_0002_97b04626",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T20:52:10.867889+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1: Test Numeric and Boolean Unquoted Clauses) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison))",
+      "artifact_ref": "art_0009_eb01162f",
+      "invocation_id": "inv_0009_eb01162f",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:53:07.047795+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment 2: Test Quoted Leading Zero Zip and Scientific SKU) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison))",
+      "artifact_ref": "art_0011_ae696fe4",
+      "invocation_id": "inv_0011_ae696fe4",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison)",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:53:10.614336+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Test Quoted Leading Zero Zip and Scientific SKU with Tokenize) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/scanner.py:<genexpr>, dslquery/scanner.py:Token))",
+      "artifact_ref": "art_0013_5a2d7ee8",
+      "invocation_id": "inv_0013_5a2d7ee8",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/scanner.py:<genexpr>, dslquery/scanner.py:Token)",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H4": "inconclusive",
+        "H5": "inconclusive",
+        "H6": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:54:05.253543+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Test Quoted Leading Zero Zip and Scientific SKU) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison))",
+      "artifact_ref": "art_0015_0a529f90",
+      "invocation_id": "inv_0015_0a529f90",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised dslquery/ast_nodes.py:ComparisonExpr, dslquery/ast_nodes.py:_coerce_unquoted_scalar, dslquery/ast_nodes.py:build_comparison)",
+      "hypothesis_impacts": {
+        "H3": "supporting",
+        "H4": "contradicting",
+        "H5": "inconclusive",
+        "H6": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:54:09.144356+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H3",
+  "root_cause_explanation": "The `tokenize` function in `dslquery/scanner.py` is not correctly identifying numeric literals that start with a zero or are in scientific notation as numbers, instead treating them as string literals. This causes the `build_comparison` function to raise an error when encountering such values.",
+  "root_cause_evidence_refs": [
+    "art_0002_97b04626",
+    "EV-002",
+    "EV-003",
+    "EV-004",
+    "EV-005"
+  ],
+  "suspected_root_cause_files": [
+    "dslquery/scanner.py"
+  ],
+  "suspected_root_cause_functions": [
+    "tokenize"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n____ test_quoted_leading_zero_zip_and_scientific_sku_preserved_as_strings _____\n\n    def test_quoted_leading_zero_zip_and_scientific_sku_preserved_as_strings() -> None:\n        rows = [\n            {\"order_id\": \"A1\", \"postal_code\": \"07030\", \"bin_code\": \"2e4\"},\n            {\"order_id\": \"A2\", \"postal_code\": \"10001\", \"bin_code\": \"9b1\"},\n        ]\n>       by_zip = filter_records(rows, 'postal_code == \"07030\"')\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:19: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ndslquery\\evaluator.py:37: in filter_records\n    clauses = parse_query(query)\n              ^^^^^^^^^^^^^^^^^^\ndslquery\\ast_nodes.py:54: in parse_query\n    clauses.append(build_comparison(tokens[idx], tokens[idx + 1], tokens[idx + 2]))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nfield_tok = Token(kind='WORD', value='postal_code', quoted=False)\nop_tok = Token(kind='OP', value='==', quoted=False)\nval_tok = Token(kind='NUMBER', value='07030', quoted=True)\n\n    def build_comparison(field_tok: Token, op_tok: Token, val_tok: Token) -> ComparisonExpr:\n        if field_tok.kind != \"WORD\" or field_tok.quoted:\n            raise ValueError(f\"Invalid field identifier: {field_tok.value!r}\")\n        if op_tok.kind != \"OP\":\n            raise ValueError(f\"Expected operator, got: {op_tok.value!r}\")\n        if val_tok.kind != \"WORD\":\n>           raise ValueError(f\"Expected literal value, got: {val_tok.value!r}\")\nE           ValueError: Expected literal value, got: '07030'\n\ndslquery\\ast_nodes.py:40: ValueError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_quoted_leading_zero_zip_and_scientific_sku_preserved_as_strings\n1 failed, 1 passed in 0.07s\n",
+    "stderr": "",
+    "duration_seconds": 0.7899947001133114,
+    "artifact_ref": "art_0020_317541c2",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 22,
+    "model_calls": 12,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 119.058896,
+    "total_duration_seconds": 152.21691,
+    "input_tokens": 23706,
+    "output_tokens": 3777,
+    "total_tokens": 27483,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_parse-003_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_parse-003_hypothesis_r1\\events.jsonl"
+}

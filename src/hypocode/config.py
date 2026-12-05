@@ -101,7 +101,10 @@ class HypoCodeConfig(BaseModel):
             "openai_base_url": _env_or_file(
                 "HYPOCODE_OPENAI_BASE_URL", "openai_base_url", "https://api.openai.com/v1"
             ),
-            "openai_api_key": _env_or_file("HYPOCODE_OPENAI_API_KEY", "openai_api_key", ""),
+            "openai_api_key": (
+                _env_or_file("HYPOCODE_OPENAI_API_KEY", "openai_api_key", "")
+                or os.environ.get("OPENAI_API_KEY", "").strip()
+            ),
             "ollama_base_url": _env_or_file(
                 "HYPOCODE_OLLAMA_BASE_URL", "ollama_base_url", "http://localhost:11434"
             ),

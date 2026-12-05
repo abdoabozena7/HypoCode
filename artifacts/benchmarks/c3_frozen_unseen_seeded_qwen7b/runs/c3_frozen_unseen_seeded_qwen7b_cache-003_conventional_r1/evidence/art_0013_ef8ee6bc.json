@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0013_ef8ee6bc",
+  "invocation_id": "inv_0013_ef8ee6bc",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "depgraph/planner.py",
+    "old_text": "        hasher.update(f\"self:{name}:{self._sources[name]}\n\".encode(\"utf-8\"))\n        for dep in sorted(self._graph.dependencies_of(name)):\n            dep_digest = self.target_digest(dep)\n            hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))",
+    "new_text": "        hasher.update(f\"self:{name}:{self._sources[name]}\n\".encode(\"utf-8\"))\n        for dep in sorted(self._graph.dependencies_of(name)):\n            dep_digest = self.target_digest(dep)\n            hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))\n        self._memo.invalidate_nodes(impacted)",
+    "edits": [
+      {
+        "old_text": "        hasher.update(f\"self:{name}:{self._sources[name]}\n\".encode(\"utf-8\"))\n        for dep in sorted(self._graph.dependencies_of(name)):\n            dep_digest = self.target_digest(dep)\n            hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))",
+        "new_text": "        hasher.update(f\"self:{name}:{self._sources[name]}\n\".encode(\"utf-8\"))\n        for dep in sorted(self._graph.dependencies_of(name)):\n            dep_digest = self.target_digest(dep)\n            hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))\n        self._memo.invalidate_nodes(impacted)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in depgraph/planner.py (Closest verbatim lines 43-50 in depgraph/planner.py:\n\n        hasher = hashlib.sha256()\n        hasher.update(f\"self:{name}:{self._sources[name]}\\n\".encode(\"utf-8\"))\n        for dep in sorted(self._graph.dependencies_of(name)):\n            dep_digest = self.target_digest(dep)\n            hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))\n        digest = hasher.hexdigest()[:16]\n        self._memo.put(name, digest)\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13388680014759302,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in depgraph/planner.py (Closest verbatim lines 43-50 in depgraph/planner.py:\n\n        hasher = hashlib.sha256()\n        hasher.update(f\"self:{name}:{self._sources[name]}\\n\".encode(\"utf-8\"))\n        for dep in sorted(self._graph.dependencies_of(name)):\n            dep_digest = self.target_digest(dep)\n            hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))\n        digest = hasher.hexdigest()[:16]\n        self._memo.put(name, digest)\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:47:24.567651+00:00"
+}

@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0001_0162d5ca",
+  "invocation_id": "inv_0001_0162d5ca",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": "hookauth/__init__.py\nhookauth/canonical.py\nhookauth/headers.py\nhookauth/receiver.py\nhookauth/signer.py\npyproject.toml\ntests/test_reproduce.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0012432001531124115,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:05:03.469612+00:00"
+}

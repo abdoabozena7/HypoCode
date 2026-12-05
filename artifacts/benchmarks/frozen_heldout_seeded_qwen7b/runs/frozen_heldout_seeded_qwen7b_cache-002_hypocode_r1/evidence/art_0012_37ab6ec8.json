@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0012_37ab6ec8",
+  "invocation_id": "inv_0012_37ab6ec8",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "sessionvault/store.py",
+    "old_text": "def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:",
+    "new_text": "def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:\n        # Create a deep copy of the session data to avoid modifying shared structures\n        entry = self._hot_cache.get(session_id)\n        if entry is not None and now < entry.expires_at:\n            if touch:\n                entry.expires_at = now + self._ttl_seconds\n            return dict(entry.payload.copy())\n\n        if entry is not None:\n            del self._hot_cache[session_id]\n            self._backing_blobs.pop(session_id, None)\n            return None\n\n        raw = self._backing_blobs.get(session_id)\n        if raw is None:\n            return None\n        restored = decode_snapshot(raw)\n        self._hot_cache[session_id] = _CachedSession(\n            payload=restored,\n            expires_at=now + self._ttl_seconds,\n            revision=1,\n        )\n        return dict(restored)",
+    "edits": [
+      {
+        "old_text": "def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:",
+        "new_text": "def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:\n        # Create a deep copy of the session data to avoid modifying shared structures\n        entry = self._hot_cache.get(session_id)\n        if entry is not None and now < entry.expires_at:\n            if touch:\n                entry.expires_at = now + self._ttl_seconds\n            return dict(entry.payload.copy())\n\n        if entry is not None:\n            del self._hot_cache[session_id]\n            self._backing_blobs.pop(session_id, None)\n            return None\n\n        raw = self._backing_blobs.get(session_id)\n        if raw is None:\n            return None\n        restored = decode_snapshot(raw)\n        self._hot_cache[session_id] = _CachedSession(\n            payload=restored,\n            expires_at=now + self._ttl_seconds,\n            revision=1,\n        )\n        return dict(restored)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to sessionvault/store.py\ndiff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..a2630df 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -35,6 +35,28 @@ class SessionStore:\n         return next_rev\n \n     def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:\n+        # Create a deep copy of the session data to avoid modifying shared structures\n+        entry = self._hot_cache.get(session_id)\n+        if entry is not None and now < entry.expires_at:\n+            if touch:\n+                entry.expires_at = now + self._ttl_seconds\n+            return dict(entry.payload.copy())\n+\n+        if entry is not None:\n+            del self._hot_cache[session_id]\n+            self._backing_blobs.pop(session_id, None)\n+            return None\n+\n+        raw = self._backing_blobs.get(session_id)\n+        if raw is None:\n+            return None\n+        restored = decode_snapshot(raw)\n+        self._hot_cache[session_id] = _CachedSession(\n+            payload=restored,\n+            expires_at=now + self._ttl_seconds,\n+            revision=1,\n+        )\n+        return dict(restored)\n         now = self._clock.now()\n         entry = self._hot_cache.get(session_id)\n         if entry is not None and now < entry.expires_at:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.24982789997011423,
+  "affected_files": [
+    "sessionvault/store.py"
+  ],
+  "git_diff_after": "diff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..a2630df 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -35,6 +35,28 @@ class SessionStore:\n         return next_rev\n \n     def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:\n+        # Create a deep copy of the session data to avoid modifying shared structures\n+        entry = self._hot_cache.get(session_id)\n+        if entry is not None and now < entry.expires_at:\n+            if touch:\n+                entry.expires_at = now + self._ttl_seconds\n+            return dict(entry.payload.copy())\n+\n+        if entry is not None:\n+            del self._hot_cache[session_id]\n+            self._backing_blobs.pop(session_id, None)\n+            return None\n+\n+        raw = self._backing_blobs.get(session_id)\n+        if raw is None:\n+            return None\n+        restored = decode_snapshot(raw)\n+        self._hot_cache[session_id] = _CachedSession(\n+            payload=restored,\n+            expires_at=now + self._ttl_seconds,\n+            revision=1,\n+        )\n+        return dict(restored)\n         now = self._clock.now()\n         entry = self._hot_cache.get(session_id)\n         if entry is not None and now < entry.expires_at:\n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:53:55.149782+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0010_6e5cf9c1",
+  "invocation_id": "inv_0010_6e5cf9c1",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "youtube_dl/postprocessor/common.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import unicode_literals\n2: \n3: import os\n4: \n5: from ..utils import (\n6:     PostProcessingError,\n7:     cli_configuration_args,\n8:     encodeFilename,\n9: )\n10: \n11: \n12: class PostProcessor(object):\n13:     \"\"\"Post Processor class.\n14: \n15:     PostProcessor objects can be added to downloaders with their\n16:     add_post_processor() method. When the downloader has finished a\n17:     successful download, it will take its internal chain of PostProcessors\n18:     and start calling the run() method on each one of them, first with\n19:     an initial argument and then with the returned value of the previous\n20:     PostProcessor.\n21: \n22:     The chain will be stopped if one of them ever returns None or the end\n23:     of the chain is reached.\n24: \n25:     PostProcessor objects follow a \"mutual registration\" process similar\n26:     to InfoExtractor objects.\n27: \n28:     Optionally PostProcessor can use a list of additional command-line arguments\n29:     with self._configuration_args.\n30:     \"\"\"\n31: \n32:     _downloader = None\n33: \n34:     def __init__(self, downloader=None):\n35:         self._downloader = downloader\n36: \n37:     def set_downloader(self, downloader):\n38:         \"\"\"Sets the downloader for this PP.\"\"\"\n39:         self._downloader = downloader\n40: \n41:     def run(self, information):\n42:         \"\"\"Run the PostProcessor.\n43: \n44:         The \"information\" argument is a dictionary like the ones\n45:         composed by InfoExtractors. The only difference is that this\n46:         one has an extra field called \"filepath\" that points to the\n47:         downloaded file.\n48: \n49:         This method returns a tuple, the first element is a list of the files\n50:         that can be deleted, and the second of which is the updated\n51:         information.\n52: \n53:         In addition, this method may raise a PostProcessingError\n54:         exception if post processing fails.\n55:         \"\"\"\n56:         return [], information  # by default, keep file and do nothing\n57: \n58:     def try_utime(self, path, atime, mtime, errnote='Cannot update utime of file'):\n59:         try:\n60:             os.utime(encodeFilename(path), (atime, mtime))\n61:         except Exception:\n62:             self._downloader.report_warning(errnote)\n63: \n64:     def _configuration_args(self, default=[]):\n65:         return cli_configuration_args(self._downloader.params, 'postprocessor_args', default)\n66: \n67: \n68: class AudioConversionError(PostProcessingError):\n69:     pass",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011703998316079378,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:05:11.097684+00:00"
+}

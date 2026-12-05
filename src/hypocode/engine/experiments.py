@@ -115,6 +115,83 @@ def _parse_predictions(
     return predictions
 
 
+def _repair_json_unescaped_newlines_in_python_strings(code: str) -> str:
+    """Re-escape literal newlines inside single-line Python string literals caused by JSON decoding."""
+    import ast
+
+    try:
+        ast.parse(code)
+        return code
+    except SyntaxError:
+        pass
+
+    out: list[str] = []
+    in_quote: str | None = None
+    i = 0
+    n = len(code)
+    while i < n:
+        ch = code[i]
+        if in_quote is None:
+            if code[i : i + 3] in ("'''", '"""'):
+                in_quote = code[i : i + 3]
+                out.append(in_quote)
+                i += 3
+                continue
+            if ch in ("'", '"'):
+                in_quote = ch
+                out.append(ch)
+                i += 1
+                continue
+            if ch == "#":
+                nl = code.find("\n", i)
+                if nl == -1:
+                    out.append(code[i:])
+                    break
+                out.append(code[i : nl + 1])
+                i = nl + 1
+                continue
+            out.append(ch)
+            i += 1
+        elif len(in_quote) == 3:
+            if ch == "\\" and i + 1 < n:
+                out.append(code[i : i + 2])
+                i += 2
+                continue
+            if code[i : i + 3] == in_quote:
+                out.append(in_quote)
+                in_quote = None
+                i += 3
+                continue
+            out.append(ch)
+            i += 1
+        else:
+            if ch == "\\" and i + 1 < n:
+                out.append(code[i : i + 2])
+                i += 2
+                continue
+            if ch == in_quote:
+                out.append(ch)
+                in_quote = None
+                i += 1
+                continue
+            if ch == "\n":
+                out.append("\\n")
+                i += 1
+                continue
+            if ch == "\r":
+                i += 1
+                continue
+            out.append(ch)
+            i += 1
+
+    repaired = "".join(out)
+    try:
+        ast.parse(repaired)
+        return repaired
+    except SyntaxError:
+        return code
+
+
 def parse_candidate_experiments(
     payload: dict[str, Any] | list[Any],
     *,
@@ -167,7 +244,7 @@ def parse_candidate_experiments(
                     break
 
         probe_code = (
-            str(probe_code_raw)
+            _repair_json_unescaped_newlines_in_python_strings(str(probe_code_raw))
             if isinstance(probe_code_raw, str) and probe_code_raw.strip()
             else None
         )
@@ -215,6 +292,27 @@ def parse_candidate_experiments(
         temp_mod = bool(item.get("temporarily_modifies_code", False)) or (
             tool_name == ToolName.APPLY_PATCH
         )
+
+        # Ground experiment cost in empirical tool execution profiles so LLMs cannot
+        # assign unrealistically low costs to expensive full test runs or mutating probes.
+        tool_cost_floors: dict[ToolName, float] = {
+            ToolName.LIST_FILES: 0.15,
+            ToolName.SEARCH_CODE: 0.20,
+            ToolName.READ_FILE: 0.20,
+            ToolName.INSPECT_GIT_DIFF: 0.20,
+            ToolName.COLLECT_ENVIRONMENT_INFO: 0.25,
+            ToolName.CREATE_PROBE: 0.25,
+            ToolName.RUN_PROBE: 0.30,
+            ToolName.RUN_COMMAND: 0.80,
+            ToolName.RUN_TESTS: 1.50,
+            ToolName.APPLY_PATCH: 1.20,
+            ToolName.RESET_WORKSPACE: 0.50,
+        }
+        floor_cost = tool_cost_floors.get(tool_name, 0.25) + (0.75 if temp_mod else 0.0)
+        if "estimated_cost" not in item or item.get("estimated_cost") is None:
+            estimated_cost = floor_cost
+        else:
+            estimated_cost = max(estimated_cost, floor_cost)
 
         title = str(item.get("title") or f"Diagnostic experiment {exp_id}").strip()
         what_is_tested = str(item.get("what_is_tested") or title).strip()

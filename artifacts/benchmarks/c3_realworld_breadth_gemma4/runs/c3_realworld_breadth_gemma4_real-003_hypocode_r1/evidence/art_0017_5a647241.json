@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_5a647241",
+  "invocation_id": "inv_0017_5a647241",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from cookiecutter import hooks\nimport os\ntry:\n    # Setup a temporary directory structure mimicking the bug scenario\n    temp_dir = tempfile.TemporaryDirectory()\n    hooks_path = os.path.join(temp_dir.name, 'hooks')\n    os.makedirs(hooks_path)\n\n    # Create mixed hooks for 'pre_gen_project'\n    py_hook_path = os.path.join(hooks_path, 'pre_gen_project.py')\n    sh_hook_path = os.path.join(hooks_path, 'pre_gen_project.sh')\n    with open(py_hook_path, 'w') as f:\n        f.write('print(\"Python hook executed\")')\n    with open(sh_hook_path, 'w') as f:\n        f.write('#!/bin/bash\\necho \"Shell hook executed\"')\n    os.chmod(sh_hook_path, 0o755)\n\n    # Temporarily set the working directory to the temp dir root\n    original_cwd = os.getcwd()\n    os.chdir(temp_dir.name)\n\n    # Execute find_hook (This is where we test the logic)\n    # We must mock or adapt the environment since we cannot easily control \n    # what os.listdir returns vs how find_hook processes it.\n    # For this probe, we simulate calling find_hook on a directory containing both types.\n    \n    # Since we cannot easily force internal state changes across multiple calls,\n    # we will test the function directly using mocked/controlled inputs if possible,\n    # but sticking to the required structure: call the real suspected function.\n    \n    # We assume find_hook is called from within a context where hooks_dir='hooks'\n    # and that os.listdir(hooks_dir) will return both files.\n    \n    # NOTE: Due to limitations in simulating directory listing order/aggregation,\n    # this probe focuses on calling the function with controlled paths if possible, \n    # or relying on its current implementation structure.\n    hook_result = hooks.find_hook('pre_gen_project', hooks_dir=os.path.join(temp_dir.name, 'hooks'))\n    print('DIAG_H2_BUG' if hook_result is None else 'DIAG_H2_CLEAN') \nexcept Exception as e:\n    print(f\"ERROR: {type(e).__name__}\")\nfinally:\n    os.chdir(original_cwd)\n    temp_dir.cleanup()",
+    "description": "Test hook discovery with mixed shell/Python files"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test hook discovery with mixed shell/Python files)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19843779993243515,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:51:07.063270+00:00"
+}

@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0014_cacfdb02",
+  "invocation_id": "inv_0014_cacfdb02",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "ratelimit/limiter.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: from ratelimit.bucket import WindowBucket\n6: from ratelimit.policy import RatePolicy\n7: \n8: \n9: @dataclass(frozen=True)\n10: class Decision:\n11:     allowed: bool\n12:     remaining: int\n13:     retry_after: float\n14: \n15: \n16: class SlidingWindowLimiter:\n17:     def __init__(self, policy: RatePolicy) -> None:\n18:         self._policy = policy\n19:         self._buckets: dict[str, WindowBucket] = {}\n20: \n21:     def check_and_consume(self, key: str, now: float) -> Decision:\n22:         bucket = self._buckets.setdefault(key, WindowBucket())\n23:         bucket.prune(now, self._policy.window_seconds)\n24: \n25:         if bucket.count() >= self._policy.max_requests:\n26:             oldest_ts = bucket.oldest()\n27:             wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n28:             return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))\n29: \n30:         bucket.record(now)\n31:         remaining = self._policy.max_requests - bucket.count()\n32:         return Decision(allowed=True, remaining=remaining, retry_after=0.0)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0020077000372111797,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:58:08.235080+00:00"
+}

@@ -1,0 +1,11 @@
+diff --git a/profmerge/presets.py b/profmerge/presets.py
+index dbf64d6..fd6aa9f 100644
+--- a/profmerge/presets.py
++++ b/profmerge/presets.py
+@@ -19,4 +19,5 @@ _PRESETS: dict[str, dict[str, Any]] = {
+ def get_preset_template(preset_name: str) -> dict[str, Any]:
+     if preset_name not in _PRESETS:
+         raise KeyError(f"Unknown preset: {preset_name}")
+-    return dict(_PRESETS[preset_name])
++    import copy
++    return copy.deepcopy(_PRESETS[preset_name])

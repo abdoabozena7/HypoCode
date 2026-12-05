@@ -1,0 +1,60 @@
+{
+  "benchmark_id": "exp_p3_stage1_dev_probe",
+  "created_at": "2026-12-04T14:10:07.055004+00:00",
+  "split": "development",
+  "repeats": 1,
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_smoke_benchmark": false,
+  "engineering_split_disclaimer": "Development/held-out is an engineering evaluation split and does not guarantee that a pretrained model never encountered public bugs during training.",
+  "strategy_metrics": [
+    {
+      "strategy": "hypocode",
+      "provider_kind": "ollama",
+      "model_name": "gemma4:e4b",
+      "is_scripted_provider": false,
+      "total_runs": 2,
+      "eligible_runs_denominator": 0,
+      "blocked_runs": 0,
+      "infrastructure_failures": 2,
+      "verified_repair_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "root_cause_localization_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "inconclusive_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "regression_failure_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "mean_experiments": null,
+      "mean_tool_calls": null,
+      "mean_model_calls": null,
+      "mean_source_code_edits": null,
+      "mean_time_to_supported_root_cause_seconds": null,
+      "mean_total_duration_seconds": null,
+      "total_input_tokens": null,
+      "total_output_tokens": null,
+      "runs_with_token_usage": 0,
+      "total_tokens_all_runs": null,
+      "total_duration_all_runs_seconds": 28.267218,
+      "total_model_calls_all_runs": 2,
+      "total_source_edits_all_runs": 0,
+      "wasted_source_edits_unverified": 0,
+      "tokens_per_verified_repair": null,
+      "seconds_per_verified_repair": null,
+      "model_calls_per_verified_repair": null,
+      "cost_usd_per_verified_repair": null
+    }
+  ]
+}

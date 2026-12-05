@@ -1,0 +1,26 @@
+{
+  "artifact_id": "art_0012_930200b8",
+  "invocation_id": "inv_0012_930200b8",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "telemparse/lexer.py",
+    "old_text": "            if ch == delimiter and not in_quotes:\n                fields.append(\"\".join(buf))\n                buf = []\n                continue\n        buf.append(ch)",
+    "new_text": "            if ch == delimiter and not in_quotes:\n                fields.append(''.join(buf.strip()))\n                buf = []\n                continue\n        buf.append(ch)",
+    "edits": [
+      {
+        "old_text": "            if ch == delimiter and not in_quotes:\n                fields.append(\"\".join(buf))\n                buf = []\n                continue\n        buf.append(ch)",
+        "new_text": "            if ch == delimiter and not in_quotes:\n                fields.append(''.join(buf.strip()))\n                buf = []\n                continue\n        buf.append(ch)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in telemparse/lexer.py (Closest verbatim lines 21-28 in telemparse/lexer.py:\n            continue\n        if ch == delimiter and not in_quotes:\n            fields.append(\"\".join(buf))\n            buf = []\n            continue\n        buf.append(ch)\n\n    if in_quotes:\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.16149550001136959,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in telemparse/lexer.py (Closest verbatim lines 21-28 in telemparse/lexer.py:\n            continue\n        if ch == delimiter and not in_quotes:\n            fields.append(\"\".join(buf))\n            buf = []\n            continue\n        buf.append(ch)\n\n    if in_quotes:\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "created_at": "2026-12-04T16:04:10.295081+00:00"
+}

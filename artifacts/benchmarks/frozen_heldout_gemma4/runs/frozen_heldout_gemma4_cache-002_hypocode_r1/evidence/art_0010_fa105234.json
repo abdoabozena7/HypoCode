@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_fa105234",
+  "invocation_id": "inv_0010_fa105234",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from sessionvault.store import SessionStore\nfrom sessionvault.clock import MonotonicClock\n\n# Setup: Initialize store and pre-populate with a known structure containing mutable nested data.\nclock = MonotonicClock()\nstore = SessionStore(clock)\ninitial_payload = {'context': {'flags': [1, 2], 'roles': ['user']}}\nstore.save('test_leakage_id', initial_payload)\n\n# Action: Load the session (this is where the potential leak happens).\nloaded_data = store.load('test_leakage_id')\n\n# Mutation: Modify a nested list in the returned copy.\nif loaded_data and 'context' in loaded_data and isinstance(loaded_data['context']['flags'], list):\n    loaded_data['context']['flags'].append(99)\n\n# Check for leakage by reloading immediately (should see mutation if leak occurs).\nreloaded_data = store.load('test_leakage_id')\n\n# Diagnostic Print: Check the state of the cached object's list vs the reloaded data.\n# We check if the appended value '99' is present in the reloaded context flags, indicating mutation leaked back to cache.\nprint('DIAG_H2_BUG' if (reloaded_data and 'context' in reloaded_data and isinstance(reloaded_data['context']['flags'], list) and 99 in reloaded_data['context']['flags']) else 'DIAG_H2_CLEAN')",
+    "description": "Test for Mutation Leakage on Load (H2)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test for Mutation Leakage on Load (H2))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1798066000919789,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:15:49.457375+00:00"
+}

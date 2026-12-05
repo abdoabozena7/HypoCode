@@ -1,0 +1,33 @@
+{
+  "artifact_id": "art_0018_2a39d033",
+  "invocation_id": "inv_0018_2a39d033",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_______________ test_different_presets_resolve_expected_limits ________________\n\n    def test_different_presets_resolve_expected_limits() -> None:\n        reg = TenantProfileRegistry()\n        reg.configure_tenant(\"t-ent\", \"enterprise\")\n>       ent = reg.resolve(\"t-ent\")\n              ^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:7: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nprofmerge\\registry.py:25: in resolve\n    template = get_preset_template(preset_name)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npreset_name = 'enterprise'\n\n    def get_preset_template(preset_name: str) -> dict[str, Any]:\n        if preset_name not in _PRESETS:\n            raise KeyError(f\"Unknown preset: {preset_name}\")\n>       return copy.deepcopy(_PRESETS[preset_name])\n               ^^^^\nE       NameError: name 'copy' is not defined. Did you forget to import 'copy'?\n\nprofmerge\\presets.py:22: NameError\n____ test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset ____\n\n    def test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset() -> None:\n        reg = TenantProfileRegistry()\n        reg.configure_tenant(\n            \"tenant-alpha\",\n            \"starter\",\n            overrides={\"limits\": {\"max_connections\": 75}},\n        )\n        reg.configure_tenant(\"tenant-beta\", \"starter\")\n    \n>       alpha_cfg = reg.resolve(\"tenant-alpha\")\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:21: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nprofmerge\\registry.py:25: in resolve\n    template = get_preset_template(preset_name)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\npreset_name = 'starter'\n\n    def get_preset_template(preset_name: str) -> dict[str, Any]:\n        if preset_name not in _PRESETS:\n            raise KeyError(f\"Unknown preset: {preset_name}\")\n>       return copy.deepcopy(_PRESETS[preset_name])\n               ^^^^\nE       NameError: name 'copy' is not defined. Did you forget to import 'copy'?\n\nprofmerge\\presets.py:22: NameError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_different_presets_resolve_expected_limits\nFAILED tests/test_reproduce.py::test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset\n2 failed in 0.07s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7969492999836802,
+  "affected_files": [
+    "profmerge/presets.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:24:49.206668+00:00"
+}

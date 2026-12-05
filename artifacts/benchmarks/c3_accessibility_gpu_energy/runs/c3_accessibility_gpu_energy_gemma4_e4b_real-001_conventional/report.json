@@ -1,0 +1,114 @@
+{
+  "run_id": "c3_accessibility_gpu_energy_gemma4_e4b_real-001_conventional",
+  "case_id": "real-001",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Decorating a function with @pysnooper.snoop('/path/to/foo.log') crashes with NameError when writing trace output to a file path instead of stderr.",
+  "reproduction_command": "pytest -q -s tests/test_pysnooper.py::test_file_output",
+  "started_at": "2026-12-04T21:44:52.108930+00:00",
+  "completed_at": "2026-12-04T21:45:24.617892+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_53c3f28b",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_53c3f28b",
+      "invocation_id": "inv_0002_53c3f28b",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:44:52.978990+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_b0ba4ec0",
+      "invocation_id": "inv_0003_b0ba4ec0",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:44:55.753171+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_2defab5f",
+      "invocation_id": "inv_0005_2defab5f",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:45:15.934968+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code used `output_path` inside the `write` function when `output` was a path-like object or string. However, `output_path` was never defined within the scope of `get_write_function`. When writing to a file, we need to capture the provided output path/string and use it consistently. I've added `output_path = str(output)` before defining `write` to correctly capture the target file path.",
+  "root_cause_evidence_refs": [
+    "art_0002_53c3f28b"
+  ],
+  "suspected_root_cause_files": [
+    "pysnooper/pysnooper.py"
+  ],
+  "suspected_root_cause_functions": [
+    "get_write_function"
+  ],
+  "final_patch": "diff --git a/pysnooper/pysnooper.py b/pysnooper/pysnooper.py\nindex 8d0c6a7..ee18c6b 100644\n--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -21,7 +21,8 @@ def get_write_function(output):\n         def write(s):\n             stderr = sys.stderr\n             stderr.write(s)\n-    elif isinstance(output, (pycompat.PathLike, str)):\n+    elif isinstance(output, (pycompat.PathLike, str)): \n+        output_path = str(output) # Ensure it's a string path\n         def write(s):\n             with open(output_path, 'a') as output_file:\n                 output_file.write(s)\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q -s tests/test_pysnooper.py::test_file_output",
+    "exit_status": 0,
+    "stdout": ".\n============================== warnings summary ===============================\n..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids: Filesystem write outside workspace blocked by HypoCode sandbox: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n",
+    "stderr": "",
+    "duration_seconds": 0.7682883001398295,
+    "artifact_ref": "art_0009_e4d2513b",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q -s tests/test_pysnooper.py::test_file_output && pytest -q hidden_tests/test_independent_real_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n.\n============================== warnings summary ===============================\n..\\..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids: Clean-room write outside workspace blocked: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n[independent] exit=0\n..                                                                       [100%]\n============================== warnings summary ===============================\n..\\..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids: Clean-room write outside workspace blocked: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "stderr": "",
+    "duration_seconds": 1.329214,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_real-001_conventional\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 9,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 32.508966,
+    "input_tokens": 10290,
+    "output_tokens": 1743,
+    "total_tokens": 12033,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_real-001_conventional",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_real-001_conventional\\events.jsonl"
+}

@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0008_4a8c4d62",
+  "invocation_id": "inv_0008_4a8c4d62",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cookiecutter/utils.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # -*- coding: utf-8 -*-\n2: \n3: \"\"\"Helper functions used throughout Cookiecutter.\"\"\"\n4: \n5: from __future__ import unicode_literals\n6: import contextlib\n7: import errno\n8: import logging\n9: import os\n10: import stat\n11: import shutil\n12: import sys\n13: \n14: from .prompt import read_user_yes_no\n15: \n16: logger = logging.getLogger(__name__)\n17: \n18: \n19: def force_delete(func, path, exc_info):\n20:     \"\"\"Error handler for `shutil.rmtree()` equivalent to `rm -rf`.\n21: \n22:     Usage: `shutil.rmtree(path, onerror=force_delete)`\n23:     From stackoverflow.com/questions/1889597\n24:     \"\"\"\n25:     os.chmod(path, stat.S_IWRITE)\n26:     func(path)\n27: \n28: \n29: def rmtree(path):\n30:     \"\"\"Remove a directory and all its contents. Like rm -rf on Unix.\n31: \n32:     :param path: A directory path.\n33:     \"\"\"\n34:     shutil.rmtree(path, onerror=force_delete)\n35: \n36: \n37: def make_sure_path_exists(path):\n38:     \"\"\"Ensure that a directory exists.\n39: \n40:     :param path: A directory path.\n41:     \"\"\"\n42:     logger.debug('Making sure path exists: {}'.format(path))\n43:     try:\n44:         os.makedirs(path)\n45:         logger.debug('Created directory at: {}'.format(path))\n46:     except OSError as exception:\n47:         if exception.errno != errno.EEXIST:\n48:             return False\n49:     return True\n50: \n51: \n52: @contextlib.contextmanager\n53: def work_in(dirname=None):\n54:     \"\"\"Context manager version of os.chdir.\n55: \n56:     When exited, returns to the working directory prior to entering.\n57:     \"\"\"\n58:     curdir = os.getcwd()\n59:     try:\n60:         if dirname is not None:\n61:             os.chdir(dirname)\n62:         yield\n63:     finally:\n64:         os.chdir(curdir)\n65: \n66: \n67: def make_executable(script_path):\n68:     \"\"\"Make `script_path` executable.\n69: \n70:     :param script_path: The file to change\n71:     \"\"\"\n72:     status = os.stat(script_path)\n73:     os.chmod(script_path, status.st_mode | stat.S_IEXEC)\n74: \n75: \n76: def prompt_and_delete(path, no_input=False):\n77:     \"\"\"\n78:     Ask user if it's okay to delete the previously-downloaded file/directory.\n79: \n80:     If yes, delete it. If no, checks to see if the old version should be\n81:     reused. If yes, it's reused; otherwise, Cookiecutter exits.\n82: \n83:     :param path: Previously downloaded zipfile.\n84:     :param no_input: Suppress prompt to delete repo and just delete it.\n85:     :return: True if the content was deleted\n86:     \"\"\"\n87:     # Suppress prompt if called via API\n88:     if no_input:\n89:         ok_to_delete = True\n90:     else:\n91:         question = (\n92:             \"You've downloaded {} before. \"\n93:             \"Is it okay to delete and re-download it?\"\n94:         ).format(path)\n95: \n96:         ok_to_delete = read_user_yes_no(question, 'yes')\n97: \n98:     if ok_to_delete:\n99:         if os.path.isdir(path):\n100:             rmtree(path)\n101:         else:\n102:             os.remove(path)\n103:         return True\n104:     else:\n105:         ok_to_reuse = read_user_yes_no(\n106:             \"Do you want to re-use the existing version?\", 'yes'\n107:         )\n108: \n109:         if ok_to_reuse:\n110:             return False\n111: \n112:         sys.exit()",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011938000097870827,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:31:59.588833+00:00"
+}

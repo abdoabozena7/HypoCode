@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0005_7b39350a",
+  "invocation_id": "inv_0005_7b39350a",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/utils.py",
+    "old_text": "        return '",
+    "new_text": "",
+    "edits": [
+      {
+        "old_text": "        return '",
+        "new_text": ""
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text matched 23 locations in youtube_dl/utils.py; must be unique",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.821347199846059,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text matched 23 locations in youtube_dl/utils.py; must be unique",
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:19:15.418806+00:00"
+}

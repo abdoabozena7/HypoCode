@@ -1,0 +1,19 @@
+diff --git a/ratelimit/limiter.py b/ratelimit/limiter.py
+index 4e9b192..61e8e74 100644
+--- a/ratelimit/limiter.py
++++ b/ratelimit/limiter.py
+@@ -24,7 +24,13 @@ class SlidingWindowLimiter:
+ 
+         if bucket.count() >= self._policy.max_requests:
+             oldest_ts = bucket.oldest()
+-            wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)
++            if bucket.count() >= self._policy.max_requests: 
++                # If the window has elapsed since the first request, we should allow it immediately.
++                # The time to wait is 0 if the oldest timestamp + window <= now.
++                wait = max(0.0, (oldest_ts + self._policy.window_seconds) - now)
++            else:
++                wait = 0.0
++            return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))
+             return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))
+ 
+         bucket.record(now)

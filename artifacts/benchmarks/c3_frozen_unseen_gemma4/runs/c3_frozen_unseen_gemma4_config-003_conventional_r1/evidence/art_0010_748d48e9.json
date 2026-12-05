@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0010_748d48e9",
+  "invocation_id": "inv_0010_748d48e9",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "netconf/units.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: \n4: def parse_duration_ms(raw: str | int | float) -> int:\n5:     if isinstance(raw, (int, float)):\n6:         if raw <= 0:\n7:             raise ValueError(\"Duration must be positive\")\n8:         return int(round(raw))\n9: \n10:     token = raw.strip().lower()\n11:     if token.endswith(\"ms\"):\n12:         val = float(token[:-2].strip())\n13:         ms = int(round(val))\n14:     elif token.endswith(\"m\"):\n15:         val = float(token[:-1].strip())\n16:         ms = int(round(val * 60_000))\n17:     elif token.endswith(\"s\"):\n18:         val = float(token[:-1].strip())\n19:         ms = int(round(val * 1_000))\n20:     else:\n21:         ms = int(round(float(token)))\n22: \n23:     if ms <= 0:\n24:         raise ValueError(\"Duration must be positive\")\n25:     return ms\n26: \n27: \n28: def parse_duration_seconds(raw: str | int | float) -> float:\n29:     return parse_duration_ms(raw) / 1_000.0",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010343999601900578,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:21:54.911971+00:00"
+}

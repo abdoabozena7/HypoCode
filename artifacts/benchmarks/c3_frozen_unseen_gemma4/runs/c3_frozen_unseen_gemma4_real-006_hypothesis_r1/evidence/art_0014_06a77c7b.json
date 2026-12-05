@@ -1,0 +1,31 @@
+{
+  "artifact_id": "art_0014_06a77c7b",
+  "invocation_id": "inv_0014_06a77c7b",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_gemma4_real-006_hypothesis_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_gemma4_real-006_hypothesis_r1\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_gemma4_real-006_hypothesis_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_gemma4_real-006_hypothesis_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 286, in run_path\n  File \"<frozen runpy>\", line 259, in _get_code_from_file\n  File \".hypocode_probes/probe_e2.py\", line 15\n    else:\n    ^^^^\nSyntaxError: invalid syntax\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3606978999450803,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [],
+    "executed_workspace_functions": []
+  },
+  "created_at": "2026-12-04T21:14:42.325937+00:00"
+}

@@ -108,3 +108,98 @@ def test_config_toml_loading(tmp_path: Path) -> None:
     assert cfg.model_timeout_seconds == 120.0
     assert cfg.budget.max_experiments == 8
 
+
+def test_cli_doctor_json(capsys) -> None:
+    rc = main(["doctor", "--json"])
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["pep578_audit_sandbox_supported"] is True
+    assert payload["git_available"] is True
+    assert payload["datasets_total"] == 24
+
+
+def test_cli_web_static_export_and_live_http_api(tmp_path: Path) -> None:
+    import threading
+    import httpx
+    from hypocode.config import HypoCodeConfig
+    from hypocode.web.workbench import make_workbench_http_server
+
+    static_html = tmp_path / "docs" / "index.html"
+    rc = main(["web", "--export-static", str(static_html)])
+    assert rc == 0
+    assert static_html.is_file()
+    html_text = static_html.read_text(encoding="utf-8")
+    assert "HypoCode — Hypothesis-Driven Scientific Debugging Agent" in html_text
+    assert "STATIC HOSTED DEMO BUNDLE" in html_text
+
+    cfg = HypoCodeConfig.load(overrides={"artifacts_dir": tmp_path / "web_artifacts"})
+    server = make_workbench_http_server(cfg, host="127.0.0.1", port=0)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=30.0) as client:
+            health = client.get("/api/health?echo=ready")
+            assert health.status_code == 200
+            assert health.json()["echo"] == "ready"
+
+            run_resp = client.post(
+                "/api/run",
+                json={
+                    "case_id": "cache-001",
+                    "strategy": "hypocode",
+                    "provider_kind": "scripted",
+                    "model_name": "scripted-deterministic",
+                },
+            )
+            assert run_resp.status_code == 200
+            body = run_resp.json()
+            assert body["ok"] is True
+            assert body["run_entry"]["report"]["final_status"] == "verified_fixed"
+            assert body["run_entry"]["report"]["is_scripted_provider"] is True
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3.0)
+
+
+def test_non_loopback_workbench_requires_docker_isolation_and_pr_triage_export(tmp_path: Path) -> None:
+    import pytest
+    from hypocode.cli import main
+    from hypocode.config import HypoCodeConfig
+    from hypocode.contracts import IsolationMode
+    from hypocode.web.workbench import make_workbench_http_server
+
+    cfg_subproc = HypoCodeConfig.load(
+        overrides={"isolation_mode": IsolationMode.SUBPROCESS_SANDBOX, "artifacts_dir": tmp_path / "art"}
+    )
+    with pytest.raises(ValueError, match="docker_none_net"):
+        make_workbench_http_server(cfg_subproc, host="0.0.0.0", port=0)
+
+    pr_md = tmp_path / "triage_brief.md"
+    rc = main(
+        [
+            "--provider",
+            "scripted",
+            "--artifacts-dir",
+            str(tmp_path / "art"),
+            "run",
+            "--case",
+            "cache-001",
+            "--strategy",
+            "hypocode",
+            "--export-pr-report",
+            str(pr_md),
+            "--quiet",
+        ]
+    )
+    assert rc == 0
+    assert pr_md.is_file()
+    brief = pr_md.read_text(encoding="utf-8")
+    assert "HypoCode Diagnostic Triage Brief" in brief
+    assert "VERIFIED FIXED" in brief
+    assert "Hypothesis Elimination & Root-Cause Localization" in brief
+
+
+
+

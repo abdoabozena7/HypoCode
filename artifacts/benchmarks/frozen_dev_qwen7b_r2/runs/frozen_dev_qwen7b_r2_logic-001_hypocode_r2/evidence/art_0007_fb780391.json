@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0007_fb780391",
+  "invocation_id": "inv_0007_fb780391",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tierbill/brackets.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: from tierbill.plans import UsageBracket\n6: \n7: \n8: @dataclass(frozen=True)\n9: class BracketAllocation:\n10:     bracket_name: str\n11:     units: int\n12:     subtotal_cents: int\n13: \n14: \n15: def allocate_bracket_units(\n16:     total_units: int,\n17:     brackets: tuple[UsageBracket, ...],\n18: ) -> list[BracketAllocation]:\n19:     if total_units < 0:\n20:         raise ValueError(\"total_units cannot be negative\")\n21: \n22:     allocations: list[BracketAllocation] = []\n23:     for bracket in brackets:\n24:         if total_units < bracket.start_unit:\n25:             allocations.append(BracketAllocation(bracket.name, 0, 0))\n26:             continue\n27:         capped = total_units if bracket.end_unit is None else min(total_units, bracket.end_unit)\n28:         units = (capped - bracket.start_unit) + (1 if bracket.start_unit > 0 else 0)\n29:         allocations.append(\n30:             BracketAllocation(\n31:                 bracket_name=bracket.name,\n32:                 units=units,\n33:                 subtotal_cents=units * bracket.unit_price_cents,\n34:             )\n35:         )\n36:     return allocations",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0057125999592244625,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:13:45.394583+00:00"
+}

@@ -1,0 +1,13 @@
+diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py
+index 20ccae2..b666f0e 100644
+--- a/cookiecutter/hooks.py
++++ b/cookiecutter/hooks.py
+@@ -56,7 +56,7 @@ def find_hook(hook_name, hooks_dir='hooks'):
+ 
+     for hook_file in os.listdir(hooks_dir):
+         if valid_hook(hook_file, hook_name):
+-            return os.path.abspath(os.path.join(hooks_dir, hook_file))
++            yield os.path.abspath(os.path.join(hooks_dir, hook_file))
+ 
+     return None
+ 

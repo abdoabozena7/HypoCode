@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0006_c2fa3abf",
+  "invocation_id": "inv_0006_c2fa3abf",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "devscripts/lazy_load_template.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # coding: utf-8\n2: from __future__ import unicode_literals\n3: \n4: import re\n5: \n6: \n7: class LazyLoadExtractor(object):\n8:     _module = None\n9: \n10:     @classmethod\n11:     def ie_key(cls):\n12:         return cls.__name__[:-2]\n13: \n14:     def __new__(cls, *args, **kwargs):\n15:         mod = __import__(cls._module, fromlist=(cls.__name__,))\n16:         real_cls = getattr(mod, cls.__name__)\n17:         instance = real_cls.__new__(real_cls)\n18:         instance.__init__(*args, **kwargs)\n19:         return instance",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009675000328570604,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T23:16:10.740472+00:00"
+}

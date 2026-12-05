@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0005_6fc54fc3",
+  "invocation_id": "inv_0005_6fc54fc3",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "profmerge/merger.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from typing import Any, Mapping\n4: \n5: \n6: def deep_merge(base: Mapping[str, Any], overrides: Mapping[str, Any]) -> dict[str, Any]:\n7:     \"\"\"Return a merged configuration dictionary without mutating input mappings.\"\"\"\n8:     result = dict(base)\n9:     for key, override_val in overrides.items():\n10:         existing = result.get(key)\n11:         if isinstance(existing, dict) and isinstance(override_val, Mapping):\n12:             existing.update(override_val)\n13:             result[key] = existing\n14:         elif isinstance(override_val, list):\n15:             result[key] = list(override_val)\n16:         else:\n17:             result[key] = override_val\n18:     return result",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0021828999742865562,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:02:55.059123+00:00"
+}

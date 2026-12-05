@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0024_ac78353e",
+  "invocation_id": "inv_0024_ac78353e",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "depgraph/planner.py",
+    "old_text": "self._memo.invalidate_nodes(impacted)",
+    "new_text": "self._memo.invalidate_nodes(self._graph.affected_ancestors(name))",
+    "edits": [
+      {
+        "old_text": "self._memo.invalidate_nodes(impacted)",
+        "new_text": "self._memo.invalidate_nodes(self._graph.affected_ancestors(name))"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to depgraph/planner.py\ndiff --git a/depgraph/planner.py b/depgraph/planner.py\nindex fcefdc5..846a014 100644\n--- a/depgraph/planner.py\n+++ b/depgraph/planner.py\n@@ -31,7 +31,7 @@ class BuildPlanner:\n             raise KeyError(f\"Unregistered target: {name}\")\n         self._sources[name] = new_content\n         impacted = self._graph.affected_ancestors(name)\n-        self._memo.invalidate_nodes(impacted)\n+        self._memo.invalidate_nodes(self._graph.affected_ancestors(name))\n         return impacted\n \n     def target_digest(self, name: str) -> str:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.24322140007279813,
+  "affected_files": [
+    "depgraph/planner.py"
+  ],
+  "git_diff_after": "diff --git a/depgraph/planner.py b/depgraph/planner.py\nindex fcefdc5..846a014 100644\n--- a/depgraph/planner.py\n+++ b/depgraph/planner.py\n@@ -31,7 +31,7 @@ class BuildPlanner:\n             raise KeyError(f\"Unregistered target: {name}\")\n         self._sources[name] = new_content\n         impacted = self._graph.affected_ancestors(name)\n-        self._memo.invalidate_nodes(impacted)\n+        self._memo.invalidate_nodes(self._graph.affected_ancestors(name))\n         return impacted\n \n     def target_digest(self, name: str) -> str:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:51:33.320716+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_ced82eb3",
+  "invocation_id": "inv_0011_ced82eb3",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from flagcache.resolver import FeatureFlagResolver\nfrom flagcache.backend import CacheBackend\nfrom flagcache.models import FlagDefinition, SegmentRule\n\n# Setup resolver with a rule that only matches 'pro'\nbackend = CacheBackend(ttl_seconds=120.0)\nresolver = FeatureFlagResolver(backend)\nresolver.register(\n    FlagDefinition(\n        name=\"ai_search\",\n        default_enabled=False,\n        rules=[SegmentRule(name=\"pro_tier\", required_traits={\"plan_tier\": \"pro\"}, enabled=True, variant=\"vector_v2\")]\n    )\n)\n\n# 1. First call (Write): Use 'pro' traits to write a result.\nresolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n\n# 2. Second call (Read): Use 'free' traits, but the cache key might resolve incorrectly due to H2/H3.\ntry:\n    result = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=10.5)\n    # Check if the result returned is the 'pro' result (i.e., it was cached incorrectly).\n    print('DIAG_H2_BUG' if result.variant == 'vector_v2' else 'DIAG_H2_CLEAN')\nexcept Exception:\n    print('DIAG_H2_CLEAN')",
+    "description": "Test Cache Retrieval with Trait Mismatch"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test Cache Retrieval with Trait Mismatch)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1773234000429511,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:45:56.177008+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0004_29be9920",
+  "invocation_id": "inv_0004_29be9920",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cursorpage/paginator.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: from cursorpage.cursor import decode_cursor, encode_cursor\n6: from cursorpage.sorter import LeaderboardItem, sort_leaderboard\n7: \n8: \n9: @dataclass(frozen=True)\n10: class Page:\n11:     items: list[LeaderboardItem]\n12:     next_cursor: str | None\n13: \n14: \n15: def _is_strictly_after(\n16:     item: LeaderboardItem,\n17:     cursor_score: int,\n18:     cursor_id: str,\n19:     descending_score: bool,\n20: ) -> bool:\n21:     if descending_score:\n22:         if item.score != cursor_score:\n23:             return item.score < cursor_score\n24:         return item.item_id < cursor_id\n25:     if item.score != cursor_score:\n26:         return item.score > cursor_score\n27:     return item.item_id > cursor_id\n28: \n29: \n30: class KeysetPaginator:\n31:     def __init__(self, items: list[LeaderboardItem], descending_score: bool = True) -> None:\n32:         self._descending = descending_score\n33:         self._ordered = sort_leaderboard(items, descending_score=descending_score)\n34: \n35:     def fetch_page(self, limit: int, after_cursor: str | None = None) -> Page:\n36:         if limit <= 0:\n37:             raise ValueError(\"limit must be >= 1\")\n38: \n39:         if after_cursor is None:\n40:             candidates = self._ordered\n41:         else:\n42:             c_score, c_id = decode_cursor(after_cursor)\n43:             candidates = [\n44:                 it\n45:                 for it in self._ordered\n46:                 if _is_strictly_after(it, c_score, c_id, self._descending)\n47:             ]\n48: \n49:         slice_items = candidates[:limit]\n50:         has_more = len(candidates) > limit\n51:         next_tok = (\n52:             encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n53:             if has_more and slice_items\n54:             else None\n55:         )\n56:         return Page(items=slice_items, next_cursor=next_tok)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010198000818490982,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:00:33.399481+00:00"
+}

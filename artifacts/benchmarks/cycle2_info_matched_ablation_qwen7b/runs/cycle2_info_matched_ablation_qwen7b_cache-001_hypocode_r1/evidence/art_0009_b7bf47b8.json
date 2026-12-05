@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0009_b7bf47b8",
+  "invocation_id": "inv_0009_b7bf47b8",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache.resolver import _build_cache_key\nres = _build_cache_key('TenantA', 'flagX', {'plan_tier': 'pro'})\nprint('DIAG_H1_BUG' if res != 'tenanta::flagx' else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Test Cache Key Normalization"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment to Test Cache Key Normalization)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2382980000693351,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T18:03:31.170806+00:00"
+}

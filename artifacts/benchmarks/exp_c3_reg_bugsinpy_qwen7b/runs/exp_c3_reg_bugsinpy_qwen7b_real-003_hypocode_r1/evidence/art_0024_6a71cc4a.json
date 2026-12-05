@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0024_6a71cc4a",
+  "invocation_id": "inv_0024_6a71cc4a",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "python_code": "from cookiecutter.hooks import run_hook\nrun_hook('pre_gen_project', 'tests/test-hooks', {})\nprint('DIAG_H1_BUG' if <buggy_behavior_under_H2> else 'DIAG_H1_CLEAN')",
+    "description": "Test Shell Script Execution"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e6.py (Test Shell Script Execution)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2565574999898672,
+  "affected_files": [
+    ".hypocode_probes/probe_e6.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T19:47:50.560271+00:00"
+}

@@ -1,0 +1,13 @@
+diff --git a/orderflow/checkout.py b/orderflow/checkout.py
+index 6dd6650..29b2eb4 100644
+--- a/orderflow/checkout.py
++++ b/orderflow/checkout.py
+@@ -33,7 +33,7 @@ def finalize_checkout(
+ ) -> OrderReceipt:
+     gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)
+     if promo_code:
+-        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)
++        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)
+     else:
+         discount_cents, net_subtotal = 0, gross_subtotal
+ 

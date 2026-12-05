@@ -1,0 +1,294 @@
+{
+  "run_id": "frozen_heldout_gemma4_integ-002_hypocode_r1",
+  "case_id": "integ-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Anonymous ping webhooks (event_type='') signed with sign_webhook() pass verify_webhook(), but any domain event webhook with a non-empty event_type such as 'invoice.paid' fails with SignatureVerificationError('Webhook HMAC signature mismatch').",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:28:30.870411+00:00",
+  "completed_at": "2026-12-04T17:29:09.665163+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_a07235e4",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `sign_webhook` function incorrectly handles the `event_type` when it is an empty string (`''`) versus when it is a non-empty string (e.g., `'invoice.paid'`). Specifically, the HMAC calculation in `compute_hmac_hex` might be concatenating the event type prefix differently or including extra characters based on whether `event_type` is empty.",
+      "suspected_files": [
+        "hookauth/signer.py",
+        "hookauth/receiver.py"
+      ],
+      "suspected_functions": [
+        "compute_hmac_hex",
+        "sign_webhook"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E2 (Test header extraction consistency across empty/non-empty event types): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `extract_webhook_headers` function in `hookauth/headers.py` might be incorrectly mapping or retrieving the event type header when it is present but empty, leading to a mismatch between what `sign_webhook` writes and what `verify_webhook` reads for the signature calculation.",
+      "suspected_files": [
+        "hookauth/headers.py",
+        "hookauth/receiver.py"
+      ],
+      "suspected_functions": [
+        "extract_webhook_headers"
+      ],
+      "supporting_observations": [
+        "[EV-002] E2 (Test header extraction consistency across empty/non-empty event types): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The payload used for signing in `sign_webhook` (which is passed directly) might differ from the payload used for verification in `verify_webhook` when the event type is non-empty, causing a mismatch in the canonical JSON bytes used for HMAC calculation. The test case shows the input payload structure differs slightly between calling sites.",
+      "suspected_files": [
+        "hookauth/signer.py",
+        "hookauth/receiver.py"
+      ],
+      "suspected_functions": [
+        "canonical_json_bytes",
+        "compute_hmac_hex"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E2 (Test header extraction consistency across empty/non-empty event types): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test HMAC calculation difference between empty and non-empty event_type",
+      "what_is_tested": "Whether `compute_hmac_hex` uses a different prefix structure when `event_type` is '' vs. 'invoice.paid'. This directly tests H1's assumption about prefix construction.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "payload": {
+          "data": "test"
+        },
+        "timestamp": 1678886400,
+        "secret": "test_secret"
+      },
+      "probe_code": "from hookauth.signer import compute_hmac_hex\n# Test case simulating the failure: empty event type vs non-empty event type\nbody = canonical_json_bytes({'data': 'test'})\n\n# 1. Simulate signing with empty event_type (Expected to pass/be correct)\ndig_empty = compute_hmac_hex('secret', 1678886400, '', body)\nprint(f\"DIAG_H1_EMPTY: {dig_empty}\")\n\n# 2. Simulate signing with non-empty event_type (Expected to fail/be incorrect if H1 is true)\ndig_paid = compute_hmac_hex('secret', 1678886400, 'invoice.paid', body)\nprint(f\"DIAG_H1_BUG: {dig_paid}\")",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG when computing HMAC for 'invoice.paid' event type, suggesting the empty string handling is different.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E2",
+      "title": "Test header extraction consistency across empty/non-empty event types",
+      "what_is_tested": "Whether `extract_webhook_headers` correctly handles and passes an empty string for `event_type` when it should be read from headers, potentially causing a mismatch with how the signing function expects it.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "raw_headers": {
+          "x-webhook-timestamp": "1678886400",
+          "x-webhook-event-type": "",
+          "x-webhook-signature": "v1=dummy"
+        },
+        "payload": {
+          "data": "test"
+        }
+      },
+      "probe_code": "from hookauth.headers import extract_webhook_headers\n# Test case simulating the failure: empty event type header vs non-empty event type header\ntry:\n    # Case 1: Empty event type (Simulating ping webhook)\n    raw_empty = {'X-Webhook-Timestamp': '1678886400', 'x-webhook-event-type': '', 'X-Webhook-Signature': 'v1=dummy'}\n    headers_empty = extract_webhook_headers(raw_empty)\n    print(f\"DIAG_H2_EMPTY: {headers_empty.event_type}\")\nexcept Exception as e:\n    print(f\"DIAG_H2_ERROR_EMPTY: {str(e)}\")\n\ntry:\n    # Case 2: Non-empty event type (Simulating invoice.paid)\n    raw_paid = {'X-Webhook-Timestamp': '1678886400', 'x-webhook-event-type': 'invoice.paid', 'X-Webhook-Signature': 'v1=dummy'}\n    headers_paid = extract_webhook_headers(raw_paid)\n    print(f\"DIAG_H2_BUG: {headers_paid.event_type}\")\nexcept Exception as e:\n    print(f\"DIAG_H2_ERROR_PAID: {str(e)}\")",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG when processing a non-empty event type, suggesting the header extraction logic is inconsistent or fails to normalize correctly.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.2306796642090254,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_a07235e4",
+      "invocation_id": "inv_0002_a07235e4",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:28:31.629444+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test header extraction consistency across empty/non-empty event types) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0010_1189221b",
+      "invocation_id": "inv_0010_1189221b",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:28:59.657091+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The root cause is in `extract_webhook_headers` where the event type header is incorrectly read from `x-webhook-event-type`. When signing, `sign_webhook` writes the event type to `X-Webhook-Event`. Therefore, `extract_webhook_headers` must check for and use `x-webhook-event` instead of `x-webhook-event-type` when retrieving the event type from raw headers.",
+  "root_cause_evidence_refs": [
+    "art_0002_a07235e4",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "hookauth/headers.py"
+  ],
+  "suspected_root_cause_functions": [
+    "extract_webhook_headers"
+  ],
+  "final_patch": "diff --git a/hookauth/headers.py b/hookauth/headers.py\nindex f6aaa04..c2d1380 100644\n--- a/hookauth/headers.py\n+++ b/hookauth/headers.py\n@@ -25,6 +25,6 @@ def extract_webhook_headers(raw_headers: Mapping[str, str]) -> WebhookHeaders:\n \n     return WebhookHeaders(\n         timestamp=int(lowered[\"x-webhook-timestamp\"]),\n-        event_type=lowered.get(\"x-webhook-event-type\", \"\"),\n+        event_type=lowered.get(\"x-webhook-event\", \"\"),\n         signature_hex=sig_raw[3:],\n     )\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "",
+    "duration_seconds": 0.6456231998745352,
+    "artifact_ref": "art_0014_311eccd0",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_integ_002.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n...                                                                      [100%]\n3 passed in 0.02s",
+    "stderr": "",
+    "duration_seconds": 1.203725,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_integ-002_hypocode_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 14,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 28.786811,
+    "total_duration_seconds": 38.794755,
+    "input_tokens": 7364,
+    "output_tokens": 2234,
+    "total_tokens": 9598,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_integ-002_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_integ-002_hypocode_r1\\events.jsonl"
+}

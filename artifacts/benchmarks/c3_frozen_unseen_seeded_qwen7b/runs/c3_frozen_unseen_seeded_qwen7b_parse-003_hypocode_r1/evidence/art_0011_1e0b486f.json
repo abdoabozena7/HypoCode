@@ -1,0 +1,41 @@
+{
+  "artifact_id": "art_0011_1e0b486f",
+  "invocation_id": "inv_0011_1e0b486f",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_parse-003_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_parse-003_hypocode_r1\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6056499001570046,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "dslquery/__init__.py",
+      "dslquery/ast_nodes.py",
+      "dslquery/evaluator.py",
+      "dslquery/scanner.py"
+    ],
+    "executed_workspace_functions": [
+      "dslquery/ast_nodes.py:ComparisonExpr",
+      "dslquery/scanner.py:<genexpr>",
+      "dslquery/scanner.py:Token",
+      "dslquery/scanner.py:tokenize"
+    ]
+  },
+  "created_at": "2026-12-04T20:55:15.175770+00:00"
+}

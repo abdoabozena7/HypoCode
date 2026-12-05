@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0021_5754f3b5",
+  "invocation_id": "inv_0021_5754f3b5",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e8",
+    "python_code": "import json\ntry:\n    json.loads('{\"segments\": [{\"offset\": \"-3.885780586188048e-16\", \"duration\": 39.75}]}\\n')\nexcept ValueError as e:\n    print('DIAG_H1_BUG')",
+    "description": "Test json.loads with malformed JSON"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e8.py (Test json.loads with malformed JSON)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.25474379980005324,
+  "affected_files": [
+    ".hypocode_probes/probe_e8.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:39:50.888900+00:00"
+}

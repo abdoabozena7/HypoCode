@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_8232609c",
+  "invocation_id": "inv_0011_8232609c",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from pysnooper.utils import get_repr_function\n\ndef test_single_pair():\n    # Simulate the failing call: passing a single pair directly, not wrapped in a list/tuple of pairs.\n    # We pass ((ConditionType, ActionFunc)) which is what Python interprets if we write (A, B) inside another tuple structure that expects an iterable of pairs.\n    # The original failure suggests it treats the input as something iterable over pairs, but fails when only one pair is given.\n    \n    # We test passing a single pair wrapped in a tuple: ((ConditionType, ActionFunc),)\n    condition_type = type\n    action_func = lambda x: 'single_pair_test'\n    custom_repr_input = ((condition_type, action_func),)\n    \n    # The function expects an iterable of pairs. If the bug is that it iterates over the outer tuple incorrectly when only one element exists,\n    # passing a single-element tuple should trigger it.\n    try:\n        get_repr_function(None, custom_repr_input)\n        print('DIAG_H1_CLEAN')\n    except TypeError:\n        # If the bug is an iteration error on unpacking, this might catch it differently, but we stick to the expected print format.\n        pass\n",
+    "description": "Test single (condition, transform) pair in custom_repr"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test single (condition, transform) pair in custom_repr)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19159149983897805,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:15:39.766012+00:00"
+}

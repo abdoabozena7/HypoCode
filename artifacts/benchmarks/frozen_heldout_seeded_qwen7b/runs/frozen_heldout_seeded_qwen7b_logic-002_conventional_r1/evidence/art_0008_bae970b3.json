@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0008_bae970b3",
+  "invocation_id": "inv_0008_bae970b3",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/ratelimit/limiter.py b/ratelimit/limiter.py\nindex 4e9b192..44548aa 100644\n--- a/ratelimit/limiter.py\n+++ b/ratelimit/limiter.py\n@@ -25,7 +25,7 @@ class SlidingWindowLimiter:\n         if bucket.count() >= self._policy.max_requests:\n             oldest_ts = bucket.oldest()\n             wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n-            return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))\n+            return Decision(allowed=True, remaining=remaining, retry_after=round(wait, 6))\n \n         bucket.record(now)\n         remaining = self._policy.max_requests - bucket.count()\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.6449126000516117,
+  "affected_files": [
+    "ratelimit/limiter.py"
+  ],
+  "git_diff_after": "diff --git a/ratelimit/limiter.py b/ratelimit/limiter.py\nindex 4e9b192..44548aa 100644\n--- a/ratelimit/limiter.py\n+++ b/ratelimit/limiter.py\n@@ -25,7 +25,7 @@ class SlidingWindowLimiter:\n         if bucket.count() >= self._policy.max_requests:\n             oldest_ts = bucket.oldest()\n             wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n-            return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))\n+            return Decision(allowed=True, remaining=remaining, retry_after=round(wait, 6))\n \n         bucket.record(now)\n         remaining = self._policy.max_requests - bucket.count()\n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:57:28.395016+00:00"
+}

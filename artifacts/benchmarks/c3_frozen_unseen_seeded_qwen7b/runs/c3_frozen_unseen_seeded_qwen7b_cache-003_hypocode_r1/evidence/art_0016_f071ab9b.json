@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_f071ab9b",
+  "invocation_id": "inv_0016_f071ab9b",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from depgraph import BuildPlanner, DependencyGraph\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('schema', 'field_a:int')\nplanner.register_target('repository', 'repo_impl', depends_on=['schema'])\nplanner.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nplanner.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\ninitial_bundle = planner.target_digest('release_bundle')\nplanner.update_source('schema', 'field_a:int,field_b:str')\nupdated_bundle = planner.target_digest('release_bundle')\nprint('DIAG_H1_BUG' if initial_bundle == updated_bundle else 'DIAG_H1_CLEAN')",
+    "description": "Test grandparent bundle recomputation"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Test grandparent bundle recomputation)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19894719985313714,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:50:20.247631+00:00"
+}

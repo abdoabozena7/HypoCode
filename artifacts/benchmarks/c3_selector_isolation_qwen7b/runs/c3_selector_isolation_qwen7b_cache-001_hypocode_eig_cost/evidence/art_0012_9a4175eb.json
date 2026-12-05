@@ -1,0 +1,45 @@
+{
+  "artifact_id": "art_0012_9a4175eb",
+  "invocation_id": "inv_0012_9a4175eb",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_cache-001_hypocode_eig_cost",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_cache-001_hypocode_eig_cost\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_cache-001_hypocode_eig_cost\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_cache-001_hypocode_eig_cost\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e2.py\", line 2, in <module>\n    resolver = FeatureFlagResolver()\nTypeError: FeatureFlagResolver.__init__() missing 1 required positional argument: 'backend'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6465821999590844,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "flagcache/__init__.py",
+      "flagcache/backend.py",
+      "flagcache/invalidator.py",
+      "flagcache/models.py",
+      "flagcache/resolver.py"
+    ],
+    "executed_workspace_functions": [
+      "flagcache/backend.py:CacheBackend",
+      "flagcache/backend.py:_CacheEntry",
+      "flagcache/invalidator.py:TagInvalidator",
+      "flagcache/models.py:EvaluationResult",
+      "flagcache/models.py:FlagDefinition",
+      "flagcache/models.py:SegmentRule",
+      "flagcache/resolver.py:FeatureFlagResolver"
+    ]
+  },
+  "created_at": "2026-12-04T21:56:03.956510+00:00"
+}

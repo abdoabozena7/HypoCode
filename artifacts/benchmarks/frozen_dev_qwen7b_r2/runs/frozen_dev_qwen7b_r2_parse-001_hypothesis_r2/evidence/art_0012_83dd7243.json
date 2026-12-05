@@ -1,0 +1,26 @@
+{
+  "artifact_id": "art_0012_83dd7243",
+  "invocation_id": "inv_0012_83dd7243",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "telemparse/lexer.py",
+    "old_text": "            if ch == '\\':\n                buf.append(ch)\n                escaped = True\n                continue",
+    "new_text": "            if ch == '\\\\':\n                buf.append('\\')\n                continue\n            elif ch == '\\':\n                escaped = True\n                continue",
+    "edits": [
+      {
+        "old_text": "            if ch == '\\':\n                buf.append(ch)\n                escaped = True\n                continue",
+        "new_text": "            if ch == '\\\\':\n                buf.append('\\')\n                continue\n            elif ch == '\\':\n                escaped = True\n                continue"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in telemparse/lexer.py (Closest verbatim lines 15-21 in telemparse/lexer.py:\n        if ch == \"\\\\\":\n            buf.append(ch)\n            escaped = True\n            continue\n        if ch == '\"':\n            in_quotes = not in_quotes\n            continue\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.16184929991140962,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in telemparse/lexer.py (Closest verbatim lines 15-21 in telemparse/lexer.py:\n        if ch == \"\\\\\":\n            buf.append(ch)\n            escaped = True\n            continue\n        if ch == '\"':\n            in_quotes = not in_quotes\n            continue\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "created_at": "2026-12-04T16:02:13.551168+00:00"
+}

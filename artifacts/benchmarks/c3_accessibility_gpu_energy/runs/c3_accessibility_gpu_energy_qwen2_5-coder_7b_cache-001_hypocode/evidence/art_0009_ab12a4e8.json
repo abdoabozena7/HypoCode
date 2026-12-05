@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0009_ab12a4e8",
+  "invocation_id": "inv_0009_ab12a4e8",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache import CacheBackend\nbackend = CacheBackend()\nkey = 'test_key'\nvalue = 'test_value'\ntags = {'tag1'}\nnow = 0.0\nbackend.put(key, value, tags, now)\ncached_value = backend.get(key, now)\nif cached_value == value:\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Experiment to Test Cache Backend Invalidation"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment to Test Cache Backend Invalidation)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2175384999718517,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:40:16.080634+00:00"
+}

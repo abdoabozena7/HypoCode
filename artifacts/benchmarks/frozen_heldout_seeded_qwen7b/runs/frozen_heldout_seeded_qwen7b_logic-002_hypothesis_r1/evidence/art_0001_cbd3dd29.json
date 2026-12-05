@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0001_cbd3dd29",
+  "invocation_id": "inv_0001_cbd3dd29",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": "pyproject.toml\nratelimit/__init__.py\nratelimit/bucket.py\nratelimit/limiter.py\nratelimit/policy.py\ntests/test_reproduce.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0015869999770075083,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:58:34.012330+00:00"
+}

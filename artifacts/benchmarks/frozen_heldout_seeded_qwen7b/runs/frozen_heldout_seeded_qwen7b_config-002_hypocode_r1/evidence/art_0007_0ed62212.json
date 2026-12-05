@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0007_0ed62212",
+  "invocation_id": "inv_0007_0ed62212",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "profmerge/registry.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from typing import Any, Mapping\n4: \n5: from profmerge.merger import deep_merge\n6: from profmerge.presets import get_preset_template\n7: \n8: \n9: class TenantProfileRegistry:\n10:     def __init__(self) -> None:\n11:         self._tenant_specs: dict[str, tuple[str, dict[str, Any]]] = {}\n12: \n13:     def configure_tenant(\n14:         self,\n15:         tenant_id: str,\n16:         preset_name: str,\n17:         overrides: Mapping[str, Any] | None = None,\n18:     ) -> None:\n19:         self._tenant_specs[tenant_id] = (preset_name, dict(overrides or {}))\n20: \n21:     def resolve(self, tenant_id: str) -> dict[str, Any]:\n22:         if tenant_id not in self._tenant_specs:\n23:             raise KeyError(f\"Unconfigured tenant: {tenant_id}\")\n24:         preset_name, overrides = self._tenant_specs[tenant_id]\n25:         template = get_preset_template(preset_name)\n26:         return deep_merge(template, overrides)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0018098000437021255,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:04:02.277562+00:00"
+}

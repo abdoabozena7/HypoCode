@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0015_fbd26088",
+  "invocation_id": "inv_0015_fbd26088",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "metricpipe/aggregator.py",
+    "old_text": "            normalized.append(sample.value)",
+    "new_text": "            normalized.append(sample.value * 1_000.0)",
+    "edits": [
+      {
+        "old_text": "            normalized.append(sample.value)",
+        "new_text": "            normalized.append(sample.value * 1_000.0)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to metricpipe/aggregator.py\ndiff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py\nindex a67522d..fc0970a 100644\n--- a/metricpipe/aggregator.py\n+++ b/metricpipe/aggregator.py\n@@ -30,8 +30,8 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n     first_unit = samples[0].unit\n     normalized: list[float] = []\n     for sample in samples:\n-        if sample.unit == first_unit:\n-            normalized.append(sample.value)\n+        if sample.unit == \"s\":\n+            normalized.append(sample.value * 1_000.0)\n         elif sample.unit == \"s\" and first_unit == \"ms\":\n             normalized.append(sample.value * 1_000.0)\n         elif sample.unit == \"ms\" and first_unit == \"s\":\ndiff --git a/metricpipe/collector.py b/metricpipe/collector.py\nindex fe88ad7..b85dc66 100644\n--- a/metricpipe/collector.py\n+++ b/metricpipe/collector.py\n@@ -17,7 +17,7 @@ class LatencyCollector:\n     def record_seconds(self, route: str, duration_seconds: float) -> None:\n         if duration_seconds < 0:\n             raise ValueError(\"duration_seconds must be non-negative\")\n-        sample = MetricSample(route=route, value=duration_seconds * 1_000.0, unit=\"ms\")\n+        sample = MetricSample(route=route, value=duration_seconds, unit=\"s\")\n         self._by_route.setdefault(route, []).append(sample)\n \n     def record_raw(self, route: str, value: float, unit: str = \"ms\") -> None:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21363990008831024,
+  "affected_files": [
+    "metricpipe/aggregator.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py\nindex a67522d..fc0970a 100644\n--- a/metricpipe/aggregator.py\n+++ b/metricpipe/aggregator.py\n@@ -30,8 +30,8 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n     first_unit = samples[0].unit\n     normalized: list[float] = []\n     for sample in samples:\n-        if sample.unit == first_unit:\n-            normalized.append(sample.value)\n+        if sample.unit == \"s\":\n+            normalized.append(sample.value * 1_000.0)\n         elif sample.unit == \"s\" and first_unit == \"ms\":\n             normalized.append(sample.value * 1_000.0)\n         elif sample.unit == \"ms\" and first_unit == \"s\":\ndiff --git a/metricpipe/collector.py b/metricpipe/collector.py\nindex fe88ad7..b85dc66 100644\n--- a/metricpipe/collector.py\n+++ b/metricpipe/collector.py\n@@ -17,7 +17,7 @@ class LatencyCollector:\n     def record_seconds(self, route: str, duration_seconds: float) -> None:\n         if duration_seconds < 0:\n             raise ValueError(\"duration_seconds must be non-negative\")\n-        sample = MetricSample(route=route, value=duration_seconds * 1_000.0, unit=\"ms\")\n+        sample = MetricSample(route=route, value=duration_seconds, unit=\"s\")\n         self._by_route.setdefault(route, []).append(sample)\n \n     def record_raw(self, route: str, value: float, unit: str = \"ms\") -> None:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:31:16.094526+00:00"
+}

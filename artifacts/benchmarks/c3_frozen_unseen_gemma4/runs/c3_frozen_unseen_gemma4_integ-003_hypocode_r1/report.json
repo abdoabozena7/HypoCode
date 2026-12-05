@@ -1,0 +1,241 @@
+{
+  "run_id": "c3_frozen_unseen_gemma4_integ-003_hypocode_r1",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:30:22.077816+00:00",
+  "completed_at": "2026-12-04T21:31:16.426518+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text matched 2 locations in metricpipe/aggregator.py; must be unique",
+  "reproduction_evidence_ref": "art_0002_d1805180",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `LatencyCollector.record_seconds` method incorrectly converts the input seconds (e.g., 0.250s) to milliseconds by multiplying by 1000, storing it as a float value in `MetricSample.value`. However, when this sample is processed later, the unit handling logic in `summarize_route` assumes that if the initial samples are recorded via `record_seconds`, they should be treated as seconds *again* or that the final aggregation step doubles the scaling factor.",
+      "suspected_files": [
+        "metricpipe/collector.py",
+        "metricpipe/aggregator.py"
+      ],
+      "suspected_functions": [
+        "LatencyCollector.record_seconds",
+        "summarize_route"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test double scaling by recording seconds and checking final output format.): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571428,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `RouteSummary` dataclass is initialized with a default unit of 's' in `metricpipe/aggregator.py`, but when samples are recorded via `record_seconds`, the resulting `MetricSample` has `unit='ms'` and its value is already scaled (e.g., 0.250 -> 250.0). The `summarize_route` function correctly identifies the unit as 'ms' from the first sample, but subsequently, when calculating percentiles/max, it uses these pre-scaled values directly without realizing that the final output formatting in `render_latency_lines` (which expects milliseconds) is being applied to already scaled data, leading to an effective double scaling if the summary unit remains 'ms' throughout.",
+      "suspected_files": [
+        "metricpipe/aggregator.py",
+        "metricpipe/exporter.py"
+      ],
+      "suspected_functions": [
+        "summarize_route",
+        "_to_ms"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test double scaling by recording seconds and checking final output format.): matched_assertion (L=0.15)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `LatencyCollector` stores values in milliseconds (by multiplying by 1000.0) when `record_seconds` is called, setting the unit to 'ms'. The `summarize_route` function correctly reads these pre-scaled values into `normalized`. However, the `RouteSummary` object retains the unit as 'ms' (or defaults to it). When `render_latency_lines` receives this summary, it calls `_to_ms(value, 'ms')`, which returns `value` unchanged. The bug might be that the *expected* output format implies that all values should be treated as if they were originally seconds and then scaled up by 1000 in the final rendering step, or conversely, that the initial scaling in `record_seconds` is incorrect for how `summarize_route` expects to operate.",
+      "suspected_files": [
+        "metricpipe/collector.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/exporter.py"
+      ],
+      "suspected_functions": [
+        "LatencyCollector.record_seconds",
+        "summarize_route",
+        "_to_ms"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test double scaling by recording seconds and checking final output format.): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.3571428571428571,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test double scaling by recording seconds and checking final output format.",
+      "what_is_tested": "Whether the values recorded in seconds (0.250) are scaled to milliseconds (250.0) once during collection, and then potentially scaled *again* by `render_latency_lines` if the summary unit is 's' or if the final rendering logic incorrectly assumes the input was always seconds.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe import LatencyCollector, summarize_route, render_latency_lines\n\n# Setup: Record 0.250s duration (which becomes 250.0 in MetricSample.value and unit='ms')\ncollector = LatencyCollector()\nCOLLECTED_DURATION = 0.250\ncollector.record_seconds(\"/v1/search\", COLLECTED_DURATION)\n\n# Action: Summarize and render (This path triggers the suspected double scaling if H1 is true)\nsamples = collector.drain_route(\"/v1/search\")\nsummary = summarize_route(\"/v1/search\", samples)\nlines = render_latency_lines([summary])\n\n# Check for the expected buggy output (250000.0ms instead of 250.0ms). \n# If H1 is true, the final rendering step likely treats the 'ms' summary unit as if it were seconds and scales it up.\nprint('DIAG_H1_BUG' if lines[0].endswith('max=250000.0') else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the final rendering step incorrectly scales the already scaled 'ms' value (as predicted by H1).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.8520917432941189,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/aggregator.py:_percentile, metricpipe/aggregator.py:summarize_route)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/aggregator.py:RouteSummary",
+        "metricpipe/aggregator.py:_percentile",
+        "metricpipe/aggregator.py:summarize_route",
+        "metricpipe/collector.py:LatencyCollector",
+        "metricpipe/collector.py:MetricSample",
+        "metricpipe/collector.py:__init__",
+        "metricpipe/collector.py:drain_route",
+        "metricpipe/collector.py:record_seconds",
+        "metricpipe/exporter.py:_to_ms",
+        "metricpipe/exporter.py:render_latency_lines"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_d1805180",
+      "invocation_id": "inv_0002_d1805180",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:30:23.021003+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test double scaling by recording seconds and checking final output format.) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/aggregator.py:_percentile, metricpipe/aggregator.py:summarize_route))",
+      "artifact_ref": "art_0009_2796f910",
+      "invocation_id": "inv_0009_2796f910",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:RouteSummary, metricpipe/aggregator.py:_percentile, metricpipe/aggregator.py:summarize_route)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:30:45.683214+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The root cause is a unit mismatch in how durations recorded via `record_seconds` are handled versus how they should be aggregated. \n\n1. In `metricpipe/collector.py`, `record_seconds` incorrectly scales the input seconds by 1000 and sets the unit to \"ms\". To fix this, we change it to store the raw seconds value and set the unit to \"s\", as per standard practice for recording durations in seconds.\n2. In `metricpipe/aggregator.py`, the logic for normalizing units needs updating because the source of truth (the recorded sample) now uses 's' instead of being pre-scaled to 'ms'.\n    a. The first check (`if sample.unit == first_unit:`) must now handle the case where both are seconds ('s'), and it should append `sample.value` directly, as it is already in seconds.\n    b. The logic for converting from \"s\" to \"ms\" (when `first_unit` is \"ms\") needs adjustment because the sample unit might be 's' now, but we need to convert it to ms for aggregation if the first sample was recorded as ms (which shouldn't happen if we fix collector.py correctly, but we must account for mixed inputs). More critically, when `first_unit` is \"ms\" and a sample comes in as \"s\", we must multiply by 1000.\n    c. The logic for converting from \"ms\" to \"s\" remains conceptually similar but needs careful re-evaluation based on the new 's' unit storage.\n\nThe minimal fix involves: \n- Changing `record_seconds` in `collector.py` to store seconds directly with unit=\"s\".\n- In `summarize_route`, we adjust the normalization logic:\n    - If both units are \"s\", append value as is (no scaling).\n    - If the sample is \"ms\" and first is \"s\", scale up by 1000.\n    - If the sample is \"s\" and first is \"ms\", scale down by 1/1000. \n\nThe provided patch implements these necessary structural changes to ensure that if `record_seconds` stores seconds ('s'), subsequent aggregation correctly interprets this unit without double-scaling or incorrect scaling factors.",
+  "root_cause_evidence_refs": [
+    "art_0002_d1805180",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "metricpipe/collector.py",
+    "metricpipe/aggregator.py"
+  ],
+  "suspected_root_cause_functions": [
+    "LatencyCollector.record_seconds",
+    "summarize_route"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 17,
+    "model_calls": 4,
+    "source_code_edits": 5,
+    "time_to_supported_root_cause_seconds": 23.605488,
+    "total_duration_seconds": 54.348704,
+    "input_tokens": 10410,
+    "output_tokens": 3273,
+    "total_tokens": 13683,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_integ-003_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_integ-003_hypocode_r1\\events.jsonl"
+}

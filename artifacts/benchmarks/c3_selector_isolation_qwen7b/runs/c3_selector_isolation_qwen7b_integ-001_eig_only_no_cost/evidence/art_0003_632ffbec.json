@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0003_632ffbec",
+  "invocation_id": "inv_0003_632ffbec",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tests/test_reproduce.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from orderflow import LedgerBook, LineItem, finalize_checkout\n2: \n3: \n4: def test_half50_promo_and_no_promo_orders_succeed() -> None:\n5:     ledger = LedgerBook()\n6:     no_promo = finalize_checkout(\n7:         \"ord-1\",\n8:         [LineItem(\"book\", 2_000, 2)],\n9:         tax_rate_bps=1_000,\n10:         ledger=ledger,\n11:     )\n12:     assert no_promo.total_cents == 4_400\n13: \n14:     half = finalize_checkout(\n15:         \"ord-2\",\n16:         [LineItem(\"headphones\", 10_000, 1)],\n17:         tax_rate_bps=1_000,\n18:         ledger=ledger,\n19:         promo_code=\"HALF50\",\n20:     )\n21:     assert half.discount_cents == 5_000\n22:     assert half.net_subtotal_cents == 5_000\n23:     assert half.total_cents == 5_500\n24: \n25: \n26: def test_twenty_percent_promo_charges_eighty_percent_plus_tax() -> None:\n27:     ledger = LedgerBook()\n28:     receipt = finalize_checkout(\n29:         \"ord-3\",\n30:         [LineItem(\"monitor\", 10_000, 1)],\n31:         tax_rate_bps=1_000,\n32:         ledger=ledger,\n33:         promo_code=\"SAVE20\",\n34:     )\n35:     assert receipt.gross_subtotal_cents == 10_000\n36:     assert receipt.discount_cents == 2_000\n37:     assert receipt.net_subtotal_cents == 8_000\n38:     assert receipt.tax_cents == 800\n39:     assert receipt.total_cents == 8_800\n40:     assert ledger.get_entry(\"ord-3\").charged_total_cents == 8_800",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009222999215126038,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:24:15.660213+00:00"
+}

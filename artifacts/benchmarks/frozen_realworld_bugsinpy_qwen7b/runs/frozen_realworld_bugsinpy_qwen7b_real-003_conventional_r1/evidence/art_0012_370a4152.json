@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0012_370a4152",
+  "invocation_id": "inv_0012_370a4152",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cookiecutter/hooks.py",
+    "old_text": "script = find_hook(hook_name)",
+    "new_text": "scripts = find_hook(hook_name)",
+    "edits": [
+      {
+        "old_text": "script = find_hook(hook_name)",
+        "new_text": "scripts = find_hook(hook_name)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cookiecutter/hooks.py\ndiff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py\nindex 20ccae2..6ef6412 100644\n--- a/cookiecutter/hooks.py\n+++ b/cookiecutter/hooks.py\n@@ -119,7 +119,7 @@ def run_hook(hook_name, project_dir, context):\n     :param project_dir: The directory to execute the script from.\n     :param context: Cookiecutter project context.\n     \"\"\"\n-    script = find_hook(hook_name)\n+    scripts = find_hook(hook_name)\n     if script is None:\n         logger.debug('No %s hook found', hook_name)\n         return\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.040488899918273,
+  "affected_files": [
+    "cookiecutter/hooks.py"
+  ],
+  "git_diff_after": "diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py\nindex 20ccae2..6ef6412 100644\n--- a/cookiecutter/hooks.py\n+++ b/cookiecutter/hooks.py\n@@ -119,7 +119,7 @@ def run_hook(hook_name, project_dir, context):\n     :param project_dir: The directory to execute the script from.\n     :param context: Cookiecutter project context.\n     \"\"\"\n-    script = find_hook(hook_name)\n+    scripts = find_hook(hook_name)\n     if script is None:\n         logger.debug('No %s hook found', hook_name)\n         return\n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:37:09.527855+00:00"
+}

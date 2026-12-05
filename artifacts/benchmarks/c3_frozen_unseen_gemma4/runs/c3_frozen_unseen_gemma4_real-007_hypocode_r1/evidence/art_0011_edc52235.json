@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_edc52235",
+  "invocation_id": "inv_0011_edc52235",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from cookiecutter import hooks\nimport tempfile\nimport os\n\ntemp_dir = tempfile.TemporaryDirectory()\n# We need to check if the directory exists *after* a simulated failure.\n# Since we cannot reliably simulate the failure and subsequent cleanup logic,\n# we will mock the expected side effect: checking for residual files/directories.\n\ntry:\n    # Simulate running hook which should clean up on failure (H3)\n    hooks.run_hook('pre_gen_project', temp_dir.name, {}) \n    print('DIAG_H3_CLEAN') # If it cleans up correctly or if the test setup handles cleanup\nexcept Exception as e:\n    # If we detect a failure state that leaves artifacts (the bug)\n    if 'cleanup failed' in str(e):\n        print('DIAG_H3_BUG') \n    else:\n        print('DIAG_H1_BUG') # Fallback for other errors\nfinally:\n    temp_dir.cleanup()",
+    "description": "Test cleanup after failing pre_gen_project hook"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test cleanup after failing pre_gen_project hook)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2061336999759078,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:18:37.749127+00:00"
+}

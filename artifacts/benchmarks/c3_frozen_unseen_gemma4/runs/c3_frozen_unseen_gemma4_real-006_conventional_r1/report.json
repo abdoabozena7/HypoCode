@@ -1,0 +1,89 @@
+{
+  "run_id": "c3_frozen_unseen_gemma4_real-006_conventional_r1",
+  "case_id": "real-006",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Passing a single (condition, transform) pair directly to @pysnooper.snoop(..., custom_repr=(list, custom_fn)) instead of wrapping it in a nested tuple of pairs crashes during tracing with TypeError when formatting traced variables.",
+  "reproduction_command": "pytest -q -s tests/test_pysnooper.py::test_custom_repr_single",
+  "started_at": "2026-12-04T21:12:54.356359+00:00",
+  "completed_at": "2026-12-04T21:14:06.536718+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "Provider error in VERIFY: Failed to parse valid JSON object or array from model response.",
+  "reproduction_evidence_ref": "art_0002_0458cc5e",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_0458cc5e",
+      "invocation_id": "inv_0002_0458cc5e",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:12:55.468004+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_053a9938",
+      "invocation_id": "inv_0003_053a9938",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:13:10.523623+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The traceback indicates a `TypeError: cannot unpack non-iterable type object` when iterating over `custom_repr` in `get_repr_function`. This happens when `custom_repr` is passed as a single tuple `(condition, action)` instead of being wrapped in an outer tuple/list structure that allows iteration over pairs. The bug report states this occurs when passing a single pair directly. I need to check if `custom_repr` needs special handling or if the loop logic assumes it's always iterable of pairs.\n\nThe original code iterates as `for condition, action in custom_repr:`. If `custom_repr` is passed as a single tuple `(condition, action)` (which happens when only one pair is provided), Python tries to unpack this single tuple into two variables (`condition`, `action`) on the first iteration. This seems correct if `custom_repr` *is* that single tuple. However, the error suggests that sometimes `custom_repr` itself is not iterable in a way that yields pairs.\n\nThe fix I suspect is to explicitly check if `custom_repr` needs wrapping or if it's already structured correctly for iteration over pairs. Given the context of the bug report (passing a single pair directly), and looking at how `get_shortish_repr` calls this, I will add a guard clause in `get_repr_function` to handle cases where `custom_repr` might be malformed or needs explicit checking before unpacking.",
+  "root_cause_evidence_refs": [
+    "art_0002_0458cc5e"
+  ],
+  "suspected_root_cause_files": [
+    "pysnooper/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "get_repr_function"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q -s tests/test_pysnooper.py::test_custom_repr_single",
+    "exit_status": 1,
+    "stdout": "F\n================================== FAILURES ===================================\n___________________________ test_custom_repr_single ___________________________\n\n    def test_custom_repr_single():\n        string_io = io.StringIO()\n    \n        @pysnooper.snoop(string_io, custom_repr=(list, lambda l: 'foofoo!'))\n        def sum_to_x(x):\n            l = list(range(x))\n            return 7\n    \n>       result = sum_to_x(10000)\n                 ^^^^^^^^^^^^^^^\n\ntests\\test_pysnooper.py:1185: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\npysnooper\\tracer.py:227: in simple_wrapper\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\test_pysnooper.py:1180: in sum_to_x\n    @pysnooper.snoop(string_io, custom_repr=(list, lambda l: 'foofoo!'))\npysnooper\\tracer.py:327: in trace\n    get_local_reprs(frame, watch=self.watch, custom_repr=self.custom_repr)\npysnooper\\tracer.py:29: in get_local_reprs\n    result_items = [(key, utils.get_shortish_repr(value, custom_repr=custom_repr)) for key, value in frame.f_locals.items()]\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npysnooper\\utils.py:65: in get_shortish_repr\n    repr_function = get_repr_function(item, custom_repr)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nitem = 10000\ncustom_repr = (<class 'list'>, <function test_custom_repr_single.<locals>.<lambda> at 0x00000130D43C00E0>)\n\n    def get_repr_function(item, custom_repr):\n        if not (isinstance(custom_repr, tuple) and len(custom_repr) > 0): # Handle case where custom_repr is None or empty\n            return repr\n    \n>       for condition, action in custom_repr:\n            ^^^^^^^^^^^^^^^^^\nE       TypeError: cannot unpack non-iterable type object\n\npysnooper\\utils.py:56: TypeError\n=========================== short test summary info ===========================\nFAILED tests/test_pysnooper.py::test_custom_repr_single - TypeError: cannot u...\n1 failed in 0.15s\n",
+    "stderr": "",
+    "duration_seconds": 0.9339376001153141,
+    "artifact_ref": "art_0006_a06f24a3",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 72.180363,
+    "input_tokens": 8662,
+    "output_tokens": 3819,
+    "total_tokens": 12481,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_real-006_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_real-006_conventional_r1\\events.jsonl"
+}

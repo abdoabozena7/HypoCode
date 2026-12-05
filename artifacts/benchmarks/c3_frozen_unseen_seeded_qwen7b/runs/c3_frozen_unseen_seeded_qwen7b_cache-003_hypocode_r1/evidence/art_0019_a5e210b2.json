@@ -1,0 +1,52 @@
+{
+  "artifact_id": "art_0019_a5e210b2",
+  "invocation_id": "inv_0019_a5e210b2",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e7",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1\\.hypocode_probes\\probe_e7.trace.json",
+      ".hypocode_probes/probe_e7.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3785469001159072,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "depgraph/__init__.py",
+      "depgraph/graph.py",
+      "depgraph/memo.py",
+      "depgraph/planner.py"
+    ],
+    "executed_workspace_functions": [
+      "depgraph/graph.py:DependencyGraph",
+      "depgraph/graph.py:__init__",
+      "depgraph/graph.py:add_node",
+      "depgraph/graph.py:affected_ancestors",
+      "depgraph/graph.py:dependencies_of",
+      "depgraph/memo.py:DigestMemo",
+      "depgraph/memo.py:__init__",
+      "depgraph/memo.py:get",
+      "depgraph/memo.py:invalidate_nodes",
+      "depgraph/memo.py:put",
+      "depgraph/planner.py:BuildPlanner",
+      "depgraph/planner.py:__init__",
+      "depgraph/planner.py:register_target",
+      "depgraph/planner.py:target_digest",
+      "depgraph/planner.py:update_source"
+    ]
+  },
+  "created_at": "2026-12-04T20:51:19.966094+00:00"
+}

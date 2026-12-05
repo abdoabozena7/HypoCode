@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0019_37ec6c67",
+  "invocation_id": "inv_0019_37ec6c67",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/dslquery/scanner.py b/dslquery/scanner.py\nindex 7b71295..a59896d 100644\n--- a/dslquery/scanner.py\n+++ b/dslquery/scanner.py\n@@ -39,7 +39,7 @@ def tokenize(expr: str) -> list[Token]:\n             tokens.append(Token(\"WORD\", \"\".join(buf), quoted=True))\n             continue\n         start = i\n-        while i < n and not expr[i].isspace() and not any(expr.startswith(op, i) for op in _OPS):\n+        while i < n and (expr[i].isdigit() or expr[i] == '.'):  # Allow digits and decimal points\n             i += 1\n         word = expr[start:i]\n         if word.upper() == \"AND\":\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1461685998365283,
+  "affected_files": [
+    "dslquery/scanner.py"
+  ],
+  "git_diff_after": "diff --git a/dslquery/scanner.py b/dslquery/scanner.py\nindex 7b71295..a59896d 100644\n--- a/dslquery/scanner.py\n+++ b/dslquery/scanner.py\n@@ -39,7 +39,7 @@ def tokenize(expr: str) -> list[Token]:\n             tokens.append(Token(\"WORD\", \"\".join(buf), quoted=True))\n             continue\n         start = i\n-        while i < n and not expr[i].isspace() and not any(expr.startswith(op, i) for op in _OPS):\n+        while i < n and (expr[i].isdigit() or expr[i] == '.'):  # Allow digits and decimal points\n             i += 1\n         word = expr[start:i]\n         if word.upper() == \"AND\":\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:55:44.479765+00:00"
+}

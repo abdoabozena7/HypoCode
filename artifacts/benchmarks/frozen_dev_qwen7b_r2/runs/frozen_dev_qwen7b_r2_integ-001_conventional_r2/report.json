@@ -1,0 +1,157 @@
+{
+  "run_id": "frozen_dev_qwen7b_r2_integ-001_conventional_r2",
+  "case_id": "integ-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Orders without promo codes or with a 50% promo ('HALF50') charge the expected total, but orders using asymmetric percentage promos such as 'SAVE20' (20% off $100.00) charge $20.00 + tax instead of $80.00 + tax.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T16:22:55.961140+00:00",
+  "completed_at": "2026-12-04T16:23:34.631462+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after conventional patch.",
+  "reproduction_evidence_ref": "art_0002_2183e856",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_2183e856",
+      "invocation_id": "inv_0002_2183e856",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:22:56.784770+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_4b1d1bfb",
+      "invocation_id": "inv_0003_4b1d1bfb",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:22:59.301384+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_54b7acfe",
+      "invocation_id": "inv_0004_54b7acfe",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:23:02.358176+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_da7d8fda",
+      "invocation_id": "inv_0005_da7d8fda",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:23:04.978976+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0006_30101aa2",
+      "invocation_id": "inv_0006_30101aa2",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:23:07.960296+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0007_da9d9bce",
+      "invocation_id": "inv_0007_da9d9bce",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:23:10.765702+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0012_086bd5ef",
+      "invocation_id": "inv_0012_086bd5ef",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:23:23.816422+00:00"
+    },
+    {
+      "evidence_id": "EV-008",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0013_59e91e77",
+      "invocation_id": "inv_0013_59e91e77",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:23:26.935414+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The current implementation of compute_promo_cents does not correctly handle asymmetric percentage promos. It calculates the discount as a percentage of the subtotal, but it doesn't ensure that the discount is less than or equal to the subtotal.",
+  "root_cause_evidence_refs": [
+    "art_0002_2183e856"
+  ],
+  "suspected_root_cause_files": [
+    "orderflow/discounts.py"
+  ],
+  "suspected_root_cause_functions": [
+    "compute_promo_cents"
+  ],
+  "final_patch": "diff --git a/orderflow/discounts.py b/orderflow/discounts.py\nindex 9b4d7ed..8d4c827 100644\n--- a/orderflow/discounts.py\n+++ b/orderflow/discounts.py\n@@ -20,6 +20,6 @@ def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[in\n         raise KeyError(f\"Unknown promo code: {promo_code}\")\n \n     pct = _PROMO_RATES_PCT[normalized]\n-    discount_cents = (subtotal_cents * pct) // 100\n+    discount_cents = min((subtotal_cents * pct) // 100, subtotal_cents)\n     net_subtotal_cents = subtotal_cents - discount_cents\n     return discount_cents, net_subtotal_cents\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n__________ test_twenty_percent_promo_charges_eighty_percent_plus_tax __________\n\n    def test_twenty_percent_promo_charges_eighty_percent_plus_tax() -> None:\n        ledger = LedgerBook()\n        receipt = finalize_checkout(\n            \"ord-3\",\n            [LineItem(\"monitor\", 10_000, 1)],\n            tax_rate_bps=1_000,\n            ledger=ledger,\n            promo_code=\"SAVE20\",\n        )\n        assert receipt.gross_subtotal_cents == 10_000\n>       assert receipt.discount_cents == 2_000\nE       AssertionError: assert 8000 == 2000\nE        +  where 8000 = OrderReceipt(order_id='ord-3', gross_subtotal_cents=10000, discount_cents=8000, net_subtotal_cents=2000, tax_cents=200, total_cents=2200).discount_cents\n\ntests\\test_reproduce.py:36: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_twenty_percent_promo_charges_eighty_percent_plus_tax\n1 failed, 1 passed in 0.08s\n",
+    "stderr": "",
+    "duration_seconds": 0.8198488999623805,
+    "artifact_ref": "art_0017_ae0c3e5f",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 17,
+    "model_calls": 9,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 38.670325,
+    "input_tokens": 19781,
+    "output_tokens": 842,
+    "total_tokens": 20623,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_integ-001_conventional_r2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_integ-001_conventional_r2\\events.jsonl"
+}

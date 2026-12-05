@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0007_89de9d9b",
+  "invocation_id": "inv_0007_89de9d9b",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tests/test_reproduce.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from hookauth import sign_webhook, verify_webhook\n2: \n3: \n4: def test_anonymous_ping_webhook_roundtrip_verifies() -> None:\n5:     secret = \"whsec_test_secret\"\n6:     payload = {\"ok\": True}\n7:     headers = sign_webhook(secret, payload, timestamp=1_700_000_000)\n8:     verified_event = verify_webhook(secret, payload, headers, now=1_700_000_050)\n9:     assert verified_event == \"\"\n10: \n11: \n12: def test_typed_domain_event_webhook_roundtrip_verifies() -> None:\n13:     secret = \"whsec_prod_9981\"\n14:     payload = {\"invoice_id\": \"inv_42\", \"amount_cents\": 19_900, \"currency\": \"USD\"}\n15:     headers = sign_webhook(\n16:         secret,\n17:         payload,\n18:         timestamp=1_700_000_100,\n19:         event_type=\"invoice.paid\",\n20:     )\n21:     proxy_headers = {k.lower(): v for k, v in headers.items()}\n22: \n23:     verified_event = verify_webhook(\n24:         secret,\n25:         {\"currency\": \"USD\", \"invoice_id\": \"inv_42\", \"amount_cents\": 19_900},\n26:         proxy_headers,\n27:         now=1_700_000_120,\n28:     )\n29:     assert verified_event == \"invoice.paid\"",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0015832001809030771,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:05:19.709998+00:00"
+}

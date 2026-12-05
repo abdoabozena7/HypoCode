@@ -1,0 +1,411 @@
+{
+  "run_id": "c3_frozen_unseen_realworld_qwen7b_real-006_hypocode_r1",
+  "case_id": "real-006",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Passing a single (condition, transform) pair directly to @pysnooper.snoop(..., custom_repr=(list, custom_fn)) instead of wrapping it in a nested tuple of pairs crashes during tracing with TypeError when formatting traced variables.",
+  "reproduction_command": "pytest -q -s tests/test_pysnooper.py::test_custom_repr_single",
+  "started_at": "2026-12-04T20:20:11.618961+00:00",
+  "completed_at": "2026-12-04T20:24:30.248508+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 240.0s exceeded (258.63s).",
+  "reproduction_evidence_ref": "art_0002_dd6bc0ca",
+  "hypotheses": [
+    {
+      "id": "H2",
+      "description": "The `get_repr_function` function in `pysnooper/utils.py` is not correctly handling the case where `custom_repr` is a single (condition, transform) pair. It expects an iterable of pairs but receives a single pair directly.",
+      "suspected_files": [
+        "pysnooper/utils.py"
+      ],
+      "suspected_functions": [
+        "get_repr_function"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `@pysnooper.snoop` decorator is not properly handling the case where `custom_repr` is a single (condition, transform) pair. It expects an iterable of pairs but receives a single pair directly.",
+      "suspected_files": [
+        "pysnooper/tracer.py"
+      ],
+      "suspected_functions": [
+        "Tracer.__init__"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test Single (condition, transform) Pair in custom_repr",
+      "what_is_tested": "The behavior of passing a single (condition, transform) pair directly to @pysnooper.snoop(..., custom_repr=(list, custom_fn))",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper import snoop\n@pysnooper.snoop(custom_repr=((list, lambda x: 'list')))\ndef test_func():\n    return [1, 2, 3]\ntest_func()",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.105879850716532,
+      "expected_information_gain": 0.47908265000462413,
+      "selection_score": 1.3688075714417833,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py",
+        "pysnooper/variables.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/tracer.py:FileWriter",
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/tracer.py:UnavailableSource",
+        "pysnooper/utils.py:WritableStream",
+        "pysnooper/variables.py:Attrs",
+        "pysnooper/variables.py:BaseVariable",
+        "pysnooper/variables.py:CommonVariable",
+        "pysnooper/variables.py:Exploding",
+        "pysnooper/variables.py:Indices",
+        "pysnooper/variables.py:Keys"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test Nested Tuple of Pairs in custom_repr",
+      "what_is_tested": "The behavior of passing a nested tuple of pairs directly to @pysnooper.snoop(..., custom_repr=((list, lambda x: 'list'),))",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper import snoop\n@pysnooper.snoop(custom_repr=((list, lambda x: 'list'),))\ndef test_func():\n    return [1, 2, 3]\ntest_func()",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H3_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H3_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.105879850716532,
+      "expected_information_gain": 0.47908265000462413,
+      "selection_score": 1.3688075714417833,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py",
+        "pysnooper/variables.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/tracer.py:FileWriter",
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/tracer.py:UnavailableSource",
+        "pysnooper/utils.py:WritableStream",
+        "pysnooper/variables.py:Attrs",
+        "pysnooper/variables.py:BaseVariable",
+        "pysnooper/variables.py:CommonVariable",
+        "pysnooper/variables.py:Exploding",
+        "pysnooper/variables.py:Indices",
+        "pysnooper/variables.py:Keys"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test Single (condition, transform) Pair in custom_repr",
+      "what_is_tested": "The behavior of passing a single (condition, transform) pair directly to @pysnooper.snoop(..., custom_repr=(list, custom_fn))",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper import snoop\n@pysnooper.snoop(custom_repr=((list, lambda x: 'list'))) def test_func(): pass\ntest_func()",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test Nested Tuple of Pairs in custom_repr",
+      "what_is_tested": "The behavior of passing a nested tuple of pairs directly to @pysnooper.snoop(..., custom_repr=((list, lambda x: 'list'),))",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper import snoop\n@pysnooper.snoop(custom_repr=((list, lambda x: 'list'),)) def test_func(): pass\ntest_func()",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_dd6bc0ca",
+      "invocation_id": "inv_0002_dd6bc0ca",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T20:20:12.732424+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test Single (condition, transform) Pair in custom_repr) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0012_f58e8d02",
+      "invocation_id": "inv_0012_f58e8d02",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:20:50.526222+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test Nested Tuple of Pairs in custom_repr) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0014_d286b5f0",
+      "invocation_id": "inv_0014_d286b5f0",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:20:51.501622+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test Single (condition, transform) Pair in custom_repr) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (SyntaxError))",
+      "artifact_ref": "art_0016_3ad9e2dc",
+      "invocation_id": "inv_0016_3ad9e2dc",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:21:15.490095+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test Nested Tuple of Pairs in custom_repr) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (SyntaxError))",
+      "artifact_ref": "art_0018_d3dacf85",
+      "invocation_id": "inv_0018_d3dacf85",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:21:16.022778+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 18,
+    "model_calls": 12,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 258.629553,
+    "input_tokens": 50469,
+    "output_tokens": 6409,
+    "total_tokens": 56878,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_realworld_qwen7b\\runs\\c3_frozen_unseen_realworld_qwen7b_real-006_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_realworld_qwen7b\\runs\\c3_frozen_unseen_realworld_qwen7b_real-006_hypocode_r1\\events.jsonl"
+}

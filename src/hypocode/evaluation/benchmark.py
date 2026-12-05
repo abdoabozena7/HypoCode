@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import inspect
 import json
+import platform
+import subprocess
 import uuid
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -138,6 +141,26 @@ def generate_comparison_markdown(
             f"{_fmt_md_num(sm.mean_time_to_supported_root_cause_seconds, 's')} | "
             f"{_fmt_md_num(sm.mean_total_duration_seconds, 's')} | "
             f"{tok_str} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Resource Efficiency & Sustainability Accounting (All Attempted Runs Included)",
+            "",
+            "| Strategy | Verified Fixes | Total Tokens (All Runs) | Tokens / Verified Fix | Total Time (All Runs) | Seconds / Verified Fix | Model Calls / Verified Fix | Wasted Edits (Unverified Runs) |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for sm in summary.strategy_metrics:
+        lines.append(
+            f"| `{sm.strategy.value}` | {sm.verified_repair_rate.numerator}/{sm.total_runs} | "
+            f"{_fmt_md_num(sm.total_tokens_all_runs)} | "
+            f"{_fmt_md_num(sm.tokens_per_verified_repair)} | "
+            f"{_fmt_md_num(sm.total_duration_all_runs_seconds, 's')} | "
+            f"{_fmt_md_num(sm.seconds_per_verified_repair, 's')} | "
+            f"{_fmt_md_num(sm.model_calls_per_verified_repair)} | "
+            f"{sm.wasted_source_edits_unverified} |"
         )
 
     lines.extend(
@@ -288,11 +311,78 @@ class BenchmarkRunner:
         except FileNotFoundError:
             return None
 
+    def _build_provenance_manifest(
+        self,
+        *,
+        split: DatasetSplit,
+        case_ids: list[str],
+        provider_kind: ProviderKind,
+        model_name: str,
+        is_scripted: bool,
+    ) -> dict[str, Any]:
+        src_root = (find_repo_root() / "src" / "hypocode").resolve()
+        hasher = hashlib.sha256()
+        if src_root.is_dir():
+            for py_file in sorted(src_root.rglob("*.py")):
+                rel = py_file.relative_to(src_root).as_posix()
+                hasher.update(rel.encode("utf-8"))
+                hasher.update(b"\0")
+                hasher.update(py_file.read_bytes())
+                hasher.update(b"\0")
+        code_fp = hasher.hexdigest()[:16]
+
+        git_head = "unknown"
+        git_dirty = False
+        try:
+            repo_root = find_repo_root()
+            head_proc = subprocess.run(
+                ["git", "--no-pager", "rev-parse", "HEAD"],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            if head_proc.returncode == 0:
+                git_head = head_proc.stdout.strip()
+            status_proc = subprocess.run(
+                ["git", "--no-pager", "status", "--porcelain", "--", "src/"],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            if status_proc.returncode == 0:
+                git_dirty = bool(status_proc.stdout.strip())
+        except Exception:
+            pass
+
+        return {
+            "benchmark_id": self.benchmark_id,
+            "recorded_at": utc_now_iso(),
+            "code_fingerprint": code_fp,
+            "git_head": git_head,
+            "git_src_dirty": git_dirty,
+            "python_version": platform.python_version(),
+            "platform": platform.platform(),
+            "split": split.value,
+            "case_ids": case_ids,
+            "strategies": [s.value for s in self.strategies],
+            "repeats": self.repeats,
+            "provider_kind": provider_kind.value,
+            "model_name": model_name,
+            "is_scripted_provider": is_scripted,
+            "isolation_mode": self.isolation_mode.value,
+            "budget": self.budget.model_dump(mode="json"),
+        }
+
     def run(
         self,
         cases: Sequence[CaseManifest] | None = None,
         split: DatasetSplit | str = DatasetSplit.DEVELOPMENT,
         run_single_case: Callable[..., InvestigationReport] | None = None,
+        resume_existing: bool = False,
     ) -> tuple[BenchmarkSuiteSummary, list[BenchmarkCaseResult]]:
         """Execute benchmark across all selected cases, strategies, and repeats and write all 5 artifacts."""
         resolved_split = split if isinstance(split, DatasetSplit) else DatasetSplit(str(split))
@@ -307,17 +397,46 @@ class BenchmarkRunner:
 
         results: list[BenchmarkCaseResult] = []
 
+        sample_prov = (
+            self._resolve_provider(self.strategies[0], target_cases[0], 1)
+            if (self.provider is None and self.strategies and target_cases)
+            else self.provider
+        )
         default_prov_kind = (
-            self.provider.provider_kind if self.provider is not None else ProviderKind.SCRIPTED
+            sample_prov.provider_kind if sample_prov is not None else ProviderKind.SCRIPTED
         )
         default_model_name = (
-            self.provider.model_name if self.provider is not None else "scripted-deterministic"
+            sample_prov.model_name if sample_prov is not None else "scripted-deterministic"
         )
         default_is_scripted = (
-            self.provider.is_scripted
-            if self.provider is not None
+            sample_prov.is_scripted
+            if sample_prov is not None
             else (default_prov_kind == ProviderKind.SCRIPTED)
         )
+
+        provenance = self._build_provenance_manifest(
+            split=resolved_split,
+            case_ids=[c.case_id for c in target_cases],
+            provider_kind=default_prov_kind,
+            model_name=default_model_name,
+            is_scripted=default_is_scripted,
+        )
+        provenance_file = self.output_dir / "provenance.json"
+        if resume_existing and provenance_file.is_file():
+            try:
+                prev_prov = json.loads(provenance_file.read_text(encoding="utf-8"))
+                for key in ("code_fingerprint", "provider_kind", "model_name", "budget"):
+                    if prev_prov.get(key) != provenance.get(key):
+                        raise ValueError(
+                            f"Cannot --resume into '{self.output_dir}': provenance mismatch on "
+                            f"'{key}' ({prev_prov.get(key)!r} != {provenance.get(key)!r}). "
+                            "Use a fresh --benchmark-id to avoid mixing experimental conditions."
+                        )
+            except ValueError:
+                raise
+            except Exception:
+                pass
+        provenance_file.write_text(json.dumps(provenance, indent=2), encoding="utf-8")
 
         for case in target_cases:
             evaluator_spec = self._load_optional_evaluator_spec(case)
@@ -328,6 +447,29 @@ class BenchmarkRunner:
                     run_id = f"{self.benchmark_id}_{case.case_id}_{strategy.value}_r{repeat_idx}"
                     run_artifacts_dir = (runs_base_dir / run_id).resolve()
                     run_artifacts_dir.mkdir(parents=True, exist_ok=True)
+
+                    existing_report_file = run_artifacts_dir / "report.json"
+                    if resume_existing and existing_report_file.is_file():
+                        try:
+                            cached_report = InvestigationReport.model_validate_json(
+                                existing_report_file.read_text(encoding="utf-8")
+                            )
+                            events_file = run_artifacts_dir / "events.jsonl"
+                            results.append(
+                                build_case_result(
+                                    benchmark_id=self.benchmark_id,
+                                    case=case,
+                                    strategy=strategy,
+                                    repeat_index=repeat_idx,
+                                    report=cached_report,
+                                    evaluator_spec=evaluator_spec,
+                                    report_path=str(existing_report_file),
+                                    events_path=str(events_file) if events_file.is_file() else "",
+                                )
+                            )
+                            continue
+                        except Exception:
+                            pass
 
                     active_provider = self._resolve_provider(strategy, case, repeat_idx)
                     prov_kind = (
@@ -383,8 +525,13 @@ class BenchmarkRunner:
                             run_id=run_id,
                         )
                         artifact_store = ArtifactStore(run_artifacts_dir)
-                        docker_img = str(
-                            case.external_metadata.get("docker_image", "python:3.11-slim")
+                        raw_img = str(
+                            case.external_metadata.get("docker_image", "hypocode-sandbox:py312")
+                        )
+                        docker_img = (
+                            "hypocode-sandbox:py312"
+                            if raw_img in ("python:3.8-slim", "python:3.11-slim")
+                            else raw_img
                         )
                         tool_executor = WorkspaceToolExecutor(
                             workspace_manager=ws_manager,
@@ -498,6 +645,17 @@ class BenchmarkRunner:
                     finally:
                         if ws_manager is not None:
                             ws_manager.cleanup()
+                        if results:
+                            interim_summary = build_suite_summary(
+                                benchmark_id=self.benchmark_id,
+                                split=resolved_split,
+                                repeats=self.repeats,
+                                provider_kind=results[0].provider_kind,
+                                model_name=results[0].model_name,
+                                results=results,
+                                strategies=self.strategies,
+                            )
+                            self._write_outputs(interim_summary, results)
 
         observed_prov = results[0].provider_kind if results else default_prov_kind
         observed_model = results[0].model_name if results else default_model_name

@@ -1,0 +1,134 @@
+{
+  "run_id": "frozen_heldout_seeded_qwen7b_config-002_conventional_r1",
+  "case_id": "config-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In TenantProfileRegistry, resolving configuration for a tenant that overrides nested limits (e.g. limits.max_connections=75 on the 'starter' preset) mutates the shared preset so subsequent tenants using 'starter' receive max_connections=75 instead of 10.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:02:02.826875+00:00",
+  "completed_at": "2026-12-04T17:02:47.509486+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after conventional patch.",
+  "reproduction_evidence_ref": "art_0002_3d203bac",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_3d203bac",
+      "invocation_id": "inv_0002_3d203bac",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:02:04.255578+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_b8e60785",
+      "invocation_id": "inv_0003_b8e60785",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:02:07.707076+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_35241cfb",
+      "invocation_id": "inv_0004_35241cfb",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:02:11.369652+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool search_code exited with status 0.",
+      "artifact_ref": "art_0005_6e93fb63",
+      "invocation_id": "inv_0005_6e93fb63",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:02:15.651597+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0010_3da681ae",
+      "invocation_id": "inv_0010_3da681ae",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:02:30.263410+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0011_4579bbdb",
+      "invocation_id": "inv_0011_4579bbdb",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:02:34.780219+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The issue arises because `get_preset_template` returns a reference to the preset dictionary in `_PRESETS`, and when this dictionary is modified through `deep_merge`, it affects the shared preset. By creating a copy of the preset template with `dict(get_preset_template(preset_name))`, we ensure that modifications do not affect the original preset.",
+  "root_cause_evidence_refs": [
+    "art_0002_3d203bac"
+  ],
+  "suspected_root_cause_files": [
+    "profmerge/registry.py"
+  ],
+  "suspected_root_cause_functions": [
+    "configure_tenant",
+    "resolve"
+  ],
+  "final_patch": "diff --git a/profmerge/registry.py b/profmerge/registry.py\nindex 45edf2a..0371dc9 100644\n--- a/profmerge/registry.py\n+++ b/profmerge/registry.py\n@@ -22,5 +22,5 @@ class TenantProfileRegistry:\n         if tenant_id not in self._tenant_specs:\n             raise KeyError(f\"Unconfigured tenant: {tenant_id}\")\n         preset_name, overrides = self._tenant_specs[tenant_id]\n-        template = get_preset_template(preset_name)\n+        template = dict(get_preset_template(preset_name))\n         return deep_merge(template, overrides)\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n____ test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset ____\n\n    def test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset() -> None:\n        reg = TenantProfileRegistry()\n        reg.configure_tenant(\n            \"tenant-alpha\",\n            \"starter\",\n            overrides={\"limits\": {\"max_connections\": 75}},\n        )\n        reg.configure_tenant(\"tenant-beta\", \"starter\")\n    \n        alpha_cfg = reg.resolve(\"tenant-alpha\")\n        beta_cfg = reg.resolve(\"tenant-beta\")\n    \n        assert alpha_cfg[\"limits\"][\"max_connections\"] == 75\n        assert alpha_cfg[\"limits\"][\"rate_per_min\"] == 120\n>       assert beta_cfg[\"limits\"][\"max_connections\"] == 10\nE       assert 75 == 10\n\ntests\\test_reproduce.py:26: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset\n1 failed, 1 passed in 0.13s\n",
+    "stderr": "",
+    "duration_seconds": 1.8055322000291198,
+    "artifact_ref": "art_0015_03756fbe",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 15,
+    "model_calls": 7,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 44.682613,
+    "input_tokens": 10126,
+    "output_tokens": 714,
+    "total_tokens": 10840,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_config-002_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_config-002_conventional_r1\\events.jsonl"
+}

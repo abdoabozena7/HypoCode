@@ -326,5 +326,131 @@
         "replacement_reason": "Tested first on host Python 3.13.7; blocked by stdlib imp removal in Python 3.13 (ModuleNotFoundError: No module named 'imp'). Replaced per specification."
       }
     }
+  },
+  {
+    "case_id": "real-006",
+    "title": "PySnooper #2: snoop() raises TypeError when custom_repr is passed a single (type, formatter) tuple",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "Passing a single (condition, transform) pair directly to @pysnooper.snoop(..., custom_repr=(list, custom_fn)) instead of wrapping it in a nested tuple of pairs crashes during tracing with TypeError when formatting traced variables.",
+    "repo_relpath": "heldout/real-006/repo",
+    "reproduction_command": "pytest -q -s tests/test_pysnooper.py::test_custom_repr_single",
+    "visible_test_command": "pytest -q -s tests/test_pysnooper.py::test_custom_repr_single",
+    "python_requirement": "==3.8.1",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "PySnooper",
+      "bugsinpy_bug_id": 2,
+      "clone_url": "https://github.com/cool-RR/PySnooper.git",
+      "buggy_commit": "81868cd0ba676035172a2ad493253c8c6ac9b4d4",
+      "fixed_commit": "814abc34a098c1b98cb327105ac396f985d2413e",
+      "bugsinpy_listed_buggy_commit": "e21a31162f4c54be693d8ca8260e42393b39abd3",
+      "buggy_commit_note": "Pinned to fixed_commit~1 (81868cd0ba676035172a2ad493253c8c6ac9b4d4); upstream BugsInPy bug.info copied bug #1's commit prior to collections_abc migration.",
+      "test_files": [
+        "tests/test_pysnooper.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle3_unseen"
+    }
+  },
+  {
+    "case_id": "real-007",
+    "title": "cookiecutter #4: failing hook scripts return exit code instead of raising FailedHookException and leave project directory behind",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "When an external pre_gen_project or post_gen_project hook script exits with a non-zero status code, hook execution returns the non-zero exit status instead of raising FailedHookException, and a failing pre_gen_project hook during project generation leaves the created project directory on disk instead of cleaning it up.",
+    "repo_relpath": "heldout/real-007/repo",
+    "reproduction_command": "pytest -q tests/test_hooks.py::TestExternalHooks::test_run_failing_hook",
+    "visible_test_command": "pytest -q tests/test_hooks.py::TestExternalHooks::test_run_failing_hook",
+    "python_requirement": "==3.6.9",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "cookiecutter",
+      "bugsinpy_bug_id": 4,
+      "clone_url": "https://github.com/cookiecutter/cookiecutter.git",
+      "buggy_commit": "9568ab6ecd2d6836646006c59473c4a4ac0dee04",
+      "fixed_commit": "457a1a4e862aab4102b644ff1d2b2e2b5a766b3c",
+      "test_files": [
+        "tests/test_hooks.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle3_unseen"
+    }
+  },
+  {
+    "case_id": "real-008",
+    "title": "youtube-dl #15: js_to_json corrupts scientific-notation numeric literals into invalid JSON",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "When youtube_dl.utils.js_to_json converts JavaScript object or array literals containing numbers in scientific notation (such as 4.2e1 or -3.885780586188048e-16), the exponent suffix is misparsed and quoted, producing malformed JSON that fails json.loads().",
+    "repo_relpath": "heldout/real-008/repo",
+    "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_edgecases test.test_utils.TestUtil.test_js_to_json_realworld",
+    "visible_test_command": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_edgecases test.test_utils.TestUtil.test_js_to_json_realworld",
+    "python_requirement": "==3.7.4",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "youtube-dl",
+      "bugsinpy_bug_id": 15,
+      "clone_url": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "e7f3529f68ee7c8ca78366d37f851cb31fa00f31",
+      "fixed_commit": "c384d537f882efab10a78a56ce6dcb0a30f54b47",
+      "test_files": [
+        "test/test_utils.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle3_unseen"
+    }
+  },
+  {
+    "case_id": "real-009",
+    "title": "youtube-dl #19: prepare_filename expands host environment variables embedded inside metadata fields",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "When YoutubeDL.prepare_filename formats an output template such as 'Hello %(title)s.%(ext)s', metadata values containing '$PATH' or '%PATH%' are expanded against host environment variables instead of being preserved literally in the resulting filename, while literal '%%' escapes in the template itself must still render as '%'.",
+    "repo_relpath": "heldout/real-009/repo",
+    "reproduction_command": "python -m unittest -q test.test_YoutubeDL.TestYoutubeDL.test_prepare_filename",
+    "visible_test_command": "python -m unittest -q test.test_YoutubeDL.TestYoutubeDL.test_prepare_filename",
+    "python_requirement": "==3.7.4",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "youtube-dl",
+      "bugsinpy_bug_id": 19,
+      "clone_url": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "9a0942ad55bba714d6eaeb9ee4f66a138ec85e17",
+      "fixed_commit": "15da37c7dc8cf14ba5ce880aa1805fceaa71fc44",
+      "test_files": [
+        "test/test_YoutubeDL.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle3_unseen"
+    }
   }
 ]

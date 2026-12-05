@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0004_fd8d0b5c",
+  "invocation_id": "inv_0004_fd8d0b5c",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "hookauth/headers.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: from typing import Mapping\n5: \n6: \n7: @dataclass(frozen=True)\n8: class WebhookHeaders:\n9:     timestamp: int\n10:     event_type: str\n11:     signature_hex: str\n12: \n13: \n14: def extract_webhook_headers(raw_headers: Mapping[str, str]) -> WebhookHeaders:\n15:     lowered = {k.strip().lower(): v.strip() for k, v in raw_headers.items()}\n16: \n17:     if \"x-webhook-timestamp\" not in lowered:\n18:         raise ValueError(\"Missing X-Webhook-Timestamp header\")\n19:     if \"x-webhook-signature\" not in lowered:\n20:         raise ValueError(\"Missing X-Webhook-Signature header\")\n21: \n22:     sig_raw = lowered[\"x-webhook-signature\"]\n23:     if not sig_raw.startswith(\"v1=\"):\n24:         raise ValueError(\"Unsupported webhook signature version\")\n25: \n26:     return WebhookHeaders(\n27:         timestamp=int(lowered[\"x-webhook-timestamp\"]),\n28:         event_type=lowered.get(\"x-webhook-event-type\", \"\"),\n29:         signature_hex=sig_raw[3:],\n30:     )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009310999885201454,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:28:31.641051+00:00"
+}

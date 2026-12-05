@@ -1,0 +1,26 @@
+{
+  "artifact_id": "art_0005_5fc49027",
+  "invocation_id": "inv_0005_5fc49027",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cookiecutter/prompt.py",
+    "old_text": "click.prompt(prompt, type=click.Choice(choices), default=default)",
+    "new_text": "click.prompt(prompt, type=click.Choice(choices), default=default, show_choices=False)",
+    "edits": [
+      {
+        "old_text": "click.prompt(prompt, type=click.Choice(choices), default=default)",
+        "new_text": "click.prompt(prompt, type=click.Choice(choices), default=default, show_choices=False)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in cookiecutter/prompt.py (Closest verbatim lines 88-94 in cookiecutter/prompt.py:\n    ))\n\n    user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default\n    )\n    return choice_map[user_choice]\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.7672953999135643,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in cookiecutter/prompt.py (Closest verbatim lines 88-94 in cookiecutter/prompt.py:\n    ))\n\n    user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default\n    )\n    return choice_map[user_choice]\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "created_at": "2026-12-04T16:31:17.964362+00:00"
+}

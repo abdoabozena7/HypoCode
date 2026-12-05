@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_9ee419c5",
+  "invocation_id": "inv_0011_9ee419c5",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from pysnooper import snoop\n@pysnooper.snoop(custom_repr=((list, lambda x: 'list')))\ndef test_func():\n    return [1, 2, 3]\ntest_func()",
+    "description": "Test Single (condition, transform) Pair in custom_repr"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test Single (condition, transform) Pair in custom_repr)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2182916000019759,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:20:49.628964+00:00"
+}

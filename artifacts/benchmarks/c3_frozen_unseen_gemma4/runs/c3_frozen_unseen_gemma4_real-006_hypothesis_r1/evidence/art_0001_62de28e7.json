@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0001_62de28e7",
+  "invocation_id": "inv_0001_62de28e7",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": ".gitignore\n.hypocode_bugsinpy_commit\n.travis.yml\nAUTHORS\nLICENSE\nMANIFEST.in\nREADME.md\nmake_release.sh\nmisc/IDE files/PySnooper.wpr\nmisc/generate_authors.py\npysnooper/__init__.py\npysnooper/pycompat.py\npysnooper/tracer.py\npysnooper/utils.py\npysnooper/variables.py\nrequirements.in\nrequirements.txt\nsetup.py\ntests/__init__.py\ntests/mini_toolbox/__init__.py\ntests/mini_toolbox/contextlib.py\ntests/mini_toolbox/pathlib.py\ntests/samples/__init__.py\ntests/samples/exception.py\ntests/samples/indentation.py\ntests/samples/recursion.py\ntests/test_chinese.py\ntests/test_pysnooper.py\ntests/test_utils/__init__.py\ntests/test_utils/test_ensure_tuple.py\ntests/utils.py\ntox.ini",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0026551999617367983,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:14:07.222411+00:00"
+}

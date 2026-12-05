@@ -1,0 +1,56 @@
+{
+  "artifact_id": "art_0024_5b5dd5d9",
+  "invocation_id": "inv_0024_5b5dd5d9",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-002_llm_selector",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-002_llm_selector\\.hypocode_probes\\probe_e6.trace.json",
+      ".hypocode_probes/probe_e6.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H3_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 4.568807600066066,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cookiecutter/__init__.py",
+      "cookiecutter/environment.py",
+      "cookiecutter/exceptions.py",
+      "cookiecutter/prompt.py"
+    ],
+    "executed_workspace_functions": [
+      "cookiecutter/environment.py:ExtensionLoaderMixin",
+      "cookiecutter/environment.py:StrictEnvironment",
+      "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+      "cookiecutter/exceptions.py:ContextDecodingException",
+      "cookiecutter/exceptions.py:CookiecutterException",
+      "cookiecutter/exceptions.py:FailedHookException",
+      "cookiecutter/exceptions.py:InvalidConfiguration",
+      "cookiecutter/exceptions.py:InvalidModeException",
+      "cookiecutter/exceptions.py:InvalidZipRepository",
+      "cookiecutter/exceptions.py:MissingProjectDir",
+      "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+      "cookiecutter/exceptions.py:OutputDirExistsException",
+      "cookiecutter/exceptions.py:RepositoryCloneFailed",
+      "cookiecutter/exceptions.py:RepositoryNotFound",
+      "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+      "cookiecutter/exceptions.py:UnknownExtension",
+      "cookiecutter/exceptions.py:UnknownRepoType",
+      "cookiecutter/exceptions.py:UnknownTemplateDirException",
+      "cookiecutter/exceptions.py:VCSNotInstalled"
+    ]
+  },
+  "created_at": "2026-12-04T22:45:21.917705+00:00"
+}

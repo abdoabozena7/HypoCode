@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_62bf28d2",
+  "invocation_id": "inv_0008_62bf28d2",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\n\n# Setup: Simulate 3 requests at t=0.0, t=2.0, t=5.0 (to ensure count >= max_requests)\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\n\n# Manually inject timestamps to simulate the state before the failing call at t=10.0\n# We need a way to force the bucket state for testing purposes.\n# Assuming we can access/manipulate the internal bucket state for this probe:\nbucket = limiter._buckets['test_boundary']\nbucket._timestamps.clear()\nbucket._timestamps.extend([0.0, 2.0, 5.0]) # Simulate initial hits\n\n# The call that should fail/succeed based on the hypothesis\ndecision = limiter.check_and_consume('test_boundary', now=10.0)\nprint(f'DIAG_H1_BUG') if decision.retry_after != 0.0 and (bucket.oldest() + policy.window_seconds) <= 10.0 else print('DIAG_H1_CLEAN')",
+    "description": "Test boundary condition for retry_after when window fully elapsed"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test boundary condition for retry_after when window fully elapsed)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18446620018221438,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:20:54.613031+00:00"
+}

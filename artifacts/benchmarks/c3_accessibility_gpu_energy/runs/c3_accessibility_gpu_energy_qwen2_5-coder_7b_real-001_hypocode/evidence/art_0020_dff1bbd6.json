@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0020_dff1bbd6",
+  "invocation_id": "inv_0020_dff1bbd6",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e7",
+    "python_code": "import pysnooper\nfrom tempfile import TemporaryDirectory\ndef my_function():\n    x = 7\n    y = 8\n    return y + x\nwith TemporaryDirectory() as temp_dir:\n    path = f'{temp_dir}/foo.log'\n    @pysnooper.snoop(path)\n    def decorated_function():\n        return my_function()\ndecorated_function()",
+    "description": "Test `snoop` with a string output path"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e7.py (Test `snoop` with a string output path)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2095836999360472,
+  "affected_files": [
+    ".hypocode_probes/probe_e7.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:43:31.793588+00:00"
+}

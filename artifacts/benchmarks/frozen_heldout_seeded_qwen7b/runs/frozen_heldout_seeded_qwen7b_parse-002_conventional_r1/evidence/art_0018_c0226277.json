@@ -1,0 +1,33 @@
+{
+  "artifact_id": "art_0018_c0226277",
+  "invocation_id": "inv_0018_c0226277",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n___________ test_positive_half_hour_and_negative_whole_hour_offsets ___________\n\n    def test_positive_half_hour_and_negative_whole_hour_offsets() -> None:\n>       assert normalize_iso_to_utc(\"2026-05-10T17:30:00+05:30\") == \"2026-05-10T12:00:00Z\"\nE       AssertionError: assert '2026-05-10T12:00:00.000000Z' == '2026-05-10T12:00:00Z'\nE         \nE         - 2026-05-10T12:00:00Z\nE         + 2026-05-10T12:00:00.000000Z\nE         ?                    +++++++\n\ntests\\test_reproduce.py:5: AssertionError\n____________ test_negative_half_hour_offsets_normalize_accurately _____________\n\n    def test_negative_half_hour_offsets_normalize_accurately() -> None:\n>       assert normalize_iso_to_utc(\"2026-05-10T12:00:00-03:30\") == \"2026-05-10T15:30:00Z\"\nE       AssertionError: assert '2026-05-10T14:30:00.000000Z' == '2026-05-10T15:30:00Z'\nE         \nE         - 2026-05-10T15:30:00Z\nE         ?             ^\nE         + 2026-05-10T14:30:00.000000Z\nE         ?             ^      +++++++\n\ntests\\test_reproduce.py:10: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_positive_half_hour_and_negative_whole_hour_offsets\nFAILED tests/test_reproduce.py::test_negative_half_hour_offsets_normalize_accurately\n2 failed in 0.08s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7840200001373887,
+  "affected_files": [
+    "chronoparse/normalizer.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:54:47.324462+00:00"
+}

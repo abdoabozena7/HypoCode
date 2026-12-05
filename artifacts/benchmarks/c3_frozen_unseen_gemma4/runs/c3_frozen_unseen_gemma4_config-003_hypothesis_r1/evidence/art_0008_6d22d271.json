@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_6d22d271",
+  "invocation_id": "inv_0008_6d22d271",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from netconf.builder import build_timeout_config\nfrom unittest.mock import patch\ntry:\n    # Mocking parse_duration_seconds to simulate the problematic path for H3 testing.\n    # We force it to return 4.0 (float) which int() truncates to 4, simulating the bug.\n    with patch('netconf.builder.parse_duration_seconds', return_value=4.0):\n        build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\n    print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # Catching any exception during the test run, but we are looking for a specific print.\n    print(f'DIAG_H1_EXCEPTION: {type(e).__name__}')",
+    "description": "Test total_timeout calculation when override is in seconds format ('4s')"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test total_timeout calculation when override is in seconds format ('4s'))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20490260003134608,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:22:31.557936+00:00"
+}

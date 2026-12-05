@@ -1,0 +1,523 @@
+{
+  "run_id": "frozen_dev_qwen7b_r2_cache-001_hypothesis_r2",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T15:50:19.548321+00:00",
+  "completed_at": "2026-12-04T15:54:17.852229+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_9769e680",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because the `FeatureFlagResolver` is not properly handling trait attribute changes for the same tenant. The resolver might be caching results in a way that leads to incorrect evaluations when traits change.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "evaluate",
+        "_build_cache_key"
+      ],
+      "supporting_observations": [
+        "[EV-004] E3 (Experiment to Test Hypothesis H3): mismatched_assertion (indirect, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.3913043478260869,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem could be related to the `CacheBackend` not properly invalidating or updating cached results when trait attributes change. This might lead to stale data being returned.",
+      "suspected_files": [
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "put",
+        "delete_by_tag"
+      ],
+      "supporting_observations": [
+        "[EV-004] E3 (Experiment to Test Hypothesis H3): mismatched_assertion (indirect, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3913043478260869,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue might be in the `SegmentRule` class, where the `matches` method is not correctly handling trait attribute changes. This could lead to incorrect matches being made during evaluation.",
+      "suspected_files": [
+        "flagcache/models.py"
+      ],
+      "suspected_functions": [
+        "matches"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-004] E3 (Experiment to Test Hypothesis H3): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.21739130434782608,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment to Test Hypothesis H1",
+      "what_is_tested": "The `FeatureFlagResolver` is not properly handling trait attribute changes for the same tenant.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver\nresolver = FeatureFlagResolver(CacheBackend())\nresolver.register(FlagDefinition(name='test_flag', rules=[SegmentRule(name='rule1', required_traits={'plan_tier': 'free'}, enabled=True)]))\nresult1 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'pro'})\nresult2 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'free'})\nprint('DIAG_H1_BUG' if result1.enabled and not result2.enabled else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment to Test Hypothesis H2",
+      "what_is_tested": "The `CacheBackend` not properly invalidating or updating cached results when trait attributes change.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver\nresolver = FeatureFlagResolver(CacheBackend())\nresolver.register(FlagDefinition(name='test_flag', rules=[SegmentRule(name='rule1', required_traits={'plan_tier': 'free'}, enabled=True)]))\nresult1 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'pro'})\nresolver._backend.delete_by_tag('flag:test_flag')\nresult2 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'free'})\nprint('DIAG_H1_BUG' if result1.enabled and not result2.enabled else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment to Test Hypothesis H3",
+      "what_is_tested": "The `SegmentRule` class, where the `matches` method is not correctly handling trait attribute changes.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.models import SegmentRule\nrule = SegmentRule(name='rule1', required_traits={'plan_tier': 'free'}, enabled=True)\nprint('DIAG_H1_BUG' if rule.matches({'plan_tier': 'pro'}) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Experiment to Test Hypothesis H1",
+      "what_is_tested": "The FeatureFlagResolver's handling of trait attribute changes for the same tenant.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver\nresolver = FeatureFlagResolver(CacheBackend())\nres1 = resolver.evaluate('flag', 'tenant', {'plan_tier': 'free'}, now=0)\nres2 = resolver.evaluate('flag', 'tenant', {'plan_tier': 'pro'}, now=1)\nprint('DIAG_H1_BUG' if res1.enabled and not res2.enabled else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.028908730829388,
+      "expected_information_gain": 0.5090753773842145,
+      "selection_score": 1.454501078240613,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Experiment to Test Hypothesis H2",
+      "what_is_tested": "The CacheBackend's handling of trait attribute changes for the same tenant.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.backend import CacheBackend\nfrom flagcache.resolver import FeatureFlagResolver\ncache = CacheBackend()\nresolver = FeatureFlagResolver(cache)\nres1 = resolver.evaluate('flag', 'tenant', {'plan_tier': 'free'}, now=0)\nres2 = resolver.evaluate('flag', 'tenant', {'plan_tier': 'pro'}, now=1)\ncache.put(_build_cache_key('tenant', 'flag', {'plan_tier': 'free'}), res1, tags={'tenant:tenant', 'flag:flag'}, now=0)\nprint('DIAG_H2_BUG' if not cache.get(_build_cache_key('tenant', 'flag', {'plan_tier': 'pro'})) else 'DIAG_H2_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.028908730829388,
+      "expected_information_gain": 0.5090753773842145,
+      "selection_score": 1.454501078240613,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Experiment to Test Hypothesis H_UNK",
+      "what_is_tested": "An alternative root cause not captured by the current explicit hypotheses.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver\nresolver = FeatureFlagResolver(CacheBackend())\nres1 = resolver.evaluate('flag', 'tenant', {'plan_tier': 'free'}, now=0)\nres2 = resolver.evaluate('flag', 'tenant', {'plan_tier': 'pro'}, now=1)\nprint('DIAG_H_UNK_BUG' if res1.enabled and not res2.enabled else 'DIAG_H_UNK_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H_UNK_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H_UNK_BUG on current buggy code if H_UNK holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1599559640048631,
+      "expected_information_gain": 0.3780281442087394,
+      "selection_score": 1.0800804120249698,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-007"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_9769e680",
+      "invocation_id": "inv_0002_9769e680",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T15:50:20.667801+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment to Test Hypothesis H1) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0010_ddce829e",
+      "invocation_id": "inv_0010_ddce829e",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T15:51:39.461872+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment to Test Hypothesis H2) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0012_79b17484",
+      "invocation_id": "inv_0012_79b17484",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T15:51:45.526678+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Experiment to Test Hypothesis H3) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0014_27e29817",
+      "invocation_id": "inv_0014_27e29817",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T15:51:52.936334+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Experiment to Test Hypothesis H1) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0016_ccbb3c36",
+      "invocation_id": "inv_0016_ccbb3c36",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T15:53:25.980200+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Experiment to Test Hypothesis H2) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0018_4ece8b98",
+      "invocation_id": "inv_0018_4ece8b98",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T15:53:51.827584+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Experiment to Test Hypothesis H_UNK) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0020_039609f9",
+      "invocation_id": "inv_0020_039609f9",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T15:54:17.844018+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 20,
+    "model_calls": 9,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 238.303931,
+    "input_tokens": 8501,
+    "output_tokens": 2876,
+    "total_tokens": 11377,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_cache-001_hypothesis_r2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_cache-001_hypothesis_r2\\events.jsonl"
+}

@@ -1,0 +1,295 @@
+{
+  "run_id": "frozen_heldout_seeded_qwen7b_logic-002_hypothesis_r1",
+  "case_id": "logic-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "With RatePolicy(max_requests=3, window_seconds=10.0), after 3 requests at t=0.0, t=2.0, and t=5.0, a 4th request arriving at t=10.0 is denied with retry_after=0.0 even though a full 10.0-second window has elapsed since t=0.0.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T16:58:34.009629+00:00",
+  "completed_at": "2026-12-04T17:00:38.489351+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after applying repair patch.",
+  "reproduction_evidence_ref": "art_0002_68bf65bc",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `SlidingWindowLimiter` class is not correctly handling the pruning of old timestamps when a new request comes in, leading to an incorrect count of requests within the window.",
+      "suspected_files": [
+        "ratelimit/limiter.py",
+        "ratelimit/bucket.py"
+      ],
+      "suspected_functions": [
+        "SlidingWindowLimiter.check_and_consume",
+        "WindowBucket.prune"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Check SlidingWindowLimiter Pruning): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `RatePolicy` class might be incorrectly configured or used, leading to an unexpected behavior in the limiter.",
+      "suspected_files": [
+        "ratelimit/policy.py"
+      ],
+      "suspected_functions": [
+        "RatePolicy.__post_init__"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Check SlidingWindowLimiter Pruning): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "There might be a bug in the `Decision` class or its usage, causing it to incorrectly interpret the allowed status of requests.",
+      "suspected_files": [
+        "ratelimit/__init__.py"
+      ],
+      "suspected_functions": [
+        "Decision.__init__"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Check SlidingWindowLimiter Pruning): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check SlidingWindowLimiter Pruning",
+      "what_is_tested": "The `SlidingWindowLimiter` class's ability to correctly prune old timestamps when a new request comes in.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\nimport time\ntime.sleep(5)\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\nlimiter.check_and_consume('key', 0.0)\nlimiter.check_and_consume('key', 2.0)\nlimiter.check_and_consume('key', 5.0)\nres = limiter.check_and_consume('key', 10.0)\nprint('DIAG_H1_BUG' if res.retry_after == 0.0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Check RatePolicy Configuration",
+      "what_is_tested": "The `RatePolicy` class's configuration and usage.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from ratelimit.policy import RatePolicy\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nprint('DIAG_H2_BUG' if policy.window_seconds != 10.0 else 'DIAG_H2_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7585777234438839,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Check Decision Class Behavior",
+      "what_is_tested": "The `Decision` class's behavior in interpreting the allowed status of requests.",
+      "distinguishes_hypotheses": [
+        "H3"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from ratelimit.__init__ import Decision\nres = Decision(allowed=False, remaining=0, retry_after=0.0)\nprint('DIAG_H3_BUG' if res.retry_after == 0.0 else 'DIAG_H3_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H3_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H3_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.8962983039426518,
+      "expected_information_gain": 0.10370169605734825,
+      "selection_score": 0.29629056016385213,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_68bf65bc",
+      "invocation_id": "inv_0002_68bf65bc",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:58:56.250879+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Check SlidingWindowLimiter Pruning) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0009_99c1b333",
+      "invocation_id": "inv_0009_99c1b333",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:00:08.846132+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The `SlidingWindowLimiter.check_and_consume` method incorrectly calculates the wait time by subtracting the current time (`now`) from the window end time instead of adding the window duration to the oldest timestamp.",
+  "root_cause_evidence_refs": [
+    "art_0002_68bf65bc",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "ratelimit/limiter.py"
+  ],
+  "suspected_root_cause_functions": [
+    "SlidingWindowLimiter.check_and_consume"
+  ],
+  "final_patch": "diff --git a/ratelimit/limiter.py b/ratelimit/limiter.py\nindex 4e9b192..b5718a1 100644\n--- a/ratelimit/limiter.py\n+++ b/ratelimit/limiter.py\n@@ -24,7 +24,7 @@ class SlidingWindowLimiter:\n \n         if bucket.count() >= self._policy.max_requests:\n             oldest_ts = bucket.oldest()\n-            wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n+            wait = 0.0 if oldest_ts is None else max(0.0, (now + self._policy.window_seconds) - oldest_ts)\n             return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))\n \n         bucket.record(now)\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n___________________ test_denies_burst_within_active_window ____________________\n\n    def test_denies_burst_within_active_window() -> None:\n        limiter = SlidingWindowLimiter(RatePolicy(max_requests=2, window_seconds=10.0))\n        assert limiter.check_and_consume(\"client-a\", now=1.0).allowed is True\n        assert limiter.check_and_consume(\"client-a\", now=3.0).allowed is True\n        denied = limiter.check_and_consume(\"client-a\", now=4.0)\n        assert denied.allowed is False\n>       assert denied.retry_after == 7.0\nE       assert 13.0 == 7.0\nE        +  where 13.0 = Decision(allowed=False, remaining=0, retry_after=13.0).retry_after\n\ntests\\test_reproduce.py:10: AssertionError\n________________ test_allows_request_at_exact_window_boundary _________________\n\n    def test_allows_request_at_exact_window_boundary() -> None:\n        limiter = SlidingWindowLimiter(RatePolicy(max_requests=3, window_seconds=10.0))\n        assert limiter.check_and_consume(\"client-b\", now=0.0).allowed is True\n        assert limiter.check_and_consume(\"client-b\", now=2.0).allowed is True\n        assert limiter.check_and_consume(\"client-b\", now=5.0).allowed is True\n    \n        at_ten = limiter.check_and_consume(\"client-b\", now=10.0)\n>       assert at_ten.allowed is True\nE       assert False is True\nE        +  where False = Decision(allowed=False, remaining=0, retry_after=20.0).allowed\n\ntests\\test_reproduce.py:20: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_denies_burst_within_active_window - asse...\nFAILED tests/test_reproduce.py::test_allows_request_at_exact_window_boundary\n2 failed in 0.13s\n",
+    "stderr": "",
+    "duration_seconds": 2.1656252001412213,
+    "artifact_ref": "art_0016_c2b5e99e",
+    "is_independent": false,
+    "regression_failures": 2,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 16,
+    "model_calls": 5,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": 94.837735,
+    "total_duration_seconds": 124.479732,
+    "input_tokens": 6989,
+    "output_tokens": 1633,
+    "total_tokens": 8622,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_logic-002_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_logic-002_hypothesis_r1\\events.jsonl"
+}

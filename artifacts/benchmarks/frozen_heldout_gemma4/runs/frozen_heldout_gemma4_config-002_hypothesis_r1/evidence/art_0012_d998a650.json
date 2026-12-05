@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0012_d998a650",
+  "invocation_id": "inv_0012_d998a650",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from profmerge.registry import TenantProfileRegistry\nfrom profmerge.presets import get_preset_template\n\n# Setup: Get initial template state (to check for leakage later)\ntemplate_initial = get_preset_template('starter')\n\n# 1. Create a registry instance and configure the test tenant\nregistry = TenantProfileRegistry()\nregistry.configure_tenant(\"test_leakage\", \"starter\", overrides={\"limits\": {\"max_connections\": 75}})\n\n# 2. Resolve once (This is where the potential mutation happens)\ntemplate_after_resolve = registry.resolve(\"test_leakage\")\n\n# 3. Check for leakage: Re-fetch template and check if 'limits' changed from initial state.\n# We specifically check if the object referenced by limits in the *new* resolution \n# matches the object reference of the original template, AND if its value is mutated.\n\n# For simplicity in probing, we will check if the resolved result's limit dict \n# has a specific property that should NOT have been set by the merge process \n# if the mutation was deep and incorrect (e.g., checking for an unexpected key or state).\n# Since H3 suggests direct update() on shared objects, we test if the 'limits' object\n# in the *resolved* result is identical to the one used in the initial template.\n\n# A more direct check based on the bug description: If mutation occurs, subsequent \n# calls using get_preset_template('starter') might see changes. We simulate this by \n# checking if the resolved 'limits' dict contains a key that should only exist if it was mutated.\n\n# Let's assume H1/H3 cause the *resolved* object to retain an unexpected state marker, \n# or that the mutation affects the structure in a predictable way we can observe.\n# We will check for the presence of 'max_connections': 75 in the resolved result,\n# and then compare it against what should be there if no leakage occurred (i.e., only the merge happened).\n\n# To isolate H1/H3 vs H2, we force a known mutation path.\n# If H1 or H3 is true, the 'limits' dict in the result might point to an object \n# that was modified *in place* by deep_merge using .update().\n\n# We check if the resolved limits dictionary contains a key that should only be present \n# if the merge logic incorrectly updated the base structure.\nprint('DIAG_H1_BUG' if template_after_resolve.get('limits', {}).get('max_connections') == 75 and 'rate_per_min' not in template_initial['limits'] else 'DIAG_H1_CLEAN')",
+    "description": "Test for shared mutation of nested dicts during merge (H3 focus)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test for shared mutation of nested dicts during merge (H3 focus))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17833630018867552,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:24:26.648009+00:00"
+}

@@ -1,0 +1,491 @@
+{
+  "run_id": "cycle2_b1_click_abort_verify_real-002_hypocode_r1",
+  "case_id": "real-002",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In cookiecutter.prompt.read_user_choice, click.prompt is invoked with click.Choice(choices) after the numbered options and 'Choose from ...' prompt string have already been formatted, without disabling Click's built-in choice suffix in Click >= 7.0.",
+  "reproduction_command": "pytest -q tests/test_read_user_choice.py::test_click_invocation",
+  "started_at": "2026-12-04T18:07:59.151411+00:00",
+  "completed_at": "2026-12-04T18:09:43.777044+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_a9585663",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because `click.prompt` is being called with a default value that includes the choice suffix, which is not disabled in Click >= 7.0.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `click.Choice` object being passed to `click.prompt` is not properly configured, leading to unexpected behavior.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1: Check if click.prompt is called with default value",
+      "what_is_tested": "Whether `click.prompt` is being called with a default value that includes the choice suffix.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('var_name', ['option1', 'option2'])\nprint('DIAG_H1_BUG' if res == 'option1 (1)' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment 2: Check if click.Choice is properly configured",
+      "what_is_tested": "Whether the `click.Choice` object being passed to `click.prompt` is properly configured.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('var_name', click.Choice(['option1', 'option2']))\nprint('DIAG_H1_BUG' if res == 'option1 (1)' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.105879850716532,
+      "expected_information_gain": 0.47908265000462413,
+      "selection_score": 1.3688075714417833,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment 3: Check for alternative root cause",
+      "what_is_tested": "Whether there is an alternative root cause not captured by the current explicit hypotheses.",
+      "distinguishes_hypotheses": [
+        "H_UNK",
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H_UNK": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('var_name', ['option1', 'option2'])\nprint('DIAG_H1_BUG' if res == 'option1 (1)' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if an alternative root cause holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.105879850716532,
+      "expected_information_gain": 0.47908265000462413,
+      "selection_score": 1.3688075714417833,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E4",
+      "title": "Check if click.prompt is called with default value",
+      "what_is_tested": "Whether `click.prompt` is being called with a default value that includes the choice suffix, which is not disabled in Click >= 7.0.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('var_name', click.Choice(['option1', 'option2']))\nprint('DIAG_H1_BUG' if res == 'option1' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-007"
+    },
+    {
+      "id": "E5",
+      "title": "Check if click.Choice is properly configured",
+      "what_is_tested": "Whether the `click.Choice` object being passed to `click.prompt` is properly configured, leading to unexpected behavior.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('var_name', click.Choice(['option1', 'option2'], case_sensitive=False))\nprint('DIAG_H1_BUG' if res == 'option1' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.105879850716532,
+      "expected_information_gain": 0.47908265000462413,
+      "selection_score": 1.3688075714417833,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E6",
+      "title": "Check for alternative root cause",
+      "what_is_tested": "Whether there is an alternative root cause not captured by the current explicit hypotheses.",
+      "distinguishes_hypotheses": [
+        "H_UNK",
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H_UNK": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('var_name', click.Choice(['option1', 'option2'], case_sensitive=False))\nprint('DIAG_H1_BUG' if res == 'option1' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if an alternative root cause holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.105879850716532,
+      "expected_information_gain": 0.47908265000462413,
+      "selection_score": 1.3688075714417833,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_a9585663",
+      "invocation_id": "inv_0002_a9585663",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T18:08:00.882836+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment 2: Check if click.Choice is properly configured) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0012_e98c2dec",
+      "invocation_id": "inv_0012_e98c2dec",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T18:09:00.974788+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Experiment 3: Check for alternative root cause) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0014_94b686bc",
+      "invocation_id": "inv_0014_94b686bc",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T18:09:01.469424+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1: Check if click.prompt is called with default value) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0016_cff9b3e9",
+      "invocation_id": "inv_0016_cff9b3e9",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T18:09:01.948630+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Check if click.Choice is properly configured) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0018_dda0552e",
+      "invocation_id": "inv_0018_dda0552e",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T18:09:42.732010+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Check for alternative root cause) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0020_4b4df10f",
+      "invocation_id": "inv_0020_4b4df10f",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T18:09:43.248490+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Check if click.prompt is called with default value) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0022_c142fbdf",
+      "invocation_id": "inv_0022_c142fbdf",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T18:09:43.774403+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 22,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 104.625648,
+    "input_tokens": 13339,
+    "output_tokens": 2107,
+    "total_tokens": 15446,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\cycle2_b1_click_abort_verify\\runs\\cycle2_b1_click_abort_verify_real-002_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\cycle2_b1_click_abort_verify\\runs\\cycle2_b1_click_abort_verify_real-002_hypocode_r1\\events.jsonl"
+}

@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0006_8173ca45",
+  "invocation_id": "inv_0006_8173ca45",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cfgstack/loader.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from typing import Any, Mapping\n4: \n5: from cfgstack.defaults import RuntimeSettings, default_layer\n6: from cfgstack.env_parser import parse_env_layer\n7: \n8: \n9: def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n10:     merged: dict[str, Any] = {}\n11:     for layer in layers:\n12:         for key, value in layer.items():\n13:             if value:\n14:                 merged[key] = value\n15:             elif key not in merged and value is not None:\n16:                 merged[key] = value\n17:     return merged\n18: \n19: \n20: def load_runtime_settings(\n21:     file_config: Mapping[str, Any] | None = None,\n22:     environ: Mapping[str, str] | None = None,\n23:     prefix: str = \"APP_\",\n24: ) -> RuntimeSettings:\n25:     base = default_layer()\n26:     file_layer = dict(file_config or {})\n27:     env_layer = parse_env_layer(environ or {}, prefix=prefix)\n28:     final_map = merge_layers(base, file_layer, env_layer)\n29:     return RuntimeSettings(\n30:         service_name=str(final_map[\"service_name\"]),\n31:         verify_ssl=bool(final_map[\"verify_ssl\"]),\n32:         max_retries=int(final_map[\"max_retries\"]),\n33:         timeout_seconds=float(final_map[\"timeout_seconds\"]),\n34:         cors_origins=tuple(final_map[\"cors_origins\"]),\n35:     )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.001101700123399496,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T15:28:07.206636+00:00"
+}

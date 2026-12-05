@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "command": "pytest -q tests && pytest -q hidden_tests/test_independent_integ_001.py",
+  "exit_status": 1,
+  "stdout": "[visible] exit=1\n.F                                                                       [100%]\n================================== FAILURES ===================================\n__________ test_twenty_percent_promo_charges_eighty_percent_plus_tax __________\n\n    def test_twenty_percent_promo_charges_eighty_percent_plus_tax() -> None:\n        ledger = LedgerBook()\n        receipt = finalize_checkout(\n            \"ord-3\",\n            [LineItem(\"monitor\", 10_000, 1)],\n            tax_rate_bps=1_000,\n            ledger=ledger,\n            promo_code=\"SAVE20\",\n        )\n        assert receipt.gross_subtotal_cents == 10_000\n>       assert receipt.discount_cents == 2_000\nE       AssertionError: assert 8000 == 2000\nE        +  where 8000 = OrderReceipt(order_id='ord-3', gross_subtotal_cents=10000, discount_cents=8000, net_subtotal_cents=2000, tax_cents=200, total_cents=2200).discount_cents\n\ntests\\test_reproduce.py:36: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_twenty_percent_promo_charges_eighty_percent_plus_tax\n1 failed, 1 passed in 0.09s\n[independent] exit=1\n.F.                                                                      [100%]\n================================== FAILURES ===================================\n_________ test_welcome10_and_spring25_multi_item_checkouts_reconcile __________\n\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n    \n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n\n[REDACTED HIDDEN TEST DETAIL]\n=========================== short test summary info ===========================\nFAILED <hidden_regression_suite> [REDACTED]\n1 failed, 2 passed in 0.08s",
+  "stderr": "",
+  "duration_seconds": 1.53212,
+  "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_integ-001_conventional_r1\\independent_verification.json",
+  "is_independent": true,
+  "regression_failures": 2,
+  "notes": "Both visible and independent clean-room suites failed"
+}

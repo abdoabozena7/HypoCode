@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0017_d87714a7",
+  "invocation_id": "inv_0017_d87714a7",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from hookauth.headers import extract_webhook_headers\nfrom hookauth.canonical import canonical_json_bytes\nimport hmac\ntimestamp = 1672531200\nevent_type = 'invoice.paid'\npayload = {'key': 'value'}\nraw_headers = {\n    'X-Webhook-Timestamp': str(timestamp),\n    'X-Webhook-Signature': 'v1=expected_signature',\n    'X-Webhook-Event-Type': event_type\n}\ntry:\n    headers = extract_webhook_headers(raw_headers)\n    hmac_hex = compute_hmac_hex('secret', timestamp, event_type, canonical_json_bytes(payload))\n    print('DIAG_H3_BUG' if not hmac.compare_digest(hmac_hex, 'expected_signature') else 'DIAG_H2_BUG')\nexcept ValueError as e:\n    print('DIAG_H2_BUG')",
+    "description": "Experiment to distinguish H2 and H3"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Experiment to distinguish H2 and H3)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22250059992074966,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:08:19.289095+00:00"
+}

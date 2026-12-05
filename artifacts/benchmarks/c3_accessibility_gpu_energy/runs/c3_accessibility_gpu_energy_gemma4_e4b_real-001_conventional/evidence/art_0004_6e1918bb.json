@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0004_6e1918bb",
+  "invocation_id": "inv_0004_6e1918bb",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "pysnooper/tracer.py",
+    "old_text": "        for name, value_repr in newish_local_reprs.items():\n            self.write('{indent}{newish_string}{name} = {value_repr}'.format(\n                                       ",
+    "new_text": "",
+    "edits": [
+      {
+        "old_text": "        for name, value_repr in newish_local_reprs.items():\n            self.write('{indent}{newish_string}{name} = {value_repr}'.format(\n                                       ",
+        "new_text": ""
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in pysnooper/tracer.py at line 172: unexpected indent (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.16560419998131692,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in pysnooper/tracer.py at line 172: unexpected indent (check indentation and JSON backslash escaping)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:45:13.180827+00:00"
+}

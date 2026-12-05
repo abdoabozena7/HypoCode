@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0011_e08fac41",
+  "invocation_id": "inv_0011_e08fac41",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\n",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_dev_qwen7b_r2_parse-001_hypothesis_r2\\.hypocode_probes\\probe_e2.py:2: SyntaxWarning: invalid escape sequence '\\P'\n  res = coerce_row({'host': 'localhost', 'install_dir': '\"C:\\ProgramData\\Agent\\\\\"', 'latency_ms': '123.45', 'status_code': '200', 'note': ''})\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22845000005327165,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:02:06.029033+00:00"
+}

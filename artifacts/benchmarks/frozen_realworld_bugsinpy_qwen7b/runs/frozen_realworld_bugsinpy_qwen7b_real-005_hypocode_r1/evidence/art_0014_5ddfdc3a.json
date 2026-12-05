@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0014_5ddfdc3a",
+  "invocation_id": "inv_0014_5ddfdc3a",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-005_hypocode_r1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if error_code is not 0:\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-005_hypocode_r1\\.hypocode_probes\\probe_e2.py\", line 3, in <module>\n    formats = ie._parse_mpd_formats('<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\"><Period id=\"p0\"><AdaptationSet id=\"318597\"><Representation id=\"318597_video\" mimeType=\"video/mp4\" codecs=\"avc1.64001e\" width=\"1920\" height=\"1080\" startNumber=\"0\" bitrate=\"1000000\" /><Representation id=\"318597_audio\" mimeType=\"audio/mp4\" codecs=\"mp4a.40.2\" audioSamplingRate=\"44100\" bitDepth=\"16\" channels=\"2\" startNumber=\"0\" bitrate=\"128000\" /></AdaptationSet></Period></MPD>')\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-005_hypocode_r1\\youtube_dl\\extractor\\common.py\", line 1761, in _parse_mpd_formats\n    if mpd_doc.get('type') == 'dynamic':\n       ^^^^^^^^^^^\nAttributeError: 'str' object has no attribute 'get'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 2.16626220010221,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:48:47.655121+00:00"
+}

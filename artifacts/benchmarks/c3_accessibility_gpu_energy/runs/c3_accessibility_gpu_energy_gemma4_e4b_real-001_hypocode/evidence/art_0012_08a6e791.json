@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0012_08a6e791",
+  "invocation_id": "inv_0012_08a6e791",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tempfile import TemporaryDirectory\nimport os\nfrom pathlib import Path\nfrom pysnooper.pysnooper import get_write_function\n\ntemp_dir = TemporaryDirectory()\npath_obj = Path(temp_dir.name) / \"test_output.log\"\n\n# Test case simulating the failing scenario: output is a path-like object\ntry:\n    write_func = get_write_function(path_obj)\n    # Execute write function to trigger file open logic\n    write_func(\"Test data\\n\")\nexcept NameError as e:\n    print('DIAG_H2_BUG' if str(e) == \"name 'output_path' is not defined\" else 'DIAG_H2_CLEAN')\nexcept Exception as e:\n    # Catch other potential errors, but focus on the expected NameError for H2/H3\n    print('DIAG_H2_OTHER_FAIL')\nfinally:\n    temp_dir.cleanup()",
+    "description": "Test file output path handling in get_write_function with explicit Path object"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test file output path handling in get_write_function with explicit Path object)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1901954000350088,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:47:26.545345+00:00"
+}

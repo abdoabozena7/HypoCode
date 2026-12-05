@@ -1,0 +1,480 @@
+{
+  "run_id": "c3_accessibility_gpu_energy_gemma4_e4b_cache-001_hypocode",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:45:25.085608+00:00",
+  "completed_at": "2026-12-04T21:46:30.347146+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_3c192dd2",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The cache key generation in `FeatureFlagResolver._build_cache_key` does not account for the order or presence of traits. When calling `evaluate` sequentially with different trait sets (e.g., first with 'pro', then with 'free'), if the underlying caching mechanism relies on a simple combination of inputs, subsequent calls might incorrectly retrieve or overwrite cached results intended for a different state/trait set, leading to stale data being returned.",
+      "suspected_files": [
+        "flagcache/resolver.py",
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test Cache Key Generation with Trait Changes): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `EvaluationResult` returned when a cache hit occurs might be stale or incorrectly associated with the current evaluation context (especially if traits change). The test suggests that the second call (`second`) is receiving the result from the first call's successful evaluation, implying the cache key used for the second call is resolving to the cached value of the first call.",
+      "suspected_files": [
+        "flagcache/resolver.py",
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "FeatureFlagResolver.evaluate",
+        "CacheBackend.get"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test Cache Key Generation with Trait Changes): mismatched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [
+        "[EV-004] E4 (Test Cache Key Generation with Trait Changes (Explicit Key Check)): matched_assertion (L=0.15)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.11159737417943107,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The cache key generation in `_build_cache_key` is insufficient because it only includes the traits dictionary as a whole, but not its content or structure when multiple calls are made for the same tenant/flag. If the caching layer treats trait sets differently (e.g., by sorting keys internally), the sequential nature of the test might be causing an unexpected cache interaction where the second call's key is being resolved against data written by the first call, even if the traits differ.",
+      "suspected_files": [
+        "flagcache/resolver.py",
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test Cache Key Generation with Trait Changes): mismatched_assertion (L=0.85)",
+        "[EV-004] E4 (Test Cache Key Generation with Trait Changes (Explicit Key Check)): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.6695842450765864,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.21881838074398247,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test Cache Key Generation with Trait Changes",
+      "what_is_tested": "Whether `_build_cache_key` correctly incorporates all traits into the cache key, or if it ignores them entirely.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver, _build_cache_key\nfrom flagcache.backend import CacheBackend\n\n# Setup minimal environment to test key generation logic directly\nbackend = CacheBackend(ttl_seconds=120.0)\nresolver = FeatureFlagResolver(backend)\n\n# Test case simulating the problematic sequence: first call uses 'pro', second uses 'free'\ntenant = \"acme\"\nflag = \"ai_search\"\n\n# 1. Simulate initial state (e.g., cache is empty or clean)\n# We force a write to establish a baseline key for 'pro' traits.\ninitial_traits = {\"plan_tier\": \"pro\"}\nkey_pro = _build_cache_key(tenant, flag, initial_traits)\nbackend.put(key_pro, \"PRO_RESULT\", tags=set()) # Write dummy data\n\n# 2. Simulate the second call with different traits ('free') but potentially hitting stale cache logic.\nsecond_traits = {\"plan_tier\": \"free\"}\nkey_free = _build_cache_key(tenant, flag, second_traits)\n\nprint('DIAG_H1_BUG' if key_pro != key_free else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the cache key generation fails to distinguish between trait sets, suggesting H1 is correct.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6884607881323346,
+      "expected_information_gain": 0.3115392118676654,
+      "selection_score": 1.0384640395588849,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised flagcache/backend.py:CacheBackend, flagcache/backend.py:_CacheEntry, flagcache/backend.py:__init__)",
+      "executed_workspace_files": [
+        "flagcache/__init__.py",
+        "flagcache/backend.py",
+        "flagcache/invalidator.py",
+        "flagcache/models.py",
+        "flagcache/resolver.py"
+      ],
+      "executed_workspace_functions": [
+        "flagcache/backend.py:CacheBackend",
+        "flagcache/backend.py:_CacheEntry",
+        "flagcache/backend.py:__init__",
+        "flagcache/backend.py:put",
+        "flagcache/invalidator.py:TagInvalidator",
+        "flagcache/models.py:EvaluationResult",
+        "flagcache/models.py:FlagDefinition",
+        "flagcache/models.py:SegmentRule",
+        "flagcache/resolver.py:FeatureFlagResolver",
+        "flagcache/resolver.py:__init__",
+        "flagcache/resolver.py:_build_cache_key"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test Cache Retrieval with Trait Mismatch",
+      "what_is_tested": "Whether `FeatureFlagResolver.evaluate` incorrectly returns a cached result from an evaluation context (traits) different from the current request's traits.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H2_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver\nfrom flagcache.backend import CacheBackend\nfrom flagcache.models import FlagDefinition, SegmentRule\n\n# Setup resolver with a rule that only matches 'pro'\nbackend = CacheBackend(ttl_seconds=120.0)\nresolver = FeatureFlagResolver(backend)\nresolver.register(\n    FlagDefinition(\n        name=\"ai_search\",\n        default_enabled=False,\n        rules=[SegmentRule(name=\"pro_tier\", required_traits={\"plan_tier\": \"pro\"}, enabled=True, variant=\"vector_v2\")]\n    )\n)\n\n# 1. First call (Write): Use 'pro' traits to write a result.\nresolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n\n# 2. Second call (Read): Use 'free' traits, but the cache key might resolve incorrectly due to H2/H3.\ntry:\n    result = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=10.5)\n    # Check if the result returned is the 'pro' result (i.e., it was cached incorrectly).\n    print('DIAG_H2_BUG' if result.variant == 'vector_v2' else 'DIAG_H2_CLEAN')\nexcept Exception:\n    print('DIAG_H2_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG if the second evaluation (with 'free' traits) incorrectly retrieves and returns the result set by the first evaluation (with 'pro' traits), indicating stale cache context.",
+      "current_entropy": 1.5459539470149073,
+      "expected_remaining_entropy": 1.4161308231469611,
+      "expected_information_gain": 0.12982312386794614,
+      "selection_score": 0.2884958308176581,
+      "status": "Completed",
+      "validity": "insufficient_evidence",
+      "validity_reason": "insufficient_evidence: outcome likelihoods do not meaningfully separate active hypotheses (spread=0.10)",
+      "executed_workspace_files": [
+        "flagcache/__init__.py",
+        "flagcache/backend.py",
+        "flagcache/invalidator.py",
+        "flagcache/models.py",
+        "flagcache/resolver.py"
+      ],
+      "executed_workspace_functions": [
+        "flagcache/backend.py:CacheBackend",
+        "flagcache/backend.py:_CacheEntry",
+        "flagcache/backend.py:__init__",
+        "flagcache/backend.py:delete_by_tag",
+        "flagcache/backend.py:get",
+        "flagcache/backend.py:put",
+        "flagcache/invalidator.py:TagInvalidator",
+        "flagcache/models.py:EvaluationResult",
+        "flagcache/models.py:FlagDefinition",
+        "flagcache/models.py:SegmentRule",
+        "flagcache/models.py:matches",
+        "flagcache/resolver.py:FeatureFlagResolver",
+        "flagcache/resolver.py:__init__",
+        "flagcache/resolver.py:_build_cache_key",
+        "flagcache/resolver.py:_evaluate_rules",
+        "flagcache/resolver.py:evaluate",
+        "flagcache/resolver.py:register"
+      ],
+      "actual_outcome": "matched_assertion [insufficient_evidence] (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test Cache Key Generation with Trait Changes (Sequential Calls)",
+      "what_is_tested": "Whether the cache key generation in `_build_cache_key` correctly incorporates trait differences when multiple calls are made for the same tenant but different traits, preventing stale reads.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver, _build_cache_key\nfrom flagcache.backend import CacheBackend\n\n# Setup minimal environment to test key generation logic directly if possible, \n# but since we must call the function via a probe, we simulate the sequence.\n\n# We need to force the buggy behavior path: cache hit on second call due to key collision/reuse.\n# Since _build_cache_key is static and simple, we test its output difference.\n\n# H2 suggests stale result from first call's evaluation context. \n# H3 suggests key generation fails to capture trait structure change.\n\ntry:\n    # Simulate the sequence: Call 1 (Pro) -> Cache Write -> Call 2 (Free) -> Should read Pro result if key is wrong\n    backend = CacheBackend(ttl_seconds=1.0)\n    resolver = FeatureFlagResolver(backend)\n    \n    # Manually set up a known state to force the issue, simulating the test flow:\n    # 1. Call with 'pro' traits (Write cache key K_pro)\n    key_pro = _build_cache_key(\"acme\", \"ai_search\", {\"plan_tier\": \"pro\"})\n    result_pro = EvaluationResult(flag_name=\"ai_search\", tenant_id=\"acme\", enabled=True, variant=\"vector_v2\", matched_rule=\"pro_tier\")\n    backend.put(key_pro, result_pro, tags=set(), now=10.0)\n    \n    # 2. Call with 'free' traits (Should generate key K_free != K_pro, but if H2/H3 is true, it reads from K_pro)\n    key_free = _build_cache_key(\"acme\", \"ai_search\", {\"plan_tier\": \"free\"})\n    \n    # To trigger the bug: We force key_free to equal key_pro if H2/H3 is true.\n    if key_free == key_pro:\n        print('DIAG_H2_BUG') # Indicates collision/reuse of result from first call\n    else:\n        # If keys are different, we check if the second evaluation *still* returns the 'pro' result \n        # (This is hard to simulate without mocking internal state changes)\n        # We rely on the key comparison as the primary discriminator for cache key failure.\n        print('DIAG_H3_BUG') # Indicates key generation failed to distinguish traits\nexcept Exception as e:\n    print(f'ERROR: {e}')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG if the cache key generation fails to distinguish between trait sets, causing a stale read.",
+      "current_entropy": 1.5459539470149073,
+      "expected_remaining_entropy": 1.4481326961141157,
+      "expected_information_gain": 0.09782125090079163,
+      "selection_score": 0.21738055755731472,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E4",
+      "title": "Test Cache Key Generation with Trait Changes (Explicit Key Check)",
+      "what_is_tested": "Whether `_build_cache_key` correctly incorporates all traits into the cache key string, ensuring that different trait sets generate unique keys.",
+      "distinguishes_hypotheses": [
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import _build_cache_key\n\n# H3 suggests the key generation is insufficient because it only includes traits as a whole.\n# We test if changing one trait value changes the resulting key string significantly.\n\ntry:\n    # Key 1: Pro tier\n    key1 = _build_cache_key(\"acme\", \"ai_search\", {\"plan_tier\": \"pro\"})\n    # Key 2: Free tier (Should be different)\n    key2 = _build_cache_key(\"acme\", \"ai_search\", {\"plan_tier\": \"free\"})\n    \n    if key1 == key2:\n        print('DIAG_H3_BUG') # Keys are identical despite trait difference\n    else:\n        # If keys are different, we assume the structure is fine for this test case.\n        print('DIAG_H3_CLEAN')\nexcept Exception as e:\n    print(f'ERROR: {e}')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H3_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H3_BUG if the cache key generation produces identical keys for different trait sets.",
+      "current_entropy": 1.5459539470149073,
+      "expected_remaining_entropy": 1.1911267079848027,
+      "expected_information_gain": 0.3548272390301046,
+      "selection_score": 1.1827574634336822,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised flagcache/backend.py:CacheBackend, flagcache/backend.py:_CacheEntry, flagcache/invalidator.py:TagInvalidator)",
+      "executed_workspace_files": [
+        "flagcache/__init__.py",
+        "flagcache/backend.py",
+        "flagcache/invalidator.py",
+        "flagcache/models.py",
+        "flagcache/resolver.py"
+      ],
+      "executed_workspace_functions": [
+        "flagcache/backend.py:CacheBackend",
+        "flagcache/backend.py:_CacheEntry",
+        "flagcache/invalidator.py:TagInvalidator",
+        "flagcache/models.py:EvaluationResult",
+        "flagcache/models.py:FlagDefinition",
+        "flagcache/models.py:SegmentRule",
+        "flagcache/resolver.py:FeatureFlagResolver",
+        "flagcache/resolver.py:_build_cache_key"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-004"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_3c192dd2",
+      "invocation_id": "inv_0002_3c192dd2",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:45:25.861927+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test Cache Key Generation with Trait Changes) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised flagcache/backend.py:CacheBackend, flagcache/backend.py:_CacheEntry, flagcache/backend.py:__init__))",
+      "artifact_ref": "art_0010_b2557bc4",
+      "invocation_id": "inv_0010_b2557bc4",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised flagcache/backend.py:CacheBackend, flagcache/backend.py:_CacheEntry, flagcache/backend.py:__init__)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:45:55.997440+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test Cache Retrieval with Trait Mismatch) -> matched_assertion [insufficient_evidence] (exit=0; insufficient_evidence: outcome likelihoods do not meaningfully separate active hypotheses (spread=0.10))",
+      "artifact_ref": "art_0012_20780485",
+      "invocation_id": "inv_0012_20780485",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion [insufficient_evidence]",
+      "validity": "insufficient_evidence",
+      "validity_reason": "insufficient_evidence: outcome likelihoods do not meaningfully separate active hypotheses (spread=0.10)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:45:56.897297+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test Cache Key Generation with Trait Changes (Explicit Key Check)) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised flagcache/backend.py:CacheBackend, flagcache/backend.py:_CacheEntry, flagcache/invalidator.py:TagInvalidator))",
+      "artifact_ref": "art_0014_b5a6bc37",
+      "invocation_id": "inv_0014_b5a6bc37",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised flagcache/backend.py:CacheBackend, flagcache/backend.py:_CacheEntry, flagcache/invalidator.py:TagInvalidator)",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:46:19.890426+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H3",
+  "root_cause_explanation": "The cache key generation in `_build_cache_key` was insufficient because it ignored the content of the `traits` dictionary. When traits change (e.g., from {'plan_tier': 'pro'} to {'plan_tier': 'free'}), but the tenant and flag remain the same, the old key structure would incorrectly resolve or collide if the caching backend implementation relies on trait equality for uniqueness across calls. The fix involves serializing the sorted items of the traits dictionary into the cache key to ensure that different trait sets generate distinct keys.",
+  "root_cause_evidence_refs": [
+    "art_0002_3c192dd2",
+    "EV-002",
+    "EV-003",
+    "EV-004"
+  ],
+  "suspected_root_cause_files": [
+    "flagcache/resolver.py"
+  ],
+  "suspected_root_cause_functions": [
+    "_build_cache_key"
+  ],
+  "final_patch": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..4232454 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,12 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    if traits is None or not traits:\n+        return f\"{normalized_tenant}::{normalized_flag}:empty\"\n+    # Sort traits to ensure canonical key generation regardless of input order\n+    sorted_traits = sorted(traits.items()) \n+    trait_string = \"|\".join([f\"{k}={v}\" for k, v in sorted_traits])\n+    return f\"{normalized_tenant}::{normalized_flag}:{trait_string}\"\n \n \n class FeatureFlagResolver:\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.02s\n",
+    "stderr": "",
+    "duration_seconds": 0.666574299801141,
+    "artifact_ref": "art_0018_ac9b933f",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_cache_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n....                                                                     [100%]\n4 passed in 0.02s",
+    "stderr": "",
+    "duration_seconds": 1.231803,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_cache-001_hypocode\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 3,
+    "tool_calls": 18,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 54.80491,
+    "total_duration_seconds": 65.261541,
+    "input_tokens": 12205,
+    "output_tokens": 3728,
+    "total_tokens": 15933,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_cache-001_hypocode",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_cache-001_hypocode\\events.jsonl"
+}

@@ -1,0 +1,554 @@
+{
+  "run_id": "frozen_heldout_gemma4_logic-002_hypocode_r1",
+  "case_id": "logic-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "With RatePolicy(max_requests=3, window_seconds=10.0), after 3 requests at t=0.0, t=2.0, and t=5.0, a 4th request arriving at t=10.0 is denied with retry_after=0.0 even though a full 10.0-second window has elapsed since t=0.0.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:21:54.979422+00:00",
+  "completed_at": "2026-12-04T17:23:09.503987+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_d46dac62",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `SlidingWindowLimiter.check_and_consume` method incorrectly calculates the wait time (`retry_after`) when the limit is exceeded, specifically failing to account for the fact that if the window has fully elapsed since the oldest request, the retry time should be 0.0, even if the current count is at maximum capacity due to requests clustered near the start of the window.",
+      "suspected_files": [
+        "ratelimit/limiter.py"
+      ],
+      "suspected_functions": [
+        "SlidingWindowLimiter.check_and_consume"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-007] E6 (Test retry_after when window fully elapsed (t=10.0)): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `WindowBucket.prune` method might be insufficient or incorrectly used in conjunction with the time passed to `check_and_consume`. If multiple requests occur at times that are far apart, and the window size is large, the pruning logic might not correctly reset the state such that a request exactly at $T_{start} + W$ (where $W$ is window seconds) is allowed when it should be.",
+      "suspected_files": [
+        "ratelimit/bucket.py",
+        "ratelimit/limiter.py"
+      ],
+      "suspected_functions": [
+        "WindowBucket.prune",
+        "SlidingWindowLimiter.check_and_consume"
+      ],
+      "supporting_observations": [
+        "[EV-007] E6 (Test retry_after when window fully elapsed (t=10.0)): mismatched_assertion (indirect, L=0.85)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.37777777777777777,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The logic for determining `retry_after` when the limit is hit (`bucket.count() >= self._policy.max_requests`) incorrectly assumes that if the oldest timestamp plus the window duration is less than or equal to `now`, then no wait time is necessary, but it fails to correctly calculate this boundary condition check, leading to a non-zero (or incorrect) retry time when the window should effectively be 'reset' by the current time.",
+      "suspected_files": [
+        "ratelimit/limiter.py"
+      ],
+      "suspected_functions": [
+        "SlidingWindowLimiter.check_and_consume"
+      ],
+      "supporting_observations": [
+        "[EV-007] E6 (Test retry_after when window fully elapsed (t=10.0)): mismatched_assertion (indirect, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.4,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.22222222222222224,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test boundary condition for retry_after when window fully elapsed",
+      "what_is_tested": "The calculation of `retry_after` in `SlidingWindowLimiter.check_and_consume` when the current time (`now`) is significantly past the initial request timestamps, specifically testing if it correctly yields 0.0.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "key": "test_boundary",
+        "now": 10.0,
+        "initial_requests": [
+          {
+            "time": 0.0,
+            "policy": {
+              "max_requests": 3,
+              "window_seconds": 10.0
+            }
+          }
+        ]
+      },
+      "probe_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\n\n# Setup: Simulate initial state with 3 requests at t=0.0, t=2.0, t=5.0\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\n\n# Manually populate the bucket to simulate 3 requests at t=0.0, t=2.0, t=5.0\nbucket = limiter._buckets['test_boundary']\nbucket._timestamps.clear()\nbucket._timestamps.extend([0.0, 2.0, 5.0])\n\n# Test case: Request at t=10.0 (Window should have elapsed since t=0.0)\nnow = 10.0\ndecision = limiter.check_and_consume('test_boundary', now)\nprint(f'DIAG_H1_BUG if {decision.retry_after} != 0.0 else DIAG_H1_CLEAN') # Check if retry_after is non-zero when it should be zero",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (i.e., retry_after is incorrectly calculated as non-zero when it should be zero).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test retry_after when window fully elapsed (t=10.0)",
+      "what_is_tested": "The `SlidingWindowLimiter.check_and_consume` method's calculation of `retry_after` when the current time (`now`) is significantly past the initial request timestamps, specifically checking if it correctly returns 0.0.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "key": "test_boundary",
+        "now": 10.0
+      },
+      "probe_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\n\n# Setup: Simulate the state after 3 requests at t=0.0, t=2.0, t=5.0\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\n\n# Manually set up the bucket state to mimic 3 requests at t=0.0, t=2.0, t=5.0\nbucket = limiter._buckets['test_boundary']\nbucket._timestamps.clear()\nbucket._timestamps.extend([0.0, 2.0, 5.0])\n\n# Test case: Request at t=10.0 (Window should have elapsed since t=0.0)\nnow = 10.0\ndecision = limiter.check_and_consume('test_boundary', now)\nprint(f\"DIAG_H1_BUG if {decision.retry_after} != 0.0 else 'DIAG_H1_CLEAN' # Expected: DIAG_H1_BUG\")",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (i.e., retry_after is incorrectly non-zero when it should be zero).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.7574148829281057,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test retry_after when window fully elapsed (t=10.0)",
+      "what_is_tested": "The `SlidingWindowLimiter.check_and_consume` method's calculation of `retry_after` when the current time (`now`) is significantly past the initial request timestamps, specifically checking if it incorrectly calculates a non-zero wait time.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "key": "test_boundary",
+        "now": 10.0
+      },
+      "probe_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\n\n# Setup: Simulate 3 requests at t=0.0, t=2.0, t=5.0\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\n\n# Manually populate the bucket state to simulate 3 requests at t=0.0, t=2.0, t=5.0\nbucket = limiter._buckets['test_boundary']\nbucket._timestamps.clear()\nbucket._timestamps.append(0.0)\nbucket._timestamps.append(2.0)\nbucket._timestamps.append(5.0)\n\n# Test case: 4th request at t=10.0 (Window should have elapsed since t=0.0, so retry_after should be 0.0)\nnow = 10.0\ndecision = limiter.check_and_consume('test_boundary', now)\nprint(f'DIAG_H1_BUG') if decision.retry_after != 0.0 else print('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (i.e., retry_after != 0.0 when it should be 0.0)",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.9738191351932788,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test retry_after when window fully elapsed (t=10.0)",
+      "what_is_tested": "The `SlidingWindowLimiter.check_and_consume` method's calculation of `retry_after` when the current time (`now`) is significantly past the initial request timestamps, specifically checking if it incorrectly returns a non-zero wait time.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "key": "test_boundary",
+        "now": 10.0
+      },
+      "probe_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\n\n# Setup: Simulate initial state (3 requests at t=0.0, t=2.0, t=5.0)\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\n\n# Manually populate the bucket to simulate prior usage (t=0.0, t=2.0, t=5.0)\nbucket = limiter._buckets['test_boundary']\nbucket._timestamps.extend([0.0, 2.0, 5.0])\n\n# Test case: Request at t=10.0 (Window should have elapsed since t=0.0)\nnow = 10.0\ndecision = limiter.check_and_consume('test_boundary', now)\nprint(f\"DIAG_H1_BUG if {decision.retry_after} != 0.0 else 'DIAG_H1_CLEAN'\")",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (i.e., retry_after is non-zero when it should be zero).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.7574148829281057,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Test retry_after when window fully elapsed (t=10.0)",
+      "what_is_tested": "The `SlidingWindowLimiter.check_and_consume` method's calculation of `retry_after` when the current time (`now`) is significantly past the initial request timestamps, specifically checking if it incorrectly calculates a non-zero wait time.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "key": "test_boundary",
+        "now": 10.0
+      },
+      "probe_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\n\n# Setup: Simulate the state after 3 requests at t=0.0, t=2.0, and t=5.0\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\n\n# Manually set the state to mimic 3 requests at t=0.0, t=2.0, t=5.0\nbucket = limiter._buckets['test_boundary']\nbucket._timestamps.clear()\nbucket._timestamps.extend([0.0, 2.0, 5.0])\n\n# Test case: Request at t=10.0 (Window should have elapsed since t=0.0)\nnow = 10.0\ndecision = limiter.check_and_consume('test_boundary', now)\nprint(f'DIAG_H1_BUG if {decision.retry_after} != 0.0 else DIAG_H1_CLEAN') # Check if retry_after is non-zero when it should be zero",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (i.e., retry_after is incorrectly non-zero when it should be zero).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.9738191351932788,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Test retry_after when window fully elapsed (t=10.0)",
+      "what_is_tested": "The `SlidingWindowLimiter.check_and_consume` method's calculation of `retry_after` when the current time (`now`) is significantly past the initial request timestamps, specifically checking if it incorrectly calculates a non-zero wait time.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "key": "test_boundary",
+        "now": 10.0,
+        "initial_timestamps": [
+          0.0,
+          2.0,
+          5.0
+        ]
+      },
+      "probe_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\nfrom ratelimit.bucket import WindowBucket\n\n# Setup: Simulate the state after 3 requests at t=0.0, t=2.0, t=5.0\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\nkey = 'test_boundary'\nbucket = limiter._buckets.setdefault(key, WindowBucket())\nfor ts in [0.0, 2.0, 5.0]:\n    bucket.record(ts)\n\n# Test: Check at t=10.0 (Window should have elapsed since t=0.0)\nnow = 10.0\n# Manually force the check logic path for diagnosis:\n# The actual call is limiter.check_and_consume(key, now)\n# We simulate the internal state leading to the wait calculation.\noldest_ts = bucket.oldest()\nwait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + policy.window_seconds) - now)\n\nprint('DIAG_H1_BUG' if wait != 0.0 and now >= oldest_ts + policy.window_seconds else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (i.e., wait time is incorrectly calculated as non-zero when it should be zero).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.7574148829281057,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-007"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_d46dac62",
+      "invocation_id": "inv_0002_d46dac62",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:21:55.729156+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test boundary condition for retry_after when window fully elapsed) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0009_560d4280",
+      "invocation_id": "inv_0009_560d4280",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:22:13.306823+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test retry_after when window fully elapsed (t=10.0)) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0011_9fc8a1fb",
+      "invocation_id": "inv_0011_9fc8a1fb",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:22:24.211131+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test retry_after when window fully elapsed (t=10.0)) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0013_bd4d9270",
+      "invocation_id": "inv_0013_bd4d9270",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:22:35.369541+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test retry_after when window fully elapsed (t=10.0)) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0015_431ec90d",
+      "invocation_id": "inv_0015_431ec90d",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:22:46.108052+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Test retry_after when window fully elapsed (t=10.0)) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0017_beba7ad7",
+      "invocation_id": "inv_0017_beba7ad7",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:22:57.174400+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Test retry_after when window fully elapsed (t=10.0)) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0019_e178c87b",
+      "invocation_id": "inv_0019_e178c87b",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:23:09.501715+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 19,
+    "model_calls": 7,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 74.524569,
+    "input_tokens": 14504,
+    "output_tokens": 4668,
+    "total_tokens": 19172,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_logic-002_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_logic-002_hypocode_r1\\events.jsonl"
+}

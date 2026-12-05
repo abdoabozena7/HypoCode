@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0017_0d6a6760",
+  "invocation_id": "inv_0017_0d6a6760",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/ratelimit/limiter.py b/ratelimit/limiter.py\nindex 4e9b192..372cdc2 100644\n--- a/ratelimit/limiter.py\n+++ b/ratelimit/limiter.py\n@@ -24,7 +24,11 @@ class SlidingWindowLimiter:\n \n         if bucket.count() >= self._policy.max_requests:\n             oldest_ts = bucket.oldest()\n-            wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n+            if oldest_ts is not None and (oldest_ts + self._policy.window_seconds) <= now:\n+                # Window has fully elapsed since the first request; allow immediately.\n+                return Decision(allowed=True, remaining=self._policy.max_requests - bucket.count(), retry_after=0.0)\n+            \n+            wait = max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n             return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))\n \n         bucket.record(now)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13314129994250834,
+  "affected_files": [
+    "ratelimit/limiter.py"
+  ],
+  "git_diff_after": "diff --git a/ratelimit/limiter.py b/ratelimit/limiter.py\nindex 4e9b192..372cdc2 100644\n--- a/ratelimit/limiter.py\n+++ b/ratelimit/limiter.py\n@@ -24,7 +24,11 @@ class SlidingWindowLimiter:\n \n         if bucket.count() >= self._policy.max_requests:\n             oldest_ts = bucket.oldest()\n-            wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n+            if oldest_ts is not None and (oldest_ts + self._policy.window_seconds) <= now:\n+                # Window has fully elapsed since the first request; allow immediately.\n+                return Decision(allowed=True, remaining=self._policy.max_requests - bucket.count(), retry_after=0.0)\n+            \n+            wait = max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n             return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))\n \n         bucket.record(now)\n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:21:42.285903+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0004_3163835c",
+  "invocation_id": "inv_0004_3163835c",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cfgstack/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from cfgstack.defaults import RuntimeSettings, default_layer\n2: from cfgstack.env_parser import parse_env_layer\n3: from cfgstack.loader import load_runtime_settings, merge_layers\n4: \n5: __all__ = [\n6:     \"RuntimeSettings\",\n7:     \"default_layer\",\n8:     \"load_runtime_settings\",\n9:     \"merge_layers\",\n10:     \"parse_env_layer\",\n11: ]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010238999966531992,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:22:42.132570+00:00"
+}

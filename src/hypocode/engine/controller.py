@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
 import shlex
 import time
@@ -20,6 +21,7 @@ from hypocode.contracts import (
     EvidenceRecord,
     ExperimentPlan,
     ExperimentStatus,
+    ExperimentValidity,
     FinalStatus,
     Hypothesis,
     HypothesisStatus,
@@ -39,7 +41,11 @@ from hypocode.contracts import (
     WorkflowPhase,
 )
 from hypocode.engine.events import EventRecorder
-from hypocode.engine.evidence import evaluate_observable_check, update_hypotheses_with_evidence
+from hypocode.engine.evidence import (
+    assess_experiment_validity,
+    evaluate_observable_check,
+    update_hypotheses_with_evidence,
+)
 from hypocode.engine.experiments import (
     mark_remaining_candidates_skipped,
     parse_candidate_experiments,
@@ -52,12 +58,57 @@ from hypocode.engine.hypotheses import (
 from hypocode.engine.information_gain import rank_experiments, score_experiment
 from hypocode.providers.base import ProviderError
 
-SelectionMode = Literal["information_gain", "llm"]
+SelectionMode = Literal["information_gain", "llm", "eig_only", "cheapest_first", "random"]
 
 _LINE_NUMBER_PREFIX_RE = re.compile(r"^\s*(\d+)\s*(?:\||:|\t) ?(.*)$")
 _DIFF_FILE_RE = re.compile(r"^(?:diff --git a/(.+?) b/(.+?)|\+\+\+ b/(.+?)|--- a/(.+?))$")
 _PYTEST_FAILED_COUNT_RE = re.compile(r"(\d+)\s+failed\b", re.IGNORECASE)
 _TRACEBACK_PATH_RE = re.compile(r'File "([^"]+\.py)"')
+_BENIGN_PY_WARNING_LINE_RE = re.compile(
+    r"^[^\n]*?:\d+:\s*(?:SyntaxWarning|DeprecationWarning|PendingDeprecationWarning|ResourceWarning):",
+    re.IGNORECASE,
+)
+_DOTTED_IDENT_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\b")
+_IDENT_TOKEN_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]{2,})\b")
+_TEST_FILE_TOKEN_RE = re.compile(r"([A-Za-z0-9_./\\-]+test[A-Za-z0-9_./\\-]*\.py)\b")
+_PYTHON_IMPORT_RE = re.compile(
+    r"^\s*(?:from\s+([A-Za-z_][A-Za-z0-9_.]*)\s+import\s+([^\n#]+)|import\s+([A-Za-z_][A-Za-z0-9_.,\s]*))",
+    re.MULTILINE,
+)
+_GENERIC_STOP_TOKENS: frozenset[str] = frozenset(
+    {
+        "the",
+        "and",
+        "for",
+        "with",
+        "when",
+        "from",
+        "that",
+        "this",
+        "into",
+        "instead",
+        "returns",
+        "return",
+        "true",
+        "false",
+        "none",
+        "null",
+        "pytest",
+        "unittest",
+        "python",
+        "test",
+        "tests",
+        "assert",
+        "assertionerror",
+        "error",
+        "failed",
+        "line",
+        "file",
+        "def",
+        "class",
+        "self",
+    }
+)
 
 
 class _CancelledRunError(Exception):
@@ -89,20 +140,44 @@ def split_command_argv(command: str) -> list[str]:
     return shlex.split(stripped, posix=True)
 
 
+_SOURCE_EXTENSIONS: tuple[str, ...] = (
+    ".py",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".go",
+    ".rs",
+    ".java",
+    ".kt",
+    ".cs",
+    ".c",
+    ".cpp",
+    ".h",
+    ".hpp",
+    ".rb",
+    ".php",
+)
+
+
 def is_test_file_path(file_path: str) -> bool:
-    """Return True if ``file_path`` refers to a Python test module, conftest, or test directory."""
+    """Return True if ``file_path`` refers to a test module, conftest, or test directory."""
     norm = file_path.strip().replace("\\", "/").lstrip("./")
     if not norm:
         return False
     p = PurePosixPath(norm)
     name = p.name
+    name_low = name.lower()
     lower_parts = {part.lower() for part in p.parts[:-1]}
-    if lower_parts & {"tests", "test", "hidden_tests"}:
+    if lower_parts & {"tests", "test", "hidden_tests", "__tests__", "spec"}:
         return True
     return (
-        (name.startswith("test_") and name.endswith(".py"))
-        or name.endswith("_test.py")
-        or name == "conftest.py"
+        (name_low.startswith("test_") and name_low.endswith(".py"))
+        or name_low.endswith("_test.py")
+        or name_low == "conftest.py"
+        or name_low.endswith((".test.ts", ".spec.ts", ".test.tsx", ".spec.tsx", ".test.js", ".spec.js", "_test.go"))
     )
 
 
@@ -230,6 +305,256 @@ def count_regression_failures(output_text: str, exit_status: int) -> int:
     return 1
 
 
+def strip_benign_python_warnings(output_text: str) -> str:
+    """Remove unrelated SyntaxWarning/DeprecationWarning lines so they do not pollute file ranking."""
+    if not output_text:
+        return ""
+    cleaned: list[str] = []
+    skip_echo = False
+    for line in output_text.splitlines():
+        if _BENIGN_PY_WARNING_LINE_RE.match(line.strip()):
+            skip_echo = True
+            continue
+        if skip_echo and line.startswith("  ") and not line.lstrip().startswith("File "):
+            skip_echo = False
+            continue
+        skip_echo = False
+        cleaned.append(line)
+    return "\n".join(cleaned)
+
+
+def extract_candidate_symbols(
+    bug_report: str = "",
+    reproduction_command: str = "",
+    reproduction_output: str = "",
+    test_source: str = "",
+) -> tuple[list[str], list[str]]:
+    """Extract candidate `(module_relpaths, symbol_names)` from bug context and failing test text."""
+    clean_repro = strip_benign_python_warnings(reproduction_output)
+    combined = "\n".join(x for x in (bug_report, reproduction_command, clean_repro[:4000]) if x)
+    module_hints: list[str] = []
+    symbols: list[str] = []
+
+    def _add_mod(mod_dotted: str) -> None:
+        cleaned = mod_dotted.strip().strip(".")
+        if not cleaned:
+            return
+        parts = [p for p in cleaned.split(".") if p]
+        for end_i in range(len(parts), 0, -1):
+            cand = "/".join(parts[:end_i]) + ".py"
+            if cand not in module_hints:
+                module_hints.append(cand)
+            init_cand = "/".join(parts[:end_i]) + "/__init__.py"
+            if init_cand not in module_hints:
+                module_hints.append(init_cand)
+
+    def _add_sym(sym: str) -> None:
+        s = sym.strip()
+        if len(s) < 3 or s.lower() in _GENERIC_STOP_TOKENS or s.isdigit():
+            return
+        if s.startswith("test_") or s.startswith("Test"):
+            return
+        if s not in symbols:
+            symbols.append(s)
+
+    for m in _DOTTED_IDENT_RE.finditer(combined):
+        dotted = m.group(1)
+        if dotted.lower().endswith(".py"):
+            rel = dotted.replace("\\", "/").lstrip("./")
+            if rel not in module_hints:
+                module_hints.append(rel)
+            continue
+        segs = dotted.split(".")
+        _add_mod(dotted)
+        if len(segs) >= 2:
+            _add_mod(".".join(segs[:-1]))
+        for seg in reversed(segs[-2:]):
+            _add_sym(seg)
+
+    if test_source:
+        for imp_m in _PYTHON_IMPORT_RE.finditer(test_source):
+            from_mod, imported_names, plain_mods = imp_m.groups()
+            if from_mod:
+                _add_mod(from_mod)
+                for raw_item in (imported_names or "").split(","):
+                    base = raw_item.strip().split(" as ")[0].strip(" ()")
+                    if base and base != "*":
+                        _add_sym(base)
+                        _add_mod(f"{from_mod}.{base}")
+            elif plain_mods:
+                for raw_mod in plain_mods.split(","):
+                    base_mod = raw_mod.strip().split(" as ")[0].strip()
+                    if base_mod:
+                        _add_mod(base_mod)
+
+    for tok_m in _IDENT_TOKEN_RE.finditer(f"{bug_report}\n{reproduction_command}"):
+        tok = tok_m.group(1)
+        if "_" in tok or any(c.isupper() for c in tok[1:]) or tok.startswith("_"):
+            _add_sym(tok)
+
+    # Also capture snake_case / CamelCase function references in reproduction_output assertions
+    for tok_m in _IDENT_TOKEN_RE.finditer(clean_repro[:3000]):
+        tok = tok_m.group(1)
+        if ("_" in tok or any(c.isupper() for c in tok[1:])) and not tok.lower().startswith("pytest"):
+            _add_sym(tok)
+
+    return module_hints, symbols[:20]
+
+
+def rank_relevant_files(
+    file_list: list[str],
+    *,
+    bug_report: str = "",
+    reproduction_command: str = "",
+    reproduction_output: str = "",
+    test_source: str = "",
+    limit: int = 40,
+) -> list[str]:
+    """Rank workspace files by lexical, traceback, and import relevance for large repositories."""
+    if not file_list:
+        return []
+
+    clean_repro = strip_benign_python_warnings(reproduction_output)
+    mod_hints, symbols = extract_candidate_symbols(
+        bug_report=bug_report,
+        reproduction_command=reproduction_command,
+        reproduction_output=clean_repro,
+        test_source=test_source,
+    )
+    tb_paths = [p.replace("\\", "/") for p in _TRACEBACK_PATH_RE.findall(clean_repro)]
+    sym_low = {s.lower() for s in symbols}
+    word_tokens = {
+        m.group(1).lower()
+        for m in _IDENT_TOKEN_RE.finditer(f"{bug_report}\n{reproduction_command}")
+        if m.group(1).lower() not in _GENERIC_STOP_TOKENS
+    }
+    for s in list(sym_low):
+        for piece in s.split("_"):
+            if len(piece) >= 3 and piece not in _GENERIC_STOP_TOKENS:
+                word_tokens.add(piece)
+
+    scored: list[tuple[float, int, str]] = []
+    for idx, raw_path in enumerate(file_list):
+        norm = raw_path.replace("\\", "/").lstrip("./")
+        low = norm.lower()
+        p = PurePosixPath(norm)
+        stem_low = p.stem.lower()
+        score = 0.0
+
+        is_src = any(low.endswith(ext) for ext in _SOURCE_EXTENSIONS) and not is_test_file_path(norm)
+        if is_src:
+            score += 5.0
+        if low.startswith(("devscripts/", "docs/", "doc/", "examples/", ".github/")):
+            score -= 8.0
+
+        for tb in tb_paths:
+            tb_low = tb.lower()
+            if tb_low == low or tb_low.endswith("/" + low):
+                score += 120.0 if is_src else 35.0
+                break
+
+        for mh in mod_hints:
+            mh_low = mh.lower()
+            if low == mh_low or low.endswith("/" + mh_low):
+                score += 95.0
+                break
+
+        if stem_low in sym_low or stem_low.lstrip("_") in sym_low:
+            score += 45.0
+
+        path_pieces = {
+            seg
+            for part in p.parts
+            for seg in PurePosixPath(part).stem.lower().split("_")
+            if len(seg) >= 3
+        }
+        overlap = path_pieces & word_tokens
+        score += 14.0 * len(overlap)
+
+        if stem_low in ("common", "utils", "core", "main", "base", "resolver", "loader") and is_src:
+            score += 4.0
+
+        scored.append((score, idx, norm))
+
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    return [item[2] for item in scored[: max(1, limit)]]
+
+
+def extract_focused_file_snippet(
+    path: str,
+    content: str,
+    max_chars: int,
+    focus_symbols: list[str] | tuple[str, ...] = (),
+    reproduction_output: str = "",
+) -> str:
+    """Extract a line-aligned source window focused on candidate symbols or traceback lines."""
+    if len(content) <= max_chars:
+        return content
+
+    anchor_idx = -1
+    for sym in focus_symbols:
+        clean_sym = sym.split(".")[-1].strip()
+        if not clean_sym:
+            continue
+        for pat in (
+            f"def {clean_sym}(",
+            f"def {clean_sym} ",
+            f"async def {clean_sym}(",
+            f"class {clean_sym}(",
+            f"class {clean_sym}:",
+            f"function {clean_sym}",
+            f"{clean_sym}(",
+        ):
+            pos = content.find(pat)
+            if pos != -1:
+                anchor_idx = pos
+                break
+        if anchor_idx != -1:
+            break
+
+    if anchor_idx == -1 and reproduction_output:
+        fname = PurePosixPath(path).name
+        tb_line_match = re.search(
+            rf'(?:{re.escape(fname)}"?,\s*line\s*(\d+)|{re.escape(fname)}:(\d+))',
+            reproduction_output,
+        )
+        if tb_line_match:
+            line_no = int(tb_line_match.group(1) or tb_line_match.group(2))
+            lines = content.splitlines(keepends=True)
+            if 1 <= line_no <= len(lines):
+                anchor_idx = sum(len(ln) for ln in lines[: max(0, line_no - 1)])
+
+    if anchor_idx <= max_chars // 2:
+        return content[:max_chars]
+
+    # Expand anchor backward if the matched function delegates immediately to an adjacent
+    # intra-file helper `def _helper(` defined earlier in the same module (e.g. `_match_one`
+    # above `match_str` or `valid_hook`/`find_hook` near `run_hook`).
+    body_preview = content[anchor_idx : min(len(content), anchor_idx + 1800)]
+    called_helpers = [
+        m.group(1)
+        for m in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]{2,})\s*\(", body_preview)
+        if m.group(1) not in _GENERIC_STOP_TOKENS
+    ]
+    earliest_related = anchor_idx
+    for helper_name in called_helpers[:6]:
+        h_pos = content.find(f"def {helper_name}(")
+        if h_pos != -1 and h_pos < anchor_idx and (anchor_idx - h_pos) <= int(max_chars * 0.65):
+            earliest_related = min(earliest_related, h_pos)
+
+    header_budget = min(1000, max_chars // 6)
+    marker = "\n# ... [omitted middle lines] ...\n"
+    window_budget = max(400, max_chars - header_budget - len(marker))
+    effective_anchor = earliest_related
+    back_pad = min(1200, window_budget // 3)
+    win_start = max(header_budget, effective_anchor - back_pad)
+    nl_pos = content.rfind("\n", header_budget, win_start)
+    if nl_pos != -1:
+        win_start = nl_pos + 1
+    win_end = min(len(content), win_start + window_budget)
+    return content[:header_budget].rstrip("\n") + marker + content[win_start:win_end]
+
+
 class InvestigationController:
     """11-state finite-state controller for scientific hypothesis-driven debugging."""
 
@@ -252,9 +577,13 @@ class InvestigationController:
         run_control: RunControl | None = None,
         on_event: EventCallback | None = None,
         independent_verifier: IndependentVerifierCallback | None = None,
+        initial_snapshot: dict[str, Any] | None = None,
+        random_seed: int = 42,
     ) -> None:
         self.strategy = strategy
         self.selection_mode: SelectionMode = selection_mode
+        self._initial_snapshot = initial_snapshot
+        self._rng = random.Random(random_seed)
         self.tool_executor = tool_executor
         self.provider = provider
         self.bug_report = bug_report
@@ -285,6 +614,8 @@ class InvestigationController:
         # Tracked investigation artifacts & state
         self._file_list: list[str] = []
         self._workspace_files: dict[str, str] = {}
+        self._reproduction_test_snippet: str = ""
+        self._candidate_symbols: list[str] = []
         self._reproduction_output: str = ""
         self._reproduction_evidence_ref: str | None = None
         self._hypotheses: list[Hypothesis] = []
@@ -294,6 +625,8 @@ class InvestigationController:
         self._last_experiment_result: ToolResult | None = None
         self._revision_round: int = 0
         self._repair_attempts: int = 0
+        self._format_retry_count: int = 0
+        self._executed_probe_fingerprints: set[str] = set()
         self._failed_patches: list[dict[str, Any]] = []
         self._last_verification_feedback: str = ""
 
@@ -427,7 +760,8 @@ class InvestigationController:
         )
         if list_res.error_info and list_res.error_info.lower().startswith("blocked"):
             raise _BlockedEnvironmentError(list_res.error_info)
-        self._file_list = parse_list_files_output(list_res.stdout)
+        list_raw = self._read_untruncated_file_text(list_res) if list_res.evidence_artifact_ref else list_res.stdout
+        self._file_list = parse_list_files_output(list_raw or list_res.stdout)
 
         repro_res = self._invoke_tool(
             ToolName.RUN_COMMAND,
@@ -491,12 +825,51 @@ class InvestigationController:
 
         # Pre-read relevant source files when tool budget comfortably allows.
         self._preload_relevant_source_files()
+        if (
+            self._initial_snapshot is not None
+            and isinstance(self._initial_snapshot.get("hypotheses"), list)
+            and isinstance(self._initial_snapshot.get("experiments"), list)
+        ):
+            self._hypotheses = [
+                Hypothesis.model_validate(h) for h in self._initial_snapshot["hypotheses"]
+            ]
+            seeded_exps = [
+                score_experiment(ExperimentPlan.model_validate(e), self._hypotheses)
+                for e in self._initial_snapshot["experiments"]
+            ]
+            self._experiments = seeded_exps
+            self._recorder.emit(
+                WorkflowPhase.HYPOTHESIZE,
+                EventType.HYPOTHESES_GENERATED,
+                f"Loaded {len(self._hypotheses)} snapshot hypotheses (revision_round=0).",
+                {
+                    "revision_round": 0,
+                    "hypotheses": [h.model_dump(mode="json") for h in self._hypotheses],
+                    "from_snapshot": True,
+                },
+            )
+            self._recorder.emit(
+                WorkflowPhase.PLAN_EXPERIMENTS,
+                EventType.EXPERIMENTS_PLANNED,
+                f"Loaded {len(self._experiments)} snapshot candidate experiments.",
+                {
+                    "experiments": [e.model_dump(mode="json") for e in self._experiments],
+                    "all_experiments": [e.model_dump(mode="json") for e in self._experiments],
+                    "from_snapshot": True,
+                },
+            )
+            self._initial_snapshot = None
+            self._transition(WorkflowPhase.SELECT_EXPERIMENT)
+            return
         self._transition(WorkflowPhase.HYPOTHESIZE)
 
     def _handle_hypothesize(self) -> None:
         system_prompt = (
             "You are HypoCode's scientific root-cause hypothesis generator. "
-            "Propose up to 3 competing, falsifiable root-cause hypotheses in JSON format: "
+            "Treat the bug report and reproduction test assertions as ground-truth requirements "
+            "(NEVER hypothesize that a test file is wrong; in pytest `assert actual == expected`, the LEFT value in `AssertionError: assert X == Y` is the buggy actual return value and the RIGHT value in the test source is the expected value). "
+            "Suspect distinct production modules and cross-file caller/callee contracts. "
+            "Propose up to 3 distinct, competing, falsifiable root-cause hypotheses in JSON format: "
             '{"hypotheses": [{"id": "H1", "description": "...", '
             '"suspected_files": ["..."], "suspected_functions": ["..."]}]}.'
         )
@@ -535,21 +908,29 @@ class InvestigationController:
 
         system_prompt = (
             "You are HypoCode's diagnostic experiment planner. "
-            "Propose 2 to 3 concise, low-cost, falsifiable experiments in JSON format. "
-            "Prefer Python probes (`tool_name: 'run_probe'` with non-empty executable Python string in `probe_code` "
-            "that imports workspace modules and prints a clear marker string) or `search_code` / `read_file` / `run_tests`. "
+            "Propose 2 to 3 concise, low-cost, falsifiable experiments in JSON format that discriminate among ALL active concrete hypotheses.\n"
+            "CRITICAL SCIENTIFIC POLARITY & PROBE HYGIENE RULES:\n"
+            "1. Probes run against the CURRENT UNPATCHED BUGGY CODEBASE (not the fixed state) with stdin CLOSED.\n"
+            "2. Design each probe to call the real suspected function and branch `print(...)` on its actual return value or caught exception "
+            "(e.g. `print('DIAG_H1_BUG' if <buggy_behavior_under_H1> else 'DIAG_H1_CLEAN')`), NEVER using `assert`, `locals()`, or unconditional prints.\n"
+            "3. Always use `tempfile.TemporaryDirectory()` for any temporary files/directories (NEVER hardcode non-existent paths like `'/path/to/foo.log'`). "
+            "If testing a bug that raises a specific exception (e.g. `NameError`, `ValueError`), catch that specific exception (`try: ... except NameError: print('DIAG_H1_BUG')`) so the probe exits 0. "
+            "If mocking interactive prompts (`click.prompt`/`input`), include `from unittest.mock import patch` at the top of `probe_code`.\n"
+            "4. Set `observable_check` to match `'DIAG_H1_BUG'`, give the hypothesis that predicts that buggy marker high `pass_likelihood` (0.85-0.95), "
+            "and include explicit low `pass_likelihood` (0.05-0.20) for EVERY OTHER active concrete hypothesis (`H1`, `H2`, `H3`) where that specific internal bug would NOT occur.\n"
             "Schema:\n"
             '{"experiments": [{"title": "...", "what_is_tested": "...", '
-            '"distinguishes_hypotheses": ["H1", "H2"], '
+            '"distinguishes_hypotheses": ["H1", "H2", "H3"], '
             '"predictions": {"H1": {"pass_likelihood": 0.9, "expected_observation": "..."}, '
-            '"H2": {"pass_likelihood": 0.1, "expected_observation": "..."}}, '
+            '"H2": {"pass_likelihood": 0.1, "expected_observation": "..."}, '
+            '"H3": {"pass_likelihood": 0.1, "expected_observation": "..."}}, '
             '"tool_name": "run_probe", '
             '"tool_arguments": {}, '
-            '"probe_code": "from pkg.mod import fn\\nprint(\'MATCH\' if ... else \'MISS\')", '
-            '"estimated_cost": 0.4, '
+            '"probe_code": "from pkg.mod import fn\\nres = fn(...)\\nprint(\'DIAG_H1_BUG\' if ... else \'DIAG_H1_CLEAN\')", '
+            '"estimated_cost": 0.35, '
             '"temporarily_modifies_code": false, '
-            '"observable_check": {"kind": "stdout_contains", "value": "MATCH", "case_sensitive": true}, '
-            '"observable_assertion": "Probe prints MATCH"}]}'
+            '"observable_check": {"kind": "stdout_contains", "value": "DIAG_H1_BUG", "case_sensitive": true}, '
+            '"observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds"}]}'
         )
         user_prompt = self._build_plan_experiments_prompt()
         meta = self._build_context_metadata()
@@ -568,8 +949,19 @@ class InvestigationController:
             existing_experiments=self._experiments,
             max_candidates=5,
         )
+        # Filter out exact duplicate probes that already ran earlier in this investigation.
+        deduped_candidates: list[ExperimentPlan] = []
+        seen_batch: set[str] = set()
+        for cand in new_candidates:
+            if cand.probe_code:
+                fp = re.sub(r"\s+", " ", cand.probe_code.strip())
+                if fp in self._executed_probe_fingerprints or fp in seen_batch:
+                    continue
+                seen_batch.add(fp)
+            deduped_candidates.append(cand)
+
         # Pre-populate EIG telemetry on candidates so UI/reports inspect scores cleanly.
-        scored_new = [score_experiment(exp, self._hypotheses) for exp in new_candidates]
+        scored_new = [score_experiment(exp, self._hypotheses) for exp in deduped_candidates]
         self._experiments.extend(scored_new)
 
         self._recorder.emit(
@@ -598,6 +990,34 @@ class InvestigationController:
             for scored in ranked:
                 self._replace_experiment(scored)
             selected = ranked[0]
+        elif self.selection_mode == "eig_only":
+            scored_cands = [score_experiment(cand, self._hypotheses) for cand in candidates]
+            for sc in scored_cands:
+                self._replace_experiment(sc)
+            scored_cands.sort(
+                key=lambda e: (
+                    -round(e.expected_information_gain or 0.0, 9),
+                    round(e.estimated_cost, 9),
+                    e.id,
+                )
+            )
+            selected = scored_cands[0]
+        elif self.selection_mode == "cheapest_first":
+            scored_cands = [score_experiment(cand, self._hypotheses) for cand in candidates]
+            for sc in scored_cands:
+                self._replace_experiment(sc)
+            scored_cands.sort(
+                key=lambda e: (
+                    round(e.estimated_cost, 9),
+                    e.id,
+                )
+            )
+            selected = scored_cands[0]
+        elif self.selection_mode == "random":
+            scored_cands = [score_experiment(cand, self._hypotheses) for cand in candidates]
+            for sc in scored_cands:
+                self._replace_experiment(sc)
+            selected = self._rng.choice(scored_cands)
         else:
             # Strategy B: LLM selects which candidate experiment to run next.
             for cand in candidates:
@@ -660,6 +1080,10 @@ class InvestigationController:
         running_exp = selected.model_copy(update={"status": ExperimentStatus.RUNNING})
         self._replace_experiment(running_exp)
         self._experiments_executed += 1
+        if running_exp.probe_code:
+            self._executed_probe_fingerprints.add(
+                re.sub(r"\s+", " ", running_exp.probe_code.strip())
+            )
 
         needs_workspace_restore = bool(
             running_exp.temporarily_modifies_code
@@ -706,11 +1130,19 @@ class InvestigationController:
                     and isinstance(running_exp.tool_arguments.get("file_path"), str)
                 ):
                     rel = running_exp.tool_arguments["file_path"].replace("\\", "/").lstrip("./")
-                    start_ln = int(running_exp.tool_arguments.get("start_line", 1) or 1)
-                    if start_ln == 1 and running_exp.tool_arguments.get("end_line") is None:
-                        self._workspace_files[rel] = normalize_read_file_output(exec_res.stdout)
-                    elif rel not in self._workspace_files:
-                        self._workspace_files[rel] = normalize_read_file_output(exec_res.stdout)
+                    if not is_test_file_path(rel):
+                        start_ln = int(running_exp.tool_arguments.get("start_line", 1) or 1)
+                        end_ln = running_exp.tool_arguments.get("end_line")
+                        full_txt = self._read_untruncated_file_text(exec_res)
+                        if start_ln == 1 and end_ln is None:
+                            self._workspace_files[rel] = full_txt
+                        elif rel not in self._workspace_files:
+                            self._workspace_files[rel] = full_txt
+                        elif full_txt.strip():
+                            # Append explicitly requested line range if file exceeded default prompt window
+                            existing = self._workspace_files[rel]
+                            if len(existing) > 4000 and full_txt[:120] not in existing[:4000]:
+                                self._workspace_files[f"{rel} (lines {start_ln}-{end_ln or 'EOF'})"] = full_txt
         finally:
             if needs_workspace_restore:
                 # Immediately restore tracked source files so experiments never contaminate repairs.
@@ -735,25 +1167,56 @@ class InvestigationController:
                 raw_art = self.tool_executor.get_artifact(exec_res.evidence_artifact_ref)
                 if raw_art is not None:
                     check_target = exec_res.model_copy(
-                        update={"stdout": raw_art.raw_stdout, "stderr": raw_art.raw_stderr}
+                        update={
+                            "stdout": raw_art.raw_stdout,
+                            "stderr": raw_art.raw_stderr,
+                            "execution_trace": raw_art.execution_trace
+                            if raw_art.execution_trace is not None
+                            else exec_res.execution_trace,
+                        }
                     )
             except Exception:
                 pass
         matched, outcome_label = evaluate_observable_check(selected.observable_check, check_target)
+        exp_validity, validity_reason = assess_experiment_validity(
+            selected,
+            check_target,
+            matched,
+            self._hypotheses,
+        )
+        trace_dict = check_target.execution_trace if isinstance(check_target.execution_trace, dict) else {}
+        traced_files = [str(f) for f in (trace_dict.get("executed_workspace_files") or []) if str(f)]
+        traced_funcs = [str(fn) for fn in (trace_dict.get("executed_workspace_functions") or []) if str(fn)]
+        func_files: list[str] = []
+        for fn_entry in traced_funcs:
+            if ":" in fn_entry:
+                fp_cand = fn_entry.split(":", 1)[0]
+                if not is_test_file_path(fp_cand) and fp_cand not in func_files:
+                    func_files.append(fp_cand)
+        if func_files:
+            self._ensure_files_loaded(func_files[:2])
+
         ev_id = f"EV-{len(self._evidence_records) + 1:03d}"
+        effective_label = (
+            outcome_label
+            if exp_validity == ExperimentValidity.VALID_EVIDENCE
+            else f"{outcome_label} [{exp_validity.value}]"
+        )
 
         evidence_record = EvidenceRecord(
             evidence_id=ev_id,
             experiment_id=selected.id,
             stage=WorkflowPhase.UPDATE_EVIDENCE,
             summary=(
-                f"Experiment {selected.id} ({selected.title}) -> {outcome_label} "
-                f"(exit={exec_res.exit_status})"
+                f"Experiment {selected.id} ({selected.title}) -> {effective_label} "
+                f"(exit={exec_res.exit_status}; {validity_reason})"
             ),
             artifact_ref=exec_res.evidence_artifact_ref,
             invocation_id=exec_res.invocation_id,
             exit_status=exec_res.exit_status,
-            observed_outcome=outcome_label,
+            observed_outcome=effective_label,
+            validity=exp_validity,
+            validity_reason=validity_reason,
         )
 
         self._hypotheses = update_hypotheses_with_evidence(
@@ -761,14 +1224,20 @@ class InvestigationController:
             selected,
             matched,
             evidence_record,
+            validity=exp_validity,
+            validity_reason=validity_reason,
         )
         self._evidence_records.append(evidence_record)
 
         completed_exp = selected.model_copy(
             update={
                 "status": ExperimentStatus.FAILED if matched is None else ExperimentStatus.COMPLETED,
+                "validity": exp_validity,
+                "validity_reason": validity_reason,
+                "executed_workspace_files": traced_files,
+                "executed_workspace_functions": traced_funcs,
                 "assertion_matched": matched,
-                "actual_outcome": f"{outcome_label} (exit={exec_res.exit_status})",
+                "actual_outcome": f"{effective_label} (exit={exec_res.exit_status})",
                 "evidence_ref": ev_id,
             }
         )
@@ -783,13 +1252,17 @@ class InvestigationController:
         self._recorder.emit(
             WorkflowPhase.UPDATE_EVIDENCE,
             EventType.EVIDENCE_RECORDED,
-            f"Recorded {ev_id} for {completed_exp.id}: {outcome_label} (matched={matched}).",
+            f"Recorded {ev_id} for {completed_exp.id}: {effective_label} (matched={matched}).",
             {
                 "evidence": evidence_record.model_dump(mode="json"),
                 "assertion_matched": matched,
+                "validity": exp_validity.value,
+                "validity_reason": validity_reason,
+                "executed_workspace_files": traced_files,
+                "executed_workspace_functions": traced_funcs,
                 "failed": matched is None,
                 "actual_outcome": completed_exp.actual_outcome,
-                "outcome_label": outcome_label,
+                "outcome_label": effective_label,
                 "experiment_id": completed_exp.id,
             },
         )
@@ -860,7 +1333,7 @@ class InvestigationController:
         # Continue experimenting if budget permits.
         if self._can_run_another_experiment():
             candidates = [e for e in self._experiments if e.status == ExperimentStatus.CANDIDATE]
-            if self.selection_mode == "information_gain" and candidates:
+            if self.selection_mode in ("information_gain", "eig_only") and candidates:
                 ranked = rank_experiments(self._experiments, self._hypotheses)
                 if ranked and (ranked[0].expected_information_gain or 0.0) > 0.0:
                     self._transition(WorkflowPhase.SELECT_EXPERIMENT)
@@ -872,6 +1345,9 @@ class InvestigationController:
                 if ranked:
                     self._transition(WorkflowPhase.SELECT_EXPERIMENT)
                     return
+            elif self.selection_mode in ("cheapest_first", "random") and candidates:
+                self._transition(WorkflowPhase.SELECT_EXPERIMENT)
+                return
             elif self.selection_mode == "llm" and candidates:
                 if self._model_calls < self.budget.max_model_calls:
                     self._transition(WorkflowPhase.SELECT_EXPERIMENT)
@@ -880,6 +1356,24 @@ class InvestigationController:
             if self._model_calls < self.budget.max_model_calls:
                 self._transition(WorkflowPhase.PLAN_EXPERIMENTS)
                 return
+
+        # Recovery path when standalone diagnostic probes repeatedly hit execution barriers
+        # (e.g. interactive CLI fixtures) while uncontradicted concrete hypotheses remain:
+        # keep `supported_hypothesis_id = None` (honest diagnostic status) and allow bounded
+        # repair verification if budget permits.
+        exec_fail_count = sum(
+            1 for e in self._experiments if e.validity == ExperimentValidity.EXECUTION_FAILED
+        )
+        if (
+            exec_fail_count >= 2
+            and concrete_active
+            and self._repair_attempts == 0
+            and self._model_calls < self.budget.max_model_calls
+            and self._tool_calls + 3 <= self.budget.max_tool_calls
+        ):
+            self._experiments = mark_remaining_candidates_skipped(self._experiments)
+            self._transition(WorkflowPhase.REPAIR)
+            return
 
         # Investigation budget exhausted without a supported root-cause hypothesis.
         self._experiments = mark_remaining_candidates_skipped(self._experiments)
@@ -906,17 +1400,46 @@ class InvestigationController:
 
         self._repair_attempts += 1
         supported = find_supported_hypothesis(self._hypotheses)
-        if supported is not None:
-            self._ensure_files_loaded(supported.suspected_files)
+        lead_candidate = supported
+        if lead_candidate is None:
+            active_conc = [
+                h
+                for h in self._hypotheses
+                if not h.is_unknown_placeholder and h.status != HypothesisStatus.CONTRADICTED
+            ]
+            if active_conc:
+                lead_candidate = max(active_conc, key=lambda h: (h.weight, -h.initial_rank))
+
+        extra_target_files: list[str] = []
+        if lead_candidate is not None:
+            extra_target_files.extend(lead_candidate.suspected_files)
+        for exp in self._experiments:
+            if exp.status == ExperimentStatus.COMPLETED and exp.executed_workspace_functions:
+                for fn_item in exp.executed_workspace_functions[:6]:
+                    ef = fn_item.split(":", 1)[0]
+                    if not is_test_file_path(ef) and ef not in extra_target_files:
+                        extra_target_files.append(ef)
+        if extra_target_files:
+            self._ensure_files_loaded(extra_target_files[:3])
 
         system_prompt = (
             "You are HypoCode's minimal targeted repair generator. "
-            "Based strictly on the supported root-cause hypothesis and observed file contents, "
-            "produce a minimal patch that fixes the root cause WITHOUT modifying any test files. "
-            'Return JSON: {"file_path": "path/to/module.py", "old_text": "...", "new_text": "...", '
-            '"root_cause_explanation": "...", "suspected_files": ["..."], "suspected_functions": ["..."]}.'
+            "Based strictly on the supported root-cause hypothesis, recorded experimental probe evidence, "
+            "and observed file contents, produce a minimal general patch that fixes the true root cause "
+            "WITHOUT modifying any test files and WITHOUT hardcoding literal test inputs or special-case values. "
+            "Check cross-file caller/callee interfaces carefully (e.g. tuple unpacking order, types, defaults). "
+            "Copy `old_text` verbatim from Exact Current Source Files (never equal to `new_text`).\n"
+            "Return JSON in one of these forms:\n"
+            '1) Single edit: {"file_path": "path/to/module.py", "old_text": "...", "new_text": "...", '
+            '"root_cause_explanation": "...", "suspected_files": ["..."], "suspected_functions": ["..."]}\n'
+            '2) Multi-hunk in one file: {"file_path": "path/to/module.py", '
+            '"edits": [{"old_text": "...", "new_text": "..."}], "root_cause_explanation": "...", '
+            '"suspected_files": ["..."], "suspected_functions": ["..."]}\n'
+            '3) Multi-file fix: {"patches": [{"file_path": "path/a.py", "old_text": "...", "new_text": "..."}, '
+            '{"file_path": "path/b.py", "old_text": "...", "new_text": "..."}], '
+            '"root_cause_explanation": "...", "suspected_files": ["..."], "suspected_functions": ["..."]}'
         )
-        user_prompt = self._build_repair_prompt(supported)
+        user_prompt = self._build_repair_prompt(lead_candidate)
         meta = self._build_context_metadata()
         if supported is not None:
             meta["supported_hypothesis"] = supported.model_dump(mode="json")
@@ -946,6 +1469,16 @@ class InvestigationController:
         apply_ok, affected_files, apply_err = self._apply_repair_payload(patch_payload)
         if not apply_ok:
             self._record_failed_patch(patch_payload, apply_err)
+            # If zero files were mutated on disk (schema typo or old_text mismatch), allow up to 2
+            # lightweight formatting self-corrections without burning a full test-verification slot.
+            if not affected_files and self._format_retry_count < 2 and (
+                self._model_calls < self.budget.max_model_calls
+                and self._tool_calls + 2 <= self.budget.max_tool_calls
+            ):
+                self._format_retry_count += 1
+                self._repair_attempts -= 1
+                self._transition(WorkflowPhase.REPAIR)
+                return
             self._retry_repair_or_fail(
                 f"Repair attempt {self._repair_attempts} failed to apply cleanly: {apply_err}"
             )
@@ -1353,6 +1886,24 @@ class InvestigationController:
         )
         return result
 
+    def _accumulate_usage(self, usage: Any) -> None:
+        if usage is None:
+            return
+        if usage.input_tokens is not None:
+            self._input_tokens = (self._input_tokens or 0) + usage.input_tokens
+        if usage.output_tokens is not None:
+            self._output_tokens = (self._output_tokens or 0) + usage.output_tokens
+        if usage.total_tokens is not None:
+            self._total_tokens = (self._total_tokens or 0) + usage.total_tokens
+        elif usage.input_tokens is not None and usage.output_tokens is not None:
+            self._total_tokens = (
+                (self._total_tokens or 0) + usage.input_tokens + usage.output_tokens
+            )
+        if usage.estimated_cost_usd is not None:
+            self._estimated_cost_usd = (
+                (self._estimated_cost_usd or 0.0) + usage.estimated_cost_usd
+            )
+
     def _invoke_model(
         self,
         *,
@@ -1369,32 +1920,47 @@ class InvestigationController:
             )
 
         self._model_calls += 1
-        response = self.provider.complete_json(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            task_tag=task_tag,
-            context_metadata=context_metadata,
-        )
+        try:
+            response = self.provider.complete_json(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                task_tag=task_tag,
+                context_metadata=context_metadata,
+            )
+        except ProviderError as exc:
+            # Record any tokens consumed by a malformed response before retrying or failing
+            self._accumulate_usage(getattr(exc, "usage", None))
+            err_low = str(exc).lower()
+            is_json_format_err = (
+                "parse valid json" in err_low
+                or "empty response content" in err_low
+                or "expected json object" in err_low
+            )
+            if (
+                not self.provider.is_scripted
+                and is_json_format_err
+                and self._model_calls < self.budget.max_model_calls
+            ):
+                self._model_calls += 1
+                repair_prompt = (
+                    f"{user_prompt}\n\n"
+                    "IMPORTANT: Your previous output could not be parsed as JSON. "
+                    "Respond ONLY with a single valid JSON object matching the required schema (no prose, no truncated strings)."
+                )
+                try:
+                    response = self.provider.complete_json(
+                        system_prompt=system_prompt,
+                        user_prompt=repair_prompt,
+                        task_tag=task_tag,
+                        context_metadata=context_metadata,
+                    )
+                except ProviderError as retry_exc:
+                    self._accumulate_usage(getattr(retry_exc, "usage", None))
+                    raise
+            else:
+                raise
 
-        if response.usage.input_tokens is not None:
-            self._input_tokens = (self._input_tokens or 0) + response.usage.input_tokens
-        if response.usage.output_tokens is not None:
-            self._output_tokens = (self._output_tokens or 0) + response.usage.output_tokens
-        if response.usage.total_tokens is not None:
-            self._total_tokens = (self._total_tokens or 0) + response.usage.total_tokens
-        elif (
-            response.usage.input_tokens is not None
-            and response.usage.output_tokens is not None
-        ):
-            self._total_tokens = (
-                (self._total_tokens or 0)
-                + response.usage.input_tokens
-                + response.usage.output_tokens
-            )
-        if response.usage.estimated_cost_usd is not None:
-            self._estimated_cost_usd = (
-                (self._estimated_cost_usd or 0.0) + response.usage.estimated_cost_usd
-            )
+        self._accumulate_usage(response.usage)
 
         if response.parsed_json is None:
             raise ProviderError(
@@ -1404,36 +1970,137 @@ class InvestigationController:
             )
         return response
 
+    def _read_untruncated_file_text(self, res: ToolResult) -> str:
+        raw_text = res.stdout
+        if res.evidence_artifact_ref:
+            try:
+                art = self.tool_executor.get_artifact(res.evidence_artifact_ref)
+                if art.raw_stdout:
+                    raw_text = art.raw_stdout
+            except Exception:
+                pass
+        return normalize_read_file_output(raw_text)
+
+    def _locate_reproduction_test_file(self) -> str | None:
+        test_files = [p for p in self._file_list if is_test_file_path(p)]
+        if not test_files:
+            return None
+        # 1. Prioritize explicit file or dotted unittest module in reproduction_command first!
+        for m in _TEST_FILE_TOKEN_RE.finditer(self.reproduction_command):
+            cand = m.group(1).replace("\\", "/").lstrip("./")
+            for tf in test_files:
+                if tf == cand or tf.endswith("/" + cand) or PurePosixPath(tf).name == PurePosixPath(cand).name:
+                    return tf
+        for m in _DOTTED_IDENT_RE.finditer(self.reproduction_command):
+            segs = m.group(1).split(".")
+            for i in range(len(segs), 0, -1):
+                mod_rel = "/".join(segs[:i]) + ".py"
+                for tf in test_files:
+                    if tf == mod_rel or tf.endswith("/" + mod_rel):
+                        return tf
+        # 2. Fallback to cleaned traceback output if command ran an entire suite directory.
+        clean_out = strip_benign_python_warnings(self._reproduction_output[:3000])
+        for m in _TEST_FILE_TOKEN_RE.finditer(clean_out):
+            cand = m.group(1).replace("\\", "/").lstrip("./")
+            for tf in test_files:
+                if tf == cand or tf.endswith("/" + cand) or PurePosixPath(tf).name == PurePosixPath(cand).name:
+                    return tf
+        return None
+
     def _preload_relevant_source_files(self) -> None:
         remaining_tools = self.budget.max_tool_calls - self._tool_calls
         if remaining_tools <= 6:
             return
-        max_preload = min(6, max(0, (remaining_tools - 5) // 2))
-        if max_preload <= 0:
-            return
 
-        py_sources = [p for p in self._file_list if p.endswith(".py") and not is_test_file_path(p)]
+        py_sources = [
+            p
+            for p in self._file_list
+            if any(p.lower().endswith(ext) for ext in _SOURCE_EXTENSIONS) and not is_test_file_path(p)
+        ]
         if not py_sources:
             return
 
-        prioritized: list[str] = []
-        for tb_path in _TRACEBACK_PATH_RE.findall(self._reproduction_output):
-            norm_tb = tb_path.replace("\\", "/")
-            for known in py_sources:
-                if (
-                    norm_tb.endswith(known)
-                    or PurePosixPath(norm_tb).name == PurePosixPath(known).name
-                ) and known not in prioritized:
-                    prioritized.append(known)
+        # 1. Read the failing reproduction test (read-only context) when budget comfortably allows,
+        # revealing imported production modules and exact assertion semantics on large or multi-file repos.
+        test_file = self._locate_reproduction_test_file()
+        test_full_text = ""
+        if test_file and (self.budget.max_tool_calls - self._tool_calls) >= 12:
+            test_res = self._invoke_tool(ToolName.READ_FILE, {"file_path": test_file})
+            if test_res.succeeded:
+                test_full_text = self._read_untruncated_file_text(test_res)
+                _, initial_syms = extract_candidate_symbols(
+                    bug_report=self.bug_report,
+                    reproduction_command=self.reproduction_command,
+                    reproduction_output=self._reproduction_output,
+                )
+                # Also focus around any test method named in reproduction_command
+                cmd_test_syms = [
+                    tok
+                    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", self.reproduction_command)
+                    if tok.startswith("test_")
+                ]
+                self._reproduction_test_snippet = extract_focused_file_snippet(
+                    path=test_file,
+                    content=test_full_text,
+                    max_chars=2400,
+                    focus_symbols=[*cmd_test_syms, *initial_syms],
+                    reproduction_output=self._reproduction_output,
+                )
 
-        for src in py_sources:
-            if src not in prioritized:
-                prioritized.append(src)
+        mod_hints, cand_syms = extract_candidate_symbols(
+            bug_report=self.bug_report,
+            reproduction_command=self.reproduction_command,
+            reproduction_output=self._reproduction_output,
+            test_source=test_full_text,
+        )
+        self._candidate_symbols = cand_syms
 
+        prioritized = rank_relevant_files(
+            py_sources,
+            bug_report=self.bug_report,
+            reproduction_command=self.reproduction_command,
+            reproduction_output=self._reproduction_output,
+            test_source=test_full_text,
+            limit=max(len(py_sources), 1),
+        )
+
+        # 2. For larger repositories (>6 source files), run a single targeted symbol search if top
+        # candidate symbols are not already uniquely matched by module filename.
+        if (
+            len(py_sources) > 6
+            and cand_syms
+            and (self.budget.max_tool_calls - self._tool_calls) >= 12
+        ):
+            top_stems = {PurePosixPath(p).stem.lower() for p in prioritized[:3]}
+            unmatched_syms = [
+                s for s in cand_syms[:4] if s.lower() not in top_stems and len(s) >= 4
+            ]
+            if unmatched_syms:
+                escaped = [re.escape(s) for s in unmatched_syms[:3]]
+                pattern = rf"(?:def|class)\s+(?:{'|'.join(escaped)})\b"
+                search_res = self._invoke_tool(
+                    ToolName.SEARCH_CODE,
+                    {"pattern": pattern, "directory": ".", "file_glob": "*.py"},
+                )
+                if search_res.succeeded and search_res.stdout.strip():
+                    hit_files: list[str] = []
+                    for line in search_res.stdout.splitlines():
+                        hit_path = line.split(":", 1)[0].strip().replace("\\", "/").lstrip("./")
+                        if hit_path in py_sources and hit_path not in hit_files:
+                            hit_files.append(hit_path)
+                    if hit_files:
+                        prioritized = [
+                            *hit_files,
+                            *[p for p in prioritized if p not in hit_files],
+                        ]
+
+        del mod_hints
+        remaining_after = self.budget.max_tool_calls - self._tool_calls
+        max_preload = min(6, max(0, (remaining_after - 5) // 2))
         for target in prioritized[:max_preload]:
             res = self._invoke_tool(ToolName.READ_FILE, {"file_path": target})
             if res.succeeded:
-                self._workspace_files[target] = normalize_read_file_output(res.stdout)
+                self._workspace_files[target] = self._read_untruncated_file_text(res)
 
     def _ensure_files_loaded(self, file_paths: list[str]) -> None:
         for raw_path in file_paths:
@@ -1444,7 +2111,7 @@ class InvestigationController:
                 break
             res = self._invoke_tool(ToolName.READ_FILE, {"file_path": norm})
             if res.succeeded:
-                self._workspace_files[norm] = normalize_read_file_output(res.stdout)
+                self._workspace_files[norm] = self._read_untruncated_file_text(res)
 
     def _apply_repair_payload(
         self,
@@ -1578,13 +2245,85 @@ class InvestigationController:
             "last_verification_feedback": self._last_verification_feedback,
         }
 
-    def _format_workspace_files_block(self, max_chars_per_file: int = 4000) -> str:
+    def _extract_focused_file_snippet(
+        self,
+        path: str,
+        content: str,
+        max_chars: int,
+        focus_symbols: list[str] | tuple[str, ...] = (),
+    ) -> str:
+        merged_syms = [*focus_symbols, *[s for s in self._candidate_symbols if s not in focus_symbols]]
+        return extract_focused_file_snippet(
+            path=path,
+            content=content,
+            max_chars=max_chars,
+            focus_symbols=merged_syms,
+            reproduction_output=self._reproduction_output,
+        )
+
+    def _ranked_workspace_files_header(self, limit: int = 40) -> str:
+        ranked = rank_relevant_files(
+            self._file_list,
+            bug_report=self.bug_report,
+            reproduction_command=self.reproduction_command,
+            reproduction_output=self._reproduction_output,
+            test_source=self._reproduction_test_snippet,
+            limit=limit,
+        )
+        suffix = f" (+{len(self._file_list) - len(ranked)} more files)" if len(self._file_list) > len(ranked) else ""
+        return ", ".join(ranked) + suffix
+
+    def _format_workspace_files_block(
+        self,
+        max_chars_per_file: int = 4000,
+        focus_symbols: list[str] | tuple[str, ...] = (),
+        priority_files: list[str] | tuple[str, ...] = (),
+        max_total_chars: int = 11500,
+    ) -> str:
         if not self._workspace_files:
             return "(no source files read yet)"
+
+        ranked_order = rank_relevant_files(
+            list(self._workspace_files.keys()),
+            bug_report=self.bug_report,
+            reproduction_command=self.reproduction_command,
+            reproduction_output=self._reproduction_output,
+            limit=max(len(self._workspace_files), 1),
+        )
+        ordered_paths: list[str] = []
+        for pf in priority_files:
+            norm_pf = pf.replace("\\", "/").lstrip("./")
+            for existing_p in self._workspace_files:
+                base_p = existing_p.split(" (lines ", 1)[0]
+                if (base_p == norm_pf or base_p.endswith("/" + norm_pf)) and existing_p not in ordered_paths:
+                    ordered_paths.append(existing_p)
+        for rp in ranked_order:
+            if rp in self._workspace_files and rp not in ordered_paths:
+                ordered_paths.append(rp)
+        for p in sorted(self._workspace_files.keys()):
+            if p not in ordered_paths:
+                ordered_paths.append(p)
+
         sections: list[str] = []
-        for path, content in sorted(self._workspace_files.items()):
-            snippet = content[:max_chars_per_file]
-            sections.append(f"--- {path} ---\n{snippet}")
+        used_chars = 0
+        combined_syms = list(dict.fromkeys([*focus_symbols, *self._candidate_symbols]))
+        for idx, path in enumerate(ordered_paths):
+            remaining = max_total_chars - used_chars
+            if remaining < 450:
+                break
+            file_cap = min(
+                max_chars_per_file if idx < 2 else min(max_chars_per_file, 2200),
+                remaining,
+            )
+            snippet = self._extract_focused_file_snippet(
+                path=path.split(" (lines ", 1)[0],
+                content=self._workspace_files[path],
+                max_chars=file_cap,
+                focus_symbols=combined_syms,
+            )
+            sec = f"--- {path} ---\n{snippet}"
+            sections.append(sec)
+            used_chars += len(sec)
         return "\n\n".join(sections)
 
     def _build_hypothesize_prompt(self) -> str:
@@ -1596,35 +2335,93 @@ class InvestigationController:
                 for h in self._hypotheses
             ]
             prior_block = "\nPrior Hypotheses (revise away from contradicted causes):\n" + "\n".join(prior_lines)
+        test_block = (
+            f"Failing Reproduction Test (Read-Only Specification — DO NOT MODIFY):\n{self._reproduction_test_snippet[:1800]}\n\n"
+            if self._reproduction_test_snippet
+            else ""
+        )
 
         return (
             f"Case ID: {self.case_id}\n"
             f"Revision Round: {self._revision_round}\n"
             f"Bug Report:\n{self.bug_report}\n\n"
             f"Reproduction Command: {self.reproduction_command}\n"
-            f"Reproduction Output:\n{self._reproduction_output[:3000]}\n\n"
-            f"Workspace Files: {', '.join(self._file_list[:40])}\n\n"
-            f"Visible Source Contents:\n{self._format_workspace_files_block()}\n"
+            f"Reproduction Output:\n{strip_benign_python_warnings(self._reproduction_output)[:1800]}\n\n"
+            f"{test_block}"
+            f"Workspace Files (Ranked): {self._ranked_workspace_files_header(40)}\n\n"
+            f"Visible Source Contents:\n{self._format_workspace_files_block(max_chars_per_file=4200, focus_symbols=self._candidate_symbols, max_total_chars=8500)}\n"
             f"{prior_block}"
         )
 
     def _build_plan_experiments_prompt(self) -> str:
+        active_hyps = [h for h in self._hypotheses if h.status != HypothesisStatus.CONTRADICTED]
         hyp_lines = [
             f"- {h.id} [{h.status.value}, weight={h.weight:.3f}]: {h.description} "
             f"(files={h.suspected_files}, funcs={h.suspected_functions})"
-            for h in self._hypotheses
-            if h.status != HypothesisStatus.CONTRADICTED
+            for h in active_hyps
         ]
-        ev_lines = [
-            f"- {ev.evidence_id}: {ev.summary}"
-            for ev in self._evidence_records[-8:]
+        hyp_syms = [
+            fn
+            for h in active_hyps
+            for fn in h.suspected_functions
+            if fn
         ]
+        hyp_files = [
+            sf
+            for h in active_hyps
+            for sf in h.suspected_files
+            if sf
+        ]
+        ev_lines: list[str] = []
+        recovery_hints: list[str] = []
+        for ev in self._evidence_records[-8:]:
+            detail = ""
+            if ev.stage != WorkflowPhase.REPRODUCE and ev.artifact_ref:
+                try:
+                    art = self.tool_executor.get_artifact(ev.artifact_ref)
+                    out_txt = "\n".join(
+                        s.strip() for s in (art.raw_stdout, art.raw_stderr) if s and s.strip()
+                    )
+                    if out_txt:
+                        compact = out_txt[-320:].replace("\n", " | ")
+                        detail = f" -> output: {compact}"
+                except Exception:
+                    pass
+            ev_lines.append(f"- {ev.evidence_id}: {ev.summary}{detail}")
+            if ev.validity == ExperimentValidity.EXECUTION_FAILED and "interactive stdin" in ev.validity_reason:
+                hint = (
+                    "RECOVERY: Previous probe aborted reading stdin (`click.prompt`/`input`). "
+                    "Include `from unittest.mock import patch` at the top of `probe_code` and wrap the call "
+                    "with `with patch('click.prompt', return_value=...) as m:` to inspect passed arguments."
+                )
+                if hint not in recovery_hints:
+                    recovery_hints.append(hint)
+            elif ev.validity == ExperimentValidity.NON_DIAGNOSTIC and ev.validity_reason:
+                hint = (
+                    f"VALIDITY WARNING: {ev.validity_reason}. "
+                    "You MUST call the real target function and branch `print(...)` on its actual return value or raised exception (never `locals()` or unconditional prints)."
+                )
+                if hint not in recovery_hints:
+                    recovery_hints.append(hint)
+
+        recovery_block = (
+            "\nCRITICAL PROBE RECOVERY GUIDANCE:\n" + "\n".join(f"- {h}" for h in recovery_hints) + "\n"
+            if recovery_hints
+            else ""
+        )
+        test_ref_block = (
+            f"\nFailing Reproduction Test Snippet (Reference for Exact Call Signatures & Mocks):\n{self._reproduction_test_snippet[:1400]}\n"
+            if self._reproduction_test_snippet
+            else ""
+        )
         return (
             f"Bug Report:\n{self.bug_report}\n\n"
             f"Active Hypotheses:\n" + "\n".join(hyp_lines) + "\n\n"
-            f"Recorded Evidence:\n" + ("\n".join(ev_lines) if ev_lines else "(none)") + "\n\n"
-            f"Workspace Files: {', '.join(self._file_list[:40])}\n\n"
-            f"Visible Source Contents:\n{self._format_workspace_files_block(max_chars_per_file=2500)}\n"
+            f"Recorded Evidence:\n" + ("\n".join(ev_lines) if ev_lines else "(none)") + "\n"
+            f"{recovery_block}"
+            f"{test_ref_block}\n"
+            f"Workspace Files (Ranked): {self._ranked_workspace_files_header(40)}\n\n"
+            f"Visible Source Contents:\n{self._format_workspace_files_block(max_chars_per_file=3500, focus_symbols=hyp_syms, priority_files=hyp_files, max_total_chars=10500)}\n"
         )
 
     def _build_select_experiment_prompt(self, candidates: list[ExperimentPlan]) -> str:
@@ -1633,33 +2430,94 @@ class InvestigationController:
             for h in self._hypotheses
             if h.status != HypothesisStatus.CONTRADICTED
         ]
-        cand_lines = [
-            f"- {c.id}: {c.title} | tool={c.tool_name.value} | cost={c.estimated_cost} | tests={c.what_is_tested}"
-            for c in candidates
-        ]
+        cand_lines: list[str] = []
+        for c in candidates:
+            preds_str = ", ".join(
+                f"{hid}:p={p.pass_likelihood:.2f}"
+                + (f" ({p.expected_observation})" if p.expected_observation else "")
+                for hid, p in sorted(c.predictions.items())
+            )
+            check_str = (
+                f"{c.observable_check.kind.value}"
+                f"({c.observable_check.value!r}, case_sensitive={c.observable_check.case_sensitive})"
+            )
+            exec_spec = (
+                f"\n  probe_code:\n{c.probe_code}"
+                if c.probe_code
+                else f"\n  tool_arguments: {c.tool_arguments}"
+            )
+            cand_lines.append(
+                f"- {c.id}: {c.title} | tool={c.tool_name.value} | cost={c.estimated_cost:.2f} "
+                f"| temporarily_modifies_code={c.temporarily_modifies_code} "
+                f"| check={check_str} | predictions={{{preds_str}}} | tests={c.what_is_tested}{exec_spec}"
+            )
         return (
             "Active Hypotheses:\n"
             + "\n".join(hyp_lines)
-            + "\n\nCandidate Experiments:\n"
+            + "\n\nCandidate Experiments (Full Information-Matched Specification):\n"
             + "\n".join(cand_lines)
         )
 
     def _build_repair_prompt(self, supported: Hypothesis | None) -> str:
+        is_confirmed = supported is not None and supported.status == HypothesisStatus.SUPPORTED
+        hyp_heading = (
+            "Supported Root-Cause Hypothesis"
+            if is_confirmed
+            else "Leading Uncontradicted Candidate Hypothesis (Verification-Only Recovery)"
+        )
         supp_desc = (
             f"{supported.id}: {supported.description} "
             f"(files={supported.suspected_files}, funcs={supported.suspected_functions})"
             if supported is not None
-            else "Supported root cause from evidence"
+            else "Candidate root cause from reproduction context"
+        )
+        focus_syms = list(supported.suspected_functions) if supported is not None else []
+        priority_files = list(supported.suspected_files) if supported is not None else []
+        for exp in self._experiments:
+            if exp.status == ExperimentStatus.COMPLETED:
+                for ef in exp.executed_workspace_files:
+                    if not is_test_file_path(ef) and ef not in priority_files:
+                        priority_files.append(ef)
+                for efn in exp.executed_workspace_functions:
+                    fn_short = efn.split(":", 1)[-1].strip()
+                    if fn_short and fn_short not in focus_syms:
+                        focus_syms.append(fn_short)
+        ev_blocks: list[str] = []
+        for ev in self._evidence_records:
+            if ev.stage == WorkflowPhase.REPRODUCE:
+                continue
+            out_preview = ""
+            if ev.artifact_ref:
+                try:
+                    art = self.tool_executor.get_artifact(ev.artifact_ref)
+                    combined_out = "\n".join(x.strip() for x in (art.raw_stdout, art.raw_stderr) if x and x.strip())
+                    if combined_out:
+                        out_preview = f"\n  Output: {combined_out[:600]}"
+                except Exception:
+                    pass
+            ev_blocks.append(f"- [{ev.evidence_id}] {ev.summary}{out_preview}")
+        evidence_section = (
+            "\nRecorded Diagnostic Probe Evidence:\n" + "\n".join(ev_blocks) + "\n"
+            if ev_blocks
+            else ""
         )
         feedback = (
             f"\nPrevious Repair Attempt Feedback:\n{self._last_verification_feedback}\n"
             if self._last_verification_feedback
             else ""
         )
+        test_block = (
+            f"\nFailing Reproduction Test (Read-Only Specification — DO NOT MODIFY):\n{self._reproduction_test_snippet}\n"
+            if self._reproduction_test_snippet
+            else ""
+        )
         return (
             f"Bug Report:\n{self.bug_report}\n\n"
-            f"Supported Root-Cause Hypothesis:\n{supp_desc}\n\n"
-            f"Reproduction Failure:\n{self._reproduction_output[:2500]}\n"
+            f"{hyp_heading}:\n{supp_desc}\n"
+            f"{evidence_section}\n"
+            f"Reproduction Failure:\n{strip_benign_python_warnings(self._reproduction_output)[:2200]}\n"
+            f"{test_block}"
             f"{feedback}\n"
-            f"Exact Current Source Files:\n{self._format_workspace_files_block(max_chars_per_file=8000)}\n"
+            f"Exact Current Source Files:\n"
+            f"{self._format_workspace_files_block(max_chars_per_file=6500, focus_symbols=focus_syms, priority_files=priority_files, max_total_chars=13500)}\n"
         )

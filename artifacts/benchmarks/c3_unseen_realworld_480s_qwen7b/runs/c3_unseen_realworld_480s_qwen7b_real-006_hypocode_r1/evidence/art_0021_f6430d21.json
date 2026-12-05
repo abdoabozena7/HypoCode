@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0021_f6430d21",
+  "invocation_id": "inv_0021_f6430d21",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "python_code": "from pysnooper import snoop\n@pysnooper.snoop(custom_repr=(123, lambda x: 'list'))\ndef test_func():\n    return [1, 2, 3]\ntest_func()",
+    "description": "Test custom_repr with invalid condition type"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e6.py (Test custom_repr with invalid condition type)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17744480003602803,
+  "affected_files": [
+    ".hypocode_probes/probe_e6.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T23:05:50.064880+00:00"
+}

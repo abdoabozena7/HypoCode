@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0019_a2923f85",
+  "invocation_id": "inv_0019_a2923f85",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from youtube_dl.extractor.common import InfoExtractor\nmpd_doc = {'Period': [{'AdaptationSet': [{'Representation': [{'@id': '318597'}]}}, {'AdaptationSet': [{'Representation': [{'@id': '318597'}]}]}]}}\ninfo_extractor = InfoExtractor()\nformats = info_extractor._parse_mpd_formats(mpd_doc)\nprint('DIAG_H1_BUG' if len(formats) == 2 else 'DIAG_H1_CLEAN')",
+    "description": "Check if _parse_mpd_formats mutates earlier format entry"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Check if _parse_mpd_formats mutates earlier format entry)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5337383998557925,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:50:09.978017+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0014_01da1e32",
+  "invocation_id": "inv_0014_01da1e32",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cookiecutter/hooks.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: #!/usr/bin/env python\n2: # -*- coding: utf-8 -*-\n3: \n4: \"\"\"\n5: cookiecutter.hooks\n6: ------------------\n7: \n8: Functions for discovering and executing various cookiecutter hooks.\n9: \"\"\"\n10: \n11: import io\n12: import logging\n13: import os\n14: import subprocess\n15: import sys\n16: import tempfile\n17: \n18: from jinja2 import Template\n19: \n20: from cookiecutter import utils\n21: \n22: \n23: _HOOKS = [\n24:     'pre_gen_project',\n25:     'post_gen_project',\n26:     # TODO: other hooks should be listed here\n27: ]\n28: EXIT_SUCCESS = 0\n29: \n30: \n31: def find_hooks():\n32:     \"\"\"\n33:     Must be called with the project template as the current working directory.\n34:     Returns a dict of all hook scripts provided.\n35:     Dict's key will be the hook/script's name, without extension, while\n36:     values will be the absolute path to the script.\n37:     Missing scripts will not be included in the returned dict.\n38:     \"\"\"\n39:     hooks_dir = 'hooks'\n40:     r = {}\n41:     logging.debug('hooks_dir is {0}'.format(hooks_dir))\n42:     if not os.path.isdir(hooks_dir):\n43:         logging.debug('No hooks/ dir in template_dir')\n44:         return r\n45:     for f in os.listdir(hooks_dir):\n46:         basename = os.path.splitext(os.path.basename(f))[0]\n47:         if basename in _HOOKS:\n48:             r[basename] = os.path.abspath(os.path.join(hooks_dir, f))\n49:     return r\n50: \n51: \n52: def run_script(script_path, cwd='.'):\n53:     \"\"\"\n54:     Executes a script from a working directory.\n55: \n56:     :param script_path: Absolute path to the script to run.\n57:     :param cwd: The directory to run the script from.\n58:     \"\"\"\n59:     run_thru_shell = sys.platform.startswith('win')\n60:     if script_path.endswith('.py'):\n61:         script_command = [sys.executable, script_path]\n62:     else:\n63:         script_command = [script_path]\n64: \n65:     utils.make_executable(script_path)\n66: \n67:     proc = subprocess.Popen(\n68:         script_command,\n69:         shell=run_thru_shell,\n70:         cwd=cwd\n71:     )\n72:     return proc.wait()\n73: \n74: \n75: def run_script_with_context(script_path, cwd, context):\n76:     \"\"\"\n77:     Executes a script after rendering with it Jinja.\n78: \n79:     :param script_path: Absolute path to the script to run.\n80:     :param cwd: The directory to run the script from.\n81:     :param context: Cookiecutter project template context.\n82:     \"\"\"\n83:     _, extension = os.path.splitext(script_path)\n84: \n85:     contents = io.open(script_path, 'r', encoding='utf-8').read()\n86: \n87:     with tempfile.NamedTemporaryFile(\n88:         delete=False,\n89:         mode='w',\n90:         suffix=extension\n91:     ) as temp:\n92:         temp.write(Template(contents).render(**context))\n93: \n94:     return run_script(temp.name, cwd)\n95: \n96: \n97: def run_hook(hook_name, project_dir, context):\n98:     \"\"\"\n99:     Try to find and execute a hook from the specified project directory.\n100: \n101:     :param hook_name: The hook to execute.\n102:     :param project_dir: The directory to execute the script from.\n103:     :param context: Cookiecutter project context.\n104:     \"\"\"\n105:     script = find_hooks().get(hook_name)\n106:     if script is None:\n107:         logging.debug('No hooks found')\n108:         return EXIT_SUCCESS\n109:     return run_script_with_context(script, project_dir, context)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.001057600136846304,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:17:03.846639+00:00"
+}

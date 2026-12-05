@@ -1,0 +1,31 @@
+{
+  "artifact_id": "art_0002_46d6dc18",
+  "invocation_id": "inv_0002_46d6dc18",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_____________ test_typed_domain_event_webhook_roundtrip_verifies ______________\n\n    def test_typed_domain_event_webhook_roundtrip_verifies() -> None:\n        secret = \"whsec_prod_9981\"\n        payload = {\"invoice_id\": \"inv_42\", \"amount_cents\": 19_900, \"currency\": \"USD\"}\n        headers = sign_webhook(\n            secret,\n            payload,\n            timestamp=1_700_000_100,\n            event_type=\"invoice.paid\",\n        )\n        proxy_headers = {k.lower(): v for k, v in headers.items()}\n    \n>       verified_event = verify_webhook(\n            secret,\n            {\"currency\": \"USD\", \"invoice_id\": \"inv_42\", \"amount_cents\": 19_900},\n            proxy_headers,\n            now=1_700_000_120,\n        )\n\ntests\\test_reproduce.py:23: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nsecret = 'whsec_prod_9981'\npayload = {'currency': 'USD', 'invoice_id': 'inv_42', 'amount_cents': 19900}\nraw_headers = {'x-webhook-timestamp': '1700000100', 'x-webhook-event': 'invoice.paid', 'x-webhook-signature': 'v1=e6d4b3327534aaaf5796511595c2b81e1f04f05d36dd0ec89d9ea23d50c45207'}\nnow = 1700000120, tolerance_seconds = 300\n\n    def verify_webhook(\n        secret: str,\n        payload: Mapping[str, Any],\n        raw_headers: Mapping[str, str],\n        now: int,\n        tolerance_seconds: int = 300,\n    ) -> str:\n        try:\n            parsed = extract_webhook_headers(raw_headers)\n        except ValueError as exc:\n            raise SignatureVerificationError(str(exc)) from exc\n    \n        if abs(now - parsed.timestamp) > tolerance_seconds:\n            raise SignatureVerificationError(\"Webhook timestamp outside replay tolerance\")\n    \n        expected = compute_hmac_hex(\n            secret=secret,\n            timestamp=parsed.timestamp,\n            event_type=parsed.event_type,\n            body_bytes=canonical_json_bytes(payload),\n        )\n        if not hmac.compare_digest(expected, parsed.signature_hex):\n>           raise SignatureVerificationError(\"Webhook HMAC signature mismatch\")\nE           hookauth.receiver.SignatureVerificationError: Webhook HMAC signature mismatch\n\nhookauth\\receiver.py:37: SignatureVerificationError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_typed_domain_event_webhook_roundtrip_verifies\n1 failed, 1 passed in 0.18s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.703622299944982,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:08:25.560751+00:00"
+}

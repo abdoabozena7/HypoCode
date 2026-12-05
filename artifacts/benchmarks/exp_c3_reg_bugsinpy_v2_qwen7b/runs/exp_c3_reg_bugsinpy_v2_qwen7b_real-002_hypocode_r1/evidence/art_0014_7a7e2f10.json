@@ -1,0 +1,31 @@
+{
+  "artifact_id": "art_0014_7a7e2f10",
+  "invocation_id": "inv_0014_7a7e2f10",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_v2_qwen7b_real-002_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_v2_qwen7b_real-002_hypocode_r1\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_v2_qwen7b_real-002_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_v2_qwen7b_real-002_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 286, in run_path\n  File \"<frozen runpy>\", line 259, in _get_code_from_file\n  File \".hypocode_probes/probe_e1.py\", line 3\n    print('DIAG_H1_BUG' if res != 'Select varname:\n                                  ^\nSyntaxError: unterminated string literal (detected at line 3)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.32555830013006926,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [],
+    "executed_workspace_functions": []
+  },
+  "created_at": "2026-12-04T19:56:48.606156+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "real-006",
+  "known_root_cause": "VAULT_TRUTH_REAL_006: pysnooper/tracer.py::Tracer.__init__ assigns custom_repr directly without normalizing a single 2-element (condition, transform) pair into a 1-tuple of pairs when not all elements are Iterable, causing get_shortish_repr to unpack non-iterable elements.",
+  "root_cause_files": [
+    "pysnooper/tracer.py"
+  ],
+  "root_cause_functions": [
+    "__init__"
+  ],
+  "root_cause_keywords": [
+    "custom_repr",
+    "collections_abc",
+    "Iterable",
+    "Tracer"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_006.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_006.py"
+}

@@ -1,0 +1,704 @@
+{
+  "run_id": "exp_c3_reg_bugsinpy_qwen7b_real-003_hypocode_r1",
+  "case_id": "real-003",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "When a Cookiecutter template defines both shell and Python hooks for the same hook stage (e.g. pre_gen_project.py and pre_gen_project.sh/.bat), only the first discovered hook runs.",
+  "reproduction_command": "pytest -q tests/test_hooks.py::TestFindHooks::test_find_hook tests/test_hooks.py::TestExternalHooks::test_run_hook",
+  "started_at": "2026-12-04T19:45:52.380476+00:00",
+  "completed_at": "2026-12-04T19:47:50.940996+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_50a37ff0",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `find_hook` function in `cookiecutter/hooks.py` may be incorrectly handling the search for shell hooks, leading to only Python hooks being found.",
+      "suspected_files": [
+        "cookiecutter/hooks.py"
+      ],
+      "suspected_functions": [
+        "find_hook"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test Hook Discovery): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `run_script_with_context` function in `cookiecutter/hooks.py` may be incorrectly handling the execution of shell scripts, leading to them not being executed.",
+      "suspected_files": [
+        "cookiecutter/hooks.py"
+      ],
+      "suspected_functions": [
+        "run_script_with_context"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test Hook Discovery): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3913043478260869,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `make_executable` function in `cookiecutter/utils.py` may be incorrectly handling the execution permissions for shell scripts, leading to them not being executable.",
+      "suspected_files": [
+        "cookiecutter/utils.py"
+      ],
+      "suspected_functions": [
+        "make_executable"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test Hook Discovery): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3913043478260869,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.21739130434782608,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test Hook Discovery",
+      "what_is_tested": "The `find_hook` function in `cookiecutter/hooks.py` for discovering hooks.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter import hooks\nres = hooks.find_hook('pre_gen_project', 'tests/test-hooks')\nprint('DIAG_H1_BUG' if res == 'tests/test-hooks/hooks/pre_gen_project.py' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled",
+        "cookiecutter/hooks.py:find_hook"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test Hook Execution",
+      "what_is_tested": "The `run_script_with_context` function in `cookiecutter/hooks.py` for executing hooks.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter import hooks\nres = hooks.run_script_with_context('tests/test-hooks/hooks/pre_gen_project.sh', 'tests/test-hooks', {})\nprint('DIAG_H2_BUG' if res is None else 'DIAG_H2_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (FileNotFoundError: [Errno 2] No such file or directory: 'tests/test-hooks/hooks/pre_gen_project.sh')",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled",
+        "cookiecutter/hooks.py:run_script_with_context"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test Shell Script Execution Permissions",
+      "what_is_tested": "The `make_executable` function in `cookiecutter/utils.py` for setting execution permissions.",
+      "distinguishes_hypotheses": [
+        "H3"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter import utils\nimport os\nscript_path = 'tests/test-hooks/hooks/pre_gen_project.sh'\nutils.make_executable(script_path)\nis_executable = os.access(script_path, os.X_OK)\nprint('DIAG_H3_BUG' if is_executable else 'DIAG_H3_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H3_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H3_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (FileNotFoundError: [WinError 3] The system cannot find the path specified: 'tests/test-hooks/hooks/pre_gen_project.sh')",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled",
+        "cookiecutter/utils.py:make_executable"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test Shell Script Execution",
+      "what_is_tested": "The execution of shell scripts during the hook process.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.hooks import run_script_with_context\nres = run_script_with_context('tests/test-hooks/hooks/pre_gen_project.sh', '.', {})\nprint('DIAG_H1_BUG' if res == 'DIAG_H1_BUG' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (FileNotFoundError: [Errno 2] No such file or directory: 'tests/test-hooks/hooks/pre_gen_project.sh')",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled",
+        "cookiecutter/hooks.py:run_script_with_context"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Test Shell Script Execution Permissions",
+      "what_is_tested": "The execution permissions of shell scripts during the hook process.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H2"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.utils import make_executable\nmake_executable('tests/test-hooks/hooks/pre_gen_project.sh')\nprint('DIAG_H1_BUG' if os.access('tests/test-hooks/hooks/pre_gen_project.sh', os.X_OK) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (FileNotFoundError: [WinError 3] The system cannot find the path specified: 'tests/test-hooks/hooks/pre_gen_project.sh')",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled",
+        "cookiecutter/utils.py:make_executable"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Test Shell Script Execution",
+      "what_is_tested": "The execution of shell scripts during the hook process.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.hooks import run_hook\nrun_hook('pre_gen_project', 'tests/test-hooks', {})\nprint('DIAG_H1_BUG' if <buggy_behavior_under_H2> else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-007"
+    },
+    {
+      "id": "E7",
+      "title": "Test Shell Script Execution Permissions",
+      "what_is_tested": "The handling of execution permissions for shell scripts.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H2"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.utils import make_executable\nmake_executable('tests/test-hooks/hooks/pre_gen_project.sh')\nprint('DIAG_H1_BUG' if <buggy_behavior_under_H3> else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e7",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_50a37ff0",
+      "invocation_id": "inv_0002_50a37ff0",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T19:45:54.090731+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test Hook Discovery) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException))",
+      "artifact_ref": "art_0012_1bf1fb4c",
+      "invocation_id": "inv_0012_1bf1fb4c",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T19:46:45.987866+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test Hook Execution) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (FileNotFoundError: [Errno 2] No such file or directory: 'tests/test-hooks/hooks/pre_gen_project.sh'))",
+      "artifact_ref": "art_0017_8b155eb4",
+      "invocation_id": "inv_0017_8b155eb4",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (FileNotFoundError: [Errno 2] No such file or directory: 'tests/test-hooks/hooks/pre_gen_project.sh')",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T19:46:50.213412+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test Shell Script Execution Permissions) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (FileNotFoundError: [WinError 3] The system cannot find the path specified: 'tests/test-hooks/hooks/pre_gen_project.sh'))",
+      "artifact_ref": "art_0019_cc2f99c6",
+      "invocation_id": "inv_0019_cc2f99c6",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (FileNotFoundError: [WinError 3] The system cannot find the path specified: 'tests/test-hooks/hooks/pre_gen_project.sh')",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T19:46:54.442540+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test Shell Script Execution) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (FileNotFoundError: [Errno 2] No such file or directory: 'tests/test-hooks/hooks/pre_gen_project.sh'))",
+      "artifact_ref": "art_0021_e905e3bc",
+      "invocation_id": "inv_0021_e905e3bc",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (FileNotFoundError: [Errno 2] No such file or directory: 'tests/test-hooks/hooks/pre_gen_project.sh')",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T19:47:21.825003+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Test Shell Script Execution Permissions) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (FileNotFoundError: [WinError 3] The system cannot find the path specified: 'tests/test-hooks/hooks/pre_gen_project.sh'))",
+      "artifact_ref": "art_0023_02fa7a60",
+      "invocation_id": "inv_0023_02fa7a60",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (FileNotFoundError: [WinError 3] The system cannot find the path specified: 'tests/test-hooks/hooks/pre_gen_project.sh')",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T19:47:25.851963+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Test Shell Script Execution) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (SyntaxError))",
+      "artifact_ref": "art_0025_0afbb55e",
+      "invocation_id": "inv_0025_0afbb55e",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T19:47:50.939037+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 25,
+    "model_calls": 4,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 118.560525,
+    "input_tokens": 16981,
+    "output_tokens": 2143,
+    "total_tokens": 19124,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\exp_c3_reg_bugsinpy_qwen7b\\runs\\exp_c3_reg_bugsinpy_qwen7b_real-003_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\exp_c3_reg_bugsinpy_qwen7b\\runs\\exp_c3_reg_bugsinpy_qwen7b_real-003_hypocode_r1\\events.jsonl"
+}

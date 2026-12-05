@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0006_0dd19373",
+  "invocation_id": "inv_0006_0dd19373",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "sessionvault/clock.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: \n4: class MonotonicClock:\n5:     def __init__(self, initial: float = 0.0) -> None:\n6:         self._now = initial\n7: \n8:     def now(self) -> float:\n9:         return self._now\n10: \n11:     def advance(self, seconds: float) -> float:\n12:         if seconds < 0:\n13:             raise ValueError(\"Cannot move monotonic clock backwards\")\n14:         self._now += seconds\n15:         return self._now",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010140000376850367,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:10:58.935448+00:00"
+}

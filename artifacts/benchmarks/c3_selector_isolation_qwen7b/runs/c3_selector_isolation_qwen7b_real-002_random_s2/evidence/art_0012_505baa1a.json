@@ -1,0 +1,58 @@
+{
+  "artifact_id": "art_0012_505baa1a",
+  "invocation_id": "inv_0012_505baa1a",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-002_random_s2",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-002_random_s2\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "Select varname:\n1 - hello\n2 - world\nChoose from 1, 2 (1, 2) [1]: ",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-002_random_s2\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-002_random_s2\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e1.py\", line 2, in <module>\n    res = read_user_choice('varname', ['hello', 'world'])\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-002_random_s2\\cookiecutter\\prompt.py\", line 90, in read_user_choice\n    user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default\n    )\n  File \"D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\click\\termui.py\", line 262, in prompt\n    value = prompt_func(prompt)\n  File \"D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\click\\termui.py\", line 245, in prompt_func\n    raise Abort() from None\nclick.exceptions.Abort\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 3.44441180001013,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cookiecutter/__init__.py",
+      "cookiecutter/environment.py",
+      "cookiecutter/exceptions.py",
+      "cookiecutter/prompt.py"
+    ],
+    "executed_workspace_functions": [
+      "cookiecutter/environment.py:ExtensionLoaderMixin",
+      "cookiecutter/environment.py:StrictEnvironment",
+      "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+      "cookiecutter/exceptions.py:ContextDecodingException",
+      "cookiecutter/exceptions.py:CookiecutterException",
+      "cookiecutter/exceptions.py:FailedHookException",
+      "cookiecutter/exceptions.py:InvalidConfiguration",
+      "cookiecutter/exceptions.py:InvalidModeException",
+      "cookiecutter/exceptions.py:InvalidZipRepository",
+      "cookiecutter/exceptions.py:MissingProjectDir",
+      "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+      "cookiecutter/exceptions.py:OutputDirExistsException",
+      "cookiecutter/exceptions.py:RepositoryCloneFailed",
+      "cookiecutter/exceptions.py:RepositoryNotFound",
+      "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+      "cookiecutter/exceptions.py:UnknownExtension",
+      "cookiecutter/exceptions.py:UnknownRepoType",
+      "cookiecutter/exceptions.py:UnknownTemplateDirException",
+      "cookiecutter/exceptions.py:VCSNotInstalled",
+      "cookiecutter/prompt.py:<genexpr>",
+      "cookiecutter/prompt.py:read_user_choice"
+    ]
+  },
+  "created_at": "2026-12-04T22:54:16.493163+00:00"
+}

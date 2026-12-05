@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_c63e1e53",
+  "invocation_id": "inv_0005_c63e1e53",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cfgstack/defaults.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: from typing import Any\n5: \n6: \n7: @dataclass(frozen=True)\n8: class RuntimeSettings:\n9:     service_name: str\n10:     verify_ssl: bool\n11:     max_retries: int\n12:     timeout_seconds: float\n13:     cors_origins: tuple[str, ...]\n14: \n15: \n16: def default_layer() -> dict[str, Any]:\n17:     return {\n18:         \"service_name\": \"core-gateway\",\n19:         \"verify_ssl\": True,\n20:         \"max_retries\": 3,\n21:         \"timeout_seconds\": 15.0,\n22:         \"cors_origins\": [\"https://portal.internal\"],\n23:     }",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010548001155257225,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:21:51.567557+00:00"
+}

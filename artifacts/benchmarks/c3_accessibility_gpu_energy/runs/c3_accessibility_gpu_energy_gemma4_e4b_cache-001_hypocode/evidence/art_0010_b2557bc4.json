@@ -1,0 +1,49 @@
+{
+  "artifact_id": "art_0010_b2557bc4",
+  "invocation_id": "inv_0010_b2557bc4",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_gemma4_e4b_cache-001_hypocode",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_gemma4_e4b_cache-001_hypocode\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_CLEAN\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7044330001808703,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "flagcache/__init__.py",
+      "flagcache/backend.py",
+      "flagcache/invalidator.py",
+      "flagcache/models.py",
+      "flagcache/resolver.py"
+    ],
+    "executed_workspace_functions": [
+      "flagcache/backend.py:CacheBackend",
+      "flagcache/backend.py:_CacheEntry",
+      "flagcache/backend.py:__init__",
+      "flagcache/backend.py:put",
+      "flagcache/invalidator.py:TagInvalidator",
+      "flagcache/models.py:EvaluationResult",
+      "flagcache/models.py:FlagDefinition",
+      "flagcache/models.py:SegmentRule",
+      "flagcache/resolver.py:FeatureFlagResolver",
+      "flagcache/resolver.py:__init__",
+      "flagcache/resolver.py:_build_cache_key"
+    ]
+  },
+  "created_at": "2026-12-04T21:45:55.986362+00:00"
+}

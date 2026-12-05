@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0009_f0dc574f",
+  "invocation_id": "inv_0009_f0dc574f",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "youtube_dl/extractor/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import unicode_literals\n2: \n3: try:\n4:     from .lazy_extractors import *\n5:     from .lazy_extractors import _ALL_CLASSES\n6:     _LAZY_LOADER = True\n7: except ImportError:\n8:     _LAZY_LOADER = False\n9:     from .extractors import *\n10: \n11:     _ALL_CLASSES = [\n12:         klass\n13:         for name, klass in globals().items()\n14:         if name.endswith('IE') and name != 'GenericIE'\n15:     ]\n16:     _ALL_CLASSES.append(GenericIE)\n17: \n18: \n19: def gen_extractor_classes():\n20:     \"\"\" Return a list of supported extractors.\n21:     The order does matter; the first extractor matched is the one handling the URL.\n22:     \"\"\"\n23:     return _ALL_CLASSES\n24: \n25: \n26: def gen_extractors():\n27:     \"\"\" Return a list of an instance of every supported extractor.\n28:     The order does matter; the first extractor matched is the one handling the URL.\n29:     \"\"\"\n30:     return [klass() for klass in gen_extractor_classes()]\n31: \n32: \n33: def list_extractors(age_limit):\n34:     \"\"\"\n35:     Return a list of extractors that are suitable for the given age,\n36:     sorted by extractor ID.\n37:     \"\"\"\n38: \n39:     return sorted(\n40:         filter(lambda ie: ie.is_suitable(age_limit), gen_extractors()),\n41:         key=lambda ie: ie.IE_NAME.lower())\n42: \n43: \n44: def get_info_extractor(ie_name):\n45:     \"\"\"Returns the info extractor class with the given ie_name\"\"\"\n46:     return globals()[ie_name + 'IE']",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013029000256210566,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:21:13.755471+00:00"
+}

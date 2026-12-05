@@ -1,0 +1,317 @@
+{
+  "run_id": "frozen_dev_qwen7b_r2_parse-001_hypothesis_r1",
+  "case_id": "parse-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Ingesting RFC-4180 CSV telemetry lines fails when a quoted string field ends with a literal backslash (such as Windows directory paths like '\"C:\\\\ProgramData\\\\Agent\\\\\"') or contains doubled quotes ('\"\"'), merging adjacent columns and raising ValueError during float latency coercion.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T16:00:10.901217+00:00",
+  "completed_at": "2026-12-04T16:01:14.009490+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in telemparse/lexer.py",
+  "reproduction_evidence_ref": "art_0002_85ec5c47",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because the `split_csv_record` function does not correctly handle backslashes within quoted strings. Specifically, it treats a backslash followed by another backslash as an escape sequence, which is incorrect for CSV parsing.",
+      "suspected_files": [
+        "telemparse/lexer.py"
+      ],
+      "suspected_functions": [
+        "split_csv_record"
+      ],
+      "supporting_observations": [
+        "[EV-003] E2 (Test `coerce_row` function with backslash in quoted string): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `coerce_row` function in the `coercer.py` module might be incorrectly handling the data types, particularly for the `latency_ms` field. It could be converting a string that contains a backslash into an invalid float value.",
+      "suspected_files": [
+        "telemparse/coercer.py"
+      ],
+      "suspected_functions": [
+        "coerce_row"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test `coerce_row` function with backslash in quoted string): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `ingest_csv_batch` function might be incorrectly handling the parsing of quoted strings. It could be splitting the string at a delimiter within a quoted field, leading to an unterminated quoted field error.",
+      "suspected_files": [
+        "telemparse/ingest.py"
+      ],
+      "suspected_functions": [
+        "ingest_csv_batch"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test `coerce_row` function with backslash in quoted string): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test `split_csv_record` function with backslash in quoted string",
+      "what_is_tested": "The behavior of the `split_csv_record` function when a quoted string field ends with a literal backslash.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from telemparse.lexer import split_csv_record\nres = split_csv_record('\"C:\\ProgramData\\Agent\\\\\"')\nprint('DIAG_H1_BUG' if res == ['\"C:\\ProgramData\\Agent\\\\\"'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test `coerce_row` function with backslash in quoted string",
+      "what_is_tested": "The behavior of the `coerce_row` function when a quoted string field ends with a literal backslash.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from telemparse.coercer import TelemetryRow, coerce_row\nres = coerce_row({'host': 'localhost', 'install_dir': '\"C:\\ProgramData\\Agent\\\\\"', 'latency_ms': '123.45', 'status_code': '200', 'note': ''})\nprint('DIAG_H1_BUG' if isinstance(res.latency_ms, float) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test `ingest_csv_batch` function with backslash in quoted string",
+      "what_is_tested": "The behavior of the `ingest_csv_batch` function when a quoted string field ends with a literal backslash.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from telemparse.ingest import ingest_csv_batch\nres = ingest_csv_batch('host,install_dir,latency_ms,status_code,note\\nlocalhost,\"C:\\ProgramData\\Agent\\\\\",123.45,200,\"\"')\nprint('DIAG_H1_BUG' if isinstance(res[0].latency_ms, float) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_85ec5c47",
+      "invocation_id": "inv_0002_85ec5c47",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:00:12.014637+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test `split_csv_record` function with backslash in quoted string) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0009_9d1dfe83",
+      "invocation_id": "inv_0009_9d1dfe83",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:01:01.625609+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test `coerce_row` function with backslash in quoted string) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0011_a10395c2",
+      "invocation_id": "inv_0011_a10395c2",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:01:04.792542+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The issue arises because the `split_csv_record` function does not correctly handle backslashes within quoted strings. Specifically, it treats a backslash followed by another backslash as an escape sequence, which is incorrect for CSV parsing.",
+  "root_cause_evidence_refs": [
+    "art_0002_85ec5c47",
+    "EV-002",
+    "EV-003"
+  ],
+  "suspected_root_cause_files": [
+    "telemparse/lexer.py"
+  ],
+  "suspected_root_cause_functions": [
+    "split_csv_record"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 14,
+    "model_calls": 6,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 53.891442,
+    "total_duration_seconds": 63.108277,
+    "input_tokens": 8669,
+    "output_tokens": 1632,
+    "total_tokens": 10301,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_parse-001_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_parse-001_hypothesis_r1\\events.jsonl"
+}

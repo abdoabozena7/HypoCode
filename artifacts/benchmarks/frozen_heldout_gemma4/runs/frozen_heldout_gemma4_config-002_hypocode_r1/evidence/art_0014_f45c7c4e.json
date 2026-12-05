@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0014_f45c7c4e",
+  "invocation_id": "inv_0014_f45c7c4e",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from profmerge.registry import TenantProfileRegistry\n# Setup: Configure two tenants using the same 'starter' preset.\nregistry = TenantProfileRegistry()\nregistry.configure_tenant('tenant_A', 'starter', {'limits': {'max_connections': 75}});\n# Action 1: Resolve tenant A (This is expected to cause mutation if H1/H3 are true)\nresolve_a = registry.resolve('tenant_A')\nprint(f'DIAG_STATE_AFTER_A: {resolve_a}')\n\n# Action 2: Resolve tenant B using the same preset, checking for contamination.\ntry:\n    resolve_b = registry.resolve('tenant_B')\n    # Check if max_connections in B reflects A's override (75 instead of original 10)\n    if resolve_b['limits']['max_connections'] == 75: \n        print('DIAG_H1_BUG') # Bug detected: State leaked from A to B\n    else:\n        print('DIAG_H1_CLEAN') # Clean: State was isolated\nexcept Exception as e:\n    print(f'DIAG_ERROR: {str(e)}')",
+    "description": "Test for shared mutation of nested dicts across multiple tenant resolutions"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test for shared mutation of nested dicts across multiple tenant resolutions)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1803215998224914,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:25:52.521057+00:00"
+}

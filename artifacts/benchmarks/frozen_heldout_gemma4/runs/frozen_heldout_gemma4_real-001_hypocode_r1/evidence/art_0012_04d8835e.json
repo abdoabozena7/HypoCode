@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0012_04d8835e",
+  "invocation_id": "inv_0012_04d8835e",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from pysnooper import snoop\nimport tempfile\nimport os\n\ntemp_path = os.path.join(tempfile.gettempdir(), 'pysnooper_test_log.log')\ndef test_func():\n    print('ok')\nsnoop(output=temp_path)(test_func)\n",
+    "description": "Test file path logging with a simple function"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test file path logging with a simple function)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18016530014574528,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:31:33.143325+00:00"
+}

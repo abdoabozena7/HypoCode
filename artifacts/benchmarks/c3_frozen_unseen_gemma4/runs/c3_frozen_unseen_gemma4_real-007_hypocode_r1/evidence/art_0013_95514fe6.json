@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_95514fe6",
+  "invocation_id": "inv_0013_95514fe6",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cookiecutter import hooks\nimport subprocess\nimport tempfile\nimport os\n\ntemp_dir = tempfile.TemporaryDirectory()\n# Simulate running a failing hook script (e.g., one that exits 1)\n# We must mock the environment to force the failure status check.\n# Since we cannot easily mock subprocess return codes across modules,\n# we will focus on calling run_hook and checking if the *return value* reflects the failure.\n\ntry:\n    # Assume a mechanism exists or can be mocked to make this specific hook fail with exit code 1\n    # For demonstration, we call the function directly which is expected to wrap subprocess.Popen().wait()\n    # We are testing if run_hook returns non-zero on failure.\n    result = hooks.run_hook('pre_gen_project', temp_dir.name, {}) \n    print(f'DIAG_H2_BUG' if result != 0 else 'DIAG_H2_CLEAN')\nexcept Exception as e:\n    # If an exception is raised instead of returning the status code (e.g., FailedHookException)\n    print('DIAG_H1_BUG') # H1 predicts an AttributeError/exception path\nfinally:\n    temp_dir.cleanup()",
+    "description": "Test non-zero exit status propagation from pre_gen_project hook"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test non-zero exit status propagation from pre_gen_project hook)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19089680002070963,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:18:41.731935+00:00"
+}

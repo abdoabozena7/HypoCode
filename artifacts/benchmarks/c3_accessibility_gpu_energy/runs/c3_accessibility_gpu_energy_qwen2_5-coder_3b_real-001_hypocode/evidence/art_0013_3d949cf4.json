@@ -1,0 +1,46 @@
+{
+  "artifact_id": "art_0013_3d949cf4",
+  "invocation_id": "inv_0013_3d949cf4",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_real-001_hypocode",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_real-001_hypocode\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "",
+  "raw_stderr": "Starting var:.. foo = 'baba'\n23:35:05.969292 call         4     @snoop()\n23:35:05.969860 line         6         x = 7\nNew var:....... x = 7\n23:35:05.969903 line         7         y = 8\nNew var:....... y = 8\n23:35:05.969927 line         8         return y + x\n23:35:05.969943 return       8         return y + x\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.3856343000661582,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "pysnooper/__init__.py",
+      "pysnooper/pycompat.py",
+      "pysnooper/pysnooper.py",
+      "pysnooper/tracer.py",
+      "pysnooper/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "pysnooper/pysnooper.py:decorate",
+      "pysnooper/pysnooper.py:get_write_function",
+      "pysnooper/pysnooper.py:snoop",
+      "pysnooper/tracer.py:Tracer",
+      "pysnooper/tracer.py:__enter__",
+      "pysnooper/tracer.py:__exit__",
+      "pysnooper/tracer.py:__init__",
+      "pysnooper/utils.py:WritableStream"
+    ]
+  },
+  "created_at": "2026-12-04T21:35:06.068791+00:00"
+}

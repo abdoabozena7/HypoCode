@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0013_08863b0a",
+  "invocation_id": "inv_0013_08863b0a",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cookiecutter/environment.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: \"\"\"Jinja2 environment and extensions loading.\"\"\"\n2: from jinja2 import Environment, StrictUndefined\n3: \n4: from cookiecutter.exceptions import UnknownExtension\n5: \n6: \n7: class ExtensionLoaderMixin(object):\n8:     \"\"\"Mixin providing sane loading of extensions specified in a given context.\n9: \n10:     The context is being extracted from the keyword arguments before calling\n11:     the next parent class in line of the child.\n12:     \"\"\"\n13: \n14:     def __init__(self, **kwargs):\n15:         \"\"\"Initialize the Jinja2 Environment object while loading extensions.\n16: \n17:         Does the following:\n18: \n19:         1. Establishes default_extensions (currently just a Time feature)\n20:         2. Reads extensions set in the cookiecutter.json _extensions key.\n21:         3. Attempts to load the extensions. Provides useful error if fails.\n22:         \"\"\"\n23:         context = kwargs.pop('context', {})\n24: \n25:         default_extensions = [\n26:             'cookiecutter.extensions.JsonifyExtension',\n27:             'cookiecutter.extensions.RandomStringExtension',\n28:             'cookiecutter.extensions.SlugifyExtension',\n29:             'jinja2_time.TimeExtension',\n30:         ]\n31:         extensions = default_extensions + self._read_extensions(context)\n32: \n33:         try:\n34:             super(ExtensionLoaderMixin, self).__init__(extensions=extensions, **kwargs)\n35:         except ImportError as err:\n36:             raise UnknownExtension('Unable to load extension: {}'.format(err))\n37: \n38:     def _read_extensions(self, context):\n39:         \"\"\"Return list of extensions as str to be passed on to the Jinja2 env.\n40: \n41:         If context does not contain the relevant info, return an empty\n42:         list instead.\n43:         \"\"\"\n44:         try:\n45:             extensions = context['cookiecutter']['_extensions']\n46:         except KeyError:\n47:             return []\n48:         else:\n49:             return [str(ext) for ext in extensions]\n50: \n51: \n52: class StrictEnvironment(ExtensionLoaderMixin, Environment):\n53:     \"\"\"Create strict Jinja2 environment.\n54: \n55:     Jinja2 environment will raise error on undefined variable in template-\n56:     rendering context.\n57:     \"\"\"\n58: \n59:     def __init__(self, **kwargs):\n60:         \"\"\"Set the standard Cookiecutter StrictEnvironment.\n61: \n62:         Also loading extensions defined in cookiecutter.json's _extensions key.\n63:         \"\"\"\n64:         super(StrictEnvironment, self).__init__(undefined=StrictUndefined, **kwargs)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011117001995444298,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:50:34.435953+00:00"
+}

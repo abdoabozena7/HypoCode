@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_e103c58b",
+  "invocation_id": "inv_0005_e103c58b",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "pysnooper/utils.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2019 Ram Rachum and collaborators.\n2: # This program is distributed under the MIT license.\n3: \n4: import abc\n5: \n6: import sys\n7: from .pycompat import ABC, string_types, collections_abc\n8: \n9: MAX_VARIABLE_LENGTH = 100\n10: MAX_EXCEPTION_LENGTH = 200\n11: \n12: def _check_methods(C, *methods):\n13:     mro = C.__mro__\n14:     for method in methods:\n15:         for B in mro:\n16:             if method in B.__dict__:\n17:                 if B.__dict__[method] is None:\n18:                     return NotImplemented\n19:                 break\n20:         else:\n21:             return NotImplemented\n22:     return True\n23: \n24: \n25: class WritableStream(ABC):\n26:     @abc.abstractmethod\n27:     def write(self, s):\n28:         pass\n29: \n30:     @classmethod\n31:     def __subclasshook__(cls, C):\n32:         if cls is WritableStream:\n33:             return _check_methods(C, 'write')\n34:         return NotImplemented\n35: \n36: \n37: \n38: file_reading_errors = (\n39:     IOError,\n40:     OSError,\n41:     ValueError # IronPython weirdness.\n42: )\n43: \n44: \n45: \n46: def shitcode(s):\n47:     return ''.join(\n48:         (c if (0 < ord(c) < 256) else '?') for c in s\n49:     )\n50: \n51: \n52: def get_repr_function(item, custom_repr):\n53:     for condition, action in custom_repr:\n54:         if isinstance(condition, type):\n55:             condition = lambda x, y=condition: isinstance(x, y)\n56:         if condition(item):\n57:             return action\n58:     return repr\n59: \n60: \n61: def get_shortish_repr(item, custom_repr=()):\n62:     repr_function = get_repr_function(item, custom_repr)\n63:     try:\n64:         r = repr_function(item)\n65:     except Exception:\n66:         r = 'REPR FAILED'\n67:     r = r.replace('\\r', '').replace('\\n', '')\n68:     r = truncate(r, MAX_VARIABLE_LENGTH)\n69:     return r\n70: \n71: \n72: def truncate(string, max_length):\n73:     if len(string) > max_length:\n74:         left = (max_length - 3) // 2\n75:         right = max_length - 3 - left\n76:         string = u'{}...{}'.format(string[:left], string[-right:])\n77:     return string\n78: \n79: \n80: def ensure_tuple(x):\n81:     if isinstance(x, collections_abc.Iterable) and \\\n82:                                                not isinstance(x, string_types):\n83:         return tuple(x)\n84:     else:\n85:         return (x,)\n86: \n87: \n88: ",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010123001411557198,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:16:05.680214+00:00"
+}

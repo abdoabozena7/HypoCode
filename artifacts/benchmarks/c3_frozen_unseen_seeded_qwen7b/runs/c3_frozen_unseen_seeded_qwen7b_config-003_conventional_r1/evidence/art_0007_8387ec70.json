@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_8387ec70",
+  "invocation_id": "inv_0007_8387ec70",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/netconf/schema.py b/netconf/schema.py\nindex 74f51cc..fd92639 100644\n--- a/netconf/schema.py\n+++ b/netconf/schema.py\n@@ -14,7 +14,7 @@ class ClientTimeoutConfig:\n     total_timeout_ms: int\n \n     def validate(self) -> None:\n-        if self.connect_timeout_ms > self.total_timeout_ms:\n+        if self.connect_timeout_ms * 1000 > self.total_timeout_ms:\n             raise ConfigValidationError(\n                 f\"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed \"\n                 f\"total_timeout_ms ({self.total_timeout_ms})\"\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1398744999896735,
+  "affected_files": [
+    "netconf/schema.py"
+  ],
+  "git_diff_after": "diff --git a/netconf/schema.py b/netconf/schema.py\nindex 74f51cc..fd92639 100644\n--- a/netconf/schema.py\n+++ b/netconf/schema.py\n@@ -14,7 +14,7 @@ class ClientTimeoutConfig:\n     total_timeout_ms: int\n \n     def validate(self) -> None:\n-        if self.connect_timeout_ms > self.total_timeout_ms:\n+        if self.connect_timeout_ms * 1000 > self.total_timeout_ms:\n             raise ConfigValidationError(\n                 f\"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed \"\n                 f\"total_timeout_ms ({self.total_timeout_ms})\"\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:01:44.353927+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0016_95445630",
+  "invocation_id": "inv_0016_95445630",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/YoutubeDL.py",
+    "old_text": "filename = expand_path(outtmpl % template_dict)",
+    "new_text": "filename = outtmpl.format(template_dict)",
+    "edits": [
+      {
+        "old_text": "filename = expand_path(outtmpl % template_dict)",
+        "new_text": "filename = outtmpl.format(template_dict)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to youtube_dl/YoutubeDL.py\ndiff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py\nindex 60ee4b7..19fadc8 100644\n--- a/youtube_dl/YoutubeDL.py\n+++ b/youtube_dl/YoutubeDL.py\n@@ -674,7 +674,7 @@ class YoutubeDL(object):\n                         FORMAT_RE.format(numeric_field),\n                         r'%({0})s'.format(numeric_field), outtmpl)\n \n-            filename = expand_path(outtmpl % template_dict)\n+            filename = outtmpl.format(template_dict)\n             # Temporary fix for #4787\n             # 'Treat' all problem characters by passing filename through preferredencoding\n             # to workaround encoding issues with subprocess on python2 @ Windows\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6381506999023259,
+  "affected_files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/YoutubeDL.py b/youtube_dl/YoutubeDL.py\nindex 60ee4b7..19fadc8 100644\n--- a/youtube_dl/YoutubeDL.py\n+++ b/youtube_dl/YoutubeDL.py\n@@ -674,7 +674,7 @@ class YoutubeDL(object):\n                         FORMAT_RE.format(numeric_field),\n                         r'%({0})s'.format(numeric_field), outtmpl)\n \n-            filename = expand_path(outtmpl % template_dict)\n+            filename = outtmpl.format(template_dict)\n             # Temporary fix for #4787\n             # 'Treat' all problem characters by passing filename through preferredencoding\n             # to workaround encoding issues with subprocess on python2 @ Windows\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:46:26.801668+00:00"
+}

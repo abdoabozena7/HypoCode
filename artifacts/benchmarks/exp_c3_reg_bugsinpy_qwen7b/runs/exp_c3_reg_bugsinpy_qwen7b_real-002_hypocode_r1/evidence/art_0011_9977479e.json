@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_9977479e",
+  "invocation_id": "inv_0011_9977479e",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('varname', ['hello', 'world'])\nprint('DIAG_H1_BUG' if isinstance(res, str) and res == 'hello' else 'DIAG_H1_CLEAN')",
+    "description": "Check if click.Choice is called with correct choices"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Check if click.Choice is called with correct choices)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22481449996121228,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T19:44:11.631947+00:00"
+}

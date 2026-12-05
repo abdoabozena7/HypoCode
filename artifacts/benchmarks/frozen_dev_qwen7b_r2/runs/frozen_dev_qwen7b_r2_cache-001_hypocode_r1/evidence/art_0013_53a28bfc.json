@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0013_53a28bfc",
+  "invocation_id": "inv_0013_53a28bfc",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from flagcache.backend import CacheBackend\nbackend = CacheBackend()\nkey1 = 'tenant1::test_flag'\nvalue1 = EvaluationResult(flag_name='test_flag', tenant_id='tenant1', enabled=True, variant='default')\nbackend.put(key1, value1, tags={'tenant:tenant1', 'flag:test_flag'})\nresult2 = backend.get('tenant1::test_flag')\nprint('DIAG_H3_BUG' if result2.enabled else 'DIAG_H3_CLEAN')",
+    "description": "Experiment to Test Hypothesis H3"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment to Test Hypothesis H3)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.5740459999069571,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T15:56:46.261975+00:00"
+}

@@ -1,0 +1,817 @@
+{
+  "run_id": "c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1",
+  "case_id": "cache-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In BuildPlanner, updating a leaf module via update_source() invalidates its immediate dependent target's digest, but upstream targets two or more hops away continue returning their previous cached digest instead of recomputing.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T20:48:37.771682+00:00",
+  "completed_at": "2026-12-04T20:51:34.218585+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after applying repair patch.",
+  "reproduction_evidence_ref": "art_0002_9d34a98a",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `DigestMemo` class is not correctly invalidating nodes when they are updated. This could lead to stale digests being returned for targets that depend on the updated node.",
+      "suspected_files": [
+        "depgraph/memo.py"
+      ],
+      "suspected_functions": [
+        "invalidate_nodes"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-005] E4 (Test direct dependent recomputation): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `BuildPlanner` class is not correctly updating the digests of targets that depend on an updated node. This could lead to stale digests being returned for targets two or more hops away from the updated node.",
+      "suspected_files": [
+        "depgraph/planner.py"
+      ],
+      "suspected_functions": [
+        "update_source",
+        "target_digest"
+      ],
+      "supporting_observations": [
+        "[EV-005] E4 (Test direct dependent recomputation): mismatched_assertion (L=0.90)",
+        "[EV-007] E7 (Test direct dependent recomputation): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-006] E5 (Test grandparent bundle recomputation): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.3103448275862069,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `DependencyGraph` class is not correctly identifying all ancestors of a target when it is updated. This could lead to stale digests being returned for targets that depend on the updated node.",
+      "suspected_files": [
+        "depgraph/graph.py"
+      ],
+      "suspected_functions": [
+        "affected_ancestors"
+      ],
+      "supporting_observations": [
+        "[EV-005] E4 (Test direct dependent recomputation): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-006] E5 (Test grandparent bundle recomputation): matched_assertion (L=0.10)",
+        "[EV-007] E7 (Test direct dependent recomputation): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H4",
+      "description": "The `DigestMemo` class is not correctly invalidating nodes when they are updated. This could lead to stale digests being returned for targets that depend on the updated node.",
+      "suspected_files": [
+        "depgraph/memo.py"
+      ],
+      "suspected_functions": [
+        "invalidate_nodes"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.1724137931034483,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H5",
+      "description": "The `BuildPlanner` class is not correctly updating the digests of targets that depend on an updated node. This could lead to stale digests being returned for targets two or more hops away from the updated node.",
+      "suspected_files": [
+        "depgraph/planner.py"
+      ],
+      "suspected_functions": [
+        "update_source",
+        "target_digest"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 5,
+      "weight": 0.1724137931034483,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H6",
+      "description": "The `DependencyGraph` class is not correctly identifying all ancestors of a target when it is updated. This could lead to stale digests being returned for targets that depend on the updated node.",
+      "suspected_files": [
+        "depgraph/graph.py"
+      ],
+      "suspected_functions": [
+        "affected_ancestors"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 6,
+      "weight": 0.1724137931034483,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.1724137931034483,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 1
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1: Test direct dependent recomputation",
+      "what_is_tested": "Whether the `update_source` method correctly invalidates and recomputes the digest of a directly dependent target.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from depgraph import BuildPlanner\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('core_types', 'v1')\nplanner.register_target('service', 'svc_v1', depends_on=['core_types'])\nbefore = planner.target_digest('service')\nplanner.update_source('core_types', 'v2')\nafter = planner.target_digest('service')\nprint('DIAG_H1_BUG' if before == after else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "depgraph/__init__.py",
+        "depgraph/graph.py",
+        "depgraph/memo.py",
+        "depgraph/planner.py"
+      ],
+      "executed_workspace_functions": [
+        "depgraph/graph.py:DependencyGraph",
+        "depgraph/memo.py:DigestMemo",
+        "depgraph/planner.py:BuildPlanner"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment 2: Test grandparent bundle recomputation",
+      "what_is_tested": "Whether the `update_source` method correctly invalidates and recomputes the digest of a target two or more hops away from an updated node.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from depgraph import BuildPlanner\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('schema', 'field_a:int')\nplanner.register_target('repository', 'repo_impl', depends_on=['schema'])\nplanner.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nplanner.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\ninitial_bundle = planner.target_digest('release_bundle')\nplanner.update_source('schema', 'field_a:int,field_b:str')\nupdated_bundle = planner.target_digest('release_bundle')\nfresh = BuildPlanner(DependencyGraph())\nfresh.register_target('schema', 'field_a:int,field_b:str')\nfresh.register_target('repository', 'repo_impl', depends_on=['schema'])\nfresh.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nfresh.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\nexpected = fresh.target_digest('release_bundle')\nprint('DIAG_H1_BUG' if updated_bundle != expected else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "depgraph/__init__.py",
+        "depgraph/graph.py",
+        "depgraph/memo.py",
+        "depgraph/planner.py"
+      ],
+      "executed_workspace_functions": [
+        "depgraph/graph.py:DependencyGraph",
+        "depgraph/memo.py:DigestMemo",
+        "depgraph/planner.py:BuildPlanner"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment 3: Test invalidation of ancestors",
+      "what_is_tested": "Whether the `invalidate_nodes` method correctly identifies and invalidates all ancestors of an updated node.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from depgraph import DependencyGraph\ngraph = DependencyGraph()\ngraph.add_node('schema', depends_on=[]) \ngraph.add_node('repository', depends_on=['schema'])\ngraph.add_node('api_gateway', depends_on=['repository'])\ngraph.add_node('release_bundle', depends_on=['api_gateway'])\ninitial_ancestors = graph.affected_ancestors('release_bundle')\ngraph.invalidate_nodes({'schema'})\nupdated_ancestors = graph.affected_ancestors('release_bundle')\nprint('DIAG_H1_BUG' if 'repository' in updated_ancestors and 'api_gateway' in updated_ancestors else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (AttributeError)",
+      "executed_workspace_files": [
+        "depgraph/__init__.py",
+        "depgraph/graph.py",
+        "depgraph/memo.py",
+        "depgraph/planner.py"
+      ],
+      "executed_workspace_functions": [
+        "depgraph/graph.py:DependencyGraph",
+        "depgraph/graph.py:__init__",
+        "depgraph/graph.py:add_node",
+        "depgraph/graph.py:affected_ancestors",
+        "depgraph/memo.py:DigestMemo",
+        "depgraph/planner.py:BuildPlanner"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test direct dependent recomputation",
+      "what_is_tested": "Whether the `update_source` method correctly invalidates and recomputes the digest of a directly dependent target.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from depgraph import BuildPlanner, DependencyGraph\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('core_types', 'v1')\nplanner.register_target('service', 'svc_v1', depends_on=['core_types'])\nbefore = planner.target_digest('service')\nplanner.update_source('core_types', 'v2')\nafter = planner.target_digest('service')\nprint('DIAG_H1_BUG' if before == after else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node)",
+      "executed_workspace_files": [
+        "depgraph/__init__.py",
+        "depgraph/graph.py",
+        "depgraph/memo.py",
+        "depgraph/planner.py"
+      ],
+      "executed_workspace_functions": [
+        "depgraph/graph.py:DependencyGraph",
+        "depgraph/graph.py:__init__",
+        "depgraph/graph.py:add_node",
+        "depgraph/graph.py:affected_ancestors",
+        "depgraph/graph.py:dependencies_of",
+        "depgraph/memo.py:DigestMemo",
+        "depgraph/memo.py:__init__",
+        "depgraph/memo.py:get",
+        "depgraph/memo.py:invalidate_nodes",
+        "depgraph/memo.py:put",
+        "depgraph/planner.py:BuildPlanner",
+        "depgraph/planner.py:__init__",
+        "depgraph/planner.py:register_target",
+        "depgraph/planner.py:target_digest",
+        "depgraph/planner.py:update_source"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Test grandparent bundle recomputation",
+      "what_is_tested": "Whether the `update_source` method correctly invalidates and recomputes the digest of a target two or more hops away from an updated node.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from depgraph import BuildPlanner, DependencyGraph\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('schema', 'field_a:int')\nplanner.register_target('repository', 'repo_impl', depends_on=['schema'])\nplanner.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nplanner.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\ninitial_bundle = planner.target_digest('release_bundle')\nplanner.update_source('schema', 'field_a:int,field_b:str')\nupdated_bundle = planner.target_digest('release_bundle')\nprint('DIAG_H1_BUG' if initial_bundle == updated_bundle else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.4273542976920488,
+      "expected_information_gain": 0.11062981052155374,
+      "selection_score": 0.316085172918725,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node)",
+      "executed_workspace_files": [
+        "depgraph/__init__.py",
+        "depgraph/graph.py",
+        "depgraph/memo.py",
+        "depgraph/planner.py"
+      ],
+      "executed_workspace_functions": [
+        "depgraph/graph.py:DependencyGraph",
+        "depgraph/graph.py:__init__",
+        "depgraph/graph.py:add_node",
+        "depgraph/graph.py:affected_ancestors",
+        "depgraph/graph.py:dependencies_of",
+        "depgraph/memo.py:DigestMemo",
+        "depgraph/memo.py:__init__",
+        "depgraph/memo.py:get",
+        "depgraph/memo.py:invalidate_nodes",
+        "depgraph/memo.py:put",
+        "depgraph/planner.py:BuildPlanner",
+        "depgraph/planner.py:__init__",
+        "depgraph/planner.py:register_target",
+        "depgraph/planner.py:target_digest",
+        "depgraph/planner.py:update_source"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Test invalidation of ancestors",
+      "what_is_tested": "Whether the `invalidate_nodes` method correctly identifies and invalidates all ancestors of a target.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from depgraph import BuildPlanner, DependencyGraph\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('schema', 'field_a:int')\nplanner.register_target('repository', 'repo_impl', depends_on=['schema'])\nplanner.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nplanner.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\ngraph = planner._graph\ngraph.invalidate_nodes({'schema'})\nprint('DIAG_H1_BUG' if graph.affected_ancestors('release_bundle') != {'schema', 'repository', 'api_gateway', 'release_bundle'} else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.4273542976920488,
+      "expected_information_gain": 0.11062981052155374,
+      "selection_score": 0.316085172918725,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E7",
+      "title": "Test direct dependent recomputation",
+      "what_is_tested": "Whether the `target_digest` method correctly updates the digest of a target when its source is updated.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from depgraph import BuildPlanner, DependencyGraph\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('core_types', 'v1')\nplanner.register_target('service', 'svc_v1', depends_on=['core_types'])\nbefore = planner.target_digest('service')\nplanner.update_source('core_types', 'v2')\nafter = planner.target_digest('service')\nprint('DIAG_H1_BUG' if before != after else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e7",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.584962500721156,
+      "expected_remaining_entropy": 2.407961031917583,
+      "expected_information_gain": 0.17700146880357304,
+      "selection_score": 0.505718482295923,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node)",
+      "executed_workspace_files": [
+        "depgraph/__init__.py",
+        "depgraph/graph.py",
+        "depgraph/memo.py",
+        "depgraph/planner.py"
+      ],
+      "executed_workspace_functions": [
+        "depgraph/graph.py:DependencyGraph",
+        "depgraph/graph.py:__init__",
+        "depgraph/graph.py:add_node",
+        "depgraph/graph.py:affected_ancestors",
+        "depgraph/graph.py:dependencies_of",
+        "depgraph/memo.py:DigestMemo",
+        "depgraph/memo.py:__init__",
+        "depgraph/memo.py:get",
+        "depgraph/memo.py:invalidate_nodes",
+        "depgraph/memo.py:put",
+        "depgraph/planner.py:BuildPlanner",
+        "depgraph/planner.py:__init__",
+        "depgraph/planner.py:register_target",
+        "depgraph/planner.py:target_digest",
+        "depgraph/planner.py:update_source"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-007"
+    },
+    {
+      "id": "E8",
+      "title": "Test grandparent bundle recomputation",
+      "what_is_tested": "Whether the `target_digest` method correctly updates the digest of a target two or more hops away when its source is updated.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H4": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from depgraph import BuildPlanner, DependencyGraph\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('schema', 'field_a:int')\nplanner.register_target('repository', 'repo_impl', depends_on=['schema'])\nplanner.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nplanner.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\ninitial_bundle = planner.target_digest('release_bundle')\nplanner.update_source('schema', 'field_a:int,field_b:str')\nupdated_bundle = planner.target_digest('release_bundle')\nfresh = BuildPlanner(DependencyGraph())\nfresh.register_target('schema', 'field_a:int,field_b:str')\nfresh.register_target('repository', 'repo_impl', depends_on=['schema'])\nfresh.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nfresh.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\nnew_updated_bundle = fresh.target_digest('release_bundle')\nprint('DIAG_H1_BUG' if updated_bundle != new_updated_bundle else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e8",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.584962500721156,
+      "expected_remaining_entropy": 2.407961031917583,
+      "expected_information_gain": 0.17700146880357304,
+      "selection_score": 0.505718482295923,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_9d34a98a",
+      "invocation_id": "inv_0002_9d34a98a",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T20:48:38.547367+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1: Test direct dependent recomputation) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0009_e1cc0376",
+      "invocation_id": "inv_0009_e1cc0376",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:49:34.698234+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment 2: Test grandparent bundle recomputation) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0011_6011a394",
+      "invocation_id": "inv_0011_6011a394",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:49:35.230019+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Experiment 3: Test invalidation of ancestors) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (AttributeError))",
+      "artifact_ref": "art_0013_3d7f9cac",
+      "invocation_id": "inv_0013_3d7f9cac",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (AttributeError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:49:35.766689+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test direct dependent recomputation) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node))",
+      "artifact_ref": "art_0015_68dd63b0",
+      "invocation_id": "inv_0015_68dd63b0",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:50:20.047071+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Test grandparent bundle recomputation) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node))",
+      "artifact_ref": "art_0017_c5afb75b",
+      "invocation_id": "inv_0017_c5afb75b",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node)",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:50:20.638352+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E7",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E7 (Test direct dependent recomputation) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node))",
+      "artifact_ref": "art_0019_a5e210b2",
+      "invocation_id": "inv_0019_a5e210b2",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised depgraph/graph.py:DependencyGraph, depgraph/graph.py:__init__, depgraph/graph.py:add_node)",
+      "hypothesis_impacts": {
+        "H2": "supporting",
+        "H3": "contradicting",
+        "H4": "inconclusive",
+        "H5": "inconclusive",
+        "H6": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:51:19.976087+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `update_source` method was not correctly invalidating the digests of all affected ancestors, leading to stale digests being returned for targets two or more hops away from the updated node.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "depgraph/planner.py"
+  ],
+  "suspected_root_cause_functions": [
+    "update_source"
+  ],
+  "final_patch": "diff --git a/depgraph/planner.py b/depgraph/planner.py\nindex fcefdc5..846a014 100644\n--- a/depgraph/planner.py\n+++ b/depgraph/planner.py\n@@ -31,7 +31,7 @@ class BuildPlanner:\n             raise KeyError(f\"Unregistered target: {name}\")\n         self._sources[name] = new_content\n         impacted = self._graph.affected_ancestors(name)\n-        self._memo.invalidate_nodes(impacted)\n+        self._memo.invalidate_nodes(self._graph.affected_ancestors(name))\n         return impacted\n \n     def target_digest(self, name: str) -> str:\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n____________ test_grandparent_bundle_recomputes_when_leaf_changes _____________\n\n    def test_grandparent_bundle_recomputes_when_leaf_changes() -> None:\n        planner = BuildPlanner(DependencyGraph())\n        planner.register_target(\"schema\", \"field_a:int\")\n        planner.register_target(\"repository\", \"repo_impl\", depends_on=[\"schema\"])\n        planner.register_target(\"api_gateway\", \"gw_impl\", depends_on=[\"repository\"])\n        planner.register_target(\"release_bundle\", \"bundle_v1\", depends_on=[\"api_gateway\"])\n    \n        initial_bundle = planner.target_digest(\"release_bundle\")\n        planner.update_source(\"schema\", \"field_a:int,field_b:str\")\n        updated_bundle = planner.target_digest(\"release_bundle\")\n    \n        fresh = BuildPlanner(DependencyGraph())\n        fresh.register_target(\"schema\", \"field_a:int,field_b:str\")\n        fresh.register_target(\"repository\", \"repo_impl\", depends_on=[\"schema\"])\n        fresh.register_target(\"api_gateway\", \"gw_impl\", depends_on=[\"repository\"])\n        fresh.register_target(\"release_bundle\", \"bundle_v1\", depends_on=[\"api_gateway\"])\n    \n>       assert updated_bundle != initial_bundle\nE       AssertionError: assert '11f64217c40b2cb6' != '11f64217c40b2cb6'\n\ntests\\test_reproduce.py:32: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_grandparent_bundle_recomputes_when_leaf_changes\n1 failed, 1 passed in 0.07s\n",
+    "stderr": "",
+    "duration_seconds": 0.7544160999823362,
+    "artifact_ref": "art_0026_b4049910",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 26,
+    "model_calls": 7,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 176.446909,
+    "input_tokens": 18324,
+    "output_tokens": 4496,
+    "total_tokens": 22820,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1\\events.jsonl"
+}

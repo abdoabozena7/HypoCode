@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0024_bd3e6ab8",
+  "invocation_id": "inv_0024_bd3e6ab8",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "netconf/schema.py",
+    "old_text": "if self.connect_timeout_ms > self.total_timeout_ms:",
+    "new_text": "if self.connect_timeout_ms > int(self.total_timeout_ms):",
+    "edits": [
+      {
+        "old_text": "if self.connect_timeout_ms > self.total_timeout_ms:",
+        "new_text": "if self.connect_timeout_ms > int(self.total_timeout_ms):"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to netconf/schema.py\ndiff --git a/netconf/schema.py b/netconf/schema.py\nindex 74f51cc..affa7e2 100644\n--- a/netconf/schema.py\n+++ b/netconf/schema.py\n@@ -14,7 +14,7 @@ class ClientTimeoutConfig:\n     total_timeout_ms: int\n \n     def validate(self) -> None:\n-        if self.connect_timeout_ms > self.total_timeout_ms:\n+        if self.connect_timeout_ms > int(self.total_timeout_ms):\n             raise ConfigValidationError(\n                 f\"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed \"\n                 f\"total_timeout_ms ({self.total_timeout_ms})\"\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.24219270003959537,
+  "affected_files": [
+    "netconf/schema.py"
+  ],
+  "git_diff_after": "diff --git a/netconf/schema.py b/netconf/schema.py\nindex 74f51cc..affa7e2 100644\n--- a/netconf/schema.py\n+++ b/netconf/schema.py\n@@ -14,7 +14,7 @@ class ClientTimeoutConfig:\n     total_timeout_ms: int\n \n     def validate(self) -> None:\n-        if self.connect_timeout_ms > self.total_timeout_ms:\n+        if self.connect_timeout_ms > int(self.total_timeout_ms):\n             raise ConfigValidationError(\n                 f\"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed \"\n                 f\"total_timeout_ms ({self.total_timeout_ms})\"\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:06:06.039004+00:00"
+}

@@ -1,0 +1,60 @@
+{
+  "benchmark_id": "exp_c3_reg_bugsinpy_v3_qwen7b",
+  "created_at": "2026-12-04T20:14:19.181901+00:00",
+  "split": "heldout",
+  "repeats": 1,
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_smoke_benchmark": false,
+  "engineering_split_disclaimer": "Development/held-out is an engineering evaluation split and does not guarantee that a pretrained model never encountered public bugs during training.",
+  "strategy_metrics": [
+    {
+      "strategy": "hypocode",
+      "provider_kind": "ollama",
+      "model_name": "qwen2.5-coder:7b",
+      "is_scripted_provider": false,
+      "total_runs": 2,
+      "eligible_runs_denominator": 2,
+      "blocked_runs": 0,
+      "infrastructure_failures": 0,
+      "verified_repair_rate": {
+        "numerator": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "root_cause_localization_rate": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "inconclusive_rate": {
+        "numerator": 0,
+        "denominator": 2,
+        "rate": 0.0
+      },
+      "regression_failure_rate": {
+        "numerator": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "mean_experiments": 3.5,
+      "mean_tool_calls": 23.0,
+      "mean_model_calls": 6.0,
+      "mean_source_code_edits": 0.5,
+      "mean_time_to_supported_root_cause_seconds": 58.117706,
+      "mean_total_duration_seconds": 132.576103,
+      "total_input_tokens": 54175,
+      "total_output_tokens": 4993,
+      "runs_with_token_usage": 2,
+      "total_tokens_all_runs": 59168,
+      "total_duration_all_runs_seconds": 265.152207,
+      "total_model_calls_all_runs": 12,
+      "total_source_edits_all_runs": 1,
+      "wasted_source_edits_unverified": 0,
+      "tokens_per_verified_repair": 59168.0,
+      "seconds_per_verified_repair": 265.15,
+      "model_calls_per_verified_repair": 12.0,
+      "cost_usd_per_verified_repair": null
+    }
+  ]
+}

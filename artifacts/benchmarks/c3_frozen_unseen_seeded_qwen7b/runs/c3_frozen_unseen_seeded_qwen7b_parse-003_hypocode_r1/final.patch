@@ -1,0 +1,13 @@
+diff --git a/dslquery/scanner.py b/dslquery/scanner.py
+index 7b71295..a59896d 100644
+--- a/dslquery/scanner.py
++++ b/dslquery/scanner.py
+@@ -39,7 +39,7 @@ def tokenize(expr: str) -> list[Token]:
+             tokens.append(Token("WORD", "".join(buf), quoted=True))
+             continue
+         start = i
+-        while i < n and not expr[i].isspace() and not any(expr.startswith(op, i) for op in _OPS):
++        while i < n and (expr[i].isdigit() or expr[i] == '.'):  # Allow digits and decimal points
+             i += 1
+         word = expr[start:i]
+         if word.upper() == "AND":

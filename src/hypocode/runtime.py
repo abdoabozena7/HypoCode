@@ -100,7 +100,12 @@ def run_prepared_case(
     )
     try:
         artifact_store = ArtifactStore(run_artifacts_dir)
-        docker_img = str(case.external_metadata.get("docker_image", "python:3.11-slim"))
+        raw_img = str(case.external_metadata.get("docker_image", "hypocode-sandbox:py312"))
+        docker_img = (
+            "hypocode-sandbox:py312"
+            if raw_img in ("python:3.8-slim", "python:3.11-slim")
+            else raw_img
+        )
         tool_executor = WorkspaceToolExecutor(
             workspace_manager=ws_manager,
             artifact_store=artifact_store,

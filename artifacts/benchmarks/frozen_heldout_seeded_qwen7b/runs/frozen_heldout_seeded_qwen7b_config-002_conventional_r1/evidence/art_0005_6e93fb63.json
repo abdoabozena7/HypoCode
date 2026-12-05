@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_6e93fb63",
+  "invocation_id": "inv_0005_6e93fb63",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "deep_merge",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "profmerge/__init__.py:1: from profmerge.merger import deep_merge\nprofmerge/__init__.py:5: __all__ = [\"TenantProfileRegistry\", \"deep_merge\", \"get_preset_template\"]\nprofmerge/merger.py:6: def deep_merge(base: Mapping[str, Any], overrides: Mapping[str, Any]) -> dict[str, Any]:\nprofmerge/registry.py:5: from profmerge.merger import deep_merge\nprofmerge/registry.py:26:         return deep_merge(template, overrides)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.005995800020173192,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:02:15.650079+00:00"
+}

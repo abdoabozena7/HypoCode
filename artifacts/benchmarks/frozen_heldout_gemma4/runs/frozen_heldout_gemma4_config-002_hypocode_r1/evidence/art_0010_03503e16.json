@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_03503e16",
+  "invocation_id": "inv_0010_03503e16",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from profmerge.registry import TenantProfileRegistry\nfrom profmerge.presets import get_preset_template\n\n# Setup: Use a known preset ('starter') and simulate two tenants.\nregistry = TenantProfileRegistry()\n\n# 1. Resolve for Tenant A (This call might mutate the template)\ntenant_a_id = \"tenant_A\"\nregistry.configure_tenant(tenant_a_id, \"starter\", {\"limits\": {\"max_connections\": 75}})\nresult_a = registry.resolve(tenant_a_id)\n\n# 2. Resolve for Tenant B (Check if the template used by get_preset_template or deep_merge was mutated by A's resolution)\ntenant_b_id = \"tenant_B\"\nregistry.configure_tenant(tenant_b_id, \"starter\", None) # No overrides\nresult_b = registry.resolve(tenant_b_id)\n\n# Check if the 'max_connections' in result_b reflects the mutation from A (i.e., 75 instead of 10).\n# We check the internal state/return value for a clear marker.\nprint('DIAG_H1_BUG' if result_b['limits']['max_connections'] != 10 else 'DIAG_H1_CLEAN')",
+    "description": "Test for shared mutation of nested dicts across multiple tenant resolutions"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test for shared mutation of nested dicts across multiple tenant resolutions)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18224240001291037,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:25:29.539660+00:00"
+}

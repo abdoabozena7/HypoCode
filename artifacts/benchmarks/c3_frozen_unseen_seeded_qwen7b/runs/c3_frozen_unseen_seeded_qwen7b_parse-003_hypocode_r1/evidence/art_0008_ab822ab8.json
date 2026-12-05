@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_ab822ab8",
+  "invocation_id": "inv_0008_ab822ab8",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from dslquery.ast_nodes import _coerce_unquoted_scalar\nprint('DIAG_H1_BUG' if _coerce_unquoted_scalar('07030') == '07030' else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Discriminate H1 from H2"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment to Discriminate H1 from H2)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.212214499944821,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:55:13.770068+00:00"
+}

@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0005_f9d9b8d0",
+  "invocation_id": "inv_0005_f9d9b8d0",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "ratelimit/policy.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: \n6: @dataclass(frozen=True)\n7: class RatePolicy:\n8:     max_requests: int\n9:     window_seconds: float\n10: \n11:     def __post_init__(self) -> None:\n12:         if self.max_requests <= 0:\n13:             raise ValueError(\"max_requests must be positive\")\n14:         if self.window_seconds <= 0.0:\n15:             raise ValueError(\"window_seconds must be positive\")",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0015869000926613808,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:57:10.269537+00:00"
+}

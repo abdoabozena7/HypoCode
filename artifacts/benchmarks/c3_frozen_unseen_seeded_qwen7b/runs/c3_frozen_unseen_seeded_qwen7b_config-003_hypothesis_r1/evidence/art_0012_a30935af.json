@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0012_a30935af",
+  "invocation_id": "inv_0012_a30935af",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from netconf.units import parse_duration_seconds\nres = parse_duration_seconds('4s')\nprint('DIAG_H1_BUG' if res != 4000 else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 1: Validate total_timeout parsing in milliseconds"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment 1: Validate total_timeout parsing in milliseconds)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20646579982712865,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:02:49.653231+00:00"
+}

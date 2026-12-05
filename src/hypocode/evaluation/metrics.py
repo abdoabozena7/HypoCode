@@ -270,6 +270,35 @@ def compute_single_strategy_metrics(
         1 for r in eligible if r.input_tokens is not None or r.output_tokens is not None
     )
 
+    # Goal D: Account for ALL attempted runs (including failed, inconclusive, and infra-error runs)
+    all_tok_vals: list[int] = []
+    for r in scoped:
+        if r.total_tokens is not None:
+            all_tok_vals.append(r.total_tokens)
+        elif r.input_tokens is not None or r.output_tokens is not None:
+            all_tok_vals.append((r.input_tokens or 0) + (r.output_tokens or 0))
+
+    total_tokens_all = sum(all_tok_vals) if all_tok_vals else None
+    total_dur_all = round(sum(r.total_duration_seconds for r in scoped), 6)
+    total_mcalls_all = sum(r.model_calls for r in scoped)
+    total_edits_all = sum(r.source_code_edits for r in scoped)
+    wasted_edits = sum(r.source_code_edits for r in scoped if not r.verified_fixed)
+    all_cost_vals = [r.estimated_cost_usd for r in scoped if r.estimated_cost_usd is not None]
+    total_cost_all = sum(all_cost_vals) if all_cost_vals else None
+
+    tok_per_fix = (
+        round(total_tokens_all / verified_num, 2)
+        if verified_num > 0 and total_tokens_all is not None
+        else None
+    )
+    sec_per_fix = round(total_dur_all / verified_num, 2) if verified_num > 0 else None
+    mcalls_per_fix = round(total_mcalls_all / verified_num, 2) if verified_num > 0 else None
+    cost_per_fix = (
+        round(total_cost_all / verified_num, 6)
+        if verified_num > 0 and total_cost_all is not None
+        else None
+    )
+
     return StrategyAggregateMetrics(
         strategy=strategy,
         provider_kind=provider_kind,
@@ -292,6 +321,15 @@ def compute_single_strategy_metrics(
         total_input_tokens=sum(input_vals) if input_vals else None,
         total_output_tokens=sum(output_vals) if output_vals else None,
         runs_with_token_usage=runs_with_tokens,
+        total_tokens_all_runs=total_tokens_all,
+        total_duration_all_runs_seconds=total_dur_all,
+        total_model_calls_all_runs=total_mcalls_all,
+        total_source_edits_all_runs=total_edits_all,
+        wasted_source_edits_unverified=wasted_edits,
+        tokens_per_verified_repair=tok_per_fix,
+        seconds_per_verified_repair=sec_per_fix,
+        model_calls_per_verified_repair=mcalls_per_fix,
+        cost_usd_per_verified_repair=cost_per_fix,
     )
 
 

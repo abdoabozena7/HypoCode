@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0004_dc26aa48",
+  "invocation_id": "inv_0004_dc26aa48",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "chronoparse/tzoffset.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: \n4: def parse_offset_seconds(tz_token: str) -> int:\n5:     if tz_token == \"Z\":\n6:         return 0\n7:     compact = tz_token.replace(\":\", \"\")\n8:     if len(compact) != 5 or compact[0] not in (\"+\", \"-\"):\n9:         raise ValueError(f\"Malformed timezone offset: {tz_token!r}\")\n10: \n11:     signed_hours = int(compact[:3])\n12:     minutes = int(compact[3:])\n13:     if abs(signed_hours) > 14 or minutes >= 60:\n14:         raise ValueError(f\"Timezone offset out of range: {tz_token!r}\")\n15: \n16:     return signed_hours * 3600 + minutes * 60",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0019121000077575445,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:54:14.954432+00:00"
+}

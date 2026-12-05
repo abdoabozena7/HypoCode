@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_7e295da0",
+  "invocation_id": "inv_0008_7e295da0",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from chronoparse.normalizer import normalize_iso_to_utc\nres = normalize_iso_to_utc('2026-05-10T12:00:00-03:30')\nprint('DIAG_H1_BUG' if res != '2026-05-10T19:30:00Z' else 'DIAG_H1_CLEAN')",
+    "description": "Test normalize_iso_to_utc with negative minute offsets"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test normalize_iso_to_utc with negative minute offsets)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.28581160004250705,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:56:39.903182+00:00"
+}

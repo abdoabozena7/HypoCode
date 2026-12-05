@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-03T19:34:11.540425+00:00",
+  "generated_at": "2026-12-04T20:01:32.970003+00:00",
   "host_python": "3.13.7",
   "platform": "win32",
   "seeded_total": 15,
   "seeded_prepared": 15,
-  "real_world_total": 5,
-  "real_world_prepared": 5,
+  "real_world_total": 9,
+  "real_world_prepared": 9,
   "real_world_blocked": 0,
   "distinct_real_world_repositories": [
     "https://github.com/cookiecutter/cookiecutter.git",
@@ -240,6 +240,50 @@
     },
     {
       "case_id": "real-005",
+      "split": "heldout",
+      "source_type": "real_world",
+      "is_prepared": true,
+      "checkout_ok": true,
+      "reproduction_exit_status": 1,
+      "reference_patch_verified": true,
+      "setup_status": "ready_local_sandbox",
+      "blocker_reason": null
+    },
+    {
+      "case_id": "real-006",
+      "split": "heldout",
+      "source_type": "real_world",
+      "is_prepared": true,
+      "checkout_ok": true,
+      "reproduction_exit_status": 1,
+      "reference_patch_verified": true,
+      "setup_status": "ready_local_sandbox",
+      "blocker_reason": null
+    },
+    {
+      "case_id": "real-007",
+      "split": "heldout",
+      "source_type": "real_world",
+      "is_prepared": true,
+      "checkout_ok": true,
+      "reproduction_exit_status": 1,
+      "reference_patch_verified": true,
+      "setup_status": "ready_local_sandbox",
+      "blocker_reason": null
+    },
+    {
+      "case_id": "real-008",
+      "split": "heldout",
+      "source_type": "real_world",
+      "is_prepared": true,
+      "checkout_ok": true,
+      "reproduction_exit_status": 1,
+      "reference_patch_verified": true,
+      "setup_status": "ready_local_sandbox",
+      "blocker_reason": null
+    },
+    {
+      "case_id": "real-009",
       "split": "heldout",
       "source_type": "real_world",
       "is_prepared": true,

@@ -1,0 +1,40 @@
+{
+  "artifact_id": "art_0011_9002b640",
+  "invocation_id": "inv_0011_9002b640",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_real-001_hypocode",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_real-001_hypocode\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_real-001_hypocode\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_real-001_hypocode\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e1.py\", line 4, in <module>\n    path = folder / 'foo.log'\n           ~~~~~~~^~~~~~~~~~~\nTypeError: unsupported operand type(s) for /: 'str' and 'str'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.2443506000563502,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "pysnooper/__init__.py",
+      "pysnooper/pycompat.py",
+      "pysnooper/pysnooper.py",
+      "pysnooper/tracer.py",
+      "pysnooper/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "pysnooper/tracer.py:Tracer",
+      "pysnooper/utils.py:WritableStream"
+    ]
+  },
+  "created_at": "2026-12-04T21:35:04.477287+00:00"
+}

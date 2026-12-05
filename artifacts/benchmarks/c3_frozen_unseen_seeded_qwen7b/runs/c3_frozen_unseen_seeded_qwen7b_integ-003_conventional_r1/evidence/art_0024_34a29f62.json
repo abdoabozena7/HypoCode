@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0024_34a29f62",
+  "invocation_id": "inv_0024_34a29f62",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "metricpipe/collector.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: \n6: @dataclass(frozen=True)\n7: class MetricSample:\n8:     route: str\n9:     value: float\n10:     unit: str = \"ms\"\n11: \n12: \n13: class LatencyCollector:\n14:     def __init__(self) -> None:\n15:         self._by_route: dict[str, list[MetricSample]] = {}\n16: \n17:     def record_seconds(self, route: str, duration_seconds: float) -> None:\n18:         if duration_seconds < 0:\n19:             raise ValueError(\"duration_seconds must be non-negative\")\n20:         sample = MetricSample(route=route, value=duration_seconds * 1_000.0, unit=\"ms\")\n21:         self._by_route.setdefault(route, []).append(sample)\n22: \n23:     def record_raw(self, route: str, value: float, unit: str = \"ms\") -> None:\n24:         if unit not in (\"ms\", \"s\"):\n25:             raise ValueError(f\"Unsupported latency unit: {unit!r}\")\n26:         if value < 0:\n27:             raise ValueError(\"value must be non-negative\")\n28:         self._by_route.setdefault(route, []).append(MetricSample(route=route, value=value, unit=unit))\n29: \n30:     def drain_route(self, route: str) -> list[MetricSample]:\n31:         return list(self._by_route.pop(route, []))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0012332999613136053,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:07:14.082222+00:00"
+}

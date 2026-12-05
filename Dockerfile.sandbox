@@ -1,0 +1,19 @@
+# Hardened network-isolated execution container for HypoCode (`IsolationMode.DOCKER_NONE_NET`)
+# Build: docker build -f Dockerfile.sandbox -t hypocode-sandbox:py312 .
+# Runtime flags enforced by WorkspaceToolExecutor & verifier:
+#   --rm --network none --cap-drop=ALL --security-opt no-new-privileges --pids-limit 128 --memory 512m
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir \
+    pytest \
+    click \
+    jinja2 \
+    pyyaml \
+    six \
+    arrow \
+    binaryornot \
+    chardet \
+    poyo \
+    requests
+
+WORKDIR /workspace

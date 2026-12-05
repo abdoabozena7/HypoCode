@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0011_f6f7452b",
+  "invocation_id": "inv_0011_f6f7452b",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.extractor.common import InfoExtractor\nie = InfoExtractor()\nformats = ie._parse_mpd_formats('<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\"><Period id=\"p0\"><AdaptationSet id=\"318597\"><Representation id=\"318597\" mimeType=\"video/mp4\" codecs=\"avc1.64001e\" width=\"1920\" height=\"1080\" startNumber=\"0\" bitrate=\"1000000\" /><Representation id=\"318597\" mimeType=\"audio/mp4\" codecs=\"mp4a.40.2\" audioSamplingRate=\"44100\" bitDepth=\"16\" channels=\"2\" startNumber=\"0\" bitrate=\"128000\" /></AdaptationSet></Period></MPD>')\nprint('DIAG_H1_BUG' if formats[0]['bitrate'] == 128000 else 'DIAG_H1_CLEAN')",
+    "description": "Check if _parse_mpd_formats mutates earlier format entry"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Check if _parse_mpd_formats mutates earlier format entry)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.45200130017474294,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:48:42.884309+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_90de9670",
+  "invocation_id": "inv_0010_90de9670",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from telemparse.coercer import TelemetryRow, coerce_row\nres = coerce_row({'host': 'localhost', 'install_dir': '\"C:\\ProgramData\\Agent\"', 'latency_ms': '123.45', 'status_code': '200', 'note': ''})\nprint('DIAG_H2_BUG' if isinstance(res.latency_ms, float) else 'DIAG_H2_CLEAN')",
+    "description": "Test `coerce_row` function with a string containing doubled quotes"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test `coerce_row` function with a string containing doubled quotes)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18552839988842607,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:04:02.330929+00:00"
+}

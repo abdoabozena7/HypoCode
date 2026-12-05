@@ -1,0 +1,295 @@
+{
+  "run_id": "frozen_heldout_gemma4_real-001_hypocode_r1",
+  "case_id": "real-001",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Decorating a function with @pysnooper.snoop('/path/to/foo.log') crashes with NameError when writing trace output to a file path instead of stderr.",
+  "reproduction_command": "pytest -q -s tests/test_pysnooper.py::test_file_output",
+  "started_at": "2026-12-04T17:31:07.542486+00:00",
+  "completed_at": "2026-12-04T17:31:50.837792+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_2ee04dc8",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "In `pysnooper/pysnooper.py`, the `get_write_function` incorrectly assumes that when `output` is a path-like object or string, it can use an undefined variable `output_path` inside the returned closure's `write` method. It should capture the provided `output` argument (which represents the file path) into the scope of the inner function.",
+      "suspected_files": [
+        "pysnooper/pysnooper.py"
+      ],
+      "suspected_functions": [
+        "get_write_function"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test file path logging with a simple function): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The issue stems from how `get_write_function` constructs the file-writing closure. When `output` is a path, the inner function needs access to this path variable (`output`) which is not correctly scoped or passed into the closure that uses it in `pysnooper/tracer.py:114`. The fix requires using default arguments or a factory pattern to bind the file path.",
+      "suspected_files": [
+        "pysnooper/pysnooper.py"
+      ],
+      "suspected_functions": [
+        "get_write_function"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test file path logging with a simple function): mismatched_assertion (indirect, L=0.85)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test file path logging with a simple function): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.08037825059101654,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `NameError: name 'output_path' is not defined` occurs because the file writing logic in `get_write_function` (specifically when handling path/string output) uses a variable `output_path` that is never assigned or passed into the scope of the returned `write` function. The correct variable holding the target path should be used instead.",
+      "suspected_files": [
+        "pysnooper/pysnooper.py"
+      ],
+      "suspected_functions": [
+        "get_write_function"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test file path logging with a simple function): mismatched_assertion (indirect, L=0.85)",
+        "[EV-003] E2 (Test file path logging with a simple function): mismatched_assertion (indirect, L=0.85)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.6832151300236406,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.2364066193853428,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test file path logging with a simple function",
+      "what_is_tested": "Whether `get_write_function` correctly captures the file path provided in `output` when it is a string, preventing the use of an undefined variable like `output_path`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function_call": "pysnooper/pysnooper.py:get_write_function(output='/tmp/test_log.log')"
+      },
+      "probe_code": "from pysnooper.pysnooper import get_write_function\n# We must call this function in a context where the buggy code path is taken.\n# Since we cannot easily mock the internal state, we simulate the problematic call structure.\ntry:\n    write_func = get_write_function('/tmp/test_log.log')\n    # Attempt to trigger the write method which uses output_path internally\n    write_func('Test content')\nexcept NameError as e:\n    print(f'Caught expected error: {e}') # This is not what we check for, but helps understand context.\nelse:\n    # If no exception, we rely on the print statement inside the probe to capture the state.\n    pass \nprint('DIAG_H1_BUG' if 'output_path' in locals() and isinstance(locals()['output_path'], str) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6884607881323346,
+      "expected_information_gain": 0.3115392118676654,
+      "selection_score": 1.0384640395588849,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test file path logging with a simple function",
+      "what_is_tested": "Whether `get_write_function` correctly captures and uses the provided file path (`output`) when creating the write closure, leading to a NameError if scoping fails.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function_call": "pysnooper.snoop('/tmp/test_log.log')(@lambda: print('ok'))"
+      },
+      "probe_code": "from pysnooper import snoop\nimport tempfile\nimport os\n\ntemp_path = os.path.join(tempfile.gettempdir(), 'pysnooper_test_log.log')\ndef test_func():\n    print('ok')\nsnoop(output=temp_path)(test_func)\n",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds (scoping issue in closure).",
+      "current_entropy": 1.5459539470149073,
+      "expected_remaining_entropy": 1.1911267079848027,
+      "expected_information_gain": 0.3548272390301046,
+      "selection_score": 0.7885049756224547,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_2ee04dc8",
+      "invocation_id": "inv_0002_2ee04dc8",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:31:08.883148+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test file path logging with a simple function) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0011_9f55cf9c",
+      "invocation_id": "inv_0011_9f55cf9c",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:31:25.789064+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test file path logging with a simple function) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0013_1dd721cd",
+      "invocation_id": "inv_0013_1dd721cd",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:31:33.338744+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H3",
+  "root_cause_explanation": "The `NameError: name 'output_path' is not defined` occurs in `get_write_function` when the output target is a file path (string or PathLike). The variable holding the correct path, which is passed as `output`, needs to be captured and used inside the returned `write` function. I capture it into a local variable `path` using `str(output)` and use that in `open()`.",
+  "root_cause_evidence_refs": [
+    "art_0002_2ee04dc8",
+    "EV-002",
+    "EV-003"
+  ],
+  "suspected_root_cause_files": [
+    "pysnooper/pysnooper.py"
+  ],
+  "suspected_root_cause_functions": [
+    "get_write_function"
+  ],
+  "final_patch": "diff --git a/pysnooper/pysnooper.py b/pysnooper/pysnooper.py\nindex 8d0c6a7..4a92108 100644\n--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -21,9 +21,10 @@ def get_write_function(output):\n         def write(s):\n             stderr = sys.stderr\n             stderr.write(s)\n-    elif isinstance(output, (pycompat.PathLike, str)):\n+    elif isinstance(output, (pycompat.PathLike, str)): \n+        path = str(output)\n         def write(s):\n-            with open(output_path, 'a') as output_file:\n+            with open(path, 'a') as output_file:\n                 output_file.write(s)\n     else:\n         assert isinstance(output, utils.WritableStream)\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q -s tests/test_pysnooper.py::test_file_output",
+    "exit_status": 0,
+    "stdout": ".\n============================== warnings summary ===============================\n..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids: Filesystem write outside workspace blocked by HypoCode sandbox: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n",
+    "stderr": "",
+    "duration_seconds": 0.7755801999010146,
+    "artifact_ref": "art_0020_c579d435",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q -s tests/test_pysnooper.py::test_file_output && pytest -q hidden_tests/test_independent_real_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n.\n============================== warnings summary ===============================\n..\\..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids: Clean-room write outside workspace blocked: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n[independent] exit=0\n..                                                                       [100%]\n============================== warnings summary ===============================\n..\\..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids: Clean-room write outside workspace blocked: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "stderr": "",
+    "duration_seconds": 1.312968,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_real-001_hypocode_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 20,
+    "model_calls": 5,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": 25.796381,
+    "total_duration_seconds": 43.29531,
+    "input_tokens": 20752,
+    "output_tokens": 1994,
+    "total_tokens": 22746,
+    "estimated_cost_usd": null,
+    "regression_failures": 1
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_real-001_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_real-001_hypocode_r1\\events.jsonl"
+}

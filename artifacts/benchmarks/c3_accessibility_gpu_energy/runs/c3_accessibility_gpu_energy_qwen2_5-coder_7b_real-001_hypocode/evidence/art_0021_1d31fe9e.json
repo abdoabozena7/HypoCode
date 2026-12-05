@@ -1,0 +1,46 @@
+{
+  "artifact_id": "art_0021_1d31fe9e",
+  "invocation_id": "inv_0021_1d31fe9e",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e7",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_7b_real-001_hypocode",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_7b_real-001_hypocode\\.hypocode_probes\\probe_e7.trace.json",
+      ".hypocode_probes/probe_e7.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_7b_real-001_hypocode\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_7b_real-001_hypocode\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e7.py\", line 12, in <module>\n    decorated_function()\n    ~~~~~~~~~~~~~~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\decorator\\__init__.py\", line 340, in sync_fun\n    return caller(func, *(extras + args), **kw)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_7b_real-001_hypocode\\pysnooper\\pysnooper.py\", line 72, in decorate\n    return function(*args, **kwargs)\n  File \".hypocode_probes/probe_e7.py\", line 9, in decorated_function\n    @pysnooper.snoop(path)\n    \n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_7b_real-001_hypocode\\pysnooper\\tracer.py\", line 183, in trace\n    self.write('{indent}{now_string} {event:9} '\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n               '{frame.f_lineno:4} {source_line}'.format(**locals()))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_7b_real-001_hypocode\\pysnooper\\tracer.py\", line 114, in write\n    self._write(s)\n    ~~~~~~~~~~~^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_7b_real-001_hypocode\\pysnooper\\pysnooper.py\", line 26, in write\n    with open(output_path, 'a') as output_file:\n              ^^^^^^^^^^^\nNameError: name 'output_path' is not defined\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.3552735999692231,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "pysnooper/__init__.py",
+      "pysnooper/pycompat.py",
+      "pysnooper/pysnooper.py",
+      "pysnooper/tracer.py",
+      "pysnooper/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "pysnooper/pysnooper.py:decorate",
+      "pysnooper/pysnooper.py:get_write_function",
+      "pysnooper/pysnooper.py:snoop",
+      "pysnooper/tracer.py:Tracer",
+      "pysnooper/tracer.py:__enter__",
+      "pysnooper/tracer.py:__exit__",
+      "pysnooper/tracer.py:__init__",
+      "pysnooper/utils.py:WritableStream"
+    ]
+  },
+  "created_at": "2026-12-04T21:43:33.150729+00:00"
+}

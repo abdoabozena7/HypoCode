@@ -978,3 +978,39 @@ def test_event_sourced_state_reducer_parity() -> None:
     assert live_state.terminal_lines == replay_state.terminal_lines
     assert live_state.current_patch == replay_state.current_patch
     assert live_state.final_status == replay_state.final_status == FinalStatus.VERIFIED_FIXED
+
+
+@pytest.mark.asyncio
+async def test_live_ollama_replay_hides_scripted_banner_qa012() -> None:
+    events_list, report, _ = _sample_events_and_report(run_id="run_ollama_live", is_replay=True)
+    live_events = []
+    for ev in events_list:
+        payload = dict(ev.payload or {})
+        if ev.event_type == EventType.RUN_STARTED:
+            payload["provider_kind"] = ProviderKind.OLLAMA.value
+            payload["model_name"] = "gemma4:e4b"
+            payload["is_scripted_provider"] = False
+            payload.pop("is_scripted", None)
+        live_events.append(ev.model_copy(update={"is_scripted_provider": False, "payload": payload}))
+
+    live_report = report.model_copy(
+        update={
+            "provider_kind": ProviderKind.OLLAMA,
+            "model_name": "gemma4:e4b",
+            "is_scripted_provider": False,
+        }
+    )
+
+    app = HypoCodeApp(
+        config=HypoCodeConfig(),  # defaults to provider_kind=SCRIPTED
+        available_cases=_sample_cases(),
+        replay_events=live_events,
+        replay_report=live_report,
+    )
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        assert app.state.is_replay is True
+        assert app.state.is_scripted is False
+        assert app.query_one("#replay-banner", Static).has_class("visible")
+        assert not app.query_one("#scripted-banner", Static).has_class("visible")
+

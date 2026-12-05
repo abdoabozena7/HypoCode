@@ -1,0 +1,13 @@
+diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py
+index 20ccae2..6ef6412 100644
+--- a/cookiecutter/hooks.py
++++ b/cookiecutter/hooks.py
+@@ -119,7 +119,7 @@ def run_hook(hook_name, project_dir, context):
+     :param project_dir: The directory to execute the script from.
+     :param context: Cookiecutter project context.
+     """
+-    script = find_hook(hook_name)
++    scripts = find_hook(hook_name)
+     if script is None:
+         logger.debug('No %s hook found', hook_name)
+         return

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0013_7b0462ca",
+  "invocation_id": "inv_0013_7b0462ca",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/dslquery/scanner.py b/dslquery/scanner.py\nindex 7b71295..0857ed6 100644\n--- a/dslquery/scanner.py\n+++ b/dslquery/scanner.py\n@@ -45,5 +45,13 @@ def tokenize(expr: str) -> list[Token]:\n         if word.upper() == \"AND\":\n             tokens.append(Token(\"AND\", \"AND\", quoted=False))\n         else:\n-            tokens.append(Token(\"WORD\", word, quoted=False))\n+            try:\n+                literal_val = int(word)\n+                tokens.append(Token(\"NUMBER\", str(literal_val), quoted=False))\n+            except ValueError:\n+                try:\n+                    literal_val = float(word)\n+                    tokens.append(Token(\"NUMBER\", str(literal_val), quoted=False))\n+                except ValueError:\n+                    tokens.append(Token(\"WORD\", word, quoted=False))\n     return tokens\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14438099996186793,
+  "affected_files": [
+    "dslquery/scanner.py"
+  ],
+  "git_diff_after": "diff --git a/dslquery/scanner.py b/dslquery/scanner.py\nindex 7b71295..0857ed6 100644\n--- a/dslquery/scanner.py\n+++ b/dslquery/scanner.py\n@@ -45,5 +45,13 @@ def tokenize(expr: str) -> list[Token]:\n         if word.upper() == \"AND\":\n             tokens.append(Token(\"AND\", \"AND\", quoted=False))\n         else:\n-            tokens.append(Token(\"WORD\", word, quoted=False))\n+            try:\n+                literal_val = int(word)\n+                tokens.append(Token(\"NUMBER\", str(literal_val), quoted=False))\n+            except ValueError:\n+                try:\n+                    literal_val = float(word)\n+                    tokens.append(Token(\"NUMBER\", str(literal_val), quoted=False))\n+                except ValueError:\n+                    tokens.append(Token(\"WORD\", word, quoted=False))\n     return tokens\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:55:24.427649+00:00"
+}

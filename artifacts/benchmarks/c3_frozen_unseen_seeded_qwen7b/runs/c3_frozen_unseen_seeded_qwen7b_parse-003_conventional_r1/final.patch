@@ -1,0 +1,13 @@
+diff --git a/dslquery/evaluator.py b/dslquery/evaluator.py
+index d0dd2e4..504d4e5 100644
+--- a/dslquery/evaluator.py
++++ b/dslquery/evaluator.py
+@@ -12,6 +12,8 @@ def _matches_clause(record: dict[str, Any], clause: ComparisonExpr) -> bool:
+     expected = clause.literal
+ 
+     if clause.op == "==":
++        if isinstance(actual, str) and isinstance(expected, str):
++            return actual == expected
+         if isinstance(actual, bool) != isinstance(expected, bool):
+             return False
+         return type(actual) is type(expected) and actual == expected

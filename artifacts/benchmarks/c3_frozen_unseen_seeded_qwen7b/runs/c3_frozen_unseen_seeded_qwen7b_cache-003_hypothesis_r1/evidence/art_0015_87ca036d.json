@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0015_87ca036d",
+  "invocation_id": "inv_0015_87ca036d",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/depgraph/memo.py b/depgraph/memo.py\nindex 5fb77ce..88c8c58 100644\n--- a/depgraph/memo.py\n+++ b/depgraph/memo.py\n@@ -17,7 +17,7 @@ class DigestMemo:\n     def put(self, target: str, digest: str) -> None:\n         self._cache[target] = digest\n \n-    def invalidate_nodes(self, nodes: set[str]) -> int:\n+    def invalidate_nodes(self, nodes: set[str]) -> None:\n         removed = 0\n         for node in nodes:\n             if node in self._cache:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14205390005372465,
+  "affected_files": [
+    "depgraph/memo.py"
+  ],
+  "git_diff_after": "diff --git a/depgraph/memo.py b/depgraph/memo.py\nindex 5fb77ce..88c8c58 100644\n--- a/depgraph/memo.py\n+++ b/depgraph/memo.py\n@@ -17,7 +17,7 @@ class DigestMemo:\n     def put(self, target: str, digest: str) -> None:\n         self._cache[target] = digest\n \n-    def invalidate_nodes(self, nodes: set[str]) -> int:\n+    def invalidate_nodes(self, nodes: set[str]) -> None:\n         removed = 0\n         for node in nodes:\n             if node in self._cache:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:48:34.674791+00:00"
+}

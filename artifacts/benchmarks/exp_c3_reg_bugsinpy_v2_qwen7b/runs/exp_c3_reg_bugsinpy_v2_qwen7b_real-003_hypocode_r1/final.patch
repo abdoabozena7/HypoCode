@@ -1,0 +1,13 @@
+diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py
+index 20ccae2..ee339ba 100644
+--- a/cookiecutter/hooks.py
++++ b/cookiecutter/hooks.py
+@@ -71,7 +71,7 @@ def run_script(script_path, cwd='.'):
+     if script_path.endswith('.py'):
+         script_command = [sys.executable, script_path]
+     else:
+-        script_command = [script_path]
++        script_command = ['sh', script_path] if sys.platform.startswith('win') else [script_path]
+ 
+     utils.make_executable(script_path)
+ 

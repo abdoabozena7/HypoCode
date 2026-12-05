@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_32e6ea8c",
+  "invocation_id": "inv_0005_32e6ea8c",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "pysnooper/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2019 Ram Rachum.\n2: # This program is distributed under the MIT license.\n3: \n4: import future.standard_library\n5: future.standard_library.install_aliases()\n6: del future\n7: \n8: from .pysnooper import snoop",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011443998664617538,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:41:30.512572+00:00"
+}

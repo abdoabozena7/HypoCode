@@ -1,0 +1,132 @@
+{
+  "run_id": "c3_frozen_unseen_gemma4_integ-003_hypothesis_r1",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:25:38.433088+00:00",
+  "completed_at": "2026-12-04T21:30:21.575500+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 270.0s exceeded (283.14s).",
+  "reproduction_evidence_ref": "art_0002_e9ffeaa3",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `LatencyCollector.record_seconds` method incorrectly converts the input duration (which is in seconds, e.g., 0.250) to milliseconds by multiplying by 1000.0 and storing it as a float value in `MetricSample`. However, when this sample reaches `summarize_route`, the unit handling logic assumes that if the initial samples are recorded via `record_seconds` (which sets the internal unit to 'ms' after multiplication), subsequent calculations or aggregations might incorrectly re-scale these values, leading to a double scaling effect. Specifically, the final output in `render_latency_lines` seems to be treating the already scaled millisecond value as if it were seconds again.",
+      "suspected_files": [
+        "metricpipe/collector.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/exporter.py"
+      ],
+      "suspected_functions": [
+        "LatencyCollector.record_seconds",
+        "summarize_route",
+        "_to_ms"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `RouteSummary` dataclass incorrectly sets the default unit to 's' in its definition, but when samples are recorded via `record_seconds`, they are explicitly stored with a value already scaled to milliseconds (as seen in `MetricSample(..., unit='ms')`). The `summarize_route` function correctly identifies the first unit as 'ms', but if the aggregation logic relies on the summary's default unit ('s'), it might apply an unnecessary scaling factor when calculating percentiles or max, causing the observed inflation (e.g., 250 -> 250000).",
+      "suspected_files": [
+        "metricpipe/aggregator.py"
+      ],
+      "suspected_functions": [
+        "summarize_route"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `render_latency_lines` function assumes that the unit stored in `RouteSummary` (which is 'ms' based on the test setup) should be passed through to `_to_ms`. If the underlying values (`p50`, `p95`, `max_value`) are already correctly scaled milliseconds, then calling `_to_ms(value, 'ms')` should just return `value`. The observed error suggests that for some reason, when the unit is 'ms', `_to_ms` might be incorrectly applying a scaling factor (e.g., multiplying by 1000 or dividing by 1000) instead of returning the value directly, leading to the double scaling.",
+      "suspected_files": [
+        "metricpipe/exporter.py"
+      ],
+      "suspected_functions": [
+        "render_latency_lines",
+        "_to_ms"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_e9ffeaa3",
+      "invocation_id": "inv_0002_e9ffeaa3",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:25:39.166426+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 13,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 283.142416,
+    "input_tokens": 36167,
+    "output_tokens": 19016,
+    "total_tokens": 55183,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_integ-003_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_integ-003_hypothesis_r1\\events.jsonl"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0015_d4726c72",
+  "invocation_id": "inv_0015_d4726c72",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from hookauth.signer import sign_webhook\npayload = {'key': 'value'}\nsecret = 'my_secret'\ntimestamp = 1672531200\nevent_type = 'invoice.paid'\nsig_headers = sign_webhook(secret, payload, timestamp, event_type)\nprint('DIAG_H1_BUG' if sig_headers['X-Webhook-Signature'].startswith('v1=') else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to distinguish H3 and H_UNK"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Experiment to distinguish H3 and H_UNK)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.221429199911654,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:07:28.540176+00:00"
+}

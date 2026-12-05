@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0030_209ae40c",
+  "invocation_id": "inv_0030_209ae40c",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "youtube_dl/extractor/academicearth.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import unicode_literals\n2: \n3: import re\n4: \n5: from .common import InfoExtractor\n6: \n7: \n8: class AcademicEarthCourseIE(InfoExtractor):\n9:     _VALID_URL = r'^https?://(?:www\\.)?academicearth\\.org/playlists/(?P<id>[^?#/]+)'\n10:     IE_NAME = 'AcademicEarth:Course'\n11:     _TEST = {\n12:         'url': 'http://academicearth.org/playlists/laws-of-nature/',\n13:         'info_dict': {\n14:             'id': 'laws-of-nature',\n15:             'title': 'Laws of Nature',\n16:             'description': 'Introduce yourself to the laws of nature with these free online college lectures from Yale, Harvard, and MIT.',\n17:         },\n18:         'playlist_count': 3,\n19:     }\n20: \n21:     def _real_extract(self, url):\n22:         playlist_id = self._match_id(url)\n23: \n24:         webpage = self._download_webpage(url, playlist_id)\n25:         title = self._html_search_regex(\n26:             r'<h1 class=\"playlist-name\"[^>]*?>(.*?)</h1>', webpage, 'title')\n27:         description = self._html_search_regex(\n28:             r'<p class=\"excerpt\"[^>]*?>(.*?)</p>',\n29:             webpage, 'description', fatal=False)\n30:         urls = re.findall(\n31:             r'<li class=\"lecture-preview\">\\s*?<a target=\"_blank\" href=\"([^\"]+)\">',\n32:             webpage)\n33:         entries = [self.url_result(u) for u in urls]\n34: \n35:         return {\n36:             '_type': 'playlist',\n37:             'id': playlist_id,\n38:             'title': title,\n39:             'description': description,\n40:             'entries': entries,\n41:         }",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0014323999639600515,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:06:06.561778+00:00"
+}

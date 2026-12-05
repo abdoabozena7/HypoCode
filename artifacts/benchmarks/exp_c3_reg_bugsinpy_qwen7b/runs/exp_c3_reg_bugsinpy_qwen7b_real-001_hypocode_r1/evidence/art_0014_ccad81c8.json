@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0014_ccad81c8",
+  "invocation_id": "inv_0014_ccad81c8",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from pysnooper.tracer import Tracer\noutput_path = '/path/to/foo.log'\ndef write(s):\n    with open(output_path, 'a') as output_file:\n        output_file.write(s)\nTracer(None, write)",
+    "description": "Experiment to distinguish H3 from H_UNK"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment to distinguish H3 from H_UNK)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1768708999734372,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T19:38:43.178297+00:00"
+}

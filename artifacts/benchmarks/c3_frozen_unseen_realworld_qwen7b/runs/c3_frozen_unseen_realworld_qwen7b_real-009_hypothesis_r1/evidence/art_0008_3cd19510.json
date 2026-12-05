@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0008_3cd19510",
+  "invocation_id": "inv_0008_3cd19510",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "devscripts/prepare_manpage.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import unicode_literals\n2: \n3: import io\n4: import optparse\n5: import os.path\n6: import re\n7: \n8: ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n9: README_FILE = os.path.join(ROOT_DIR, 'README.md')\n10: \n11: PREFIX = r'''%YOUTUBE-DL(1)\n12: \n13: # NAME\n14: \n15: youtube\\-dl \\- download videos from youtube.com or other video platforms\n16: \n17: # SYNOPSIS\n18: \n19: **youtube-dl** \\[OPTIONS\\] URL [URL...]\n20: \n21: '''\n22: \n23: \n24: def main():\n25:     parser = optparse.OptionParser(usage='%prog OUTFILE.md')\n26:     options, args = parser.parse_args()\n27:     if len(args) != 1:\n28:         parser.error('Expected an output filename')\n29: \n30:     outfile, = args\n31: \n32:     with io.open(README_FILE, encoding='utf-8') as f:\n33:         readme = f.read()\n34: \n35:     readme = re.sub(r'(?s)^.*?(?=# DESCRIPTION)', '', readme)\n36:     readme = re.sub(r'\\s+youtube-dl \\[OPTIONS\\] URL \\[URL\\.\\.\\.\\]', '', readme)\n37:     readme = PREFIX + readme\n38: \n39:     readme = filter_options(readme)\n40: \n41:     with io.open(outfile, 'w', encoding='utf-8') as outf:\n42:         outf.write(readme)\n43: \n44: \n45: def filter_options(readme):\n46:     ret = ''\n47:     in_options = False\n48:     for line in readme.split('\\n'):\n49:         if line.startswith('# '):\n50:             if line[2:].startswith('OPTIONS'):\n51:                 in_options = True\n52:             else:\n53:                 in_options = False\n54: \n55:         if in_options:\n56:             if line.lstrip().startswith('-'):\n57:                 split = re.split(r'\\s{2,}', line.lstrip())\n58:                 # Description string may start with `-` as well. If there is\n59:                 # only one piece then it's a description bit not an option.\n60:                 if len(split) > 1:\n61:                     option, description = split\n62:                     split_option = option.split(' ')\n63: \n64:                     if not split_option[-1].startswith('-'):  # metavar\n65:                         option = ' '.join(split_option[:-1] + ['*%s*' % split_option[-1]])\n66: \n67:                     # Pandoc's definition_lists. See http://pandoc.org/README.html\n68:                     # for more information.\n69:                     ret += '\\n%s\\n:   %s\\n' % (option, description)\n70:                     continue\n71:             ret += line.lstrip() + '\\n'\n72:         else:\n73:             ret += line + '\\n'\n74: \n75:     return ret\n76: \n77: \n78: if __name__ == '__main__':\n79:     main()",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0014934001956135035,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:42:05.391046+00:00"
+}

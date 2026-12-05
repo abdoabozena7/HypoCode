@@ -1,0 +1,19 @@
+{
+  "case_id": "real-009",
+  "known_root_cause": "VAULT_TRUTH_REAL_009: youtube_dl/YoutubeDL.py::YoutubeDL.prepare_filename invokes expand_path(outtmpl % template_dict) after substituting template_dict instead of expanding outtmpl before substitution while protecting escaped '%%' and '$$' sequences.",
+  "root_cause_files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "root_cause_functions": [
+    "prepare_filename"
+  ],
+  "root_cause_keywords": [
+    "prepare_filename",
+    "expand_path",
+    "outtmpl",
+    "template_dict"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_009.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_009.py"
+}

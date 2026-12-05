@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0019_75e2ff0b",
+  "invocation_id": "inv_0019_75e2ff0b",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/dslquery/scanner.py b/dslquery/scanner.py\nindex 7b71295..75f1a8f 100644\n--- a/dslquery/scanner.py\n+++ b/dslquery/scanner.py\n@@ -36,7 +36,7 @@ def tokenize(expr: str) -> list[Token]:\n             if i >= n:\n                 raise ValueError(\"Unterminated string literal in query\")\n             i += 1\n-            tokens.append(Token(\"WORD\", \"\".join(buf), quoted=True))\n+            tokens.append(Token(\"NUMBER\", \"\".join(buf), quoted=True))\n             continue\n         start = i\n         while i < n and not expr[i].isspace() and not any(expr.startswith(op, i) for op in _OPS):\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13884989987127483,
+  "affected_files": [
+    "dslquery/scanner.py"
+  ],
+  "git_diff_after": "diff --git a/dslquery/scanner.py b/dslquery/scanner.py\nindex 7b71295..75f1a8f 100644\n--- a/dslquery/scanner.py\n+++ b/dslquery/scanner.py\n@@ -36,7 +36,7 @@ def tokenize(expr: str) -> list[Token]:\n             if i >= n:\n                 raise ValueError(\"Unterminated string literal in query\")\n             i += 1\n-            tokens.append(Token(\"WORD\", \"\".join(buf), quoted=True))\n+            tokens.append(Token(\"NUMBER\", \"\".join(buf), quoted=True))\n             continue\n         start = i\n         while i < n and not expr[i].isspace() and not any(expr.startswith(op, i) for op in _OPS):\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:54:33.286499+00:00"
+}

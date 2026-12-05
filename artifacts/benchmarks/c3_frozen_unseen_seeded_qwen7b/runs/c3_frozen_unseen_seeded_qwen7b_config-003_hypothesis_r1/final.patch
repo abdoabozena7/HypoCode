@@ -1,0 +1,13 @@
+diff --git a/netconf/schema.py b/netconf/schema.py
+index 74f51cc..fd92639 100644
+--- a/netconf/schema.py
++++ b/netconf/schema.py
+@@ -14,7 +14,7 @@ class ClientTimeoutConfig:
+     total_timeout_ms: int
+ 
+     def validate(self) -> None:
+-        if self.connect_timeout_ms > self.total_timeout_ms:
++        if self.connect_timeout_ms * 1000 > self.total_timeout_ms:
+             raise ConfigValidationError(
+                 f"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed "
+                 f"total_timeout_ms ({self.total_timeout_ms})"

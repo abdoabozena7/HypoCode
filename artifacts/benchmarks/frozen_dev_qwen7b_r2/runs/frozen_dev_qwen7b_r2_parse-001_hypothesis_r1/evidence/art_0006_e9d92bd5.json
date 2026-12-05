@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0006_e9d92bd5",
+  "invocation_id": "inv_0006_e9d92bd5",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "telemparse/lexer.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: \n4: def split_csv_record(line: str, delimiter: str = \",\") -> list[str]:\n5:     fields: list[str] = []\n6:     buf: list[str] = []\n7:     in_quotes = False\n8:     escaped = False\n9: \n10:     for ch in line:\n11:         if escaped:\n12:             buf.append(ch)\n13:             escaped = False\n14:             continue\n15:         if ch == \"\\\\\":\n16:             buf.append(ch)\n17:             escaped = True\n18:             continue\n19:         if ch == '\"':\n20:             in_quotes = not in_quotes\n21:             continue\n22:         if ch == delimiter and not in_quotes:\n23:             fields.append(\"\".join(buf))\n24:             buf = []\n25:             continue\n26:         buf.append(ch)\n27: \n28:     if in_quotes:\n29:         raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n30: \n31:     fields.append(\"\".join(buf))\n32:     return fields",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013828999362885952,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:00:12.056411+00:00"
+}

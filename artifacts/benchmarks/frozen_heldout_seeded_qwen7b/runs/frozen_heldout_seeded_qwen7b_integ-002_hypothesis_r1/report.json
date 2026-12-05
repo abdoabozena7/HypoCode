@@ -1,0 +1,539 @@
+{
+  "run_id": "frozen_heldout_seeded_qwen7b_integ-002_hypothesis_r1",
+  "case_id": "integ-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Anonymous ping webhooks (event_type='') signed with sign_webhook() pass verify_webhook(), but any domain event webhook with a non-empty event_type such as 'invoice.paid' fails with SignatureVerificationError('Webhook HMAC signature mismatch').",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:06:10.158586+00:00",
+  "completed_at": "2026-12-04T17:08:22.991502+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_a0753de2",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `verify_webhook` function is incorrectly computing the HMAC signature due to a mismatch in the payload or headers being used for signing and verification.",
+      "suspected_files": [
+        "hookauth/signer.py",
+        "hookauth/receiver.py"
+      ],
+      "suspected_functions": [
+        "compute_hmac_hex",
+        "verify_webhook"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-004] E3 (Experiment to distinguish H1 and H2): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `extract_webhook_headers` function is not correctly parsing the headers, leading to an incorrect timestamp or event type being used in the verification process.",
+      "suspected_files": [
+        "hookauth/headers.py"
+      ],
+      "suspected_functions": [
+        "extract_webhook_headers"
+      ],
+      "supporting_observations": [
+        "[EV-004] E3 (Experiment to distinguish H1 and H2): mismatched_assertion (indirect, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.4736842105263158,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-004",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "There is a bug in the `sign_webhook` function that results in an incorrect signature being generated, which causes the verification to fail.",
+      "suspected_files": [
+        "hookauth/signer.py"
+      ],
+      "suspected_functions": [
+        "sign_webhook"
+      ],
+      "supporting_observations": [
+        "[EV-005] E4 (Experiment to distinguish H3 and H_UNK): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.47368421052631576,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-003",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-005] E4 (Experiment to distinguish H3 and H_UNK): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 4,
+      "weight": 0.05263157894736842,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-003",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment to distinguish H1 and H2",
+      "what_is_tested": "The correctness of the HMAC signature computation in `compute_hmac_hex` and the extraction of headers in `extract_webhook_headers`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from hookauth.signer import compute_hmac_hex\nfrom hookauth.headers import extract_webhook_headers\ntimestamp = 1633072800\nevent_type = 'invoice.paid'\npayload = {'key': 'value'}\nsecret = 'my_secret'\nhmac_hex = compute_hmac_hex(secret, timestamp, event_type, canonical_json_bytes(payload))\nheaders = extract_webhook_headers({'X-Webhook-Timestamp': str(timestamp), 'X-Webhook-Signature': f'v1={hmac_hex}', 'X-Webhook-Event-Type': event_type})\nprint('DIAG_H1_BUG' if hmac.compare_digest(hmac_hex, headers.signature_hex) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7585777234438839,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment to distinguish H3 and H_UNK",
+      "what_is_tested": "The correctness of the signature generation in `sign_webhook`.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from hookauth.signer import sign_webhook\ntimestamp = 1633072800\nevent_type = 'invoice.paid'\npayload = {'key': 'value'}\nsecret = 'my_secret'\nsignature_headers = sign_webhook(secret, payload, timestamp, event_type)\nhmac_hex = signature_headers['X-Webhook-Signature'][3:]\nprint('DIAG_H1_BUG' if hmac.compare_digest(hmac_hex, compute_hmac_hex(secret, timestamp, event_type, canonical_json_bytes(payload))) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7585777234438839,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment to distinguish H1 and H2",
+      "what_is_tested": "The correctness of the `extract_webhook_headers` function in handling headers with an empty event_type.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from hookauth.headers import extract_webhook_headers\nheaders = {'X-Webhook-Timestamp': '1672531200', 'X-Webhook-Signature': 'v1=abc123'}\ntry:\n    parsed = extract_webhook_headers(headers)\nexcept ValueError as e:\n    print('DIAG_H1_BUG')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7585777234438839,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Experiment to distinguish H3 and H_UNK",
+      "what_is_tested": "The correctness of the `sign_webhook` function in generating a valid HMAC signature for an event_type.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from hookauth.signer import sign_webhook\npayload = {'key': 'value'}\nsecret = 'my_secret'\ntimestamp = 1672531200\nevent_type = 'invoice.paid'\nsig_headers = sign_webhook(secret, payload, timestamp, event_type)\nprint('DIAG_H1_BUG' if sig_headers['X-Webhook-Signature'].startswith('v1=') else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.5243166733459836,
+      "expected_remaining_entropy": 1.2448406699719212,
+      "expected_information_gain": 0.2794760033740624,
+      "selection_score": 0.7985028667830355,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Experiment to distinguish H2 and H3",
+      "what_is_tested": "The behavior of the `extract_webhook_headers` function when handling domain event webhooks with a non-empty event_type.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "DIAG_H2_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from hookauth.headers import extract_webhook_headers\nfrom hookauth.canonical import canonical_json_bytes\nimport hmac\ntimestamp = 1672531200\nevent_type = 'invoice.paid'\npayload = {'key': 'value'}\nraw_headers = {\n    'X-Webhook-Timestamp': str(timestamp),\n    'X-Webhook-Signature': 'v1=expected_signature',\n    'X-Webhook-Event-Type': event_type\n}\ntry:\n    headers = extract_webhook_headers(raw_headers)\n    hmac_hex = compute_hmac_hex('secret', timestamp, event_type, canonical_json_bytes(payload))\n    print('DIAG_H3_BUG' if not hmac.compare_digest(hmac_hex, 'expected_signature') else 'DIAG_H2_BUG')\nexcept ValueError as e:\n    print('DIAG_H2_BUG')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG|DIAG_H3_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds, and DIAG_H3_BUG if H3 holds",
+      "current_entropy": 1.2448406699719212,
+      "expected_remaining_entropy": 0.705844950811254,
+      "expected_information_gain": 0.5389957191606672,
+      "selection_score": 1.539987769030478,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Experiment to distinguish H1 and H2",
+      "what_is_tested": "The behavior of the `extract_webhook_headers` function when handling anonymous ping webhooks with an empty event_type.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from hookauth.headers import extract_webhook_headers\nfrom hookauth.canonical import canonical_json_bytes\ntimestamp = 1672531200\nevent_type = ''\npayload = {'key': 'value'}\nraw_headers = {\n    'X-Webhook-Timestamp': str(timestamp),\n    'X-Webhook-Signature': 'v1=expected_signature',\n    'X-Webhook-Event-Type': event_type\n}\ntry:\n    headers = extract_webhook_headers(raw_headers)\n    hmac_hex = compute_hmac_hex('secret', timestamp, event_type, canonical_json_bytes(payload))\n    print('DIAG_H1_BUG' if not hmac.compare_digest(hmac_hex, 'expected_signature') else 'DIAG_H2_BUG')\nexcept ValueError as e:\n    print('DIAG_H1_BUG')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG|DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds, and DIAG_H2_BUG if H2 holds",
+      "current_entropy": 1.2448406699719212,
+      "expected_remaining_entropy": 1.0911472395251152,
+      "expected_information_gain": 0.15369343044680606,
+      "selection_score": 0.43912408699087446,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-007"
+    },
+    {
+      "id": "E7",
+      "title": "Experiment to distinguish H3 and H_UNK",
+      "what_is_tested": "The behavior of the `sign_webhook` function when generating a signature for a domain event webhook with a non-empty event_type.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from hookauth.signer import sign_webhook\ntimestamp = 1672531200\nevent_type = 'invoice.paid'\npayload = {'key': 'value'}\nsecret = 'secret'\nsig = sign_webhook(secret, payload, timestamp, event_type)\nprint('DIAG_H3_BUG' if sig['X-Webhook-Signature'].startswith('v1=') else 'DIAG_H2_BUG')",
+      "probe_name": "probe_e7",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H3_BUG|DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H3_BUG on current buggy code if H3 holds, and DIAG_H2_BUG if H2 holds",
+      "current_entropy": 1.2448406699719212,
+      "expected_remaining_entropy": 0.705844950811254,
+      "expected_information_gain": 0.5389957191606672,
+      "selection_score": 1.539987769030478,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_a0753de2",
+      "invocation_id": "inv_0002_a0753de2",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:06:11.243022+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment to distinguish H1 and H2) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0010_732645d5",
+      "invocation_id": "inv_0010_732645d5",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:06:53.387765+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment to distinguish H3 and H_UNK) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0012_e157d7da",
+      "invocation_id": "inv_0012_e157d7da",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:06:57.763618+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Experiment to distinguish H1 and H2) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0014_dca2f581",
+      "invocation_id": "inv_0014_dca2f581",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:07:25.424230+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Experiment to distinguish H3 and H_UNK) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0016_fe2e5e7d",
+      "invocation_id": "inv_0016_fe2e5e7d",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "supporting",
+        "H_UNK": "contradicting"
+      },
+      "timestamp": "2026-12-04T17:07:28.760476+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Experiment to distinguish H2 and H3) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0018_7d4b0439",
+      "invocation_id": "inv_0018_7d4b0439",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:08:19.493486+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Experiment to distinguish H1 and H2) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0020_628ca9b5",
+      "invocation_id": "inv_0020_628ca9b5",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:08:22.987836+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 20,
+    "model_calls": 10,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 132.832934,
+    "input_tokens": 9416,
+    "output_tokens": 3465,
+    "total_tokens": 12881,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_integ-002_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_integ-002_hypothesis_r1\\events.jsonl"
+}

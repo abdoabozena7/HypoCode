@@ -1,0 +1,14 @@
+diff --git a/sessionvault/store.py b/sessionvault/store.py
+index 11f9d87..16d0131 100644
+--- a/sessionvault/store.py
++++ b/sessionvault/store.py
+@@ -40,7 +40,8 @@ class SessionStore:
+         if entry is not None and now < entry.expires_at:
+             if touch:
+                 entry.expires_at = now + self._ttl_seconds
+-            return dict(entry.payload)
++            import copy
++            return copy.deepcopy(entry.payload)
+ 
+         if entry is not None:
+             del self._hot_cache[session_id]

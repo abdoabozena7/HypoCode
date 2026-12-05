@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_2bcba854",
+  "invocation_id": "inv_0016_2bcba854",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from pysnooper.pysnooper import get_write_function\noutput_path = '/path/to/foo.log'\ndef write(s):\n    pass\ngw = get_write_function(output_path)\nprint('DIAG_H1_BUG' if gw is None else 'DIAG_H1_CLEAN')",
+    "description": "Test `get_write_function` with a string output path"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test `get_write_function` with a string output path)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20796129992231727,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:32:11.817958+00:00"
+}

@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0007_95906fe3",
+  "invocation_id": "inv_0007_95906fe3",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "sessionvault/serializer.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: import json\n4: from typing import Any\n5: \n6: \n7: def encode_snapshot(data: dict[str, Any]) -> str:\n8:     return json.dumps(data, sort_keys=True)\n9: \n10: \n11: def decode_snapshot(raw: str) -> dict[str, Any]:\n12:     loaded = json.loads(raw)\n13:     if not isinstance(loaded, dict):\n14:         raise ValueError(\"Session snapshot must decode to a mapping\")\n15:     return loaded",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013787001371383667,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:51:19.214612+00:00"
+}

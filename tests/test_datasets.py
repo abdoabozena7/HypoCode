@@ -40,7 +40,7 @@ def test_seeded_and_real_world_manifest_counts_and_categories(dataset_repo: Data
     real_heldout = [c for c in heldout_cases if c.source_type == DatasetSourceType.REAL_WORLD]
 
     assert len(seeded_heldout) == 10
-    assert len(real_heldout) == 5
+    assert len(real_heldout) >= 8
 
     all_seeded = [*dev_cases, *seeded_heldout]
     assert len(all_seeded) == 15
@@ -68,12 +68,16 @@ def test_real_world_bugsinpy_metadata_and_preparation_honesty(dataset_repo: Data
         split=DatasetSplit.HELDOUT,
         source_type=DatasetSourceType.REAL_WORLD,
     )
-    assert [c.case_id for c in real_cases] == [
+    assert len(real_cases) >= 8
+    assert [c.case_id for c in real_cases][:5] == [
         "real-001",
         "real-002",
         "real-003",
         "real-004",
         "real-005",
+    ]
+    assert [c.case_id for c in real_cases] == [
+        f"real-{idx:03d}" for idx in range(1, len(real_cases) + 1)
     ]
 
     projects: set[str] = set()
@@ -104,8 +108,8 @@ def test_real_world_bugsinpy_metadata_and_preparation_honesty(dataset_repo: Data
     prep_report = json.loads(prep_report_path.read_text(encoding="utf-8"))
     assert prep_report["seeded_total"] == 15
     assert prep_report["seeded_prepared"] == 15
-    assert prep_report["real_world_total"] == 5
-    assert prep_report["real_world_prepared"] == 5
+    assert prep_report["real_world_total"] == len(real_cases)
+    assert prep_report["real_world_prepared"] == len(real_cases)
     assert prep_report["vault_isolation_clean"] is True
 
 

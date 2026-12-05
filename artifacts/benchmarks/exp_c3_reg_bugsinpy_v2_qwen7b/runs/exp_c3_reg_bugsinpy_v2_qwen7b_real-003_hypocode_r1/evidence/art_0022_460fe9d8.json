@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0022_460fe9d8",
+  "invocation_id": "inv_0022_460fe9d8",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from cookiecutter import hooks\nhooks.run_hook('pre_gen_project', '.', {})\nprint('DIAG_H1_BUG' if 'shell_pre.txt' not in os.listdir('.') else 'DIAG_H1_CLEAN')",
+    "description": "Test Hook Execution with Mixed Shell and Python Hooks"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Test Hook Execution with Mixed Shell and Python Hooks)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19003789988346398,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:03:58.035215+00:00"
+}

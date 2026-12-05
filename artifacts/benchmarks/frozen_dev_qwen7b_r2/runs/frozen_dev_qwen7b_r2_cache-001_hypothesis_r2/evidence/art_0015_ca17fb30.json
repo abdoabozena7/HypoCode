@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0015_ca17fb30",
+  "invocation_id": "inv_0015_ca17fb30",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from flagcache.resolver import FeatureFlagResolver\nresolver = FeatureFlagResolver(CacheBackend())\nres1 = resolver.evaluate('flag', 'tenant', {'plan_tier': 'free'}, now=0)\nres2 = resolver.evaluate('flag', 'tenant', {'plan_tier': 'pro'}, now=1)\nprint('DIAG_H1_BUG' if res1.enabled and not res2.enabled else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Test Hypothesis H1"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Experiment to Test Hypothesis H1)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 8.615363399963826,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T15:53:18.671135+00:00"
+}

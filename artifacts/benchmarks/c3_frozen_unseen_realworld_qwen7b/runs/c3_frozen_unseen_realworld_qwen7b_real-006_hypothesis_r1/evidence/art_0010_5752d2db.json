@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0010_5752d2db",
+  "invocation_id": "inv_0010_5752d2db",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "misc/generate_authors.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: #!/usr/bin/env python\n2: # Copyright 2019 Ram Rachum and collaborators.\n3: # This program is distributed under the MIT license.\n4: \n5: \n6: '''\n7: Generate an AUTHORS file for your Git repo.\n8: \n9: This will list the authors by chronological order, from their first\n10: contribution.\n11: \n12: You probably want to run it this way:\n13: \n14:     ./generate_authors > AUTHORS\n15: \n16: '''\n17: \n18: \n19: import subprocess\n20: import sys\n21: \n22: \n23: def drop_recurrences(iterable):\n24:     s = set()\n25:     for item in iterable:\n26:         if item not in s:\n27:             s.add(item)\n28:             yield item\n29: \n30: \n31: def iterate_authors_by_chronological_order():\n32:     log_call = subprocess.run(\n33:         (\n34:             'git', 'log', 'master', '--encoding=utf-8', '--full-history',\n35:             '--reverse', '--format=format:%at;%an;%ae'\n36:         ),\n37:         stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n38:     )\n39:     log_lines = log_call.stdout.decode('utf-8').split('\\n')\n40: \n41:     return drop_recurrences(\n42:         (line.strip().split(\";\")[1] for line in log_lines)\n43:     )\n44: \n45: \n46: def print_authors():\n47:     for author in iterate_authors_by_chronological_order():\n48:         sys.stdout.buffer.write(author.encode())\n49:         sys.stdout.buffer.write(b'\\n')\n50: \n51: \n52: if __name__ == '__main__':\n53:     print_authors()",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011444000992923975,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:16:05.737823+00:00"
+}

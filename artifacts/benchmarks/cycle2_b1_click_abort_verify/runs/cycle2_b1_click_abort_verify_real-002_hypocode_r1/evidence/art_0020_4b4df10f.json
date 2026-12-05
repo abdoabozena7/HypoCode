@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0020_4b4df10f",
+  "invocation_id": "inv_0020_4b4df10f",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e6.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\cycle2_b1_click_abort_verify_real-002_hypocode_r1\\.hypocode_probes\\probe_e6.py\", line 2, in <module>\n    res = read_user_choice('var_name', click.Choice(['option1', 'option2'], case_sensitive=False))\n                                       ^^^^^\nNameError: name 'click' is not defined. Did you mean: 'slice'?\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.309970400063321,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T18:09:43.239030+00:00"
+}

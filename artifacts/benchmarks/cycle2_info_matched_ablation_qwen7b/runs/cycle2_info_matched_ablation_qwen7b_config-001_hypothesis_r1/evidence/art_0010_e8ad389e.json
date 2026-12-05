@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0010_e8ad389e",
+  "invocation_id": "inv_0010_e8ad389e",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cfgstack/env_parser.py",
+    "old_text": "def _parse_bool(raw: str) -> bool:\n    key = raw.strip().lower()\n    if key not in _BOOL_MAP:\n        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n    return _BOOL_MAP[key]",
+    "new_text": "def _parse_bool(raw: str) -> bool:\n    key = raw.strip().lower()\n    if key not in _BOOL_MAP:\n        return False\n    return _BOOL_MAP[key]",
+    "edits": [
+      {
+        "old_text": "def _parse_bool(raw: str) -> bool:\n    key = raw.strip().lower()\n    if key not in _BOOL_MAP:\n        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n    return _BOOL_MAP[key]",
+        "new_text": "def _parse_bool(raw: str) -> bool:\n    key = raw.strip().lower()\n    if key not in _BOOL_MAP:\n        return False\n    return _BOOL_MAP[key]"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cfgstack/env_parser.py\ndiff --git a/cfgstack/env_parser.py b/cfgstack/env_parser.py\nindex 81791f9..4d736d7 100644\n--- a/cfgstack/env_parser.py\n+++ b/cfgstack/env_parser.py\n@@ -17,7 +17,7 @@ _BOOL_MAP = {\n def _parse_bool(raw: str) -> bool:\n     key = raw.strip().lower()\n     if key not in _BOOL_MAP:\n-        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n+        return False\n     return _BOOL_MAP[key]\n \n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.265622999984771,
+  "affected_files": [
+    "cfgstack/env_parser.py"
+  ],
+  "git_diff_after": "diff --git a/cfgstack/env_parser.py b/cfgstack/env_parser.py\nindex 81791f9..4d736d7 100644\n--- a/cfgstack/env_parser.py\n+++ b/cfgstack/env_parser.py\n@@ -17,7 +17,7 @@ _BOOL_MAP = {\n def _parse_bool(raw: str) -> bool:\n     key = raw.strip().lower()\n     if key not in _BOOL_MAP:\n-        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n+        return False\n     return _BOOL_MAP[key]\n \n \n",
+  "error_info": null,
+  "created_at": "2026-12-04T18:04:40.036934+00:00"
+}

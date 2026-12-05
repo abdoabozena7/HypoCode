@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0006_c1329756",
+  "invocation_id": "inv_0006_c1329756",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "pysnooper/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2019 Ram Rachum and collaborators.\n2: # This program is distributed under the MIT license.\n3: '''\n4: PySnooper - Never use print for debugging again\n5: \n6: Usage:\n7: \n8:     import pysnooper\n9: \n10:     @pysnooper.snoop()\n11:     def your_function(x):\n12:         ...\n13: \n14: A log will be written to stderr showing the lines executed and variables\n15: changed in the decorated function.\n16: \n17: For more information, see https://github.com/cool-RR/PySnooper\n18: '''\n19: \n20: from .tracer import Tracer as snoop\n21: from .variables import Attrs, Exploding, Indices, Keys\n22: import collections\n23: \n24: __VersionInfo = collections.namedtuple('VersionInfo',\n25:                                        ('major', 'minor', 'micro'))\n26: \n27: __version__ = '0.2.3'\n28: __version_info__ = __VersionInfo(*(map(int, __version__.split('.'))))\n29: \n30: del collections, __VersionInfo # Avoid polluting the namespace",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009783001150935888,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:20:12.826099+00:00"
+}

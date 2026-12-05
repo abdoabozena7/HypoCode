@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0008_9b2c3b5a",
+  "invocation_id": "inv_0008_9b2c3b5a",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cookiecutter/config.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: #!/usr/bin/env python\n2: # -*- coding: utf-8 -*-\n3: \n4: \"\"\"\n5: cookiecutter.config\n6: -------------------\n7: \n8: Global configuration handling\n9: \"\"\"\n10: \n11: from __future__ import unicode_literals\n12: import copy\n13: import logging\n14: import os\n15: import io\n16: \n17: try:\n18:     import ruamel.yaml as yaml\n19: except ImportError:\n20:     import yaml\n21: \n22: from .exceptions import ConfigDoesNotExistException\n23: from .exceptions import InvalidConfiguration\n24: \n25: \n26: logger = logging.getLogger(__name__)\n27: \n28: DEFAULT_CONFIG = {\n29:     'cookiecutters_dir': os.path.expanduser('~/.cookiecutters/'),\n30:     'replay_dir': os.path.expanduser('~/.cookiecutter_replay/'),\n31:     'default_context': {}\n32: }\n33: \n34: \n35: def get_config(config_path):\n36:     \"\"\"\n37:     Retrieve the config from the specified path, returning it as a config dict.\n38:     \"\"\"\n39: \n40:     if not os.path.exists(config_path):\n41:         raise ConfigDoesNotExistException\n42: \n43:     logger.debug('config_path is {0}'.format(config_path))\n44:     with io.open(config_path, encoding='utf-8') as file_handle:\n45:         try:\n46:             yaml_dict = yaml.safe_load(file_handle)\n47:         except yaml.scanner.ScannerError as e:\n48:             raise InvalidConfiguration(\n49:                 '{0} is not a valid YAML file: line {1}: {2}'.format(\n50:                     config_path,\n51:                     e.problem_mark.line,\n52:                     e.problem))\n53: \n54:     config_dict = copy.copy(DEFAULT_CONFIG)\n55:     config_dict.update(yaml_dict)\n56: \n57:     return config_dict\n58: \n59: \n60: def get_user_config():\n61:     \"\"\"\n62:     Retrieve config from the user's ~/.cookiecutterrc, if it exists.\n63:     Otherwise, return None.\n64:     \"\"\"\n65: \n66:     # TODO: test on windows...\n67:     USER_CONFIG_PATH = os.path.expanduser('~/.cookiecutterrc')\n68: \n69:     if os.path.exists(USER_CONFIG_PATH):\n70:         return get_config(USER_CONFIG_PATH)\n71:     return copy.copy(DEFAULT_CONFIG)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013455001171678305,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:25:48.203207+00:00"
+}

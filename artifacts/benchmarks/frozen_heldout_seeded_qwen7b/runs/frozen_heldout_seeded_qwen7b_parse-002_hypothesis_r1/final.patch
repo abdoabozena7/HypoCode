@@ -1,0 +1,11 @@
+diff --git a/chronoparse/normalizer.py b/chronoparse/normalizer.py
+index 2a322e6..16db1d0 100644
+--- a/chronoparse/normalizer.py
++++ b/chronoparse/normalizer.py
+@@ -17,5 +17,5 @@ def parse_epoch_seconds(raw: str) -> int:
+ 
+ def normalize_iso_to_utc(raw: str) -> str:
+     epoch = parse_epoch_seconds(raw)
+-    utc_dt = datetime.fromtimestamp(epoch, tz=timezone.utc)
++    utc_dt = datetime.fromtimestamp(epoch).astimezone(timezone.utc)
+     return utc_dt.strftime("%Y-%m-%dT%H:%M:%SZ")

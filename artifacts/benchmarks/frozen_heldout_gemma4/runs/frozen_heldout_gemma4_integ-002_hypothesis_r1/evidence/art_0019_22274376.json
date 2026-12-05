@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0019_22274376",
+  "invocation_id": "inv_0019_22274376",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "python_code": "from hookauth.signer import compute_hmac_hex\n# Test case for empty event type (mimicking passing ping)\ncompute_hmac_hex(secret='test', timestamp=1678886400, event_type='', body_bytes=b'{\"data\":\"test\"}')\nprint('DIAG_H1_BUG') # Placeholder for actual logic check based on H1/H3\n# Test case for non-empty event type (mimicking failing webhook)\ncompute_hmac_hex(secret='test', timestamp=1678886400, event_type='invoice.paid', body_bytes=b'{\"data\":\"test\"\"}')\nprint('DIAG_H1_CLEAN')",
+    "description": "Test HMAC prefix construction with empty vs. non-empty event type"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e6.py (Test HMAC prefix construction with empty vs. non-empty event type)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18230470013804734,
+  "affected_files": [
+    ".hypocode_probes/probe_e6.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:28:30.236650+00:00"
+}

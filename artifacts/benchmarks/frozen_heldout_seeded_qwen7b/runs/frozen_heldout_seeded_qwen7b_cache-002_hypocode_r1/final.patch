@@ -1,0 +1,13 @@
+diff --git a/sessionvault/store.py b/sessionvault/store.py
+index 11f9d87..de74ecd 100644
+--- a/sessionvault/store.py
++++ b/sessionvault/store.py
+@@ -37,7 +37,7 @@ class SessionStore:
+     def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:
+         now = self._clock.now()
+         entry = self._hot_cache.get(session_id)
+-        if entry is not None and now < entry.expires_at:
++        if entry is not None and (now := self._clock.now()) < entry.expires_at:
+             if touch:
+                 entry.expires_at = now + self._ttl_seconds
+             return dict(entry.payload)

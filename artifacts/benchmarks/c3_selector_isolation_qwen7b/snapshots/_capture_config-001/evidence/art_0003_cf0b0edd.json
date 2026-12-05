@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0003_cf0b0edd",
+  "invocation_id": "inv_0003_cf0b0edd",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tests/test_reproduce.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from cfgstack import load_runtime_settings\n2: \n3: \n4: def test_env_overrides_positive_numbers_and_names() -> None:\n5:     cfg = load_runtime_settings(\n6:         file_config={\"max_retries\": 5},\n7:         environ={\"APP_SERVICE_NAME\": \"billing-api\", \"APP_TIMEOUT_SECONDS\": \"30.0\"},\n8:     )\n9:     assert cfg.service_name == \"billing-api\"\n10:     assert cfg.max_retries == 5\n11:     assert cfg.timeout_seconds == 30.0\n12:     assert cfg.verify_ssl is True\n13: \n14: \n15: def test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults() -> None:\n16:     cfg = load_runtime_settings(\n17:         file_config={\"verify_ssl\": True, \"max_retries\": 4},\n18:         environ={\n19:             \"APP_VERIFY_SSL\": \"false\",\n20:             \"APP_MAX_RETRIES\": \"0\",\n21:             \"APP_CORS_ORIGINS\": \"\",\n22:         },\n23:     )\n24:     assert cfg.verify_ssl is False\n25:     assert cfg.max_retries == 0\n26:     assert cfg.cors_origins == ()",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009423000738024712,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:20:54.882277+00:00"
+}

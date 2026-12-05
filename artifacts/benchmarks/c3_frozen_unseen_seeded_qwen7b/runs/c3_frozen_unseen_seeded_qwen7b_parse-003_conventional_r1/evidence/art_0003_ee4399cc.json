@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0003_ee4399cc",
+  "invocation_id": "inv_0003_ee4399cc",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "dslquery/evaluator.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from typing import Any\n4: \n5: from dslquery.ast_nodes import ComparisonExpr, parse_query\n6: \n7: \n8: def _matches_clause(record: dict[str, Any], clause: ComparisonExpr) -> bool:\n9:     if clause.field not in record:\n10:         return False\n11:     actual = record[clause.field]\n12:     expected = clause.literal\n13: \n14:     if clause.op == \"==\":\n15:         if isinstance(actual, bool) != isinstance(expected, bool):\n16:             return False\n17:         return type(actual) is type(expected) and actual == expected\n18:     if clause.op == \"!=\":\n19:         if isinstance(actual, bool) != isinstance(expected, bool):\n20:             return True\n21:         return type(actual) is not type(expected) or actual != expected\n22: \n23:     if actual is None or expected is None or type(actual) is not type(expected):\n24:         return False\n25:     if clause.op == \">\":\n26:         return bool(actual > expected)\n27:     if clause.op == \">=\":\n28:         return bool(actual >= expected)\n29:     if clause.op == \"<\":\n30:         return bool(actual < expected)\n31:     if clause.op == \"<=\":\n32:         return bool(actual <= expected)\n33:     raise ValueError(f\"Unsupported operator: {clause.op}\")\n34: \n35: \n36: def filter_records(records: list[dict[str, Any]], query: str) -> list[dict[str, Any]]:\n37:     clauses = parse_query(query)\n38:     return [rec for rec in records if all(_matches_clause(rec, c) for c in clauses)]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0012525999918580055,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:51:40.199627+00:00"
+}

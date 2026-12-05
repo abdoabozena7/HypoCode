@@ -1,0 +1,26 @@
+{
+  "artifact_id": "art_0008_a4bb7c96",
+  "invocation_id": "inv_0008_a4bb7c96",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "hookauth/receiver.py",
+    "old_text": "event_type=lowered.get(\"x-webhook-event-type\", \"\")",
+    "new_text": "event_type=lowered.get(\"x-webhook-event\", \"\")",
+    "edits": [
+      {
+        "old_text": "event_type=lowered.get(\"x-webhook-event-type\", \"\")",
+        "new_text": "event_type=lowered.get(\"x-webhook-event\", \"\")"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in hookauth/receiver.py (Closest verbatim lines 13-19 in hookauth/receiver.py:\n\n\ndef verify_webhook(\n    secret: str,\n    payload: Mapping[str, Any],\n    raw_headers: Mapping[str, str],\n    now: int,\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1638852001633495,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in hookauth/receiver.py (Closest verbatim lines 13-19 in hookauth/receiver.py:\n\n\ndef verify_webhook(\n    secret: str,\n    payload: Mapping[str, Any],\n    raw_headers: Mapping[str, str],\n    now: int,\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "created_at": "2026-12-04T17:05:27.243259+00:00"
+}

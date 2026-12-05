@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_72540382",
+  "invocation_id": "inv_0010_72540382",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\n\n# Setup: Simulate the state after 3 requests at t=0.0, t=2.0, t=5.0\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\n\n# Manually set up the bucket state to mimic 3 requests at t=0.0, t=2.0, t=5.0\nbucket = limiter._buckets['test_boundary']\nbucket._timestamps.clear()\nbucket._timestamps.extend([0.0, 2.0, 5.0])\n\n# Test case: Request at t=10.0 (Window should have elapsed since t=0.0)\nnow = 10.0\ndecision = limiter.check_and_consume('test_boundary', now)\nprint(f\"DIAG_H1_BUG if {decision.retry_after} != 0.0 else 'DIAG_H1_CLEAN' # Expected: DIAG_H1_BUG\")",
+    "description": "Test retry_after when window fully elapsed (t=10.0)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test retry_after when window fully elapsed (t=10.0))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17867829999886453,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:22:24.037827+00:00"
+}

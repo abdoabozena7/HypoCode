@@ -1,0 +1,26 @@
+{
+  "artifact_id": "art_0014_f13f72bb",
+  "invocation_id": "inv_0014_f13f72bb",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "telemparse/lexer.py",
+    "old_text": "if ch == delimiter and not in_quotes:",
+    "new_text": "if ch == delimiter and not in_quotes:\n        if buf:\n            fields.append(''.join(buf))\n            buf = []\n        continue;",
+    "edits": [
+      {
+        "old_text": "if ch == delimiter and not in_quotes:",
+        "new_text": "if ch == delimiter and not in_quotes:\n        if buf:\n            fields.append(''.join(buf))\n            buf = []\n        continue;"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in telemparse/lexer.py at line 23: expected an indented block after 'if' statement on line 22 (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17352259997278452,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in telemparse/lexer.py at line 23: expected an indented block after 'if' statement on line 22 (check indentation and JSON backslash escaping)",
+  "created_at": "2026-12-04T16:04:16.666824+00:00"
+}

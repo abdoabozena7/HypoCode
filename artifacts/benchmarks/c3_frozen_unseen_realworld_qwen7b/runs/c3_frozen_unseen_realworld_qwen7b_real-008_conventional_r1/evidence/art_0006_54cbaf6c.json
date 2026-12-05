@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0006_54cbaf6c",
+  "invocation_id": "inv_0006_54cbaf6c",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/utils.py",
+    "old_text": "        return re.sub(r'''(?sx)\n            (?:[\"'](?:[^\"'\\\\]*(?:\\\\|\\\\['\"nurtbfx/\\n]))*[^\"'\\\\]*|[a-zA-Z_][.a-zA-Z_0-9]*)|(?:0[xX][0-9a-fA-F]+|0+[0-7]+)(?={skip}:)?|[0-9]+(?={skip}:)\n            '''.format(comment=COMMENT_RE, skip=SKIP_RE), fix_kv, code)",
+    "new_text": "        return re.sub(r'''(?sx)\n            (?:[\"'](?:[^\"'\\\\]*(?:\\\\|\\\\['\"nurtbfx/\\n]))*[^\"'\\\\]*|[a-zA-Z_][.a-zA-Z_0-9]*)|(?:0[xX][0-9a-fA-F]+|0+[0-7]+)(?={skip}:)?|[0-9]+(?={skip}:)|[eE][-+]?[0-9]+(?:\\.[0-9]+)?\n            '''.format(comment=COMMENT_RE, skip=SKIP_RE), fix_kv, code)",
+    "edits": [
+      {
+        "old_text": "        return re.sub(r'''(?sx)\n            (?:[\"'](?:[^\"'\\\\]*(?:\\\\|\\\\['\"nurtbfx/\\n]))*[^\"'\\\\]*|[a-zA-Z_][.a-zA-Z_0-9]*)|(?:0[xX][0-9a-fA-F]+|0+[0-7]+)(?={skip}:)?|[0-9]+(?={skip}:)\n            '''.format(comment=COMMENT_RE, skip=SKIP_RE), fix_kv, code)",
+        "new_text": "        return re.sub(r'''(?sx)\n            (?:[\"'](?:[^\"'\\\\]*(?:\\\\|\\\\['\"nurtbfx/\\n]))*[^\"'\\\\]*|[a-zA-Z_][.a-zA-Z_0-9]*)|(?:0[xX][0-9a-fA-F]+|0+[0-7]+)(?={skip}:)?|[0-9]+(?={skip}:)|[eE][-+]?[0-9]+(?:\\.[0-9]+)?\n            '''.format(comment=COMMENT_RE, skip=SKIP_RE), fix_kv, code)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in youtube_dl/utils.py (Closest verbatim lines 2270-2276 in youtube_dl/utils.py:\n        [a-zA-Z_][.a-zA-Z_0-9]*|\n        \\b(?:0[xX][0-9a-fA-F]+|0+[0-7]+)(?:{skip}:)?|\n        [0-9]+(?={skip}:)\n        '''.format(comment=COMMENT_RE, skip=SKIP_RE), fix_kv, code)\n\n\ndef qualities(quality_ids):\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 2.371502200141549,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in youtube_dl/utils.py (Closest verbatim lines 2270-2276 in youtube_dl/utils.py:\n        [a-zA-Z_][.a-zA-Z_0-9]*|\n        \\b(?:0[xX][0-9a-fA-F]+|0+[0-7]+)(?:{skip}:)?|\n        [0-9]+(?={skip}:)\n        '''.format(comment=COMMENT_RE, skip=SKIP_RE), fix_kv, code)\n\n\ndef qualities(quality_ids):\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:33:51.472766+00:00"
+}

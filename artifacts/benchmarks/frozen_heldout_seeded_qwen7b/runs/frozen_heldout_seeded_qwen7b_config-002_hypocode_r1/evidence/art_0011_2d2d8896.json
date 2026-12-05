@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0011_2d2d8896",
+  "invocation_id": "inv_0011_2d2d8896",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/profmerge/merger.py b/profmerge/merger.py\nindex 85ba6a8..8df1f91 100644\n--- a/profmerge/merger.py\n+++ b/profmerge/merger.py\n@@ -9,7 +9,7 @@ def deep_merge(base: Mapping[str, Any], overrides: Mapping[str, Any]) -> dict[st\n     for key, override_val in overrides.items():\n         existing = result.get(key)\n         if isinstance(existing, dict) and isinstance(override_val, Mapping):\n-            existing.update(override_val)\n+            result[key] = deep_merge(existing, override_val)\n             result[key] = existing\n         elif isinstance(override_val, list):\n             result[key] = list(override_val)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.16274699987843633,
+  "affected_files": [
+    "profmerge/merger.py"
+  ],
+  "git_diff_after": "diff --git a/profmerge/merger.py b/profmerge/merger.py\nindex 85ba6a8..8df1f91 100644\n--- a/profmerge/merger.py\n+++ b/profmerge/merger.py\n@@ -9,7 +9,7 @@ def deep_merge(base: Mapping[str, Any], overrides: Mapping[str, Any]) -> dict[st\n     for key, override_val in overrides.items():\n         existing = result.get(key)\n         if isinstance(existing, dict) and isinstance(override_val, Mapping):\n-            existing.update(override_val)\n+            result[key] = deep_merge(existing, override_val)\n             result[key] = existing\n         elif isinstance(override_val, list):\n             result[key] = list(override_val)\n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:04:56.395460+00:00"
+}

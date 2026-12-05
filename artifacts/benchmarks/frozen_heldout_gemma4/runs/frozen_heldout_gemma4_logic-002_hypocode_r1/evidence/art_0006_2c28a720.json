@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0006_2c28a720",
+  "invocation_id": "inv_0006_2c28a720",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "ratelimit/bucket.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from collections import deque\n4: \n5: \n6: class WindowBucket:\n7:     def __init__(self) -> None:\n8:         self._timestamps: deque[float] = deque()\n9: \n10:     def prune(self, now: float, window_seconds: float) -> None:\n11:         cutoff = now - window_seconds\n12:         while self._timestamps and self._timestamps[0] < cutoff:\n13:             self._timestamps.popleft()\n14: \n15:     def count(self) -> int:\n16:         return len(self._timestamps)\n17: \n18:     def oldest(self) -> float | None:\n19:         return self._timestamps[0] if self._timestamps else None\n20: \n21:     def record(self, now: float) -> None:\n22:         self._timestamps.append(now)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010713001247495413,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:21:55.758587+00:00"
+}

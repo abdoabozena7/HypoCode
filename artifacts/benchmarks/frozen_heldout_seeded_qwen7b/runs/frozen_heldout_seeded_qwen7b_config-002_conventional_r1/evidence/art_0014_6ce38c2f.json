@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0014_6ce38c2f",
+  "invocation_id": "inv_0014_6ce38c2f",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/profmerge/registry.py b/profmerge/registry.py\nindex 45edf2a..0371dc9 100644\n--- a/profmerge/registry.py\n+++ b/profmerge/registry.py\n@@ -22,5 +22,5 @@ class TenantProfileRegistry:\n         if tenant_id not in self._tenant_specs:\n             raise KeyError(f\"Unconfigured tenant: {tenant_id}\")\n         preset_name, overrides = self._tenant_specs[tenant_id]\n-        template = get_preset_template(preset_name)\n+        template = dict(get_preset_template(preset_name))\n         return deep_merge(template, overrides)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.27026830008253455,
+  "affected_files": [
+    "profmerge/registry.py"
+  ],
+  "git_diff_after": "diff --git a/profmerge/registry.py b/profmerge/registry.py\nindex 45edf2a..0371dc9 100644\n--- a/profmerge/registry.py\n+++ b/profmerge/registry.py\n@@ -22,5 +22,5 @@ class TenantProfileRegistry:\n         if tenant_id not in self._tenant_specs:\n             raise KeyError(f\"Unconfigured tenant: {tenant_id}\")\n         preset_name, overrides = self._tenant_specs[tenant_id]\n-        template = get_preset_template(preset_name)\n+        template = dict(get_preset_template(preset_name))\n         return deep_merge(template, overrides)\n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:02:45.698502+00:00"
+}

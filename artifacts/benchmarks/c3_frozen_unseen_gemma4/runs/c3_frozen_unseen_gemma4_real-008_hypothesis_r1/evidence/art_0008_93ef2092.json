@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0008_93ef2092",
+  "invocation_id": "inv_0008_93ef2092",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "youtube_dl/downloader/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import unicode_literals\n2: \n3: from .common import FileDownloader\n4: from .f4m import F4mFD\n5: from .hls import HlsFD\n6: from .http import HttpFD\n7: from .rtmp import RtmpFD\n8: from .dash import DashSegmentsFD\n9: from .rtsp import RtspFD\n10: from .ism import IsmFD\n11: from .external import (\n12:     get_external_downloader,\n13:     FFmpegFD,\n14: )\n15: \n16: from ..utils import (\n17:     determine_protocol,\n18: )\n19: \n20: PROTOCOL_MAP = {\n21:     'rtmp': RtmpFD,\n22:     'm3u8_native': HlsFD,\n23:     'm3u8': FFmpegFD,\n24:     'mms': RtspFD,\n25:     'rtsp': RtspFD,\n26:     'f4m': F4mFD,\n27:     'http_dash_segments': DashSegmentsFD,\n28:     'ism': IsmFD,\n29: }\n30: \n31: \n32: def get_suitable_downloader(info_dict, params={}):\n33:     \"\"\"Get the downloader class that can handle the info dict.\"\"\"\n34:     protocol = determine_protocol(info_dict)\n35:     info_dict['protocol'] = protocol\n36: \n37:     # if (info_dict.get('start_time') or info_dict.get('end_time')) and not info_dict.get('requested_formats') and FFmpegFD.can_download(info_dict):\n38:     #     return FFmpegFD\n39: \n40:     external_downloader = params.get('external_downloader')\n41:     if external_downloader is not None:\n42:         ed = get_external_downloader(external_downloader)\n43:         if ed.can_download(info_dict):\n44:             return ed\n45: \n46:     if protocol.startswith('m3u8') and info_dict.get('is_live'):\n47:         return FFmpegFD\n48: \n49:     if protocol == 'm3u8' and params.get('hls_prefer_native') is True:\n50:         return HlsFD\n51: \n52:     if protocol == 'm3u8_native' and params.get('hls_prefer_native') is False:\n53:         return FFmpegFD\n54: \n55:     return PROTOCOL_MAP.get(protocol, HttpFD)\n56: \n57: \n58: __all__ = [\n59:     'get_suitable_downloader',\n60:     'FileDownloader',\n61: ]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.001261700177565217,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:19:40.467824+00:00"
+}

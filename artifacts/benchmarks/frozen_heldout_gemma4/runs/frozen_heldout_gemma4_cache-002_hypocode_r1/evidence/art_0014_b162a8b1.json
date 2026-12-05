@@ -1,0 +1,33 @@
+{
+  "artifact_id": "art_0014_b162a8b1",
+  "invocation_id": "inv_0014_b162a8b1",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n__________________ test_top_level_key_mutation_does_not_leak __________________\n\n    def test_top_level_key_mutation_does_not_leak() -> None:\n        clock = MonotonicClock(100.0)\n        store = SessionStore(clock, ttl_seconds=60.0)\n        store.save(\"s-1\", {\"user\": \"alice\", \"context\": {\"roles\": [\"reader\"]}})\n    \n>       loaded = store.load(\"s-1\")\n                 ^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <sessionvault.store.SessionStore object at 0x000001C08A645E80>\nsession_id = 's-1', touch = True\n\n    def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:\n        now = self._clock.now()\n        entry = self._hot_cache.get(session_id)\n        if entry is not None and now < entry.expires_at:\n            if touch:\n                entry.expires_at = now + self._ttl_seconds\n>           return deepcopy(entry.payload)\n                   ^^^^^^^^\nE           NameError: name 'deepcopy' is not defined\n\nsessionvault\\store.py:43: NameError\n________ test_nested_dry_run_mutation_does_not_corrupt_cached_session _________\n\n    def test_nested_dry_run_mutation_does_not_corrupt_cached_session() -> None:\n        clock = MonotonicClock(100.0)\n        store = SessionStore(clock, ttl_seconds=60.0)\n        initial = {\"user\": \"alice\", \"context\": {\"roles\": [\"reader\"], \"flags\": {\"sudo\": False}}}\n        store.save(\"s-2\", initial)\n    \n>       dry_run_view = store.load(\"s-2\")\n                       ^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:24: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <sessionvault.store.SessionStore object at 0x000001C08A63DBD0>\nsession_id = 's-2', touch = True\n\n    def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:\n        now = self._clock.now()\n        entry = self._hot_cache.get(session_id)\n        if entry is not None and now < entry.expires_at:\n            if touch:\n                entry.expires_at = now + self._ttl_seconds\n>           return deepcopy(entry.payload)\n                   ^^^^^^^^\nE           NameError: name 'deepcopy' is not defined\n\nsessionvault\\store.py:43: NameError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_top_level_key_mutation_does_not_leak - N...\nFAILED tests/test_reproduce.py::test_nested_dry_run_mutation_does_not_corrupt_cached_session\n2 failed in 0.08s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.8705823000054806,
+  "affected_files": [
+    "sessionvault/store.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:15:54.124688+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0034_71b2f12f",
+  "invocation_id": "inv_0034_71b2f12f",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 027d127..30c2fbb 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2571,6 +2571,8 @@ def _match_one(filter_part, dct):\n                             m.group('intval'), filter_part))\n         if actual_value is None:\n             return m.group('none_inclusive')\n+        if isinstance(comparison_value, bool) and isinstance(actual_value, bool):\n+            return op(int(actual_value), int(comparison_value))\n         return op(actual_value, comparison_value)\n \n     UNARY_OPERATORS = {\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1699318999890238,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 027d127..30c2fbb 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2571,6 +2571,8 @@ def _match_one(filter_part, dct):\n                             m.group('intval'), filter_part))\n         if actual_value is None:\n             return m.group('none_inclusive')\n+        if isinstance(comparison_value, bool) and isinstance(actual_value, bool):\n+            return op(int(actual_value), int(comparison_value))\n         return op(actual_value, comparison_value)\n \n     UNARY_OPERATORS = {\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T19:49:13.315074+00:00"
+}

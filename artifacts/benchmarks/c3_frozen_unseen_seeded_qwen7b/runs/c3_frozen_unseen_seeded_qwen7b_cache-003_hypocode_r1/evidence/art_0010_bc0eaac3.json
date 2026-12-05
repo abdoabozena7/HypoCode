@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0010_bc0eaac3",
+  "invocation_id": "inv_0010_bc0eaac3",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from depgraph import BuildPlanner\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('schema', 'field_a:int')\nplanner.register_target('repository', 'repo_impl', depends_on=['schema'])\nplanner.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nplanner.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\ninitial_bundle = planner.target_digest('release_bundle')\nplanner.update_source('schema', 'field_a:int,field_b:str')\nupdated_bundle = planner.target_digest('release_bundle')\nfresh = BuildPlanner(DependencyGraph())\nfresh.register_target('schema', 'field_a:int,field_b:str')\nfresh.register_target('repository', 'repo_impl', depends_on=['schema'])\nfresh.register_target('api_gateway', 'gw_impl', depends_on=['repository'])\nfresh.register_target('release_bundle', 'bundle_v1', depends_on=['api_gateway'])\nexpected = fresh.target_digest('release_bundle')\nprint('DIAG_H1_BUG' if updated_bundle != expected else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 2: Test grandparent bundle recomputation"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Experiment 2: Test grandparent bundle recomputation)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1826909000519663,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:49:34.882768+00:00"
+}

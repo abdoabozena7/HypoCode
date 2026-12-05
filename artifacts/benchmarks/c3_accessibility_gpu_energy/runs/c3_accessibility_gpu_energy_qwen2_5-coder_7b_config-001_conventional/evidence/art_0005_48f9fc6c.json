@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0005_48f9fc6c",
+  "invocation_id": "inv_0005_48f9fc6c",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cfgstack/env_parser.py",
+    "old_text": "parsed['verify_ssl'] = _parse_bool(environ[f\"{prefix}VERIFY_SSL\"])",
+    "new_text": "parsed['verify_ssl'] = str(_parse_bool(environ[f\"{prefix}VERIFY_SSL\"]))",
+    "edits": [
+      {
+        "old_text": "parsed['verify_ssl'] = _parse_bool(environ[f\"{prefix}VERIFY_SSL\"])",
+        "new_text": "parsed['verify_ssl'] = str(_parse_bool(environ[f\"{prefix}VERIFY_SSL\"]))"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in cfgstack/env_parser.py (Closest verbatim lines 19-25 in cfgstack/env_parser.py:\n    if key not in _BOOL_MAP:\n        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n    return _BOOL_MAP[key]\n\n\ndef _parse_csv_list(raw: str) -> list[str]:\n    stripped = raw.strip()\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17067070002667606,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in cfgstack/env_parser.py (Closest verbatim lines 19-25 in cfgstack/env_parser.py:\n    if key not in _BOOL_MAP:\n        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n    return _BOOL_MAP[key]\n\n\ndef _parse_csv_list(raw: str) -> list[str]:\n    stripped = raw.strip()\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:38:25.850324+00:00"
+}

@@ -47,6 +47,14 @@ class ExperimentStatus(str, Enum):
     SKIPPED = "Skipped"
 
 
+class ExperimentValidity(str, Enum):
+    UNEXECUTED = "unexecuted"
+    EXECUTION_FAILED = "execution_failed"
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+    NON_DIAGNOSTIC = "non_diagnostic"
+    VALID_EVIDENCE = "valid_evidence"
+
+
 class EvidenceRelation(str, Enum):
     SUPPORTING = "supporting"
     CONTRADICTING = "contradicting"
@@ -80,6 +88,7 @@ class StrategyName(str, Enum):
 
 
 class ProviderKind(str, Enum):
+    AUTO = "auto"
     OLLAMA = "ollama"
     OPENAI_COMPATIBLE = "openai_compatible"
     SCRIPTED = "scripted"
@@ -155,6 +164,7 @@ class ToolResult(BaseModel):
     duration_seconds: float = Field(ge=0.0)
     affected_files: list[str] = Field(default_factory=list)
     error_info: str | None = None
+    execution_trace: dict[str, Any] | None = None
     evidence_artifact_ref: str
     timestamp: str = Field(default_factory=utc_now_iso)
 
@@ -179,6 +189,7 @@ class RawEvidenceArtifact(BaseModel):
     affected_files: list[str] = Field(default_factory=list)
     git_diff_after: str | None = None
     error_info: str | None = None
+    execution_trace: dict[str, Any] | None = None
     created_at: str = Field(default_factory=utc_now_iso)
 
 
@@ -236,6 +247,10 @@ class ExperimentPlan(BaseModel):
     expected_information_gain: float | None = None
     selection_score: float | None = None
     status: ExperimentStatus = ExperimentStatus.CANDIDATE
+    validity: ExperimentValidity = ExperimentValidity.UNEXECUTED
+    validity_reason: str = ""
+    executed_workspace_files: list[str] = Field(default_factory=list)
+    executed_workspace_functions: list[str] = Field(default_factory=list)
     actual_outcome: str | None = None
     assertion_matched: bool | None = None
     evidence_ref: str | None = None
@@ -252,6 +267,8 @@ class EvidenceRecord(BaseModel):
     invocation_id: str
     exit_status: int
     observed_outcome: str
+    validity: ExperimentValidity = ExperimentValidity.VALID_EVIDENCE
+    validity_reason: str = ""
     hypothesis_impacts: dict[str, EvidenceRelation] = Field(default_factory=dict)
     timestamp: str = Field(default_factory=utc_now_iso)
 
@@ -484,6 +501,16 @@ class StrategyAggregateMetrics(BaseModel):
     total_input_tokens: int | None = None
     total_output_tokens: int | None = None
     runs_with_token_usage: int = 0
+    # Goal D: Total resource accounting across ALL attempted runs (including failed/inconclusive)
+    total_tokens_all_runs: int | None = None
+    total_duration_all_runs_seconds: float = 0.0
+    total_model_calls_all_runs: int = 0
+    total_source_edits_all_runs: int = 0
+    wasted_source_edits_unverified: int = 0
+    tokens_per_verified_repair: float | None = None
+    seconds_per_verified_repair: float | None = None
+    model_calls_per_verified_repair: float | None = None
+    cost_usd_per_verified_repair: float | None = None
 
 
 class BenchmarkSuiteSummary(BaseModel):

@@ -1,0 +1,46 @@
+{
+  "artifact_id": "art_0021_29ac77b6",
+  "invocation_id": "inv_0021_29ac77b6",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e9",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-001_random_s1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_real-001_random_s1\\.hypocode_probes\\probe_e9.trace.json",
+      ".hypocode_probes/probe_e9.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H2_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.2645135000348091,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "pysnooper/__init__.py",
+      "pysnooper/pycompat.py",
+      "pysnooper/pysnooper.py",
+      "pysnooper/tracer.py",
+      "pysnooper/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "pysnooper/pysnooper.py:decorate",
+      "pysnooper/pysnooper.py:get_write_function",
+      "pysnooper/pysnooper.py:snoop",
+      "pysnooper/tracer.py:Tracer",
+      "pysnooper/tracer.py:__enter__",
+      "pysnooper/tracer.py:__exit__",
+      "pysnooper/tracer.py:__init__",
+      "pysnooper/utils.py:WritableStream"
+    ]
+  },
+  "created_at": "2026-12-04T22:36:59.445131+00:00"
+}

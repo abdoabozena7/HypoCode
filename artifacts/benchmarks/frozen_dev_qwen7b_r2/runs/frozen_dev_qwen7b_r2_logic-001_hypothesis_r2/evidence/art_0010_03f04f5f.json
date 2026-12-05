@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_03f04f5f",
+  "invocation_id": "inv_0010_03f04f5f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tierbill.invoice import generate_invoice\nfrom tierbill.plans import standard_api_plan\nres = generate_invoice(standard_api_plan(), 1000)\nprint('DIAG_H2_BUG' if res.usage_fee_cents == 5 else 'DIAG_H2_CLEAN')",
+    "description": "Test Invoice Generation for Total Units Exactly at Tier Boundary"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test Invoice Generation for Total Units Exactly at Tier Boundary)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.24475660012103617,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:11:26.337162+00:00"
+}

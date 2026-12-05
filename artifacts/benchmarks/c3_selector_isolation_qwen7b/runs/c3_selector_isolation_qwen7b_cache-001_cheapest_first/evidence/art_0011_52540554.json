@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_52540554",
+  "invocation_id": "inv_0011_52540554",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from flagcache import FeatureFlagResolver\nresolver = FeatureFlagResolver()\nres1 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'pro'}, now=10.0)\nres2 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'free'}, now=11.0)\nprint('DIAG_H1_BUG' if res1.enabled == res2.enabled else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Test SegmentRule Matching Logic"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Experiment to Test SegmentRule Matching Logic)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22231109999120235,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:08:36.718922+00:00"
+}

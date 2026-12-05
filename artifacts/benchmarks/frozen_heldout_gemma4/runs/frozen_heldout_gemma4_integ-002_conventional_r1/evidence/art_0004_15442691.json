@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0004_15442691",
+  "invocation_id": "inv_0004_15442691",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "hookauth/signer.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: import hashlib\n4: import hmac\n5: from typing import Any, Mapping\n6: \n7: from hookauth.canonical import canonical_json_bytes\n8: \n9: \n10: def compute_hmac_hex(\n11:     secret: str,\n12:     timestamp: int,\n13:     event_type: str,\n14:     body_bytes: bytes,\n15: ) -> str:\n16:     prefix = f\"{timestamp}.{event_type}.\".encode(\"utf-8\")\n17:     mac = hmac.new(secret.encode(\"utf-8\"), prefix + body_bytes, hashlib.sha256)\n18:     return mac.hexdigest()\n19: \n20: \n21: def sign_webhook(\n22:     secret: str,\n23:     payload: Mapping[str, Any],\n24:     timestamp: int,\n25:     event_type: str = \"\",\n26: ) -> dict[str, str]:\n27:     body = canonical_json_bytes(payload)\n28:     digest = compute_hmac_hex(secret, timestamp=timestamp, event_type=event_type, body_bytes=body)\n29:     return {\n30:         \"X-Webhook-Timestamp\": str(timestamp),\n31:         \"X-Webhook-Event\": event_type,\n32:         \"X-Webhook-Signature\": f\"v1={digest}\",\n33:     }",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010235998779535294,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:26:12.438978+00:00"
+}

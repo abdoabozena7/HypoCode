@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "command": "pytest -q tests && pytest -q hidden_tests/test_independent_config_001.py",
+  "exit_status": 1,
+  "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=1\nF...                                                                     [100%]\n================================== FAILURES ===================================\n_______ test_none_values_in_override_layer_do_not_clobber_lower_layers ________\n\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n        )\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n\n[REDACTED HIDDEN TEST DETAIL]\n=========================== short test summary info ===========================\nFAILED <hidden_regression_suite> [REDACTED]\n1 failed, 3 passed in 0.07s",
+  "stderr": "",
+  "duration_seconds": 1.226436,
+  "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_selector_isolation_qwen7b\\runs\\c3_selector_isolation_qwen7b_config-001_random_s1\\independent_verification.json",
+  "is_independent": true,
+  "regression_failures": 1,
+  "notes": "Independent hidden regression suite failed"
+}

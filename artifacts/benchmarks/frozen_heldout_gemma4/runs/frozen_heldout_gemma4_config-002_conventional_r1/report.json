@@ -1,0 +1,109 @@
+{
+  "run_id": "frozen_heldout_gemma4_config-002_conventional_r1",
+  "case_id": "config-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "In TenantProfileRegistry, resolving configuration for a tenant that overrides nested limits (e.g. limits.max_connections=75 on the 'starter' preset) mutates the shared preset so subsequent tenants using 'starter' receive max_connections=75 instead of 10.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:23:09.938895+00:00",
+  "completed_at": "2026-12-04T17:23:27.231909+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after conventional patch.",
+  "reproduction_evidence_ref": "art_0002_e05a626a",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_e05a626a",
+      "invocation_id": "inv_0002_e05a626a",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:23:10.698370+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 1.",
+      "artifact_ref": "art_0003_fef49725",
+      "invocation_id": "inv_0003_fef49725",
+      "exit_status": 1,
+      "observed_outcome": "non_zero_or_error",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:23:12.923041+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_14225e64",
+      "invocation_id": "inv_0004_14225e64",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:23:14.555511+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_47cda9c5",
+      "invocation_id": "inv_0005_47cda9c5",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:23:16.510484+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The issue is that `get_preset_template` returns a dictionary derived from the global `_PRESETS` in `profmerge/presets.py`. When `deep_merge(template, overrides)` is called, if `template` (which contains nested mutable structures like dictionaries) is modified by subsequent calls to `resolve`, those modifications leak into the original template structure used by other tenants sharing that preset. By explicitly creating a copy of the template (`dict(template)`) before merging, we ensure that the merge operation works on an isolated copy, preventing state bleed.",
+  "root_cause_evidence_refs": [
+    "art_0002_e05a626a"
+  ],
+  "suspected_root_cause_files": [
+    "profmerge/registry.py"
+  ],
+  "suspected_root_cause_functions": [
+    "resolve"
+  ],
+  "final_patch": "diff --git a/profmerge/registry.py b/profmerge/registry.py\nindex 45edf2a..3898423 100644\n--- a/profmerge/registry.py\n+++ b/profmerge/registry.py\n@@ -23,4 +23,6 @@ class TenantProfileRegistry:\n             raise KeyError(f\"Unconfigured tenant: {tenant_id}\")\n         preset_name, overrides = self._tenant_specs[tenant_id]\n         template = get_preset_template(preset_name)\n-        return deep_merge(template, overrides)\n+        # Deep copy the template to ensure overrides don't mutate shared state\n+        merged_config = deep_merge(dict(template), overrides)\n+        return merged_config\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n____ test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset ____\n\n    def test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset() -> None:\n        reg = TenantProfileRegistry()\n        reg.configure_tenant(\n            \"tenant-alpha\",\n            \"starter\",\n            overrides={\"limits\": {\"max_connections\": 75}},\n        )\n        reg.configure_tenant(\"tenant-beta\", \"starter\")\n    \n        alpha_cfg = reg.resolve(\"tenant-alpha\")\n        beta_cfg = reg.resolve(\"tenant-beta\")\n    \n        assert alpha_cfg[\"limits\"][\"max_connections\"] == 75\n        assert alpha_cfg[\"limits\"][\"rate_per_min\"] == 120\n>       assert beta_cfg[\"limits\"][\"max_connections\"] == 10\nE       assert 75 == 10\n\ntests\\test_reproduce.py:26: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset\n1 failed, 1 passed in 0.07s\n",
+    "stderr": "",
+    "duration_seconds": 0.7159557000268251,
+    "artifact_ref": "art_0013_8c1f0071",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 13,
+    "model_calls": 5,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 17.293017,
+    "input_tokens": 6036,
+    "output_tokens": 844,
+    "total_tokens": 6880,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_config-002_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_config-002_conventional_r1\\events.jsonl"
+}

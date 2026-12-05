@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0011_d802e81b",
+  "invocation_id": "inv_0011_d802e81b",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cookiecutter.hooks import find_hook\nres = find_hook('pre_gen_project', hooks_dir='tests/hooks-abort-render/hooks')\nprint('DIAG_H1_BUG' if len(res) > 1 else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Discriminate H1 from H2 and H3"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment to Discriminate H1 from H2 and H3)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21846699994057417,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:39:31.610695+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0008_81ae80a0",
+  "invocation_id": "inv_0008_81ae80a0",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..f556225 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -40,7 +40,7 @@ class SessionStore:\n         if entry is not None and now < entry.expires_at:\n             if touch:\n                 entry.expires_at = now + self._ttl_seconds\n-            return dict(entry.payload)\n+            return entry.payload.copy()\n \n         if entry is not None:\n             del self._hot_cache[session_id]\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.39138779998756945,
+  "affected_files": [
+    "sessionvault/store.py"
+  ],
+  "git_diff_after": "diff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..f556225 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -40,7 +40,7 @@ class SessionStore:\n         if entry is not None and now < entry.expires_at:\n             if touch:\n                 entry.expires_at = now + self._ttl_seconds\n-            return dict(entry.payload)\n+            return entry.payload.copy()\n \n         if entry is not None:\n             del self._hot_cache[session_id]\n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:50:59.471306+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0003_14044636",
+  "invocation_id": "inv_0003_14044636",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tests/test_read_user_choice.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # -*- coding: utf-8 -*-\n2: \n3: import click\n4: import pytest\n5: \n6: from cookiecutter.prompt import read_user_choice\n7: \n8: OPTIONS = ['hello', 'world', 'foo', 'bar']\n9: \n10: \n11: EXPECTED_PROMPT = \"\"\"Select varname:\n12: 1 - hello\n13: 2 - world\n14: 3 - foo\n15: 4 - bar\n16: Choose from 1, 2, 3, 4\"\"\"\n17: \n18: \n19: @pytest.mark.parametrize('user_choice, expected_value', enumerate(OPTIONS, 1))\n20: def test_click_invocation(mocker, user_choice, expected_value):\n21:     choice = mocker.patch('click.Choice')\n22:     choice.return_value = click.Choice(OPTIONS)\n23: \n24:     prompt = mocker.patch('click.prompt')\n25:     prompt.return_value = '{}'.format(user_choice)\n26: \n27:     assert read_user_choice('varname', OPTIONS) == expected_value\n28: \n29:     prompt.assert_called_once_with(\n30:         EXPECTED_PROMPT,\n31:         type=click.Choice(OPTIONS),\n32:         default='1',\n33:         show_choices=False\n34:     )\n35: \n36: \n37: def test_raise_if_options_is_not_a_non_empty_list():\n38:     with pytest.raises(TypeError):\n39:         read_user_choice('foo', 'NOT A LIST')\n40: \n41:     with pytest.raises(ValueError):\n42:         read_user_choice('foo', [])",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009794000070542097,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:54:12.642176+00:00"
+}

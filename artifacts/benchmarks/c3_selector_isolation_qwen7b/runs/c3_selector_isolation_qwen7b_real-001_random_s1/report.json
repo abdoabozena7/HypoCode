@@ -1,0 +1,719 @@
+{
+  "run_id": "c3_selector_isolation_qwen7b_real-001_random_s1",
+  "case_id": "real-001",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Decorating a function with @pysnooper.snoop('/path/to/foo.log') crashes with NameError when writing trace output to a file path instead of stderr.",
+  "reproduction_command": "pytest -q -s tests/test_pysnooper.py::test_file_output",
+  "started_at": "2026-12-04T22:35:37.028456+00:00",
+  "completed_at": "2026-12-04T22:37:39.519230+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in pysnooper/tracer.py (Closest verbatim lines 67-73 in pysnooper/tracer.py:\n            source = source.splitlines()\n    if source is None:\n        try:\n            with open(file_name, 'rb') as fp:\n                source = fp.read().splitlines()\n        except (OSError, IOError):\n            pass\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_b17bf67d",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `get_write_function` function in `pysnooper/pysnooper.py` is incorrectly using the variable `output_path` instead of `output` when opening a file for writing.",
+      "suspected_files": [
+        "pysnooper/pysnooper.py"
+      ],
+      "suspected_functions": [
+        "get_write_function"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-006] E4 (Test `get_write_function` with a string output path): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `snoop` function in `pysnooper/pysnooper.py` is not correctly passing the `output` parameter to the `Tracer` class, leading to an incorrect assumption that `output_path` should be defined.",
+      "suspected_files": [
+        "pysnooper/pysnooper.py"
+      ],
+      "suspected_functions": [
+        "snoop"
+      ],
+      "supporting_observations": [
+        "[EV-006] E4 (Test `get_write_function` with a string output path): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-007] E9 (Test `snoop` with a string output path): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0782608695652174,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `Tracer` class in `pysnooper/tracer.py` is incorrectly assuming that the `output` parameter will always be a string or path-like object, and not handling other types of output streams correctly.",
+      "suspected_files": [
+        "pysnooper/tracer.py"
+      ],
+      "suspected_functions": [
+        "Tracer"
+      ],
+      "supporting_observations": [
+        "[EV-006] E4 (Test `get_write_function` with a string output path): mismatched_assertion (L=0.90)",
+        "[EV-007] E9 (Test `snoop` with a string output path): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.7043478260869566,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.2173913043478261,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1: Test `get_write_function` with a string output path",
+      "what_is_tested": "The behavior of the `get_write_function` function when provided with a string output path.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper.pysnooper import get_write_function\noutput_path = '/path/to/foo.log'\ndef write(s):\n    with open(output_path, 'a') as output_file:\n        output_file.write(s)\nget_write_function(write)",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (AssertionError)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/pysnooper.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/pysnooper.py:get_write_function",
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/utils.py:WritableStream",
+        "pysnooper/utils.py:__subclasshook__",
+        "pysnooper/utils.py:_check_methods"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment 2: Test `snoop` with a string output path",
+      "what_is_tested": "The behavior of the `snoop` function when provided with a string output path.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper.pysnooper import snoop\n@pysnooper.snoop('/path/to/foo.log')\ndef my_function():\n    pass\nmy_function()",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/pysnooper.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/utils.py:WritableStream"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment 3: Test `Tracer` with a string output path",
+      "what_is_tested": "The behavior of the `Tracer` class when provided with a string output path.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper.tracer import Tracer\nfrom pysnooper.pysnooper import get_write_function\noutput_path = '/path/to/foo.log'\ndef write(s):\n    with open(output_path, 'a') as output_file:\n        output_file.write(s)\ntracer = Tracer(target_code_object=my_function.__code__, write=write)\ntracer.trace(my_function.__globals__['my_function'].__code__.co_frame)",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/pysnooper.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/utils.py:WritableStream"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E4",
+      "title": "Test `get_write_function` with a string output path",
+      "what_is_tested": "The behavior of the `get_write_function` function when provided with a string output path.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper.pysnooper import get_write_function\noutput_path = '/path/to/foo.log'\ndef write(s):\n    with open(output_path, 'a') as output_file:\n        output_file.write(s)\nget_write_function(output_path)",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/pysnooper.py:get_write_function, pysnooper/tracer.py:Tracer, pysnooper/utils.py:WritableStream)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/pysnooper.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/pysnooper.py:get_write_function",
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/utils.py:WritableStream"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Test `Tracer` with a string output path",
+      "what_is_tested": "The behavior of the `Tracer` class when provided with a string output path.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper.tracer import Tracer\nfrom pysnooper.pysnooper import get_write_function\noutput_path = '/path/to/foo.log'\ndef write(s):\n    with open(output_path, 'a') as output_file:\n        output_file.write(s)\ntracer = Tracer(target_code_object=my_function.__code__, write=write)",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/pysnooper.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/utils.py:WritableStream"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E7",
+      "title": "Test `get_write_function` with a string output path",
+      "what_is_tested": "The behavior of the `get_write_function` function when provided with a string output path.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper import get_write_function\noutput_path = '/path/to/foo.log'\ndef write(s):\n    pass\ndef test_get_write_function(output_path, write):\n    return get_write_function(output_path)\ntry:\n    write_func = test_get_write_function(output_path, write)\nexcept NameError as e:\n    print('DIAG_H2_BUG')",
+      "probe_name": "probe_e7",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E8",
+      "title": "Test `Tracer` with a string output path",
+      "what_is_tested": "The behavior of the `Tracer` class when provided with a string output path.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper import Tracer\noutput_path = '/path/to/foo.log'\ndef write(s):\n    pass\ndef test_tracer(output_path, write):\n    target_code_object = lambda: None\n    return Tracer(target_code_object=target_code_object, write=write)\ntry:\n    tracer = test_tracer(output_path, write)\nexcept NameError as e:\n    print('DIAG_H3_BUG')",
+      "probe_name": "probe_e8",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H3_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H3_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E9",
+      "title": "Test `snoop` with a string output path",
+      "what_is_tested": "The behavior of the `snoop` decorator when provided with a string output path.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from pysnooper import snoop\noutput_path = '/path/to/foo.log'\ndef test_snoop(output_path):\n    @snoop(output=output_path)\n    def my_function():\n        pass\n    return my_function()\ntry:\n    my_function = test_snoop(output_path)\nexcept NameError as e:\n    print('DIAG_H2_BUG')",
+      "probe_name": "probe_e9",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/pysnooper.py:decorate, pysnooper/pysnooper.py:get_write_function, pysnooper/pysnooper.py:snoop)",
+      "executed_workspace_files": [
+        "pysnooper/__init__.py",
+        "pysnooper/pycompat.py",
+        "pysnooper/pysnooper.py",
+        "pysnooper/tracer.py",
+        "pysnooper/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "pysnooper/pysnooper.py:decorate",
+        "pysnooper/pysnooper.py:get_write_function",
+        "pysnooper/pysnooper.py:snoop",
+        "pysnooper/tracer.py:Tracer",
+        "pysnooper/tracer.py:__enter__",
+        "pysnooper/tracer.py:__exit__",
+        "pysnooper/tracer.py:__init__",
+        "pysnooper/utils.py:WritableStream"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-007"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_b17bf67d",
+      "invocation_id": "inv_0002_b17bf67d",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T22:35:37.875332+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Experiment 3: Test `Tracer` with a string output path) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0011_7084e56f",
+      "invocation_id": "inv_0011_7084e56f",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:35:39.278460+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1: Test `get_write_function` with a string output path) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (AssertionError))",
+      "artifact_ref": "art_0013_14a6a481",
+      "invocation_id": "inv_0013_14a6a481",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (AssertionError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:35:40.682396+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment 2: Test `snoop` with a string output path) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0015_45bcee4a",
+      "invocation_id": "inv_0015_45bcee4a",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:35:42.055498+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Test `Tracer` with a string output path) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0017_598dc571",
+      "invocation_id": "inv_0017_598dc571",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:36:19.642722+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test `get_write_function` with a string output path) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/pysnooper.py:get_write_function, pysnooper/tracer.py:Tracer, pysnooper/utils.py:WritableStream))",
+      "artifact_ref": "art_0019_0833ce7d",
+      "invocation_id": "inv_0019_0833ce7d",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/pysnooper.py:get_write_function, pysnooper/tracer.py:Tracer, pysnooper/utils.py:WritableStream)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:36:21.100428+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E9",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E9 (Test `snoop` with a string output path) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/pysnooper.py:decorate, pysnooper/pysnooper.py:get_write_function, pysnooper/pysnooper.py:snoop))",
+      "artifact_ref": "art_0021_29ac77b6",
+      "invocation_id": "inv_0021_29ac77b6",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised pysnooper/pysnooper.py:decorate, pysnooper/pysnooper.py:get_write_function, pysnooper/pysnooper.py:snoop)",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:36:59.459995+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H3",
+  "root_cause_explanation": "The `Tracer` class in `pysnooper/tracer.py` is incorrectly assuming that the `output` parameter will always be a string or path-like object, and not handling other types of output streams correctly. The variable `output_path` is not defined, causing a NameError.",
+  "root_cause_evidence_refs": [
+    "art_0002_b17bf67d",
+    "EV-002",
+    "EV-003",
+    "EV-004",
+    "EV-005",
+    "EV-006",
+    "EV-007"
+  ],
+  "suspected_root_cause_files": [
+    "pysnooper/tracer.py"
+  ],
+  "suspected_root_cause_functions": [
+    "Tracer"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 26,
+    "model_calls": 6,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 82.431677,
+    "total_duration_seconds": 122.490769,
+    "input_tokens": 28647,
+    "output_tokens": 2643,
+    "total_tokens": 31290,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_selector_isolation_qwen7b\\runs\\c3_selector_isolation_qwen7b_real-001_random_s1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_selector_isolation_qwen7b\\runs\\c3_selector_isolation_qwen7b_real-001_random_s1\\events.jsonl"
+}

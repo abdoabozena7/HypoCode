@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0005_333aa107",
+  "invocation_id": "inv_0005_333aa107",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "flagcache/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from flagcache.backend import CacheBackend\n2: from flagcache.invalidator import TagInvalidator\n3: from flagcache.models import EvaluationResult, FlagDefinition, SegmentRule\n4: from flagcache.resolver import FeatureFlagResolver\n5: \n6: __all__ = [\n7:     \"CacheBackend\",\n8:     \"EvaluationResult\",\n9:     \"FeatureFlagResolver\",\n10:     \"FlagDefinition\",\n11:     \"SegmentRule\",\n12:     \"TagInvalidator\",\n13: ]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0024602001067250967,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T15:54:52.895573+00:00"
+}

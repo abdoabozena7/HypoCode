@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0009_f2084a32",
+  "invocation_id": "inv_0009_f2084a32",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/hookauth/signer.py b/hookauth/signer.py\nindex 3944a78..77b12ff 100644\n--- a/hookauth/signer.py\n+++ b/hookauth/signer.py\n@@ -13,7 +13,7 @@ def compute_hmac_hex(\n     event_type: str,\n     body_bytes: bytes,\n ) -> str:\n-    prefix = f\"{timestamp}.{event_type}.\".encode(\"utf-8\")\n+    prefix = f\"{timestamp}.{event_type}\".encode(\"utf-8\")\n     mac = hmac.new(secret.encode(\"utf-8\"), prefix + body_bytes, hashlib.sha256)\n     return mac.hexdigest()\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13062559999525547,
+  "affected_files": [
+    "hookauth/signer.py"
+  ],
+  "git_diff_after": "diff --git a/hookauth/signer.py b/hookauth/signer.py\nindex 3944a78..77b12ff 100644\n--- a/hookauth/signer.py\n+++ b/hookauth/signer.py\n@@ -13,7 +13,7 @@ def compute_hmac_hex(\n     event_type: str,\n     body_bytes: bytes,\n ) -> str:\n-    prefix = f\"{timestamp}.{event_type}.\".encode(\"utf-8\")\n+    prefix = f\"{timestamp}.{event_type}\".encode(\"utf-8\")\n     mac = hmac.new(secret.encode(\"utf-8\"), prefix + body_bytes, hashlib.sha256)\n     return mac.hexdigest()\n \n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:26:31.489703+00:00"
+}

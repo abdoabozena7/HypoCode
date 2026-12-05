@@ -1,0 +1,31 @@
+{
+  "artifact_id": "art_0002_9d3ab443",
+  "invocation_id": "inv_0002_9d3ab443",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n____________ test_negative_half_hour_offsets_normalize_accurately _____________\n\n    def test_negative_half_hour_offsets_normalize_accurately() -> None:\n>       assert normalize_iso_to_utc(\"2026-05-10T12:00:00-03:30\") == \"2026-05-10T15:30:00Z\"\nE       AssertionError: assert '2026-05-10T14:30:00Z' == '2026-05-10T15:30:00Z'\nE         \nE         - 2026-05-10T15:30:00Z\nE         ?             ^\nE         + 2026-05-10T14:30:00Z\nE         ?             ^\n\ntests\\test_reproduce.py:10: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_negative_half_hour_offsets_normalize_accurately\n1 failed, 1 passed in 0.12s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.8856996998656541,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:54:08.807341+00:00"
+}

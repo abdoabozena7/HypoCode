@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0016_4688e935",
+  "invocation_id": "inv_0016_4688e935",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py\nindex 20ccae2..b666f0e 100644\n--- a/cookiecutter/hooks.py\n+++ b/cookiecutter/hooks.py\n@@ -56,7 +56,7 @@ def find_hook(hook_name, hooks_dir='hooks'):\n \n     for hook_file in os.listdir(hooks_dir):\n         if valid_hook(hook_file, hook_name):\n-            return os.path.abspath(os.path.join(hooks_dir, hook_file))\n+            yield os.path.abspath(os.path.join(hooks_dir, hook_file))\n \n     return None\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18282480002380908,
+  "affected_files": [
+    "cookiecutter/hooks.py"
+  ],
+  "git_diff_after": "diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py\nindex 20ccae2..b666f0e 100644\n--- a/cookiecutter/hooks.py\n+++ b/cookiecutter/hooks.py\n@@ -56,7 +56,7 @@ def find_hook(hook_name, hooks_dir='hooks'):\n \n     for hook_file in os.listdir(hooks_dir):\n         if valid_hook(hook_file, hook_name):\n-            return os.path.abspath(os.path.join(hooks_dir, hook_file))\n+            yield os.path.abspath(os.path.join(hooks_dir, hook_file))\n \n     return None\n \n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:39:49.779587+00:00"
+}

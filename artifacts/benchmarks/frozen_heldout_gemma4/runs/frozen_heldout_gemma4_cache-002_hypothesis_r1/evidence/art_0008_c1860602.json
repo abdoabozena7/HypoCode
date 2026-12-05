@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_c1860602",
+  "invocation_id": "inv_0008_c1860602",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from sessionvault.store import SessionStore\nfrom sessionvault.clock import MonotonicClock\n\n# Setup: Initialize store and pre-populate with a known structure containing nested mutables\nclock = MonotonicClock(0.0)\nstore = SessionStore(clock, ttl_seconds=10.0)\ninitial_payload = {\"user_id\": 123, \"context\": {\"flags\": [\"A\", \"B\"]}}\nstore.save(\"test_leakage_session\", initial_payload)\n\n# --- Probe Logic ---\n# 1. First load (establishes the state to be potentially mutated)\nsession_data = store.load(\"test_leakage_session\")\n\n# 2. Simulate caller modifying a nested list/dict in the returned view (Dry-run mutation)\nif session_data and 'context' in session_data and isinstance(session_data['context'], dict) and 'flags' in session_data['context']:\n    # Mutate the list within the context dictionary\n    session_data['context']['flags'].append(\"MUTATED_BY_CALLER\")\n\n# 3. Second load (checks if mutation persisted to cache)\nsecond_load = store.load(\"test_leakage_session\")\n\n# Check for the presence of the appended item in the second load result\nprint('DIAG_H1_BUG' if second_load and 'MUTATED_BY_CALLER' in str(second_load) else 'DIAG_H1_CLEAN')\nprint('DIAG_H2_BUG' if second_load and 'MUTATED_BY_CALLER' in str(second_load) else 'DIAG_H2_CLEAN')\nprint('DIAG_H3_BUG' if second_load and 'MUTATED_BY_CALLER' in str(second_load) else 'DIAG_H3_CLEAN')",
+    "description": "Test for Mutation Leakage on Nested Mutable Structures"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test for Mutation Leakage on Nested Mutable Structures)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18431710009463131,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:11:19.665525+00:00"
+}

@@ -1,0 +1,38 @@
+{
+  "artifact_id": "art_0012_efda97c2",
+  "invocation_id": "inv_0012_efda97c2",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_gemma4_real-007_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_gemma4_real-007_hypocode_r1\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H3_CLEAN\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 3.778472200036049,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cookiecutter/__init__.py",
+      "cookiecutter/hooks.py",
+      "cookiecutter/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "cookiecutter/hooks.py:find_hooks",
+      "cookiecutter/hooks.py:run_hook"
+    ]
+  },
+  "created_at": "2026-12-04T21:18:41.528747+00:00"
+}

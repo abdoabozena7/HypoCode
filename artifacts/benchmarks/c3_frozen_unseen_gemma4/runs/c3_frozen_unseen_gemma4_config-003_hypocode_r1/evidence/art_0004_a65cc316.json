@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0004_a65cc316",
+  "invocation_id": "inv_0004_a65cc316",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "netconf/schema.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: \n6: class ConfigValidationError(ValueError):\n7:     \"\"\"Raised when resolved timeout hierarchy is invalid.\"\"\"\n8: \n9: \n10: @dataclass(frozen=True)\n11: class ClientTimeoutConfig:\n12:     connect_timeout_ms: int\n13:     read_timeout_ms: int\n14:     total_timeout_ms: int\n15: \n16:     def validate(self) -> None:\n17:         if self.connect_timeout_ms > self.total_timeout_ms:\n18:             raise ConfigValidationError(\n19:                 f\"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed \"\n20:                 f\"total_timeout_ms ({self.total_timeout_ms})\"\n21:             )\n22:         if self.read_timeout_ms > self.total_timeout_ms:\n23:             raise ConfigValidationError(\n24:                 f\"read_timeout_ms ({self.read_timeout_ms}) cannot exceed \"\n25:                 f\"total_timeout_ms ({self.total_timeout_ms})\"\n26:             )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010487001854926348,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:22:58.367981+00:00"
+}

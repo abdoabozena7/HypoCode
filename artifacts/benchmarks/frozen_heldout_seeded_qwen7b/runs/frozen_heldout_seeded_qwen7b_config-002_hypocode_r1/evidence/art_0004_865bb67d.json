@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0004_865bb67d",
+  "invocation_id": "inv_0004_865bb67d",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "profmerge/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from profmerge.merger import deep_merge\n2: from profmerge.presets import get_preset_template\n3: from profmerge.registry import TenantProfileRegistry\n4: \n5: __all__ = [\"TenantProfileRegistry\", \"deep_merge\", \"get_preset_template\"]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011338000185787678,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:04:02.239526+00:00"
+}

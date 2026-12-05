@@ -1,0 +1,764 @@
+{
+  "run_id": "c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1",
+  "case_id": "config-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Calling build_timeout_config() with overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'} raises ConfigValidationError claiming connect_timeout_ms exceeds total_timeout_ms even though 1500ms < 4000ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:04:04.338239+00:00",
+  "completed_at": "2026-12-04T21:06:06.948098+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after applying repair patch.",
+  "reproduction_evidence_ref": "art_0002_4e15c9e4",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because the `total_timeout` value is being parsed as seconds instead of milliseconds, leading to an incorrect conversion.",
+      "suspected_files": [
+        "netconf/builder.py"
+      ],
+      "suspected_functions": [
+        "parse_duration_seconds"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-003] E2 (Experiment 2 - Validate Connect Timeout Comparison): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The validation logic in `ClientTimeoutConfig` is incorrectly checking if the `connect_timeout_ms` exceeds the `total_timeout_ms`, which should be checked against the original `total_timeout` value.",
+      "suspected_files": [
+        "netconf/schema.py"
+      ],
+      "suspected_functions": [
+        "validate"
+      ],
+      "supporting_observations": [
+        "[EV-003] E2 (Experiment 2 - Validate Connect Timeout Comparison): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-004] E3 (Experiment 3 - Validate Total Timeout Parsing): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.16666666666666666,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `build_timeout_config` function is not correctly handling the conversion of `total_timeout` from seconds to milliseconds when it is provided as a string.",
+      "suspected_files": [
+        "netconf/builder.py"
+      ],
+      "suspected_functions": [
+        "build_timeout_config"
+      ],
+      "supporting_observations": [
+        "[EV-003] E2 (Experiment 2 - Validate Connect Timeout Comparison): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-004] E3 (Experiment 3 - Validate Total Timeout Parsing): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.16666666666666666,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H4",
+      "description": "The issue arises because the `total_timeout` value is being parsed as seconds instead of milliseconds, leading to an incorrect conversion.",
+      "suspected_files": [
+        "netconf/units.py"
+      ],
+      "suspected_functions": [
+        "parse_duration_seconds"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.16666666666666666,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H5",
+      "description": "The validation logic in `ClientTimeoutConfig` is incorrectly checking if the `connect_timeout_ms` exceeds the `total_timeout_ms`, which should be checked against the original `total_timeout` value.",
+      "suspected_files": [
+        "netconf/schema.py"
+      ],
+      "suspected_functions": [
+        "validate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 5,
+      "weight": 0.16666666666666666,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H6",
+      "description": "The `build_timeout_config` function is not correctly handling the conversion of `total_timeout` from seconds to milliseconds when it is provided as a string.",
+      "suspected_files": [
+        "netconf/builder.py"
+      ],
+      "suspected_functions": [
+        "build_timeout_config"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 6,
+      "weight": 0.16666666666666666,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.16666666666666666,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 1
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1 - Validate Total Timeout Conversion",
+      "what_is_tested": "The conversion of `total_timeout` from seconds to milliseconds in the `build_timeout_config` function.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf.builder import build_timeout_config\nres = build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\nprint('DIAG_H1_BUG' if res.total_timeout_ms != 4000 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4))",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/builder.py:build_timeout_config",
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError",
+        "netconf/schema.py:validate",
+        "netconf/units.py:parse_duration_ms",
+        "netconf/units.py:parse_duration_seconds"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment 2 - Validate Connect Timeout Comparison",
+      "what_is_tested": "The comparison of `connect_timeout_ms` with `total_timeout_ms` in the `ClientTimeoutConfig.validate` method.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf.schema import ClientTimeoutConfig\ntry:\n    cfg = ClientTimeoutConfig(connect_timeout_ms=1500, read_timeout_ms=2000, total_timeout_ms=4000)\nexcept ConfigValidationError as e:\n    print('DIAG_H1_BUG' if 'connect_timeout_ms exceeds total_timeout_ms' in str(e) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError)",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment 3 - Validate Total Timeout Parsing",
+      "what_is_tested": "The parsing of `total_timeout` from seconds to milliseconds in the `parse_duration_seconds` function.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H2_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf.units import parse_duration_seconds\nres = parse_duration_seconds('4s')\nprint('DIAG_H1_BUG' if res != 4000 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.4273542976920488,
+      "expected_information_gain": 0.11062981052155374,
+      "selection_score": 0.316085172918725,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError, netconf/units.py:parse_duration_ms)",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError",
+        "netconf/units.py:parse_duration_ms",
+        "netconf/units.py:parse_duration_seconds"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Experiment E4 - Validate Total Timeout Conversion",
+      "what_is_tested": "The conversion of total_timeout from seconds to milliseconds when provided as a string.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf import build_timeout_config\nres = build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\nprint('DIAG_H1_BUG' if res.total_timeout_ms != 4000 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.584962500721156,
+      "expected_remaining_entropy": 2.407961031917583,
+      "expected_information_gain": 0.17700146880357304,
+      "selection_score": 0.505718482295923,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4))",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/builder.py:build_timeout_config",
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError",
+        "netconf/schema.py:validate",
+        "netconf/units.py:parse_duration_ms",
+        "netconf/units.py:parse_duration_seconds"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Experiment E5 - Validate Connect Timeout Comparison",
+      "what_is_tested": "The comparison of connect_timeout_ms with total_timeout_ms.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H4": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf import build_timeout_config\nres = build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\nprint('DIAG_H1_BUG' if res.connect_timeout_ms > res.total_timeout_ms else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.584962500721156,
+      "expected_remaining_entropy": 2.407961031917583,
+      "expected_information_gain": 0.17700146880357304,
+      "selection_score": 0.505718482295923,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4))",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/builder.py:build_timeout_config",
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError",
+        "netconf/schema.py:validate",
+        "netconf/units.py:parse_duration_ms",
+        "netconf/units.py:parse_duration_seconds"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    },
+    {
+      "id": "E6",
+      "title": "Experiment 1 - Validate Total Timeout Conversion",
+      "what_is_tested": "The conversion of `total_timeout` from seconds to milliseconds when provided as a string.",
+      "distinguishes_hypotheses": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H4": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf import build_timeout_config\nres = build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\nprint('DIAG_H1_BUG' if isinstance(res, ClientTimeoutConfig) and res.total_timeout_ms == 4000 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.584962500721156,
+      "expected_remaining_entropy": 2.407961031917583,
+      "expected_information_gain": 0.17700146880357304,
+      "selection_score": 0.505718482295923,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4))",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/builder.py:build_timeout_config",
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError",
+        "netconf/schema.py:validate",
+        "netconf/units.py:parse_duration_ms",
+        "netconf/units.py:parse_duration_seconds"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-007"
+    },
+    {
+      "id": "E7",
+      "title": "Experiment 2 - Validate Connect Timeout Comparison",
+      "what_is_tested": "The comparison of `connect_timeout_ms` with the original `total_timeout` value.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H5"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H5": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf import build_timeout_config\nres = build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}, profile='standard')\nprint('DIAG_H1_BUG' if isinstance(res, ClientTimeoutConfig) and res.connect_timeout_ms <= 4000 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e7",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.584962500721156,
+      "expected_remaining_entropy": 2.407961031917583,
+      "expected_information_gain": 0.17700146880357304,
+      "selection_score": 0.505718482295923,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E8",
+      "title": "Experiment 3 - Validate Total Timeout Parsing",
+      "what_is_tested": "The parsing of `total_timeout` from seconds to milliseconds.",
+      "distinguishes_hypotheses": [
+        "H4",
+        "H6"
+      ],
+      "predictions": {
+        "H4": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H6": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf.units import parse_duration_seconds\nres = parse_duration_seconds('4s')\nprint('DIAG_H1_BUG' if res == 4000 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e8",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H4 holds",
+      "current_entropy": 2.584962500721156,
+      "expected_remaining_entropy": 2.407961031917583,
+      "expected_information_gain": 0.17700146880357304,
+      "selection_score": 0.505718482295923,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_4e15c9e4",
+      "invocation_id": "inv_0002_4e15c9e4",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:04:05.090649+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1 - Validate Total Timeout Conversion) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4)))",
+      "artifact_ref": "art_0009_ae29b48d",
+      "invocation_id": "inv_0009_ae29b48d",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4))",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:04:47.393731+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment 2 - Validate Connect Timeout Comparison) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError))",
+      "artifact_ref": "art_0011_1972fe65",
+      "invocation_id": "inv_0011_1972fe65",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:04:48.163442+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Experiment 3 - Validate Total Timeout Parsing) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError, netconf/units.py:parse_duration_ms))",
+      "artifact_ref": "art_0013_0c17bce8",
+      "invocation_id": "inv_0013_0c17bce8",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError, netconf/units.py:parse_duration_ms)",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:04:48.912106+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Experiment E4 - Validate Total Timeout Conversion) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4)))",
+      "artifact_ref": "art_0015_2dde3098",
+      "invocation_id": "inv_0015_2dde3098",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4))",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:05:19.123349+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Experiment E5 - Validate Connect Timeout Comparison) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4)))",
+      "artifact_ref": "art_0017_5b9a6b7f",
+      "invocation_id": "inv_0017_5b9a6b7f",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4))",
+      "hypothesis_impacts": {
+        "H3": "inconclusive",
+        "H4": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:05:19.923620+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Experiment 1 - Validate Total Timeout Conversion) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4)))",
+      "artifact_ref": "art_0019_0f489ee3",
+      "invocation_id": "inv_0019_0f489ee3",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4))",
+      "hypothesis_impacts": {
+        "H3": "inconclusive",
+        "H4": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:05:53.171399+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The validation logic in `ClientTimeoutConfig` is incorrectly checking if the `connect_timeout_ms` exceeds the `total_timeout_ms`, which should be checked against the original `total_timeout` value.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "netconf/schema.py"
+  ],
+  "suspected_root_cause_functions": [
+    "validate"
+  ],
+  "final_patch": "diff --git a/netconf/schema.py b/netconf/schema.py\nindex 74f51cc..affa7e2 100644\n--- a/netconf/schema.py\n+++ b/netconf/schema.py\n@@ -14,7 +14,7 @@ class ClientTimeoutConfig:\n     total_timeout_ms: int\n \n     def validate(self) -> None:\n-        if self.connect_timeout_ms > self.total_timeout_ms:\n+        if self.connect_timeout_ms > int(self.total_timeout_ms):\n             raise ConfigValidationError(\n                 f\"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed \"\n                 f\"total_timeout_ms ({self.total_timeout_ms})\"\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_ test_explicit_total_timeout_override_in_seconds_is_converted_to_milliseconds _\n\n    def test_explicit_total_timeout_override_in_seconds_is_converted_to_milliseconds() -> None:\n>       cfg = build_timeout_config(\n            overrides={\"connect_timeout\": \"1500ms\", \"read_timeout\": \"2s\", \"total_timeout\": \"4s\"},\n            profile=\"standard\",\n        )\n\ntests\\test_reproduce.py:12: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nnetconf\\builder.py:40: in build_timeout_config\n    cfg.validate()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = ClientTimeoutConfig(connect_timeout_ms=1500, read_timeout_ms=2000, total_timeout_ms=4)\n\n    def validate(self) -> None:\n        if self.connect_timeout_ms > int(self.total_timeout_ms):\n>           raise ConfigValidationError(\n                f\"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed \"\n                f\"total_timeout_ms ({self.total_timeout_ms})\"\n            )\nE           netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4)\n\nnetconf\\schema.py:18: ConfigValidationError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_explicit_total_timeout_override_in_seconds_is_converted_to_milliseconds\n1 failed, 1 passed in 0.07s\n",
+    "stderr": "",
+    "duration_seconds": 0.7637012000195682,
+    "artifact_ref": "art_0026_68a39c3f",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 26,
+    "model_calls": 7,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 122.609864,
+    "input_tokens": 17034,
+    "output_tokens": 3097,
+    "total_tokens": 20131,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_seeded_qwen7b\\runs\\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1\\events.jsonl"
+}

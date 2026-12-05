@@ -1,0 +1,181 @@
+{
+  "run_id": "frozen_heldout_seeded_qwen7b_logic-002_conventional_r1",
+  "case_id": "logic-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "With RatePolicy(max_requests=3, window_seconds=10.0), after 3 requests at t=0.0, t=2.0, and t=5.0, a 4th request arriving at t=10.0 is denied with retry_after=0.0 even though a full 10.0-second window has elapsed since t=0.0.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T16:56:57.982270+00:00",
+  "completed_at": "2026-12-04T16:58:28.662415+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Edit #1 failed: old_text not found in ratelimit/limiter.py (Closest verbatim lines 28-32 in ratelimit/limiter.py:\n            return Decision(allowed=False, remaining=0, retry_after=round(wait, 6))\n\n        bucket.record(now)\n        remaining = self._policy.max_requests - bucket.count()\n        return Decision(allowed=True, remaining=remaining, retry_after=0.0)\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_2dbdefdf",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_2dbdefdf",
+      "invocation_id": "inv_0002_2dbdefdf",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:56:58.918943+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_bc0071ef",
+      "invocation_id": "inv_0003_bc0071ef",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:57:02.319584+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_01296fbd",
+      "invocation_id": "inv_0004_01296fbd",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:57:05.451673+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_f9d9b8d0",
+      "invocation_id": "inv_0005_f9d9b8d0",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:57:10.282830+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0006_2d3f11bb",
+      "invocation_id": "inv_0006_2d3f11bb",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:57:14.551470+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0011_f14f7ae6",
+      "invocation_id": "inv_0011_f14f7ae6",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:57:45.237354+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0012_54b5e20e",
+      "invocation_id": "inv_0012_54b5e20e",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:57:53.843408+00:00"
+    },
+    {
+      "evidence_id": "EV-008",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0013_78b60512",
+      "invocation_id": "inv_0013_78b60512",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:57:59.544205+00:00"
+    },
+    {
+      "evidence_id": "EV-009",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0014_cacfdb02",
+      "invocation_id": "inv_0014_cacfdb02",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:58:08.249128+00:00"
+    },
+    {
+      "evidence_id": "EV-010",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0015_50fc8101",
+      "invocation_id": "inv_0015_50fc8101",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:58:14.465364+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The variable 'remaining' was not defined in the scope of the return statement. It should be calculated based on the current bucket count and policy max_requests.",
+  "root_cause_evidence_refs": [
+    "art_0002_2dbdefdf"
+  ],
+  "suspected_root_cause_files": [
+    "ratelimit/limiter.py"
+  ],
+  "suspected_root_cause_functions": [
+    "check_and_consume"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n___________________ test_denies_burst_within_active_window ____________________\n\n    def test_denies_burst_within_active_window() -> None:\n        limiter = SlidingWindowLimiter(RatePolicy(max_requests=2, window_seconds=10.0))\n        assert limiter.check_and_consume(\"client-a\", now=1.0).allowed is True\n        assert limiter.check_and_consume(\"client-a\", now=3.0).allowed is True\n>       denied = limiter.check_and_consume(\"client-a\", now=4.0)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:8: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <ratelimit.limiter.SlidingWindowLimiter object at 0x000001F78A4A1E80>\nkey = 'client-a', now = 4.0\n\n    def check_and_consume(self, key: str, now: float) -> Decision:\n        bucket = self._buckets.setdefault(key, WindowBucket())\n        bucket.prune(now, self._policy.window_seconds)\n    \n        if bucket.count() >= self._policy.max_requests:\n            oldest_ts = bucket.oldest()\n            wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n>           return Decision(allowed=True, remaining=remaining, retry_after=round(wait, 6))\n                                                    ^^^^^^^^^\nE           UnboundLocalError: cannot access local variable 'remaining' where it is not associated with a value\n\nratelimit\\limiter.py:28: UnboundLocalError\n________________ test_allows_request_at_exact_window_boundary _________________\n\n    def test_allows_request_at_exact_window_boundary() -> None:\n        limiter = SlidingWindowLimiter(RatePolicy(max_requests=3, window_seconds=10.0))\n        assert limiter.check_and_consume(\"client-b\", now=0.0).allowed is True\n        assert limiter.check_and_consume(\"client-b\", now=2.0).allowed is True\n        assert limiter.check_and_consume(\"client-b\", now=5.0).allowed is True\n    \n>       at_ten = limiter.check_and_consume(\"client-b\", now=10.0)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:19: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <ratelimit.limiter.SlidingWindowLimiter object at 0x000001F78A49DF90>\nkey = 'client-b', now = 10.0\n\n    def check_and_consume(self, key: str, now: float) -> Decision:\n        bucket = self._buckets.setdefault(key, WindowBucket())\n        bucket.prune(now, self._policy.window_seconds)\n    \n        if bucket.count() >= self._policy.max_requests:\n            oldest_ts = bucket.oldest()\n            wait = 0.0 if oldest_ts is None else max(0.0, (oldest_ts + self._policy.window_seconds) - now)\n>           return Decision(allowed=True, remaining=remaining, retry_after=round(wait, 6))\n                                                    ^^^^^^^^^\nE           UnboundLocalError: cannot access local variable 'remaining' where it is not associated with a value\n\nratelimit\\limiter.py:28: UnboundLocalError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_denies_burst_within_active_window - Unbo...\nFAILED tests/test_reproduce.py::test_allows_request_at_exact_window_boundary\n2 failed in 0.35s\n",
+    "stderr": "",
+    "duration_seconds": 10.109193900134414,
+    "artifact_ref": "art_0009_e3198fc9",
+    "is_independent": false,
+    "regression_failures": 2,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 17,
+    "model_calls": 11,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 90.68015,
+    "input_tokens": 26613,
+    "output_tokens": 1021,
+    "total_tokens": 27634,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_logic-002_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_logic-002_conventional_r1\\events.jsonl"
+}

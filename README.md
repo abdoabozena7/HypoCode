@@ -26,7 +26,13 @@ pip install -e ".[dev,datasets]"
 
 Copy `.env.example` to `.env` or edit `hypocode.toml`:
 
-- **Scripted Smoke/Test Provider (default, offline, zero cost)**:
+- **Auto-Detect Real AI Provider (`--provider auto` — Recommended for Live & Competition Use)**:
+  Automatically connects to OpenAI-compatible APIs when `HYPOCODE_OPENAI_API_KEY` / `OPENAI_API_KEY` is set, or discovers and selects the strongest installed local Ollama coding model (`gemma4`, `qwen2.5-coder`, `deepseek-coder`, etc.), falling back to `scripted` only when offline.
+  ```powershell
+  hypocode doctor
+  hypocode --provider auto run --case cache-001 --strategy hypocode
+  ```
+- **Scripted Smoke/Test Provider (default for deterministic CI, offline, zero cost)**:
   `HYPOCODE_PROVIDER=scripted` (`is_scripted=True`, strictly badged and segregated from live-model benchmarks)
 - **OpenAI-Compatible Frontier API**:
   ```powershell
@@ -45,6 +51,23 @@ Copy `.env.example` to `.env` or edit `hypocode.toml`:
 ---
 
 ## 2. CLI Reference (Verified Commands)
+
+### Preflight Competition & Security Readiness Check
+```powershell
+hypocode doctor
+hypocode doctor --json
+```
+
+### Launch the Interactive Browser Demo Workbench (`hypocode web`)
+```powershell
+# Start live local HTTP workbench (supports inspecting recorded traces + launching live sandboxed runs)
+hypocode web --port 8765 --open
+
+# Export zero-backend static interactive demo bundle (ready for GitHub Pages / offline browser inspection)
+hypocode web --export-static .\docs\index.html
+```
+- **Hosted GitHub Pages Demo URL** *(via `.github/workflows/deploy_pages.yml`)*: `https://abdoabozena7.github.io/HypoCode/`
+- **5-Minute Demo & Proposal Kit**: See `docs/DEMO_AND_PROPOSAL_KIT.md`.
 
 ### Launch the Interactive Terminal UI (TUI)
 ```powershell

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0014_740ea86f",
+  "invocation_id": "inv_0014_740ea86f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from netconf import build_timeout_config\nres = build_timeout_config(overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'})\nprint('DIAG_H1_BUG' if res.total_timeout_ms != 4000 else 'DIAG_H1_CLEAN')",
+    "description": "Validate total_timeout parsing in milliseconds"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Validate total_timeout parsing in milliseconds)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.44927569990977645,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:03:37.579063+00:00"
+}

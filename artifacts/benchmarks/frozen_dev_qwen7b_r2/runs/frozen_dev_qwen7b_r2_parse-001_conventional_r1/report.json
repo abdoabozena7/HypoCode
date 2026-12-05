@@ -1,0 +1,145 @@
+{
+  "run_id": "frozen_dev_qwen7b_r2_parse-001_conventional_r1",
+  "case_id": "parse-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Ingesting RFC-4180 CSV telemetry lines fails when a quoted string field ends with a literal backslash (such as Windows directory paths like '\"C:\\\\ProgramData\\\\Agent\\\\\"') or contains doubled quotes ('\"\"'), merging adjacent columns and raising ValueError during float latency coercion.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T15:58:56.504382+00:00",
+  "completed_at": "2026-12-04T15:59:36.894540+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Edit #1 failed: old_text not found in telemparse/lexer.py",
+  "reproduction_evidence_ref": "art_0002_9bcc507a",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_9bcc507a",
+      "invocation_id": "inv_0002_9bcc507a",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T15:58:57.666652+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0003_7e488465",
+      "invocation_id": "inv_0003_7e488465",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T15:59:00.827102+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_e5e334aa",
+      "invocation_id": "inv_0004_e5e334aa",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T15:59:04.240428+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_bc3d4c62",
+      "invocation_id": "inv_0005_bc3d4c62",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T15:59:07.061342+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0006_60f13c29",
+      "invocation_id": "inv_0006_60f13c29",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T15:59:10.174606+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0007_0664ba52",
+      "invocation_id": "inv_0007_0664ba52",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T15:59:22.414722+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0012_44f29193",
+      "invocation_id": "inv_0012_44f29193",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T15:59:33.229402+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The current implementation raises a ValueError when it encounters an unterminated quoted field, even if the backslash is part of an escape sequence. By checking for `not in_quotes and escaped`, we can ensure that the backslash is not treated as the end of a quoted field.",
+  "root_cause_evidence_refs": [
+    "art_0002_9bcc507a"
+  ],
+  "suspected_root_cause_files": [
+    "telemparse/lexer.py"
+  ],
+  "suspected_root_cause_functions": [
+    "split_csv_record"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n__________ test_ingest_windows_trailing_backslash_and_doubled_quotes __________\n\n    def test_ingest_windows_trailing_backslash_and_doubled_quotes() -> None:\n        payload = (\n            \"host,install_dir,latency_ms,status_code,note\\n\"\n            'win-node-07,\"C:\\\\ProgramData\\\\Agent\\\\\",23.75,200,\"said \"\"ready\"\" on boot\"\\n'\n        )\n>       rows = ingest_csv_batch(payload)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:20: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nraw_csv = 'host,install_dir,latency_ms,status_code,note\\nwin-node-07,\"C:\\\\ProgramData\\\\Agent\\\\\",23.75,200,\"said \"\"ready\"\" on boot\"\\n'\n\n    def ingest_csv_batch(raw_csv: str) -> list[TelemetryRow]:\n        lines = [ln for ln in raw_csv.splitlines() if ln.strip()]\n        if not lines:\n            return []\n        headers = [h.strip() for h in split_csv_record(lines[0])]\n        results: list[TelemetryRow] = []\n        for line_no, raw_line in enumerate(lines[1:], start=2):\n            values = split_csv_record(raw_line)\n            if len(values) != len(headers):\n>               raise ValueError(\n                    f\"Line {line_no}: expected {len(headers)} columns, got {len(values)}\"\n                )\nE               ValueError: Line 2: expected 5 columns, got 2\n\ntelemparse\\ingest.py:16: ValueError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_ingest_windows_trailing_backslash_and_doubled_quotes\n1 failed, 1 passed in 0.09s\n",
+    "stderr": "",
+    "duration_seconds": 1.1222546000499278,
+    "artifact_ref": "art_0010_bec233be",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 14,
+    "model_calls": 8,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 40.390161,
+    "input_tokens": 14881,
+    "output_tokens": 612,
+    "total_tokens": 15493,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_parse-001_conventional_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_parse-001_conventional_r1\\events.jsonl"
+}

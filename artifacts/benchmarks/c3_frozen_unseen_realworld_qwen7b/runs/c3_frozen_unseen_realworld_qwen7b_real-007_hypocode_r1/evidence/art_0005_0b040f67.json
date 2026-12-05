@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_0b040f67",
+  "invocation_id": "inv_0005_0b040f67",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cookiecutter/utils.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: #!/usr/bin/env python\n2: # -*- coding: utf-8 -*-\n3: \n4: \"\"\"\n5: cookiecutter.utils\n6: ------------------\n7: \n8: Helper functions used throughout Cookiecutter.\n9: \"\"\"\n10: \n11: from __future__ import unicode_literals\n12: import contextlib\n13: import errno\n14: import logging\n15: import os\n16: import stat\n17: import shutil\n18: \n19: \n20: def force_delete(func, path, exc_info):\n21:     \"\"\"\n22:     Error handler for `shutil.rmtree()` equivalent to `rm -rf`\n23:     Usage: `shutil.rmtree(path, onerror=force_delete)`\n24:     From stackoverflow.com/questions/1889597\n25:     \"\"\"\n26: \n27:     os.chmod(path, stat.S_IWRITE)\n28:     func(path)\n29: \n30: \n31: def rmtree(path):\n32:     \"\"\"\n33:     Removes a directory and all its contents. Like rm -rf on Unix.\n34: \n35:     :param path: A directory path.\n36:     \"\"\"\n37: \n38:     shutil.rmtree(path, onerror=force_delete)\n39: \n40: \n41: def make_sure_path_exists(path):\n42:     \"\"\"\n43:     Ensures that a directory exists.\n44: \n45:     :param path: A directory path.\n46:     \"\"\"\n47: \n48:     logging.debug('Making sure path exists: {0}'.format(path))\n49:     try:\n50:         os.makedirs(path)\n51:     except OSError as exception:\n52:         if exception.errno != errno.EEXIST:\n53:             return False\n54:     return True\n55: \n56: \n57: @contextlib.contextmanager\n58: def work_in(dirname=None):\n59:     \"\"\"\n60:     Context manager version of os.chdir. When exited, returns to the working\n61:     directory prior to entering.\n62:     \"\"\"\n63:     curdir = os.getcwd()\n64:     try:\n65:         if dirname is not None:\n66:             os.chdir(dirname)\n67:         yield\n68:     finally:\n69:         os.chdir(curdir)\n70: \n71: \n72: def make_executable(script_path):\n73:     \"\"\"\n74:     Makes `script_path` executable\n75: \n76:     :param script_path: The file to change\n77:     \"\"\"\n78:     status = os.stat(script_path)\n79:     os.chmod(script_path, status.st_mode | stat.S_IEXEC)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009353999048471451,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:29:53.527159+00:00"
+}

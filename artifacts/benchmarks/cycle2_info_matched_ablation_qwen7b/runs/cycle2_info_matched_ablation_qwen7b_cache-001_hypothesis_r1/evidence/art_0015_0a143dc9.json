@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0015_0a143dc9",
+  "invocation_id": "inv_0015_0a143dc9",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from flagcache.backend import CacheBackend\nfrom flagcache.resolver import FeatureFlagResolver\ncache = CacheBackend()\nresolver = FeatureFlagResolver(cache)\nflag_def = FlagDefinition(name='test_flag', default_enabled=True)\nresolver.register(flag_def)\nres1 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'free'}, now=0.0)\nres2 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'pro'}, now=0.0)\ncache.delete_by_tag('flag:test_flag')\nres3 = resolver.evaluate('test_flag', 'tenant1', {'plan_tier': 'free'}, now=0.0)\nprint('DIAG_H2_BUG' if res1.enabled and not res2.enabled and res3.enabled else 'DIAG_H2_CLEAN')",
+    "description": "Experiment to Test Hypothesis H2"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Experiment to Test Hypothesis H2)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.26865430013276637,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T18:02:09.211332+00:00"
+}

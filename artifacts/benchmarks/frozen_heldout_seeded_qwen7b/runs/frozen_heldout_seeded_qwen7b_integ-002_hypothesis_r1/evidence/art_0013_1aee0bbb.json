@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0013_1aee0bbb",
+  "invocation_id": "inv_0013_1aee0bbb",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from hookauth.headers import extract_webhook_headers\nheaders = {'X-Webhook-Timestamp': '1672531200', 'X-Webhook-Signature': 'v1=abc123'}\ntry:\n    parsed = extract_webhook_headers(headers)\nexcept ValueError as e:\n    print('DIAG_H1_BUG')",
+    "description": "Experiment to distinguish H1 and H2"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment to distinguish H1 and H2)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.25496129994280636,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:07:25.203852+00:00"
+}

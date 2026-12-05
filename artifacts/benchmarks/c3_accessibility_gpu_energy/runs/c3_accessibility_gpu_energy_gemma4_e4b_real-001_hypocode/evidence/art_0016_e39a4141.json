@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0016_e39a4141",
+  "invocation_id": "inv_0016_e39a4141",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "pysnooper/pysnooper.py",
+    "old_text": "    elif isinstance(output, (pycompat.PathLike, str)): \n        def write(s):\n            with open(output_path, 'a') as output_file:\n                output_file.write(s)\n    else:",
+    "new_text": "    elif isinstance(output, (pycompat.PathLike, str)): \n        def write(s):\n            with open(str(output), 'a') as output_file:\n                output_file.write(s)\n    else:",
+    "edits": [
+      {
+        "old_text": "    elif isinstance(output, (pycompat.PathLike, str)): \n        def write(s):\n            with open(output_path, 'a') as output_file:\n                output_file.write(s)\n    else:",
+        "new_text": "    elif isinstance(output, (pycompat.PathLike, str)): \n        def write(s):\n            with open(str(output), 'a') as output_file:\n                output_file.write(s)\n    else:"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to pysnooper/pysnooper.py\ndiff --git a/pysnooper/pysnooper.py b/pysnooper/pysnooper.py\nindex 8d0c6a7..65be46b 100644\n--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -21,9 +21,9 @@ def get_write_function(output):\n         def write(s):\n             stderr = sys.stderr\n             stderr.write(s)\n-    elif isinstance(output, (pycompat.PathLike, str)):\n+    elif isinstance(output, (pycompat.PathLike, str)): \n         def write(s):\n-            with open(output_path, 'a') as output_file:\n+            with open(str(output), 'a') as output_file:\n                 output_file.write(s)\n     else:\n         assert isinstance(output, utils.WritableStream)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2705233001615852,
+  "affected_files": [
+    "pysnooper/pysnooper.py"
+  ],
+  "git_diff_after": "diff --git a/pysnooper/pysnooper.py b/pysnooper/pysnooper.py\nindex 8d0c6a7..65be46b 100644\n--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -21,9 +21,9 @@ def get_write_function(output):\n         def write(s):\n             stderr = sys.stderr\n             stderr.write(s)\n-    elif isinstance(output, (pycompat.PathLike, str)):\n+    elif isinstance(output, (pycompat.PathLike, str)): \n         def write(s):\n-            with open(output_path, 'a') as output_file:\n+            with open(str(output), 'a') as output_file:\n                 output_file.write(s)\n     else:\n         assert isinstance(output, utils.WritableStream)\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:47:48.356414+00:00"
+}

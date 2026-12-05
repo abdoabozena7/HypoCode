@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_16d857b7",
+  "invocation_id": "inv_0011_16d857b7",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.YoutubeDL import YoutubeDL\nydl = YoutubeDL({'outtmpl': 'Hello %(title)s.%(ext)s'})\ninfo = {'id': '1234', 'ext': 'mp4', 'title': '$PATH'}\nydl.prepare_filename(info)\nprint('DIAG_H1_BUG' if ydl.params['outtmpl'] == 'Hello /path/to/your/env.%(ext)s' else 'DIAG_H1_CLEAN')",
+    "description": "Test environment variable expansion in filename template"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test environment variable expansion in filename template)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.237530899932608,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:45:27.314787+00:00"
+}

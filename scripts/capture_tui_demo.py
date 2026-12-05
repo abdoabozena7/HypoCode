@@ -24,7 +24,14 @@ async def capture_demos() -> list[Path]:
     demos_dir = (cfg.artifacts_dir / "demos").resolve()
     demos_dir.mkdir(parents=True, exist_ok=True)
 
-    # Prefer the recorded LIVE ollama/gemma4:e4b run when available, else smoke_dev_v1
+    # Prefer a Cycle 1 recorded LIVE verified run (clean stderr, zero scripted banner)
+    cycle1_live_dir = (
+        cfg.artifacts_dir
+        / "benchmarks"
+        / "frozen_heldout_gemma4"
+        / "runs"
+        / "frozen_heldout_gemma4_integ-002_hypocode_r1"
+    )
     live_run_dir = (
         cfg.artifacts_dir
         / "benchmarks"
@@ -39,7 +46,9 @@ async def capture_demos() -> list[Path]:
         / "runs"
         / "smoke_dev_v1_cache-001_hypocode_r1"
     )
-    if live_run_dir.is_dir():
+    if cycle1_live_dir.is_dir():
+        run_ref = str(cycle1_live_dir)
+    elif live_run_dir.is_dir():
         run_ref = str(live_run_dir)
     elif bench_run_dir.is_dir():
         run_ref = str(bench_run_dir)
@@ -55,7 +64,7 @@ async def capture_demos() -> list[Path]:
 
     app = HypoCodeApp(
         config=cfg,
-        available_cases=repo.list_cases(split=DatasetSplit.DEVELOPMENT),
+        available_cases=repo.list_cases(),
         run_launcher=make_tui_run_launcher(cfg),
         replay_events=events,
         replay_report=report,

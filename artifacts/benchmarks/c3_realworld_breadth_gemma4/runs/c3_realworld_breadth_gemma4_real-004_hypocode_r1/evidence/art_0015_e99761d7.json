@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_e99761d7",
+  "invocation_id": "inv_0015_e99761d7",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from youtube_dl.utils import match_str\n# Setup a mock dictionary where 'is_live' is explicitly False\ndict_with_false = {'is_live': False, 'other_field': 123}\n\n# Test case: !is_live (Should pass if H2/H3 are correct and treat False as non-None)\n# If the bug exists, '!is_live' might incorrectly evaluate True when it should be False.\ntry:\n    result_not_live = match_str('!is_live', dict_with_false)\n    print(f\"DIAG_H2_NOT_LIVE: {result_not_live}\")\nexcept Exception as e:\n    print(f\"DIAG_H2_EXCEPTION: {type(e).__name__}\")\n\n# Test case: is_live (Should fail if H2/H3 are correct and treat False as not None)\n# If the bug exists, 'is_live' might incorrectly evaluate True when it should be False.\ntry:\n    result_live = match_str('is_live', dict_with_false)\n    print(f\"DIAG_H2_LIVE: {result_live}\")\nexcept Exception as e:\n    print(f\"DIAG_H2_EXCEPTION: {type(e).__name__}\")",
+    "description": "Test 'is_live' filter with explicit False boolean value"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test 'is_live' filter with explicit False boolean value)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20555540011264384,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:52:41.333074+00:00"
+}

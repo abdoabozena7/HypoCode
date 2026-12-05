@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0013_300ba982",
+  "invocation_id": "inv_0013_300ba982",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "hookauth/receiver.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: import hmac\n4: from typing import Any, Mapping\n5: \n6: from hookauth.canonical import canonical_json_bytes\n7: from hookauth.headers import extract_webhook_headers\n8: from hookauth.signer import compute_hmac_hex\n9: \n10: \n11: class SignatureVerificationError(ValueError):\n12:     \"\"\"Raised when webhook signature or freshness check fails.\"\"\"\n13: \n14: \n15: def verify_webhook(\n16:     secret: str,\n17:     payload: Mapping[str, Any],\n18:     raw_headers: Mapping[str, str],\n19:     now: int,\n20:     tolerance_seconds: int = 300,\n21: ) -> str:\n22:     try:\n23:         parsed = extract_webhook_headers(raw_headers)\n24:     except ValueError as exc:\n25:         raise SignatureVerificationError(str(exc)) from exc\n26: \n27:     if abs(now - parsed.timestamp) > tolerance_seconds:\n28:         raise SignatureVerificationError(\"Webhook timestamp outside replay tolerance\")\n29: \n30:     expected = compute_hmac_hex(\n31:         secret=secret,\n32:         timestamp=parsed.timestamp,\n33:         event_type=parsed.event_type,\n34:         body_bytes=canonical_json_bytes(payload),\n35:     )\n36:     if not hmac.compare_digest(expected, parsed.signature_hex):\n37:         raise SignatureVerificationError(\"Webhook HMAC signature mismatch\")\n38: \n39:     return parsed.event_type",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0016484002117067575,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:05:40.879069+00:00"
+}

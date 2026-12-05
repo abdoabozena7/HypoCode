@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "command": "pytest -q tests && pytest -q hidden_tests/test_independent_integ_001.py",
+  "exit_status": 0,
+  "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.03s\n[independent] exit=0\n...                                                                      [100%]\n3 passed in 0.02s",
+  "stderr": "",
+  "duration_seconds": 1.525259,
+  "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_dev_qwen7b_r2\\runs\\frozen_dev_qwen7b_r2_integ-001_hypothesis_r1\\independent_verification.json",
+  "is_independent": true,
+  "regression_failures": 0,
+  "notes": "Clean-room visible and independent regression suites passed"
+}

@@ -1,0 +1,24 @@
+diff --git a/sessionvault/store.py b/sessionvault/store.py
+index 11f9d87..0609875 100644
+--- a/sessionvault/store.py
++++ b/sessionvault/store.py
+@@ -38,9 +38,16 @@ class SessionStore:
+         now = self._clock.now()
+         entry = self._hot_cache.get(session_id)
+         if entry is not None and now < entry.expires_at:
+-            if touch:
+-                entry.expires_at = now + self._ttl_seconds
+-            return dict(entry.payload)
++            # Return a deep copy to prevent mutations from affecting the cached object
++            payload_copy = dict(entry.payload)
++            # Deep copy nested mutable structures like lists/dicts within payload
++            if 'context' in payload_copy and isinstance(payload_copy['context'], dict):
++                context = payload_copy['context']
++                if 'roles' in context and isinstance(context['roles'], list):
++                    context['roles'] = list(context['roles'])
++                if 'flags' in context and isinstance(context['flags'], dict):
++                    context['flags'] = dict(context['flags'])
++            return payload_copy
+ 
+         if entry is not None:
+             del self._hot_cache[session_id]

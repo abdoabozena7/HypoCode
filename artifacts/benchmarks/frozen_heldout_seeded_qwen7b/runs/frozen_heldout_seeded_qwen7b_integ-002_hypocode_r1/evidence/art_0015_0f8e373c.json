@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0015_0f8e373c",
+  "invocation_id": "inv_0015_0f8e373c",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from hookauth.headers import extract_webhook_headers\nraw_headers = {'X-Webhook-Timestamp': '1672531200', 'X-Webhook-Signature': 'v1=abc123'}\ntry:\n    headers = extract_webhook_headers(raw_headers)\nexcept ValueError as e:\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Experiment to Discriminate H3 and H_UNK"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Experiment to Discriminate H3 and H_UNK)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18178190011531115,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:09:22.035482+00:00"
+}

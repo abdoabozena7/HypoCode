@@ -194,6 +194,7 @@ class LaunchConfigPanel(Container):
             case_options.append((label, case.case_id))
 
         provider_options = [
+            ("auto (detect API / Ollama)", ProviderKind.AUTO.value),
             ("scripted (deterministic)", ProviderKind.SCRIPTED.value),
             ("ollama (local)", ProviderKind.OLLAMA.value),
             ("openai_compatible (API)", ProviderKind.OPENAI_COMPATIBLE.value),

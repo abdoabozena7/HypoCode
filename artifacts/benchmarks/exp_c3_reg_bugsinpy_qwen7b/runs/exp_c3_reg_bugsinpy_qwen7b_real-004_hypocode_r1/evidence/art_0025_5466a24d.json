@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0025_5466a24d",
+  "invocation_id": "inv_0025_5466a24d",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "youtube_dl/downloader/rtsp.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import unicode_literals\n2: \n3: import os\n4: import subprocess\n5: \n6: from .common import FileDownloader\n7: from ..utils import (\n8:     check_executable,\n9:     encodeFilename,\n10: )\n11: \n12: \n13: class RtspFD(FileDownloader):\n14:     def real_download(self, filename, info_dict):\n15:         url = info_dict['url']\n16:         self.report_destination(filename)\n17:         tmpfilename = self.temp_name(filename)\n18: \n19:         if check_executable('mplayer', ['-h']):\n20:             args = [\n21:                 'mplayer', '-really-quiet', '-vo', 'null', '-vc', 'dummy',\n22:                 '-dumpstream', '-dumpfile', tmpfilename, url]\n23:         elif check_executable('mpv', ['-h']):\n24:             args = [\n25:                 'mpv', '-really-quiet', '--vo=null', '--stream-dump=' + tmpfilename, url]\n26:         else:\n27:             self.report_error('MMS or RTSP download detected but neither \"mplayer\" nor \"mpv\" could be run. Please install any.')\n28:             return False\n29: \n30:         self._debug_cmd(args)\n31: \n32:         retval = subprocess.call(args)\n33:         if retval == 0:\n34:             fsize = os.path.getsize(encodeFilename(tmpfilename))\n35:             self.to_screen('\\r[%s] %s bytes' % (args[0], fsize))\n36:             self.try_rename(tmpfilename, filename)\n37:             self._hook_progress({\n38:                 'downloaded_bytes': fsize,\n39:                 'total_bytes': fsize,\n40:                 'filename': filename,\n41:                 'status': 'finished',\n42:             })\n43:             return True\n44:         else:\n45:             self.to_stderr('\\n')\n46:             self.report_error('%s exited with code %d' % (args[0], retval))\n47:             return False",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0012805999722331762,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T19:49:00.615237+00:00"
+}

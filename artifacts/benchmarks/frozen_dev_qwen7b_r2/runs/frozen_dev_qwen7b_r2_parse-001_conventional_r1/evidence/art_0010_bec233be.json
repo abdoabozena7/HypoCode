@@ -1,0 +1,33 @@
+{
+  "artifact_id": "art_0010_bec233be",
+  "invocation_id": "inv_0010_bec233be",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n__________ test_ingest_windows_trailing_backslash_and_doubled_quotes __________\n\n    def test_ingest_windows_trailing_backslash_and_doubled_quotes() -> None:\n        payload = (\n            \"host,install_dir,latency_ms,status_code,note\\n\"\n            'win-node-07,\"C:\\\\ProgramData\\\\Agent\\\\\",23.75,200,\"said \"\"ready\"\" on boot\"\\n'\n        )\n>       rows = ingest_csv_batch(payload)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_reproduce.py:20: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nraw_csv = 'host,install_dir,latency_ms,status_code,note\\nwin-node-07,\"C:\\\\ProgramData\\\\Agent\\\\\",23.75,200,\"said \"\"ready\"\" on boot\"\\n'\n\n    def ingest_csv_batch(raw_csv: str) -> list[TelemetryRow]:\n        lines = [ln for ln in raw_csv.splitlines() if ln.strip()]\n        if not lines:\n            return []\n        headers = [h.strip() for h in split_csv_record(lines[0])]\n        results: list[TelemetryRow] = []\n        for line_no, raw_line in enumerate(lines[1:], start=2):\n            values = split_csv_record(raw_line)\n            if len(values) != len(headers):\n>               raise ValueError(\n                    f\"Line {line_no}: expected {len(headers)} columns, got {len(values)}\"\n                )\nE               ValueError: Line 2: expected 5 columns, got 2\n\ntelemparse\\ingest.py:16: ValueError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_ingest_windows_trailing_backslash_and_doubled_quotes\n1 failed, 1 passed in 0.09s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.1222546000499278,
+  "affected_files": [
+    "telemparse/lexer.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T15:59:30.062320+00:00"
+}

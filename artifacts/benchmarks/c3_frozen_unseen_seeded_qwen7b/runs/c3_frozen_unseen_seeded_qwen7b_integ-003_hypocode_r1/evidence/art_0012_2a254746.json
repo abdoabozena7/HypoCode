@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0012_2a254746",
+  "invocation_id": "inv_0012_2a254746",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from metricpipe.collector import LatencyCollector\ncollector = LatencyCollector()\ncollector.record_seconds('/v1/search', 0.250)\nsummary = collector.drain_route('/v1/search')[0]\nprint('DIAG_H1_BUG' if summary.value == 250000.0 else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Discriminate H3 from H_UNK"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment to Discriminate H3 from H_UNK)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17138439998961985,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:10:29.695638+00:00"
+}

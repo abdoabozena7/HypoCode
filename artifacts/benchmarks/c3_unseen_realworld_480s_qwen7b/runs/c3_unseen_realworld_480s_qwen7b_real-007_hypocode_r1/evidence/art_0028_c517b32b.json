@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0028_c517b32b",
+  "invocation_id": "inv_0028_c517b32b",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cookiecutter/exceptions.py",
+    "old_text": "class FailedHookException(CookiecutterException):",
+    "new_text": "class FailedHookException(Exception):",
+    "edits": [
+      {
+        "old_text": "class FailedHookException(CookiecutterException):",
+        "new_text": "class FailedHookException(Exception):"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in cookiecutter/exceptions.py (Closest verbatim lines 75-81 in cookiecutter/exceptions.py:\n    Raised when the output directory of the project exists already.\n    \"\"\"\n\n\nclass InvalidModeException(CookiecutterException):\n    \"\"\"\n    Raised when cookiecutter is called with both `no_input==True` and\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.34747159993276,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in cookiecutter/exceptions.py (Closest verbatim lines 75-81 in cookiecutter/exceptions.py:\n    Raised when the output directory of the project exists already.\n    \"\"\"\n\n\nclass InvalidModeException(CookiecutterException):\n    \"\"\"\n    Raised when cookiecutter is called with both `no_input==True` and\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T23:10:23.752147+00:00"
+}

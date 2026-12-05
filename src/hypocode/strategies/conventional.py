@@ -35,10 +35,13 @@ from hypocode.engine.controller import (
     _BudgetExhaustedError,
     _CancelledRunError,
     count_regression_failures,
+    extract_candidate_symbols,
+    extract_focused_file_snippet,
     find_tampered_test_files,
     is_test_file_path,
     normalize_read_file_output,
     parse_list_files_output,
+    rank_relevant_files,
     split_command_argv,
 )
 from hypocode.engine.experiments import normalize_tool_arguments
@@ -212,6 +215,17 @@ class ConventionalAgentRunner:
 
         return self._write_report()
 
+    def _read_untruncated_text(self, res: ToolResult) -> str:
+        raw_text = res.stdout
+        if res.evidence_artifact_ref:
+            try:
+                art = self.tool_executor.get_artifact(res.evidence_artifact_ref)
+                if art.raw_stdout:
+                    raw_text = art.raw_stdout
+            except Exception:
+                pass
+        return normalize_read_file_output(raw_text)
+
     def _reproduce_bug(self) -> bool:
         list_res = self._invoke_tool(
             ToolName.LIST_FILES,
@@ -219,7 +233,8 @@ class ConventionalAgentRunner:
         )
         if list_res.error_info and list_res.error_info.lower().startswith("blocked"):
             raise _BlockedEnvironmentError(list_res.error_info)
-        self._file_list = parse_list_files_output(list_res.stdout)
+        list_raw = self._read_untruncated_text(list_res) if list_res.evidence_artifact_ref else list_res.stdout
+        self._file_list = parse_list_files_output(list_raw or list_res.stdout)
 
         repro_res = self._invoke_tool(
             ToolName.RUN_COMMAND,
@@ -372,8 +387,18 @@ class ConventionalAgentRunner:
                 and isinstance(raw_args.get("file_path"), str)
             ):
                 rel = raw_args["file_path"].replace("\\", "/").lstrip("./")
-                if not is_test_file_path(rel) or rel not in self._workspace_files:
-                    self._workspace_files[rel] = normalize_read_file_output(res.stdout)
+                start_ln = int(raw_args.get("start_line", 1) or 1)
+                end_ln = raw_args.get("end_line")
+                full_txt = self._read_untruncated_text(res)
+                if not is_test_file_path(rel):
+                    if start_ln == 1 and end_ln is None:
+                        self._workspace_files[rel] = full_txt
+                    elif rel not in self._workspace_files:
+                        self._workspace_files[rel] = full_txt
+                    elif full_txt.strip() and len(self._workspace_files[rel]) > 4500:
+                        self._workspace_files[f"{rel} (lines {start_ln}-{end_ln or 'EOF'})"] = full_txt
+                elif rel not in self._workspace_files:
+                    self._workspace_files[rel] = full_txt
 
             ev_id = f"EV-{len(self._evidence_records) + 1:03d}"
             self._evidence_records.append(
@@ -870,6 +895,24 @@ class ConventionalAgentRunner:
         )
         return result
 
+    def _accumulate_usage(self, usage: Any) -> None:
+        if usage is None:
+            return
+        if usage.input_tokens is not None:
+            self._input_tokens = (self._input_tokens or 0) + usage.input_tokens
+        if usage.output_tokens is not None:
+            self._output_tokens = (self._output_tokens or 0) + usage.output_tokens
+        if usage.total_tokens is not None:
+            self._total_tokens = (self._total_tokens or 0) + usage.total_tokens
+        elif usage.input_tokens is not None and usage.output_tokens is not None:
+            self._total_tokens = (
+                (self._total_tokens or 0) + usage.input_tokens + usage.output_tokens
+            )
+        if usage.estimated_cost_usd is not None:
+            self._estimated_cost_usd = (
+                (self._estimated_cost_usd or 0.0) + usage.estimated_cost_usd
+            )
+
     def _invoke_model(
         self,
         *,
@@ -885,31 +928,45 @@ class ConventionalAgentRunner:
                 f"Model call budget of {self.budget.max_model_calls} calls exhausted."
             )
         self._model_calls += 1
-        response = self.provider.complete_json(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            task_tag=task_tag,
-            context_metadata=context_metadata,
-        )
-        if response.usage.input_tokens is not None:
-            self._input_tokens = (self._input_tokens or 0) + response.usage.input_tokens
-        if response.usage.output_tokens is not None:
-            self._output_tokens = (self._output_tokens or 0) + response.usage.output_tokens
-        if response.usage.total_tokens is not None:
-            self._total_tokens = (self._total_tokens or 0) + response.usage.total_tokens
-        elif (
-            response.usage.input_tokens is not None
-            and response.usage.output_tokens is not None
-        ):
-            self._total_tokens = (
-                (self._total_tokens or 0)
-                + response.usage.input_tokens
-                + response.usage.output_tokens
+        try:
+            response = self.provider.complete_json(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                task_tag=task_tag,
+                context_metadata=context_metadata,
             )
-        if response.usage.estimated_cost_usd is not None:
-            self._estimated_cost_usd = (
-                (self._estimated_cost_usd or 0.0) + response.usage.estimated_cost_usd
+        except ProviderError as exc:
+            self._accumulate_usage(getattr(exc, "usage", None))
+            err_low = str(exc).lower()
+            is_json_format_err = (
+                "parse valid json" in err_low
+                or "empty response content" in err_low
+                or "expected json object" in err_low
             )
+            if (
+                not self.provider.is_scripted
+                and is_json_format_err
+                and self._model_calls < self.budget.max_model_calls
+            ):
+                self._model_calls += 1
+                repair_prompt = (
+                    f"{user_prompt}\n\n"
+                    "IMPORTANT: Your previous output could not be parsed as JSON. "
+                    "Respond ONLY with a single valid JSON object matching one of the allowed actions."
+                )
+                try:
+                    response = self.provider.complete_json(
+                        system_prompt=system_prompt,
+                        user_prompt=repair_prompt,
+                        task_tag=task_tag,
+                        context_metadata=context_metadata,
+                    )
+                except ProviderError as retry_exc:
+                    self._accumulate_usage(getattr(retry_exc, "usage", None))
+                    raise
+            else:
+                raise
+        self._accumulate_usage(response.usage)
         if response.parsed_json is None:
             raise ProviderError(
                 f"Provider returned None parsed_json for task_tag={task_tag!r}.",
@@ -935,10 +992,51 @@ class ConventionalAgentRunner:
         }
 
     def _build_step_prompt(self) -> str:
-        files_block = "\n\n".join(
-            f"--- {p} ---\n{txt[:4000]}"
-            for p, txt in sorted(self._workspace_files.items())
-        ) or "(no files read yet)"
+        _, cand_syms = extract_candidate_symbols(
+            bug_report=self.bug_report,
+            reproduction_command=self.reproduction_command,
+            reproduction_output=self._reproduction_output,
+        )
+        ranked_files = rank_relevant_files(
+            self._file_list,
+            bug_report=self.bug_report,
+            reproduction_command=self.reproduction_command,
+            reproduction_output=self._reproduction_output,
+            limit=40,
+        )
+        extra_note = (
+            f" (+{len(self._file_list) - len(ranked_files)} more files)"
+            if len(self._file_list) > len(ranked_files)
+            else ""
+        )
+        files_block = "\n\n"
+        ordered_ws_paths: list[str] = []
+        for rf in ranked_files:
+            if rf in self._workspace_files and rf not in ordered_ws_paths:
+                ordered_ws_paths.append(rf)
+        for p in sorted(self._workspace_files.keys()):
+            if p not in ordered_ws_paths:
+                ordered_ws_paths.append(p)
+
+        rendered_sections: list[str] = []
+        used_chars = 0
+        total_budget = 12000
+        for idx_p, p in enumerate(ordered_ws_paths):
+            rem = total_budget - used_chars
+            if rem < 500:
+                break
+            per_file_cap = min(5000 if idx_p < 2 else 2200, rem)
+            snip = extract_focused_file_snippet(
+                path=p.split(" (lines ", 1)[0],
+                content=self._workspace_files[p],
+                max_chars=per_file_cap,
+                focus_symbols=cand_syms,
+                reproduction_output=self._reproduction_output,
+            )
+            sec = f"--- {p} ---\n{snip}"
+            rendered_sections.append(sec)
+            used_chars += len(sec)
+        files_block = "\n\n".join(rendered_sections) or "(no files read yet)"
         history_block = "\n".join(f"- {h}" for h in self._action_history[-10:]) or "(none)"
         feedback_block = (
             f"\nLast Verification / Patch Feedback:\n{self._last_verification_feedback}\n"
@@ -949,7 +1047,7 @@ class ConventionalAgentRunner:
             f"Bug Report:\n{self.bug_report}\n\n"
             f"Reproduction Command: {self.reproduction_command}\n"
             f"Reproduction Output:\n{self._reproduction_output[:2500]}\n\n"
-            f"Workspace Files: {', '.join(self._file_list[:40])}\n\n"
+            f"Workspace Files (Ranked): {', '.join(ranked_files)}{extra_note}\n\n"
             f"Read File Contents:\n{files_block}\n\n"
             f"Previous Actions:\n{history_block}\n"
             f"{feedback_block}"

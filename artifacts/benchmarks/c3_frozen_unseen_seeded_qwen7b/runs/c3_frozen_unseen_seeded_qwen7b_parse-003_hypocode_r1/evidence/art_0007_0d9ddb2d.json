@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0007_0d9ddb2d",
+  "invocation_id": "inv_0007_0d9ddb2d",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "dslquery/scanner.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: \n6: @dataclass(frozen=True)\n7: class Token:\n8:     kind: str\n9:     value: str\n10:     quoted: bool = False\n11: \n12: \n13: _OPS = (\"==\", \"!=\", \">=\", \"<=\", \">\", \"<\")\n14: \n15: \n16: def tokenize(expr: str) -> list[Token]:\n17:     tokens: list[Token] = []\n18:     i = 0\n19:     n = len(expr)\n20:     while i < n:\n21:         if expr[i].isspace():\n22:             i += 1\n23:             continue\n24:         matched_op = next((op for op in _OPS if expr.startswith(op, i)), None)\n25:         if matched_op is not None:\n26:             tokens.append(Token(\"OP\", matched_op, quoted=False))\n27:             i += len(matched_op)\n28:             continue\n29:         if expr[i] in ('\"', \"'\"):\n30:             quote_char = expr[i]\n31:             i += 1\n32:             buf: list[str] = []\n33:             while i < n and expr[i] != quote_char:\n34:                 buf.append(expr[i])\n35:                 i += 1\n36:             if i >= n:\n37:                 raise ValueError(\"Unterminated string literal in query\")\n38:             i += 1\n39:             tokens.append(Token(\"WORD\", \"\".join(buf), quoted=True))\n40:             continue\n41:         start = i\n42:         while i < n and not expr[i].isspace() and not any(expr.startswith(op, i) for op in _OPS):\n43:             i += 1\n44:         word = expr[start:i]\n45:         if word.upper() == \"AND\":\n46:             tokens.append(Token(\"AND\", \"AND\", quoted=False))\n47:         else:\n48:             tokens.append(Token(\"WORD\", word, quoted=False))\n49:     return tokens",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010705001186579466,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:54:43.591494+00:00"
+}

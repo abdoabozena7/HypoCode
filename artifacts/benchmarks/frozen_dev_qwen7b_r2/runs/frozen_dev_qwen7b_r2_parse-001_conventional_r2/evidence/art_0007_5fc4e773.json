@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0007_5fc4e773",
+  "invocation_id": "inv_0007_5fc4e773",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/telemparse/lexer.py b/telemparse/lexer.py\nindex 5780448..ddea4e9 100644\n--- a/telemparse/lexer.py\n+++ b/telemparse/lexer.py\n@@ -25,7 +25,12 @@ def split_csv_record(line: str, delimiter: str = \",\") -> list[str]:\n             continue\n         buf.append(ch)\n \n-    if in_quotes:\n+    # if in_quotes:\n+#     raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n+\n+        # Handle escaped backslashes and doubled quotes within quoted fields\n+        buf.append(ch)\n+\n         raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n \n     fields.append(\"\".join(buf))\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1601805998943746,
+  "affected_files": [
+    "telemparse/lexer.py"
+  ],
+  "git_diff_after": "diff --git a/telemparse/lexer.py b/telemparse/lexer.py\nindex 5780448..ddea4e9 100644\n--- a/telemparse/lexer.py\n+++ b/telemparse/lexer.py\n@@ -25,7 +25,12 @@ def split_csv_record(line: str, delimiter: str = \",\") -> list[str]:\n             continue\n         buf.append(ch)\n \n-    if in_quotes:\n+    # if in_quotes:\n+#     raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n+\n+        # Handle escaped backslashes and doubled quotes within quoted fields\n+        buf.append(ch)\n+\n         raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n \n     fields.append(\"\".join(buf))\n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:00:01.893351+00:00"
+}

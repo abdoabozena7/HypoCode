@@ -1,0 +1,20 @@
+{
+  "case_id": "real-008",
+  "known_root_cause": "VAULT_TRUTH_REAL_008: youtube_dl/utils.py::js_to_json matches unquoted identifiers with [a-zA-Z_][.a-zA-Z_0-9]* without negative lookbehind excluding [eE] preceded by a digit, causing scientific-notation exponents like e-16 or e1 to be quoted as identifiers.",
+  "root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "root_cause_functions": [
+    "js_to_json",
+    "fix_kv"
+  ],
+  "root_cause_keywords": [
+    "js_to_json",
+    "fix_kv",
+    "COMMENT_RE",
+    "SKIP_RE"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_008.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_008.py"
+}

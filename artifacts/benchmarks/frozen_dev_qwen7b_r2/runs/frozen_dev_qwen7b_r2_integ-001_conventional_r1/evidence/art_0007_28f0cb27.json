@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0007_28f0cb27",
+  "invocation_id": "inv_0007_28f0cb27",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "orderflow/discounts.py",
+    "old_text": "    return discount_cents, net_subtotal_cents",
+    "new_text": "    if promo_code == 'SAVE20':\n        if subtotal_cents >= 10_000:\n            discount_cents = 2_000\n        else:\n            discount_cents = (subtotal_cents * pct) // 100\n    return discount_cents, net_subtotal_cents",
+    "edits": [
+      {
+        "old_text": "    return discount_cents, net_subtotal_cents",
+        "new_text": "    if promo_code == 'SAVE20':\n        if subtotal_cents >= 10_000:\n            discount_cents = 2_000\n        else:\n            discount_cents = (subtotal_cents * pct) // 100\n    return discount_cents, net_subtotal_cents"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to orderflow/discounts.py\ndiff --git a/orderflow/discounts.py b/orderflow/discounts.py\nindex 9b4d7ed..8fd16cb 100644\n--- a/orderflow/discounts.py\n+++ b/orderflow/discounts.py\n@@ -22,4 +22,9 @@ def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[in\n     pct = _PROMO_RATES_PCT[normalized]\n     discount_cents = (subtotal_cents * pct) // 100\n     net_subtotal_cents = subtotal_cents - discount_cents\n+    if promo_code == 'SAVE20':\n+        if subtotal_cents >= 10_000:\n+            discount_cents = 2_000\n+        else:\n+            discount_cents = (subtotal_cents * pct) // 100\n     return discount_cents, net_subtotal_cents\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2895566001534462,
+  "affected_files": [
+    "orderflow/discounts.py"
+  ],
+  "git_diff_after": "diff --git a/orderflow/discounts.py b/orderflow/discounts.py\nindex 9b4d7ed..8fd16cb 100644\n--- a/orderflow/discounts.py\n+++ b/orderflow/discounts.py\n@@ -22,4 +22,9 @@ def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[in\n     pct = _PROMO_RATES_PCT[normalized]\n     discount_cents = (subtotal_cents * pct) // 100\n     net_subtotal_cents = subtotal_cents - discount_cents\n+    if promo_code == 'SAVE20':\n+        if subtotal_cents >= 10_000:\n+            discount_cents = 2_000\n+        else:\n+            discount_cents = (subtotal_cents * pct) // 100\n     return discount_cents, net_subtotal_cents\n",
+  "error_info": null,
+  "created_at": "2026-12-04T16:22:44.988194+00:00"
+}

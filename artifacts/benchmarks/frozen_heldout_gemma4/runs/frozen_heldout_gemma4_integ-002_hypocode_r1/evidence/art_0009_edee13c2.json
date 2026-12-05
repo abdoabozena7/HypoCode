@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0009_edee13c2",
+  "invocation_id": "inv_0009_edee13c2",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from hookauth.headers import extract_webhook_headers\n# Test case simulating the failure: empty event type header vs non-empty event type header\ntry:\n    # Case 1: Empty event type (Simulating ping webhook)\n    raw_empty = {'X-Webhook-Timestamp': '1678886400', 'x-webhook-event-type': '', 'X-Webhook-Signature': 'v1=dummy'}\n    headers_empty = extract_webhook_headers(raw_empty)\n    print(f\"DIAG_H2_EMPTY: {headers_empty.event_type}\")\nexcept Exception as e:\n    print(f\"DIAG_H2_ERROR_EMPTY: {str(e)}\")\n\ntry:\n    # Case 2: Non-empty event type (Simulating invoice.paid)\n    raw_paid = {'X-Webhook-Timestamp': '1678886400', 'x-webhook-event-type': 'invoice.paid', 'X-Webhook-Signature': 'v1=dummy'}\n    headers_paid = extract_webhook_headers(raw_paid)\n    print(f\"DIAG_H2_BUG: {headers_paid.event_type}\")\nexcept Exception as e:\n    print(f\"DIAG_H2_ERROR_PAID: {str(e)}\")",
+    "description": "Test header extraction consistency across empty/non-empty event types"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test header extraction consistency across empty/non-empty event types)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18121479987166822,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:28:59.463601+00:00"
+}

@@ -284,3 +284,226 @@ def test_contradicting_and_supporting_evidence_transitions() -> None:
     assert by_id_2["H1"].status == HypothesisStatus.INCONCLUSIVE
     assert len(by_id_2["H1"].supporting_observations) == 1
     assert len(by_id_2["H1"].contradicting_observations) == 1
+
+
+def test_goal_a_scientific_integrity_no_redistribution_false_support_and_crash_invalidation() -> None:
+    from hypocode.contracts import ToolResult
+    from hypocode.engine.evidence import evaluate_observable_check
+    from hypocode.engine.experiments import parse_candidate_experiments
+    from hypocode.engine.hypotheses import build_hypotheses_from_payload
+
+    # 1. Partial-stdout probe crash (printed Key 1 before raising TypeError/AssertionError)
+    # MUST be invalidated as inconclusive_execution_error rather than matched/mismatched!
+    crashed_with_partial_stdout = ToolResult(
+        invocation_id="inv-crash-1",
+        tool_name=ToolName.RUN_PROBE,
+        exit_status=1,
+        stdout="Key 1: tenant::flag\n",
+        stderr="Traceback (most recent call last):\n  File 'probe.py', line 6\nTypeError: unhashable type: 'dict'\n",
+        duration_seconds=0.1,
+        evidence_artifact_ref="art-crash-1",
+    )
+    assert evaluate_observable_check(
+        ObservableCheck(kind=ObservableCheckKind.STDOUT_CONTAINS, value="Key 1: tenant::flag"),
+        crashed_with_partial_stdout,
+    ) == (None, "inconclusive_execution_error")
+
+    # Authoring error (NameError) on exit_zero check must also be inconclusive, not false refutation.
+    crashed_exit_check = ToolResult(
+        invocation_id="inv-crash-2",
+        tool_name=ToolName.RUN_PROBE,
+        exit_status=1,
+        stdout="",
+        stderr="NameError: name 'CacheBackend' is not defined\n",
+        duration_seconds=0.1,
+        evidence_artifact_ref="art-crash-2",
+    )
+    assert evaluate_observable_check(
+        ObservableCheck(kind=ObservableCheckKind.EXIT_ZERO),
+        crashed_exit_check,
+    ) == (None, "inconclusive_execution_error")
+
+    # Third-party unhandled traceback (e.g. click.exceptions.Abort after partial prompt stdout)
+    # must ALSO be inconclusive rather than mismatched_assertion (Audit Finding B1).
+    click_abort_probe = ToolResult(
+        invocation_id="inv-crash-3",
+        tool_name=ToolName.RUN_PROBE,
+        exit_status=1,
+        stdout="Select license:\n1 - MIT\nChoose from 1: ",
+        stderr="Traceback (most recent call last):\n  File 'probe.py', line 4\nclick.exceptions.Abort\n",
+        duration_seconds=0.1,
+        evidence_artifact_ref="art-crash-3",
+    )
+    assert evaluate_observable_check(
+        ObservableCheck(kind=ObservableCheckKind.STDOUT_CONTAINS, value="DIAG_H1_BUG"),
+        click_abort_probe,
+    ) == (None, "inconclusive_execution_error")
+
+    # Complement-invariance check (Audit Finding B2):
+    # Positive check matching {H1:0.9, H2:0.1, H3:0.1} and complementary negative check mismatching
+    # {H1:0.1, H2:0.9, H3:0.9} must yield identical weights AND identical HypothesisStatus!
+    base_hyps = initialize_uniform_weights(_make_hypotheses())
+    pos_exp = ExperimentPlan(
+        id="E_POS",
+        title="Positive encoding",
+        what_is_tested="Check",
+        predictions={
+            "H1": OutcomePrediction(pass_likelihood=0.90),
+            "H2": OutcomePrediction(pass_likelihood=0.10),
+            "H3": OutcomePrediction(pass_likelihood=0.10),
+        },
+        tool_name=ToolName.RUN_PROBE,
+    )
+    neg_exp = ExperimentPlan(
+        id="E_NEG",
+        title="Complementary negative encoding",
+        what_is_tested="Check",
+        predictions={
+            "H1": OutcomePrediction(pass_likelihood=0.10),
+            "H2": OutcomePrediction(pass_likelihood=0.90),
+            "H3": OutcomePrediction(pass_likelihood=0.90),
+        },
+        tool_name=ToolName.RUN_PROBE,
+    )
+    ev_pos = EvidenceRecord(
+        evidence_id="EV-POS",
+        experiment_id="E_POS",
+        stage=WorkflowPhase.UPDATE_EVIDENCE,
+        summary="Matched",
+        artifact_ref="art-pos",
+        invocation_id="inv-pos",
+        exit_status=0,
+        observed_outcome="matched_assertion",
+    )
+    ev_neg = EvidenceRecord(
+        evidence_id="EV-NEG",
+        experiment_id="E_NEG",
+        stage=WorkflowPhase.UPDATE_EVIDENCE,
+        summary="Mismatched",
+        artifact_ref="art-neg",
+        invocation_id="inv-neg",
+        exit_status=0,
+        observed_outcome="mismatched_assertion",
+    )
+    res_pos = {h.id: h for h in update_hypotheses_with_evidence(base_hyps, pos_exp, True, ev_pos)}
+    res_neg = {h.id: h for h in update_hypotheses_with_evidence(base_hyps, neg_exp, False, ev_neg)}
+    for hid in ("H1", "H2", "H3", "H_UNK"):
+        assert res_pos[hid].weight == pytest.approx(res_neg[hid].weight)
+        assert res_pos[hid].status == res_neg[hid].status
+    assert res_neg["H1"].status == HypothesisStatus.SUPPORTED
+
+    # Strict IEEE-754 boundary complement-invariance regression (reproduced by Cycle 2 audit):
+    # p(H1)=0.05 matched vs p(H1)=0.95 mismatched at CONTRADICTED_WEIGHT_CEILING=0.15 boundary
+    # must produce identical weights and identical Supported/Contradicted statuses!
+    boundary_hyps = [
+        Hypothesis(
+            id="H1",
+            description="H1",
+            initial_rank=1,
+            weight=0.6382978723404255,
+            status=HypothesisStatus.INCONCLUSIVE,
+            supporting_observations=["s1"],
+            contradicting_observations=["c1"],
+            evidence_refs=["EV-1", "EV-2"],
+        ),
+        Hypothesis(
+            id="H2",
+            description="H2",
+            initial_rank=2,
+            weight=0.20425531914893622,
+            status=HypothesisStatus.INVESTIGATING,
+            supporting_observations=["s1", "s2"],
+            contradicting_observations=[],
+            evidence_refs=["EV-1", "EV-2"],
+        ),
+        Hypothesis(
+            id="H_UNK",
+            description="Unknown",
+            initial_rank=3,
+            weight=0.15744680851063833,
+            status=HypothesisStatus.INCONCLUSIVE,
+            is_unknown_placeholder=True,
+            evidence_refs=["EV-1", "EV-2"],
+        ),
+    ]
+    b_dir = ExperimentPlan(
+        id="E_B_DIR",
+        title="Boundary direct",
+        what_is_tested="Check",
+        predictions={"H1": OutcomePrediction(pass_likelihood=0.05)},
+        tool_name=ToolName.RUN_PROBE,
+    )
+    b_comp = ExperimentPlan(
+        id="E_B_COMP",
+        title="Boundary complement",
+        what_is_tested="Check",
+        predictions={"H1": OutcomePrediction(pass_likelihood=0.95)},
+        tool_name=ToolName.RUN_PROBE,
+    )
+    out_dir = {h.id: h for h in update_hypotheses_with_evidence(boundary_hyps, b_dir, True, ev_pos)}
+    out_comp = {h.id: h for h in update_hypotheses_with_evidence(boundary_hyps, b_comp, False, ev_neg)}
+    for hid in ("H1", "H2", "H_UNK"):
+        assert out_dir[hid].weight == pytest.approx(out_comp[hid].weight, abs=1e-12)
+        assert out_dir[hid].status == out_comp[hid].status
+
+    # 2. Redistribution-only false-support prevention:
+    # With uniform {H1: 0.25, H2: 0.25, H3: 0.25, H_UNK: 0.25}, if E1 tests H1 (p=0.9) vs H2 (p=0.1)
+    # while leaving H3 untested (p=0.5), and E1 mismatches (refuting H1), H2 jumps via redistribution
+    # from 0.25 -> 0.4737, while H3 remains completely untested. H2 MUST stay INVESTIGATING, NOT SUPPORTED!
+    hyps = initialize_uniform_weights(_make_hypotheses())
+    e_indirect = ExperimentPlan(
+        id="E1",
+        title="Check H1 only",
+        what_is_tested="Test H1",
+        distinguishes_hypotheses=["H1", "H2"],
+        predictions={
+            "H1": OutcomePrediction(pass_likelihood=0.90),
+            "H2": OutcomePrediction(pass_likelihood=0.10),
+        },
+        tool_name=ToolName.RUN_PROBE,
+    )
+    ev = EvidenceRecord(
+        evidence_id="EV-010",
+        experiment_id="E1",
+        stage=WorkflowPhase.UPDATE_EVIDENCE,
+        summary="Mismatched",
+        artifact_ref="art-10",
+        invocation_id="inv-10",
+        exit_status=0,
+        observed_outcome="mismatched_assertion",
+    )
+    updated = update_hypotheses_with_evidence(hyps, e_indirect, False, ev)
+    by_id = {h.id: h for h in updated}
+    assert by_id["H1"].status == HypothesisStatus.CONTRADICTED
+    assert by_id["H2"].weight > 0.45  # Redistributed weight crossed 0.45...
+    assert by_id["H2"].status == HypothesisStatus.INVESTIGATING  # ...but NOT prematurely SUPPORTED!
+    assert by_id["H3"].status == HypothesisStatus.UNTESTED
+
+    # 3. Grounded tool cost floors & test-path sanitization in hypotheses
+    sanitized_hyps = build_hypotheses_from_payload(
+        {
+            "hypotheses": [
+                {
+                    "id": "H1",
+                    "description": "Discount sign bug",
+                    "suspected_files": ["orderflow/discounts.py", "tests/test_reproduce.py"],
+                }
+            ]
+        }
+    )
+    assert sanitized_hyps[0].suspected_files == ["orderflow/discounts.py"]
+
+    parsed_exps = parse_candidate_experiments(
+        {
+            "experiments": [
+                {
+                    "id": "E_SUITE",
+                    "title": "Run full suite",
+                    "tool_name": "run_tests",
+                    "estimated_cost": 0.05,
+                }
+            ]
+        },
+        hypotheses=sanitized_hyps,
+    )
+    assert parsed_exps[0].estimated_cost >= 1.50

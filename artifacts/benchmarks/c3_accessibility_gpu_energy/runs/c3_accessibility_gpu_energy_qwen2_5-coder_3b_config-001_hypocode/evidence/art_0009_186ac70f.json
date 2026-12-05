@@ -1,0 +1,44 @@
+{
+  "artifact_id": "art_0009_186ac70f",
+  "invocation_id": "inv_0009_186ac70f",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_config-001_hypocode",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\run_workspaces\\c3_accessibility_gpu_energy_qwen2_5-coder_3b_config-001_hypocode\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5961852001491934,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cfgstack/__init__.py",
+      "cfgstack/defaults.py",
+      "cfgstack/env_parser.py",
+      "cfgstack/loader.py"
+    ],
+    "executed_workspace_functions": [
+      "cfgstack/defaults.py:RuntimeSettings",
+      "cfgstack/defaults.py:default_layer",
+      "cfgstack/env_parser.py:_parse_bool",
+      "cfgstack/env_parser.py:_parse_csv_list",
+      "cfgstack/env_parser.py:parse_env_layer",
+      "cfgstack/loader.py:load_runtime_settings",
+      "cfgstack/loader.py:merge_layers"
+    ]
+  },
+  "created_at": "2026-12-04T21:34:41.090812+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_edda8538",
+  "invocation_id": "inv_0013_edda8538",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from orderflow.tax import calculate_sales_tax\nres = calculate_sales_tax(8_000, 1_000)\nprint('DIAG_H1_BUG' if res != 800 else 'DIAG_H1_CLEAN')",
+    "description": "Test calculate_sales_tax with net subtotal"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test calculate_sales_tax with net subtotal)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18276380002498627,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:24:02.493094+00:00"
+}

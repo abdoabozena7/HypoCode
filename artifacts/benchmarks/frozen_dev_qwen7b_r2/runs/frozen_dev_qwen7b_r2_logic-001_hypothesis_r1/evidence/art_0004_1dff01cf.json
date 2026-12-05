@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0004_1dff01cf",
+  "invocation_id": "inv_0004_1dff01cf",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tierbill/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from tierbill.brackets import BracketAllocation, allocate_bracket_units\n2: from tierbill.invoice import InvoiceSummary, generate_invoice\n3: from tierbill.plans import PricingPlan, UsageBracket, standard_api_plan\n4: \n5: __all__ = [\n6:     \"BracketAllocation\",\n7:     \"InvoiceSummary\",\n8:     \"PricingPlan\",\n9:     \"UsageBracket\",\n10:     \"allocate_bracket_units\",\n11:     \"generate_invoice\",\n12:     \"standard_api_plan\",\n13: ]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0014483998529613018,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:07:00.820038+00:00"
+}

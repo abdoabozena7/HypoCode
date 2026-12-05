@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0006_2f66076e",
+  "invocation_id": "inv_0006_2f66076e",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "netconf/builder.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from typing import Any, Mapping\n4: \n5: from netconf.schema import ClientTimeoutConfig\n6: from netconf.units import parse_duration_ms, parse_duration_seconds\n7: \n8: _PROFILE_DEFAULTS: dict[str, dict[str, str]] = {\n9:     \"fast\": {\"connect_timeout\": \"250ms\", \"read_timeout\": \"500ms\", \"total_timeout\": \"1000ms\"},\n10:     \"standard\": {\"connect_timeout\": \"1s\", \"read_timeout\": \"3s\", \"total_timeout\": \"5s\"},\n11: }\n12: \n13: \n14: def build_timeout_config(\n15:     overrides: Mapping[str, Any] | None = None,\n16:     profile: str = \"standard\",\n17: ) -> ClientTimeoutConfig:\n18:     if profile not in _PROFILE_DEFAULTS:\n19:         raise KeyError(f\"Unknown timeout profile: {profile}\")\n20: \n21:     merged: dict[str, Any] = dict(_PROFILE_DEFAULTS[profile])\n22:     if overrides:\n23:         for key in (\"connect_timeout\", \"read_timeout\", \"total_timeout\"):\n24:             if key in overrides and overrides[key] is not None:\n25:                 merged[key] = overrides[key]\n26: \n27:     connect_ms = parse_duration_ms(merged[\"connect_timeout\"])\n28:     read_ms = parse_duration_ms(merged[\"read_timeout\"])\n29:     total_ms = (\n30:         int(parse_duration_seconds(merged[\"total_timeout\"]))\n31:         if overrides and \"total_timeout\" in overrides\n32:         else parse_duration_ms(merged[\"total_timeout\"])\n33:     )\n34: \n35:     cfg = ClientTimeoutConfig(\n36:         connect_timeout_ms=connect_ms,\n37:         read_timeout_ms=read_ms,\n38:         total_timeout_ms=total_ms,\n39:     )\n40:     cfg.validate()\n41:     return cfg",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013333000242710114,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:01:58.571587+00:00"
+}

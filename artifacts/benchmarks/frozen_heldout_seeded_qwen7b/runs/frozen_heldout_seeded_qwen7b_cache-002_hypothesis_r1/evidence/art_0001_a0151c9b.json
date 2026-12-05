@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0001_a0151c9b",
+  "invocation_id": "inv_0001_a0151c9b",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": "pyproject.toml\nsessionvault/__init__.py\nsessionvault/clock.py\nsessionvault/serializer.py\nsessionvault/store.py\ntests/test_reproduce.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0008149000350385904,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:51:18.043819+00:00"
+}

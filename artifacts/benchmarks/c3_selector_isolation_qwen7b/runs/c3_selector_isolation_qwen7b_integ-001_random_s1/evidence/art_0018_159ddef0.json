@@ -1,0 +1,43 @@
+{
+  "artifact_id": "art_0018_159ddef0",
+  "invocation_id": "inv_0018_159ddef0",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_integ-001_random_s1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_integ-001_random_s1\\.hypocode_probes\\probe_e6.trace.json",
+      ".hypocode_probes/probe_e6.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_integ-001_random_s1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\selector_study\\c3_selector_isolation_qwen7b_integ-001_random_s1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e6.py\", line 2, in <module>\n    res = finalize_checkout('ord-3', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, promo_code='SAVE20')\n                                      ^^^^^^^^\nNameError: name 'LineItem' is not defined\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6880832000169903,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "orderflow/__init__.py",
+      "orderflow/checkout.py",
+      "orderflow/discounts.py",
+      "orderflow/ledger.py",
+      "orderflow/tax.py"
+    ],
+    "executed_workspace_functions": [
+      "orderflow/checkout.py:LineItem",
+      "orderflow/checkout.py:OrderReceipt",
+      "orderflow/ledger.py:LedgerBook",
+      "orderflow/ledger.py:LedgerEntry",
+      "orderflow/ledger.py:LedgerReconciliationError"
+    ]
+  },
+  "created_at": "2026-12-04T22:26:17.500582+00:00"
+}

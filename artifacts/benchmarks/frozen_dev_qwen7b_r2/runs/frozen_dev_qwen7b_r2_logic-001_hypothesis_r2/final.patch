@@ -1,0 +1,13 @@
+diff --git a/tierbill/brackets.py b/tierbill/brackets.py
+index 0e5d19c..773b936 100644
+--- a/tierbill/brackets.py
++++ b/tierbill/brackets.py
+@@ -25,7 +25,7 @@ def allocate_bracket_units(
+             allocations.append(BracketAllocation(bracket.name, 0, 0))
+             continue
+         capped = total_units if bracket.end_unit is None else min(total_units, bracket.end_unit)
+-        units = (capped - bracket.start_unit) + (1 if bracket.start_unit > 0 else 0)
++        units = capped - bracket.start_unit
+         allocations.append(
+             BracketAllocation(
+                 bracket_name=bracket.name,

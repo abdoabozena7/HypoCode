@@ -1,0 +1,60 @@
+{
+  "artifact_id": "art_0023_f3463492",
+  "invocation_id": "inv_0023_f3463492",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_v2_qwen7b_real-003_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_v2_qwen7b_real-003_hypocode_r1\\.hypocode_probes\\probe_e5.trace.json",
+      ".hypocode_probes/probe_e5.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_v2_qwen7b_real-003_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_v2_qwen7b_real-003_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e5.py\", line 3, in <module>\n    print('DIAG_H1_BUG' if 'shell_pre.txt' not in os.listdir('.') else 'DIAG_H1_CLEAN')\n                                                  ^^\nNameError: name 'os' is not defined. Did you forget to import 'os'?\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 3.788940600119531,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cookiecutter/__init__.py",
+      "cookiecutter/environment.py",
+      "cookiecutter/exceptions.py",
+      "cookiecutter/hooks.py",
+      "cookiecutter/prompt.py",
+      "cookiecutter/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "cookiecutter/environment.py:ExtensionLoaderMixin",
+      "cookiecutter/environment.py:StrictEnvironment",
+      "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+      "cookiecutter/exceptions.py:ContextDecodingException",
+      "cookiecutter/exceptions.py:CookiecutterException",
+      "cookiecutter/exceptions.py:FailedHookException",
+      "cookiecutter/exceptions.py:InvalidConfiguration",
+      "cookiecutter/exceptions.py:InvalidModeException",
+      "cookiecutter/exceptions.py:InvalidZipRepository",
+      "cookiecutter/exceptions.py:MissingProjectDir",
+      "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+      "cookiecutter/exceptions.py:OutputDirExistsException",
+      "cookiecutter/exceptions.py:RepositoryCloneFailed",
+      "cookiecutter/exceptions.py:RepositoryNotFound",
+      "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+      "cookiecutter/exceptions.py:UnknownExtension",
+      "cookiecutter/exceptions.py:UnknownRepoType",
+      "cookiecutter/exceptions.py:UnknownTemplateDirException",
+      "cookiecutter/exceptions.py:VCSNotInstalled",
+      "cookiecutter/hooks.py:find_hook",
+      "cookiecutter/hooks.py:run_hook"
+    ]
+  },
+  "created_at": "2026-12-04T20:04:01.825246+00:00"
+}

@@ -1,0 +1,331 @@
+{
+  "run_id": "frozen_heldout_seeded_qwen7b_cache-002_hypocode_r1",
+  "case_id": "cache-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Middleware calling SessionStore.load(session_id) temporarily attaches request-local keys to session['context']['flags'] or mutates nested role lists during dry-run checks without calling SessionStore.save(). Subsequent load(session_id) calls unexpectedly see those uncommitted nested mutations.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T16:52:47.451762+00:00",
+  "completed_at": "2026-12-04T16:54:04.652452+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after applying repair patch.",
+  "reproduction_evidence_ref": "art_0002_faf017c5",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `SessionStore.load` method is not properly handling nested data structures during dry-run checks. It may be inadvertently modifying the original session data due to shallow copying or improper reference management.",
+      "suspected_files": [
+        "sessionvault/store.py"
+      ],
+      "suspected_functions": [
+        "load"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Experiment 1 - Check for nested data structure modifications during dry-run): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `SessionStore.save` method is not correctly updating the backing store when nested data structures are modified during dry-run checks. This could lead to stale or incorrect data being retrieved in subsequent calls.",
+      "suspected_files": [
+        "sessionvault/store.py"
+      ],
+      "suspected_functions": [
+        "save"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Experiment 1 - Check for nested data structure modifications during dry-run): mismatched_assertion (indirect, L=0.90)"
+      ],
+      "contradicting_observations": [
+        "[EV-003] E2 (Experiment 2 - Check for backing store updates during dry-run): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.07826086956521738,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "There is a bug in the `SessionStore` class that causes nested data structures to be shared between different session instances, leading to unintended side effects when one instance is modified.",
+      "suspected_files": [
+        "sessionvault/store.py"
+      ],
+      "suspected_functions": [
+        "load",
+        "save"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Experiment 1 - Check for nested data structure modifications during dry-run): mismatched_assertion (indirect, L=0.90)",
+        "[EV-003] E2 (Experiment 2 - Check for backing store updates during dry-run): mismatched_assertion (indirect, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.7043478260869566,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.2173913043478261,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1 - Check for nested data structure modifications during dry-run",
+      "what_is_tested": "Whether the `SessionStore.load` method is properly handling nested data structures during dry-run checks and inadvertently modifying the original session data.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from sessionvault.store import SessionStore\nfrom sessionvault.clock import MonotonicClock\nclock = MonotonicClock()\nstore = SessionStore(clock)\nsession_id = 'test_session'\npayload = {'context': {'flags': ['flag1', 'flag2'], 'roles': [['role1'], ['role2']]}}\nstore.save(session_id, payload)\n# Perform a dry-run load and check if nested structures are modified\nloaded_payload = store.load(session_id, touch=False)\nprint('DIAG_H1_BUG' if loaded_payload['context']['flags'] != payload['context']['flags'] or loaded_payload['context']['roles'] != payload['context']['roles'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment 2 - Check for backing store updates during dry-run",
+      "what_is_tested": "Whether the `SessionStore.save` method is correctly updating the backing store when nested data structures are modified during dry-run checks.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from sessionvault.store import SessionStore\nfrom sessionvault.clock import MonotonicClock\nclock = MonotonicClock()\nstore = SessionStore(clock)\nsession_id = 'test_session'\npayload = {'context': {'flags': ['flag1', 'flag2'], 'roles': [['role1'], ['role2']]}}\nstore.save(session_id, payload)\n# Perform a dry-run load and check if nested structures are modified\nloaded_payload = store.load(session_id, touch=False)\nprint('DIAG_H1_BUG' if loaded_payload['context']['flags'] != payload['context']['flags'] or loaded_payload['context']['roles'] != payload['context']['roles'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment 3 - Check for shared nested data structures between sessions",
+      "what_is_tested": "Whether there is a bug in the `SessionStore` class that causes nested data structures to be shared between different session instances, leading to unintended side effects when one instance is modified.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from sessionvault.store import SessionStore\nfrom sessionvault.clock import MonotonicClock\nclock = MonotonicClock()\nstore1 = SessionStore(clock)\nstore2 = SessionStore(clock)\nsession_id1 = 'test_session_1'\npayload1 = {'context': {'flags': ['flag1', 'flag2'], 'roles': [['role1'], ['role2']]}}\nstore1.save(session_id1, payload1)\n# Load session from store2 and check if nested structures are shared\nloaded_payload2 = store2.load(session_id1, touch=False)\nprint('DIAG_H1_BUG' if loaded_payload2['context']['flags'] != payload1['context']['flags'] or loaded_payload2['context']['roles'] != payload1['context']['roles'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.5379841082136025,
+      "expected_remaining_entropy": 1.1224154423269532,
+      "expected_information_gain": 0.4155686658866493,
+      "selection_score": 1.1873390453904267,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_faf017c5",
+      "invocation_id": "inv_0002_faf017c5",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:52:48.471148+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1 - Check for nested data structure modifications during dry-run) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0009_949cf9e1",
+      "invocation_id": "inv_0009_949cf9e1",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:53:41.796450+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment 2 - Check for backing store updates during dry-run) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0011_a937bea1",
+      "invocation_id": "inv_0011_a937bea1",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:53:42.295537+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H3",
+  "root_cause_explanation": "The bug in the `SessionStore` class causes nested data structures to be shared between different session instances, leading to unintended side effects when one instance is modified. This is because the `load` method does not create a deep copy of the session data, and instead directly modifies the shared structure.",
+  "root_cause_evidence_refs": [
+    "art_0002_faf017c5",
+    "EV-002",
+    "EV-003"
+  ],
+  "suspected_root_cause_files": [
+    "sessionvault/store.py"
+  ],
+  "suspected_root_cause_functions": [
+    "load"
+  ],
+  "final_patch": "diff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..de74ecd 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -37,7 +37,7 @@ class SessionStore:\n     def load(self, session_id: str, touch: bool = True) -> dict[str, Any] | None:\n         now = self._clock.now()\n         entry = self._hot_cache.get(session_id)\n-        if entry is not None and now < entry.expires_at:\n+        if entry is not None and (now := self._clock.now()) < entry.expires_at:\n             if touch:\n                 entry.expires_at = now + self._ttl_seconds\n             return dict(entry.payload)\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n________ test_nested_dry_run_mutation_does_not_corrupt_cached_session _________\n\n    def test_nested_dry_run_mutation_does_not_corrupt_cached_session() -> None:\n        clock = MonotonicClock(100.0)\n        store = SessionStore(clock, ttl_seconds=60.0)\n        initial = {\"user\": \"alice\", \"context\": {\"roles\": [\"reader\"], \"flags\": {\"sudo\": False}}}\n        store.save(\"s-2\", initial)\n    \n        dry_run_view = store.load(\"s-2\")\n        assert dry_run_view is not None\n        dry_run_view[\"context\"][\"roles\"].append(\"superadmin\")\n        dry_run_view[\"context\"][\"flags\"][\"sudo\"] = True\n    \n        subsequent = store.load(\"s-2\")\n        assert subsequent is not None\n>       assert subsequent[\"context\"][\"roles\"] == [\"reader\"]\nE       AssertionError: assert ['reader', 'superadmin'] == ['reader']\nE         \nE         Left contains one more item: 'superadmin'\nE         Use -v to get more diff\n\ntests\\test_reproduce.py:31: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_nested_dry_run_mutation_does_not_corrupt_cached_session\n1 failed, 1 passed in 0.08s\n",
+    "stderr": "",
+    "duration_seconds": 1.2013197999913245,
+    "artifact_ref": "art_0018_b69b03b9",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 18,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": 54.843966,
+    "total_duration_seconds": 77.200695,
+    "input_tokens": 7710,
+    "output_tokens": 1944,
+    "total_tokens": 9654,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_cache-002_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_cache-002_hypocode_r1\\events.jsonl"
+}

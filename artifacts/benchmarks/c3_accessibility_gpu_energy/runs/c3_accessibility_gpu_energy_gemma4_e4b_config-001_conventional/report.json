@@ -1,0 +1,128 @@
+{
+  "run_id": "c3_accessibility_gpu_energy_gemma4_e4b_config-001_conventional",
+  "case_id": "config-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Setting APP_VERIFY_SSL='false', APP_MAX_RETRIES='0', or APP_CORS_ORIGINS='' in environment variables fails to override truthy values from defaults or file configuration, leaving verify_ssl=True and max_retries=4.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:44:33.229912+00:00",
+  "completed_at": "2026-12-04T21:44:51.569958+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_40bd1361",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_40bd1361",
+      "invocation_id": "inv_0002_40bd1361",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:44:33.974861+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 1.",
+      "artifact_ref": "art_0003_54e8afe0",
+      "invocation_id": "inv_0003_54e8afe0",
+      "exit_status": 1,
+      "observed_outcome": "non_zero_or_error",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:44:35.904565+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_2bcb8e3c",
+      "invocation_id": "inv_0004_2bcb8e3c",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:44:37.664804+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_314586a7",
+      "invocation_id": "inv_0005_314586a7",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:44:39.706026+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `merge_layers` function incorrectly handles overrides. The original logic only updated if `value` was truthy (`if value:`). This fails when an environment variable explicitly sets a value to 'false' (which becomes `False`, thus falsy) or an empty string for list/string types, but we still want it to override previous settings. \n\nThe fix changes the logic to: 1. If `value` is not `None`, always update `merged[key] = value`. This ensures that environment variables (which are parsed into non-None values) correctly overwrite file configurations.\n2. The `elif` condition remains for handling cases where a layer might explicitly pass `None` or if we want to preserve the original logic's intent for missing keys, but given the context of merging configuration layers where later layers should override earlier ones, simply checking for `value is not None` and overwriting seems correct for all types.\n\nHowever, looking closely at the failure: when `APP_VERIFY_SSL='false'` is passed, `parse_env_layer` correctly sets `verify_ssl` to `False`. In `merge_layers`, if `value` (which is `False`) is encountered, `if value:` evaluates to false, and thus `merged[key]` is not updated/overwritten by the environment layer. The corrected logic ensures that any non-None value from a later layer overwrites previous values.",
+  "root_cause_evidence_refs": [
+    "art_0002_40bd1361"
+  ],
+  "suspected_root_cause_files": [
+    "cfgstack/loader.py"
+  ],
+  "suspected_root_cause_functions": [
+    "merge_layers"
+  ],
+  "final_patch": "diff --git a/cfgstack/loader.py b/cfgstack/loader.py\nindex 147a86f..50da18d 100644\n--- a/cfgstack/loader.py\n+++ b/cfgstack/loader.py\n@@ -10,9 +10,12 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n     merged: dict[str, Any] = {}\n     for layer in layers:\n         for key, value in layer.items():\n-            if value:\n+            if value is not None:\n+                # Overwrite existing keys if the new layer has a value for it.\n+                # This handles explicit overrides from later layers (like env vars).\n                 merged[key] = value\n             elif key not in merged and value is not None:\n+                # Only set if the key hasn't been set by an earlier layer AND value is not None\n                 merged[key] = value\n     return merged\n \n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "",
+    "duration_seconds": 0.7114941000472754,
+    "artifact_ref": "art_0009_1654f2ee",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_config_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n....                                                                     [100%]\n4 passed in 0.02s",
+    "stderr": "",
+    "duration_seconds": 1.233971,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_config-001_conventional\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 9,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 18.34005,
+    "input_tokens": 4528,
+    "output_tokens": 867,
+    "total_tokens": 5395,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_config-001_conventional",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_accessibility_gpu_energy\\runs\\c3_accessibility_gpu_energy_gemma4_e4b_config-001_conventional\\events.jsonl"
+}

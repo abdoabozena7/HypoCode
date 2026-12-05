@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0022_8061989f",
+  "invocation_id": "inv_0022_8061989f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from cookiecutter.utils import make_executable\nmake_executable('tests/test-hooks/hooks/pre_gen_project.sh')\nprint('DIAG_H1_BUG' if os.access('tests/test-hooks/hooks/pre_gen_project.sh', os.X_OK) else 'DIAG_H1_CLEAN')",
+    "description": "Test Shell Script Execution Permissions"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Test Shell Script Execution Permissions)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1956200001295656,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T19:47:22.022021+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0014_8adad9e5",
+  "invocation_id": "inv_0014_8adad9e5",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from depgraph import BuildPlanner, DependencyGraph\nplanner = BuildPlanner(DependencyGraph())\nplanner.register_target('core_types', 'v1')\nplanner.register_target('service', 'svc_v1', depends_on=['core_types'])\nbefore = planner.target_digest('service')\nplanner.update_source('core_types', 'v2')\nafter = planner.target_digest('service')\nprint('DIAG_H1_BUG' if before == after else 'DIAG_H1_CLEAN')",
+    "description": "Test direct dependent recomputation"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test direct dependent recomputation)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21728349989280105,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:50:19.643089+00:00"
+}

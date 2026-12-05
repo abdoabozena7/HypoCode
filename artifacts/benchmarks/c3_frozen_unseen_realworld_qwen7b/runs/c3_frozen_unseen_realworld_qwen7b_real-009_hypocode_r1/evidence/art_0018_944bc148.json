@@ -1,0 +1,36 @@
+{
+  "artifact_id": "art_0018_944bc148",
+  "invocation_id": "inv_0018_944bc148",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "-q",
+      "test.test_YoutubeDL.TestYoutubeDL.test_prepare_filename"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "-q",
+      "test.test_YoutubeDL.TestYoutubeDL.test_prepare_filename"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_realworld_qwen7b_real-009_hypocode_r1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_prepare_filename (test.test_YoutubeDL.TestYoutubeDL.test_prepare_filename)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_realworld_qwen7b_real-009_hypocode_r1\\test\\test_YoutubeDL.py\", line 537, in test_prepare_filename\n    self.assertEqual(fname('%(id)s.%(ext)s'), '1234.mp4')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '%(id)s.%(ext)s' != '1234.mp4'\n- %(id)s.%(ext)s\n+ 1234.mp4\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.027s\n\nFAILED (failures=1)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.1680818998720497,
+  "affected_files": [
+    "youtube_dl/YoutubeDL.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:46:28.141681+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_27d9da23",
+  "invocation_id": "inv_0013_27d9da23",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from cookiecutter import hooks\nimport subprocess\ntmp_dir = tempfile.TemporaryDirectory()\nhook_path = os.path.join(tmp_dir.name, 'pre_gen_project.py')\nwith open(hook_path, 'w') as f:\n    f.write('#!/usr/bin/env python\\nexit(1)\\n')\nsubprocess.run(['python', hook_path], cwd=tmp_dir.name, check=True)\nhooks.run_hook('pre_gen_project', tmp_dir.name, {})\ntmp_dir.cleanup()\nprint('DIAG_H1_BUG' if False else 'DIAG_H1_CLEAN')",
+    "description": "Check hook script exit handling"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Check hook script exit handling)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1761423998977989,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:30:30.145947+00:00"
+}

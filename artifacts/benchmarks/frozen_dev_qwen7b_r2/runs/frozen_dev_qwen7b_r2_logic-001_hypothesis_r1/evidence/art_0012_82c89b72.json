@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0012_82c89b72",
+  "invocation_id": "inv_0012_82c89b72",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from tierbill.plans import standard_api_plan\nplan = standard_api_plan()\nprint('DIAG_H3_BUG' if plan.brackets[1].end_unit != 5000 else 'DIAG_H3_CLEAN')",
+    "description": "Test standard_api_plan for correct bracket allocation"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test standard_api_plan for correct bracket allocation)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6646128001157194,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:08:36.595088+00:00"
+}

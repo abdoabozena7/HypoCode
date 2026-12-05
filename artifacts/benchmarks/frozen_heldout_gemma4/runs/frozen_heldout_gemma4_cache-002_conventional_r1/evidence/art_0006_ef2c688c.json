@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0006_ef2c688c",
+  "invocation_id": "inv_0006_ef2c688c",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..f4634be 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -38,8 +38,7 @@ class SessionStore:\n         now = self._clock.now()\n         entry = self._hot_cache.get(session_id)\n         if entry is not None and now < entry.expires_at:\n-            if touch:\n-                entry.expires_at = now + self._ttl_seconds\n+            # Return a deep copy to prevent mutation of the cached object\n             return dict(entry.payload)\n \n         if entry is not None:\n@@ -51,8 +50,9 @@ class SessionStore:\n         if raw is None:\n             return None\n         restored = decode_snapshot(raw)\n+        # Store a copy in the cache to prevent mutation of the restored object affecting future loads\n         self._hot_cache[session_id] = _CachedSession(\n-            payload=restored,\n+            payload=dict(restored),\n             expires_at=now + self._ttl_seconds,\n             revision=1,\n         )\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14943029987625778,
+  "affected_files": [
+    "sessionvault/store.py"
+  ],
+  "git_diff_after": "diff --git a/sessionvault/store.py b/sessionvault/store.py\nindex 11f9d87..f4634be 100644\n--- a/sessionvault/store.py\n+++ b/sessionvault/store.py\n@@ -38,8 +38,7 @@ class SessionStore:\n         now = self._clock.now()\n         entry = self._hot_cache.get(session_id)\n         if entry is not None and now < entry.expires_at:\n-            if touch:\n-                entry.expires_at = now + self._ttl_seconds\n+            # Return a deep copy to prevent mutation of the cached object\n             return dict(entry.payload)\n \n         if entry is not None:\n@@ -51,8 +50,9 @@ class SessionStore:\n         if raw is None:\n             return None\n         restored = decode_snapshot(raw)\n+        # Store a copy in the cache to prevent mutation of the restored object affecting future loads\n         self._hot_cache[session_id] = _CachedSession(\n-            payload=restored,\n+            payload=dict(restored),\n             expires_at=now + self._ttl_seconds,\n             revision=1,\n         )\n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:10:44.723185+00:00"
+}

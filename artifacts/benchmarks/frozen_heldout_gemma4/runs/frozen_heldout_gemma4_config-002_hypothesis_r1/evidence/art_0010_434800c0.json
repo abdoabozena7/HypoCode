@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_434800c0",
+  "invocation_id": "inv_0010_434800c0",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from profmerge.registry import TenantProfileRegistry\n# Setup: Configure the registry to use 'starter' preset for a test tenant.\nreg = TenantProfileRegistry()\nreg.configure_tenant('test_leakage', 'starter')\n\n# --- First Resolution (The one that causes the leak) ---\n# We must capture the state *before* this call if we want to check mutation, \n# but for simplicity in a single probe, we rely on checking the template object itself.\n_ = reg.resolve('test_leakage')\n\n# --- Second Resolution (To detect leakage) ---\n# If H1 or H3 is true, the 'starter' preset template used by get_preset_template \n# might now have its nested dict mutated from the first call.\n# We check if the 'limits' in the *second* resolution differs from what it should be (10).\n\ntemplate_after_leak = get_preset_template('starter')\nprint(f\"DIAG_H1_BUG: {template_after_leak.get('limits', {}).get('max_connections')} > 10\") if template_after_leak.get('limits', {}).get('max_connections') != 10 else print('DIAG_H1_CLEAN')",
+    "description": "Test for shared mutation of nested 'limits' dict during merge"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test for shared mutation of nested 'limits' dict during merge)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.184717700118199,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:24:07.822477+00:00"
+}

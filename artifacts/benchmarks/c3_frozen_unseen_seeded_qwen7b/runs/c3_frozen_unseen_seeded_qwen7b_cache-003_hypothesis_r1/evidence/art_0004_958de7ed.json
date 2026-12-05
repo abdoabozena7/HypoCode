@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0004_958de7ed",
+  "invocation_id": "inv_0004_958de7ed",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "depgraph/planner.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: import hashlib\n4: \n5: from depgraph.graph import DependencyGraph\n6: from depgraph.memo import DigestMemo\n7: \n8: \n9: class BuildPlanner:\n10:     def __init__(self, graph: DependencyGraph, memo: DigestMemo | None = None) -> None:\n11:         self._graph = graph\n12:         self._memo = memo or DigestMemo()\n13:         self._sources: dict[str, str] = {}\n14: \n15:     @property\n16:     def memo(self) -> DigestMemo:\n17:         return self._memo\n18: \n19:     def register_target(\n20:         self,\n21:         name: str,\n22:         source_content: str,\n23:         depends_on: list[str] | None = None,\n24:     ) -> None:\n25:         self._sources[name] = source_content\n26:         self._graph.add_node(name, depends_on=depends_on)\n27:         self._memo.invalidate_nodes(self._graph.affected_ancestors(name))\n28: \n29:     def update_source(self, name: str, new_content: str) -> set[str]:\n30:         if name not in self._sources:\n31:             raise KeyError(f\"Unregistered target: {name}\")\n32:         self._sources[name] = new_content\n33:         impacted = self._graph.affected_ancestors(name)\n34:         self._memo.invalidate_nodes(impacted)\n35:         return impacted\n36: \n37:     def target_digest(self, name: str) -> str:\n38:         cached = self._memo.get(name)\n39:         if cached is not None:\n40:             return cached\n41:         if name not in self._sources:\n42:             raise KeyError(f\"Unregistered target: {name}\")\n43: \n44:         hasher = hashlib.sha256()\n45:         hasher.update(f\"self:{name}:{self._sources[name]}\\n\".encode(\"utf-8\"))\n46:         for dep in sorted(self._graph.dependencies_of(name)):\n47:             dep_digest = self.target_digest(dep)\n48:             hasher.update(f\"dep:{dep}:{dep_digest}\\n\".encode(\"utf-8\"))\n49:         digest = hasher.hexdigest()[:16]\n50:         self._memo.put(name, digest)\n51:         return digest",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.001423899782821536,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:47:25.836135+00:00"
+}

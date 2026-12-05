@@ -40,6 +40,21 @@ def _coerce_str_list(value: Any) -> list[str]:
     return []
 
 
+def _is_protected_test_path(file_path: str) -> bool:
+    norm = file_path.strip().replace("\\", "/").lstrip("./")
+    if not norm:
+        return False
+    parts = [p.lower() for p in norm.split("/") if p]
+    if any(seg in {"tests", "test", "hidden_tests", "__tests__", "spec"} for seg in parts[:-1]):
+        return True
+    leaf = parts[-1]
+    return (
+        (leaf.startswith("test_") and leaf.endswith(".py"))
+        or leaf.endswith("_test.py")
+        or leaf == "conftest.py"
+    )
+
+
 def build_hypotheses_from_payload(
     payload: dict[str, Any] | list[Any],
     *,
@@ -100,6 +115,23 @@ def build_hypotheses_from_payload(
         if not desc:
             continue
 
+        raw_suspected_files = _coerce_str_list(item.get("suspected_files"))
+        cleaned_suspected_files = [
+            sf for sf in raw_suspected_files if not _is_protected_test_path(sf)
+        ]
+        suspected_funcs = [
+            fn for fn in _coerce_str_list(item.get("suspected_functions"))
+            if not fn.lower().startswith("test_")
+        ]
+        desc_low = desc.lower()
+        blames_test = (
+            ("test_" in desc_low or "test setup" in desc_low or "test case" in desc_low or "the test" in desc_low)
+            and ("issue with the test" in desc_low or "test is flawed" in desc_low or "test expects" in desc_low or "bug in test" in desc_low)
+        )
+        # Skip hypotheses that blame protected test files without naming any production symbol
+        if blames_test or (raw_suspected_files and not cleaned_suspected_files and not suspected_funcs):
+            continue
+
         if raw_id and raw_id not in used_ids:
             hid = raw_id
         else:
@@ -113,8 +145,8 @@ def build_hypotheses_from_payload(
             Hypothesis(
                 id=hid,
                 description=desc,
-                suspected_files=_coerce_str_list(item.get("suspected_files")),
-                suspected_functions=_coerce_str_list(item.get("suspected_functions")),
+                suspected_files=cleaned_suspected_files,
+                suspected_functions=suspected_funcs,
                 initial_rank=rank_counter,
                 status=HypothesisStatus.UNTESTED,
                 is_unknown_placeholder=False,

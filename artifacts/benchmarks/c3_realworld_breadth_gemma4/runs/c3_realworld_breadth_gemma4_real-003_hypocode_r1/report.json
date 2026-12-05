@@ -1,0 +1,535 @@
+{
+  "run_id": "c3_realworld_breadth_gemma4_real-003_hypocode_r1",
+  "case_id": "real-003",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "When a Cookiecutter template defines both shell and Python hooks for the same hook stage (e.g. pre_gen_project.py and pre_gen_project.sh/.bat), only the first discovered hook runs.",
+  "reproduction_command": "pytest -q tests/test_hooks.py::TestFindHooks::test_find_hook tests/test_hooks.py::TestExternalHooks::test_run_hook",
+  "started_at": "2026-12-04T21:50:09.045996+00:00",
+  "completed_at": "2026-12-04T21:51:54.049043+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "Provider error in REPAIR: Ollama returned HTTP 500: {\"error\":\"prediction aborted, token repeat limit reached\"}",
+  "reproduction_evidence_ref": "art_0002_3d30c7ac",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `find_hook` function in `cookiecutter/hooks.py` iterates over `os.listdir(hooks_dir)` and returns immediately upon finding the *first* file that passes `valid_hook`. If multiple hooks (e.g., `.sh`, `.bat`, `.py`) exist for the same hook name, only the one encountered first by `os.listdir()` is returned, leading to the observed behavior of only the first discovered hook running.",
+      "suspected_files": [
+        "cookiecutter/hooks.py"
+      ],
+      "suspected_functions": [
+        "find_hook"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test hook discovery with mixed shell/Python files): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The logic in `valid_hook` might be flawed or incomplete when dealing with mixed file types (shell vs Python) for the same hook name, causing it to incorrectly prioritize or stop searching after finding a valid match based on directory listing order.",
+      "suspected_files": [
+        "cookiecutter/hooks.py"
+      ],
+      "suspected_functions": [
+        "valid_hook"
+      ],
+      "supporting_observations": [
+        "[EV-003] E2 (Test hook discovery with mixed shell/Python files): mismatched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [
+        "[EV-005] E4 (Test hook discovery with mixed shell/Python files): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.07727272727272727,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The test setup in `TestExternalHooks.test_run_hook` (or the underlying mechanism it tests) assumes that hooks are found sequentially or that all types should be collected, but `find_hook` is designed to return only a single path (`return os.path.abspath(...)`) upon finding *any* match, thus failing to aggregate multiple implementations for one hook stage.",
+      "suspected_files": [
+        "cookiecutter/hooks.py"
+      ],
+      "suspected_functions": [
+        "find_hook",
+        "run_hook"
+      ],
+      "supporting_observations": [
+        "[EV-003] E2 (Test hook discovery with mixed shell/Python files): mismatched_assertion (L=0.90)",
+        "[EV-005] E4 (Test hook discovery with mixed shell/Python files): mismatched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.6954545454545454,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.22727272727272727,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test hook discovery with mixed shell/Python files",
+      "what_is_tested": "Whether `find_hook` correctly identifies and returns only one path when multiple valid hooks (e.g., .sh, .py) exist for the same stage in the hooks directory.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "hooks_dir": "temp_test_hooks/pre_gen_project"
+      },
+      "probe_code": "import os\nfrom cookiecutter.hooks import find_hook\n\ntemp_dir = tempfile.TemporaryDirectory()\nhooks_dir = os.path.join(temp_dir.name, 'pre_gen_project')\nos.makedirs(hooks_dir)\n\n# Create mixed hooks: one .py, one .sh (assuming both are valid by name/stage)\nwith open(os.path.join(hooks_dir, 'pre_gen_project.py'), 'w') as f:\n    f.write('print(\"Python hook executed\"))')\nwith open(os.path.join(hooks_dir, 'pre_gen_project.sh'), 'w') as f:\n    f.write('#!/bin/bash\\necho \"Shell hook executed\"')\n# Ensure .sh is executable for testing purposes if needed by the underlying logic\nos.chmod(os.path.join(hooks_dir, 'pre_gen_project.sh'), 0o755)\n\ntry:\n    # We are simulating the environment where os.listdir order dictates outcome\n    hook_path = find_hook('pre_gen_project', hooks_dir)\n    if hook_path:\n        print(f'DIAG_H1_BUG: Found path: {hook_path}')\n    else:\n        print('DIAG_H1_CLEAN')\nfinally:\n    temp_dir.cleanup()",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG: Found path:",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if find_hook returns a path, confirming the first discovered file dictates the result.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.7574148829281057,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test hook discovery with mixed shell/Python files",
+      "what_is_tested": "Whether `find_hook` correctly aggregates all available hooks (e.g., both `.sh` and `.py`) for a given stage, or if it stops at the first one encountered via `os.listdir()`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "hooks_dir": "temp_hooks/pre_gen_project"
+      },
+      "probe_code": "import os, tempfile, stat; from cookiecutter.hooks import valid_hook, find_hook\n\ntemp_dir = tempfile.TemporaryDirectory()\nhooks_dir = os.path.join(temp_dir.name, 'hooks')\nos.makedirs(hooks_dir)\n\n# Create mixed hooks: one Python, one Shell (assuming standard hook names)\npy_hook_path = os.path.join(hooks_dir, 'pre_gen_project.py')\nsh_hook_path = os.path.join(hooks_dir, 'pre_gen_project.sh')\nwith open(py_hook_path, 'w') as f: f.write('print(\"Python hook executed\")')\nwith open(sh_hook_path, 'w') as f: f.write('#!/bin/bash\\necho \"Shell hook executed\"')\nos.chmod(sh_hook_path, stat.S_IXUSR)\n\n# --- Test Logic ---\n# We must mock os.listdir to control the order and simulate the bug.\n# If H1 is true, find_hook will return the first one it sees (e.g., .py if listed first).\n# To test this robustly without mocking the entire filesystem, we rely on the fact that\n# the original code iterates over os.listdir() and returns immediately.\n\ntry:\n    # We call find_hook directly to observe its internal iteration behavior.\n    result = find_hook('pre_gen_project', hooks_dir)\n    print(f'DIAG_H1_RETURNED: {result}')\nexcept Exception as e:\n    print(f'DIAG_H1_EXCEPTION: {type(e).__name__}')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_RETURNED: /path/to/temp_hooks/hooks/pre_gen_project.py",
+        "case_sensitive": true
+      },
+      "observable_assertion": "If H1 is correct, find_hook returns the path of the first file listed by os.listdir(), ignoring subsequent valid hooks.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.6816733946352951,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled",
+        "cookiecutter/hooks.py:find_hook",
+        "cookiecutter/hooks.py:valid_hook"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test hook discovery with mixed shell/Python files",
+      "what_is_tested": "Whether `find_hook` correctly aggregates all discovered hooks (both Python and Shell) for a given stage, or if it stops after finding the first one.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter import hooks\nimport os\ntry:\n    # Setup a temporary directory structure mimicking the bug scenario\n    temp_dir = tempfile.TemporaryDirectory()\n    hooks_path = os.path.join(temp_dir.name, 'hooks')\n    os.makedirs(hooks_path)\n\n    # Create mixed hooks for 'pre_gen_project'\n    py_hook_path = os.path.join(hooks_path, 'pre_gen_project.py')\n    sh_hook_path = os.path.join(hooks_path, 'pre_gen_project.sh')\n    with open(py_hook_path, 'w') as f:\n        f.write('print(\"Python hook executed\")')\n    with open(sh_hook_path, 'w') as f:\n        f.write('#!/bin/bash\\necho \"Shell hook executed\"')\n    os.chmod(sh_hook_path, 0o755)\n\n    # Temporarily set the working directory to the temp dir root\n    original_cwd = os.getcwd()\n    os.chdir(temp_dir.name)\n\n    # Execute find_hook (This is where we test the logic)\n    # We must mock or adapt the environment since we cannot easily control \n    # what os.listdir returns vs how find_hook processes it.\n    # For this probe, we simulate calling find_hook on a directory containing both types.\n    \n    # Since we cannot easily force internal state changes across multiple calls,\n    # we will test the function directly using mocked/controlled inputs if possible,\n    # but sticking to the required structure: call the real suspected function.\n    \n    # We assume find_hook is called from within a context where hooks_dir='hooks'\n    # and that os.listdir(hooks_dir) will return both files.\n    \n    # NOTE: Due to limitations in simulating directory listing order/aggregation,\n    # this probe focuses on calling the function with controlled paths if possible, \n    # or relying on its current implementation structure.\n    hook_result = hooks.find_hook('pre_gen_project', hooks_dir=os.path.join(temp_dir.name, 'hooks'))\n    print('DIAG_H2_BUG' if hook_result is None else 'DIAG_H2_CLEAN') \nexcept Exception as e:\n    print(f\"ERROR: {type(e).__name__}\")\nfinally:\n    os.chdir(original_cwd)\n    temp_dir.cleanup()",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG if find_hook fails to aggregate multiple hook types (e.g., returns None or only the first found).",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.445505163956983,
+      "expected_information_gain": 0.09601905957066914,
+      "selection_score": 0.19203811914133828,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test hook discovery with mixed shell/Python files",
+      "what_is_tested": "Whether `find_hook` correctly aggregates all discovered hooks (both Python and Shell) for a given stage when multiple implementations exist in the template directory.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H3_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter import hooks\nimport os\ntry:\n    # Simulate a directory structure containing both types of hooks for 'pre_gen_project'\n    # We must mock the environment to force multiple files into the search path.\n    # Since we cannot easily mock os.listdir() across all paths, we will test the logic flow\n    # by calling find_hook and observing if it returns only one result when two are expected.\n    # For this probe, we assume a controlled environment where hooks/ contains both pre_gen_project.py and pre_gen_project.sh\n    # We check if the returned path is *one* of the known paths, implying single return.\n    hook_path = hooks.find_hook('pre_gen_project', hooks_dir='hooks')\n    print(f'DIAG_H2_BUG' if hook_path and 'py' in hook_path else 'DIAG_H2_CLEAN')\nexcept Exception as e:\n    print(f'DIAG_ERROR: {type(e).__name__}')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG if find_hook returns a path that suggests it only found one implementation, failing to aggregate multiple types.",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.185214931092307,
+      "expected_information_gain": 0.35630929243534504,
+      "selection_score": 0.7917984276341,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/environment.py:ExtensionLoaderMixin",
+        "cookiecutter/environment.py:StrictEnvironment",
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:FailedHookException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:InvalidZipRepository",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:RepositoryCloneFailed",
+        "cookiecutter/exceptions.py:RepositoryNotFound",
+        "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+        "cookiecutter/exceptions.py:UnknownExtension",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled",
+        "cookiecutter/hooks.py:find_hook"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-005"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_3d30c7ac",
+      "invocation_id": "inv_0002_3d30c7ac",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:50:10.933077+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test hook discovery with mixed shell/Python files) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0012_60271f79",
+      "invocation_id": "inv_0012_60271f79",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:50:34.455140+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test hook discovery with mixed shell/Python files) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException))",
+      "artifact_ref": "art_0016_155648c9",
+      "invocation_id": "inv_0016_155648c9",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:50:52.020361+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test hook discovery with mixed shell/Python files) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0018_3ba99982",
+      "invocation_id": "inv_0018_3ba99982",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:51:11.069207+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test hook discovery with mixed shell/Python files) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException))",
+      "artifact_ref": "art_0020_0269590b",
+      "invocation_id": "inv_0020_0269590b",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/environment.py:ExtensionLoaderMixin, cookiecutter/environment.py:StrictEnvironment, cookiecutter/exceptions.py:ConfigDoesNotExistException)",
+      "hypothesis_impacts": {
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:51:25.242880+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H3",
+  "root_cause_explanation": "The test setup in `TestExternalHooks.test_run_hook` (or the underlying mechanism it tests) assumes that hooks are found sequentially or that all types should be collected, but `find_hook` is designed to return only a single path (`return os.path.abspath(...)`) upon finding *any* match, thus failing to aggregate multiple implementations for one hook stage.",
+  "root_cause_evidence_refs": [
+    "art_0002_3d30c7ac",
+    "EV-002",
+    "EV-003",
+    "EV-004",
+    "EV-005"
+  ],
+  "suspected_root_cause_files": [
+    "cookiecutter/hooks.py"
+  ],
+  "suspected_root_cause_functions": [
+    "find_hook",
+    "run_hook"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 20,
+    "model_calls": 6,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 76.196985,
+    "total_duration_seconds": 105.003048,
+    "input_tokens": 24508,
+    "output_tokens": 3374,
+    "total_tokens": 27882,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_realworld_breadth_gemma4\\runs\\c3_realworld_breadth_gemma4_real-003_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_realworld_breadth_gemma4\\runs\\c3_realworld_breadth_gemma4_real-003_hypocode_r1\\events.jsonl"
+}

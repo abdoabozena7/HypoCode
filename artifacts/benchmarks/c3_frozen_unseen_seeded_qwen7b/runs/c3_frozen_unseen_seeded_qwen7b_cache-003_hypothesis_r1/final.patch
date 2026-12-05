@@ -1,0 +1,13 @@
+diff --git a/depgraph/memo.py b/depgraph/memo.py
+index 5fb77ce..88c8c58 100644
+--- a/depgraph/memo.py
++++ b/depgraph/memo.py
+@@ -17,7 +17,7 @@ class DigestMemo:
+     def put(self, target: str, digest: str) -> None:
+         self._cache[target] = digest
+ 
+-    def invalidate_nodes(self, nodes: set[str]) -> int:
++    def invalidate_nodes(self, nodes: set[str]) -> None:
+         removed = 0
+         for node in nodes:
+             if node in self._cache:

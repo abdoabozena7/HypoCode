@@ -1,0 +1,34 @@
+{
+  "artifact_id": "art_0002_dd6bc0ca",
+  "invocation_id": "inv_0002_dd6bc0ca",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "-s",
+      "tests/test_pysnooper.py::test_custom_repr_single"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "tests/test_pysnooper.py::test_custom_repr_single"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "F\n================================== FAILURES ===================================\n___________________________ test_custom_repr_single ___________________________\n\n    def test_custom_repr_single():\n        string_io = io.StringIO()\n    \n        @pysnooper.snoop(string_io, custom_repr=(list, lambda l: 'foofoo!'))\n        def sum_to_x(x):\n            l = list(range(x))\n            return 7\n    \n>       result = sum_to_x(10000)\n                 ^^^^^^^^^^^^^^^\n\ntests\\test_pysnooper.py:1185: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\npysnooper\\tracer.py:227: in simple_wrapper\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\test_pysnooper.py:1180: in sum_to_x\n    @pysnooper.snoop(string_io, custom_repr=(list, lambda l: 'foofoo!'))\npysnooper\\tracer.py:327: in trace\n    get_local_reprs(frame, watch=self.watch, custom_repr=self.custom_repr)\npysnooper\\tracer.py:29: in get_local_reprs\n    result_items = [(key, utils.get_shortish_repr(value, custom_repr=custom_repr)) for key, value in frame.f_locals.items()]\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npysnooper\\utils.py:62: in get_shortish_repr\n    repr_function = get_repr_function(item, custom_repr)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nitem = 10000\ncustom_repr = (<class 'list'>, <function test_custom_repr_single.<locals>.<lambda> at 0x000001F381C900E0>)\n\n    def get_repr_function(item, custom_repr):\n>       for condition, action in custom_repr:\n            ^^^^^^^^^^^^^^^^^\nE       TypeError: cannot unpack non-iterable type object\n\npysnooper\\utils.py:53: TypeError\n=========================== short test summary info ===========================\nFAILED tests/test_pysnooper.py::test_custom_repr_single - TypeError: cannot u...\n1 failed in 0.27s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.0988703998737037,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:20:12.731102+00:00"
+}

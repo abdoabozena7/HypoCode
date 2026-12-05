@@ -426,8 +426,21 @@ class HypoCodeApp(App[None]):
             except ValueError:
                 return
             model_input = self.query_one("#model-name-input", Input)
-            if pk == ProviderKind.SCRIPTED and not model_input.value.strip():
+            cur_model = model_input.value.strip()
+            if pk == ProviderKind.SCRIPTED and not cur_model:
                 model_input.value = "scripted-deterministic"
+            elif pk == ProviderKind.OLLAMA and cur_model in ("", "scripted-deterministic", "auto"):
+                from hypocode.providers import discover_ollama_models
+
+                found = discover_ollama_models(self.config.ollama_base_url, timeout_seconds=1.0)
+                model_input.value = found[0] if found else "gemma4:e4b"
+            elif pk == ProviderKind.OPENAI_COMPATIBLE and cur_model in ("", "scripted-deterministic", "auto"):
+                model_input.value = "gpt-4.1"
+            elif pk == ProviderKind.AUTO and cur_model in ("", "scripted-deterministic"):
+                from hypocode.providers import resolve_auto_provider_spec
+
+                _, auto_model = resolve_auto_provider_spec(self.config, probe_timeout_seconds=1.0)
+                model_input.value = auto_model
             if not self.state.is_running and not self.state.is_replay:
                 self.state.provider_kind = pk
                 self.state.is_scripted = pk == ProviderKind.SCRIPTED

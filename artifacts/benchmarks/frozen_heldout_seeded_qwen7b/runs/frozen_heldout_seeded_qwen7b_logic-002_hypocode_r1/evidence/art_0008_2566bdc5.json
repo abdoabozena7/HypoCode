@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_2566bdc5",
+  "invocation_id": "inv_0008_2566bdc5",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\nimport time\ndef test_pruning():\n    policy = RatePolicy(max_requests=3, window_seconds=10.0)\n    limiter = SlidingWindowLimiter(policy)\n    now = 0.0\n    for i in range(4):\n        decision = limiter.check_and_consume('key', now)\n        if not decision.allowed:\n            print('DIAG_H1_BUG')\n            return\n        now += 2.5\n    print('DIAG_H1_CLEAN')\ntest_pruning()",
+    "description": "Check SlidingWindowLimiter Pruning"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Check SlidingWindowLimiter Pruning)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3468180999625474,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:01:43.109905+00:00"
+}

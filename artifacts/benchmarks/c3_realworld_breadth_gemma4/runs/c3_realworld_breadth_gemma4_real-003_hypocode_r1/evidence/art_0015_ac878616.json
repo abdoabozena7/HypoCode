@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_ac878616",
+  "invocation_id": "inv_0015_ac878616",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "import os, tempfile, stat; from cookiecutter.hooks import valid_hook, find_hook\n\ntemp_dir = tempfile.TemporaryDirectory()\nhooks_dir = os.path.join(temp_dir.name, 'hooks')\nos.makedirs(hooks_dir)\n\n# Create mixed hooks: one Python, one Shell (assuming standard hook names)\npy_hook_path = os.path.join(hooks_dir, 'pre_gen_project.py')\nsh_hook_path = os.path.join(hooks_dir, 'pre_gen_project.sh')\nwith open(py_hook_path, 'w') as f: f.write('print(\"Python hook executed\")')\nwith open(sh_hook_path, 'w') as f: f.write('#!/bin/bash\\necho \"Shell hook executed\"')\nos.chmod(sh_hook_path, stat.S_IXUSR)\n\n# --- Test Logic ---\n# We must mock os.listdir to control the order and simulate the bug.\n# If H1 is true, find_hook will return the first one it sees (e.g., .py if listed first).\n# To test this robustly without mocking the entire filesystem, we rely on the fact that\n# the original code iterates over os.listdir() and returns immediately.\n\ntry:\n    # We call find_hook directly to observe its internal iteration behavior.\n    result = find_hook('pre_gen_project', hooks_dir)\n    print(f'DIAG_H1_RETURNED: {result}')\nexcept Exception as e:\n    print(f'DIAG_H1_EXCEPTION: {type(e).__name__}')",
+    "description": "Test hook discovery with mixed shell/Python files"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test hook discovery with mixed shell/Python files)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1934768999926746,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:50:47.998500+00:00"
+}

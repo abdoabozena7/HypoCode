@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0016_5515582d",
+  "invocation_id": "inv_0016_5515582d",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "profmerge/presets.py",
+    "old_text": "def get_preset_template(preset_name: str) -> dict[str, Any]:\n    if preset_name not in _PRESETS:\n        raise KeyError(f\"Unknown preset: {preset_name}\")\n    return dict(_PRESETS[preset_name])",
+    "new_text": "def get_preset_template(preset_name: str) -> dict[str, Any]:\n    if preset_name not in _PRESETS:\n        raise KeyError(f\"Unknown preset: {preset_name}\")\n    return copy.deepcopy(_PRESETS[preset_name])",
+    "edits": [
+      {
+        "old_text": "def get_preset_template(preset_name: str) -> dict[str, Any]:\n    if preset_name not in _PRESETS:\n        raise KeyError(f\"Unknown preset: {preset_name}\")\n    return dict(_PRESETS[preset_name])",
+        "new_text": "def get_preset_template(preset_name: str) -> dict[str, Any]:\n    if preset_name not in _PRESETS:\n        raise KeyError(f\"Unknown preset: {preset_name}\")\n    return copy.deepcopy(_PRESETS[preset_name])"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to profmerge/presets.py\ndiff --git a/profmerge/presets.py b/profmerge/presets.py\nindex dbf64d6..dc5126f 100644\n--- a/profmerge/presets.py\n+++ b/profmerge/presets.py\n@@ -19,4 +19,4 @@ _PRESETS: dict[str, dict[str, Any]] = {\n def get_preset_template(preset_name: str) -> dict[str, Any]:\n     if preset_name not in _PRESETS:\n         raise KeyError(f\"Unknown preset: {preset_name}\")\n-    return dict(_PRESETS[preset_name])\n+    return copy.deepcopy(_PRESETS[preset_name])\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23114100005477667,
+  "affected_files": [
+    "profmerge/presets.py"
+  ],
+  "git_diff_after": "diff --git a/profmerge/presets.py b/profmerge/presets.py\nindex dbf64d6..dc5126f 100644\n--- a/profmerge/presets.py\n+++ b/profmerge/presets.py\n@@ -19,4 +19,4 @@ _PRESETS: dict[str, dict[str, Any]] = {\n def get_preset_template(preset_name: str) -> dict[str, Any]:\n     if preset_name not in _PRESETS:\n         raise KeyError(f\"Unknown preset: {preset_name}\")\n-    return dict(_PRESETS[preset_name])\n+    return copy.deepcopy(_PRESETS[preset_name])\n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:24:48.266312+00:00"
+}

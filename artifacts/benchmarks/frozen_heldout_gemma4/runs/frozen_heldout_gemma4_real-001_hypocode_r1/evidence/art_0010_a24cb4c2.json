@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_a24cb4c2",
+  "invocation_id": "inv_0010_a24cb4c2",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from pysnooper.pysnooper import get_write_function\n# We must call this function in a context where the buggy code path is taken.\n# Since we cannot easily mock the internal state, we simulate the problematic call structure.\ntry:\n    write_func = get_write_function('/tmp/test_log.log')\n    # Attempt to trigger the write method which uses output_path internally\n    write_func('Test content')\nexcept NameError as e:\n    print(f'Caught expected error: {e}') # This is not what we check for, but helps understand context.\nelse:\n    # If no exception, we rely on the print statement inside the probe to capture the state.\n    pass \nprint('DIAG_H1_BUG' if 'output_path' in locals() and isinstance(locals()['output_path'], str) else 'DIAG_H1_CLEAN')",
+    "description": "Test file path logging with a simple function"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test file path logging with a simple function)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1842286998871714,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:31:25.579595+00:00"
+}

@@ -1,0 +1,430 @@
+{
+  "run_id": "frozen_realworld_bugsinpy_qwen7b_real-005_hypothesis_r1",
+  "case_id": "real-005",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "When a DASH MPD manifest contains multiple Representation elements with the same @id attribute within a Period (for example, separate audio and video AdaptationSets both using id='318597'), InfoExtractor._parse_mpd_formats mutates the earlier format entry in-place instead of emitting both formats.",
+  "reproduction_command": "python -m unittest -q test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats",
+  "started_at": "2026-12-04T16:44:38.860738+00:00",
+  "completed_at": "2026-12-04T16:47:32.917872+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_36657100",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "Primary implementation defect in code exercised by failing reproduction command.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.5,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.5,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006",
+        "EV-007"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check if _parse_mpd_formats mutates earlier format entry",
+      "what_is_tested": "The behavior of _parse_mpd_formats when encountering multiple Representation elements with the same @id attribute within a Period.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from youtube_dl.extractor.common import InfoExtractor\nie = InfoExtractor()\nformats = ie._parse_mpd_formats('<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\"><Period id=\"p0\"><AdaptationSet id=\"318597\"><Representation id=\"318597\" mimeType=\"video/mp4\" codecs=\"avc1.64001e\" width=\"1920\" height=\"1080\" startNumber=\"0\" bitrate=\"1000000\" /><Representation id=\"318597\" mimeType=\"audio/mp4\" codecs=\"mp4a.40.2\" audioSamplingRate=\"44100\" bitDepth=\"16\" channels=\"2\" startNumber=\"0\" bitrate=\"128000\" /></AdaptationSet></Period></MPD>')\nprint('DIAG_H1_BUG' if formats[0]['bitrate'] == 128000 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.46899559358928117,
+      "expected_information_gain": 0.5310044064107189,
+      "selection_score": 1.5171554468877684,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Check if _parse_mpd_formats handles multiple Representation elements correctly",
+      "what_is_tested": "The behavior of _parse_mpd_formats when encountering multiple Representation elements with different @id attributes within a Period.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from youtube_dl.extractor.common import InfoExtractor\nie = InfoExtractor()\nformats = ie._parse_mpd_formats('<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\"><Period id=\"p0\"><AdaptationSet id=\"318597\"><Representation id=\"318597_video\" mimeType=\"video/mp4\" codecs=\"avc1.64001e\" width=\"1920\" height=\"1080\" startNumber=\"0\" bitrate=\"1000000\" /><Representation id=\"318597_audio\" mimeType=\"audio/mp4\" codecs=\"mp4a.40.2\" audioSamplingRate=\"44100\" bitDepth=\"16\" channels=\"2\" startNumber=\"0\" bitrate=\"128000\" /></AdaptationSet></Period></MPD>')\nprint('DIAG_H1_BUG' if formats[0]['bitrate'] == 1000000 and formats[1]['bitrate'] == 128000 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.46899559358928117,
+      "expected_information_gain": 0.5310044064107189,
+      "selection_score": 1.5171554468877684,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Check if _parse_mpd_formats mutates earlier format entry",
+      "what_is_tested": "The behavior of the _parse_mpd_formats function when handling multiple Representation elements with the same @id attribute within a Period.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from youtube_dl.extractor.common import InfoExtractor\nie = InfoExtractor()\nmpd_doc = {'Period': [{'AdaptationSet': [{'Representation': [{'@id': '318597'}]}}, {'AdaptationSet': [{'Representation': [{'@id': '318597'}]}]}]}}\nie._parse_mpd_formats(mpd_doc)\nprint('DIAG_H1_BUG' if mpd_doc['Period'][0]['AdaptationSet'][0]['Representation'][0]['@id'] == '318597' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.46899559358928117,
+      "expected_information_gain": 0.5310044064107189,
+      "selection_score": 1.5171554468877684,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E4",
+      "title": "Check if _parse_mpd_formats handles multiple Representation elements correctly",
+      "what_is_tested": "The behavior of the _parse_mpd_formats function when handling multiple Representation elements with different @id attributes within a Period.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from youtube_dl.extractor.common import InfoExtractor\nie = InfoExtractor()\nmpd_doc = {'Period': [{'AdaptationSet': [{'Representation': [{'@id': '318597'}]}}, {'AdaptationSet': [{'Representation': [{'@id': '318598'}]}]}]}}\nie._parse_mpd_formats(mpd_doc)\nprint('DIAG_H1_BUG' if mpd_doc['Period'][0]['AdaptationSet'][0]['Representation'][0]['@id'] == '318597' and mpd_doc['Period'][0]['AdaptationSet'][1]['Representation'][0]['@id'] == '318598' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.46899559358928117,
+      "expected_information_gain": 0.5310044064107189,
+      "selection_score": 1.5171554468877684,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E5",
+      "title": "Check if _parse_mpd_formats mutates earlier format entry",
+      "what_is_tested": "The behavior of the _parse_mpd_formats function when handling multiple Representation elements with the same @id attribute within a Period.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from youtube_dl.extractor.common import InfoExtractor\nmpd_doc = {'Period': [{'AdaptationSet': [{'Representation': [{'@id': '318597'}]}}, {'AdaptationSet': [{'Representation': [{'@id': '318597'}]}]}]}}\ninfo_extractor = InfoExtractor()\nformats = info_extractor._parse_mpd_formats(mpd_doc)\nprint('DIAG_H1_BUG' if formats[0]['@id'] != '318597' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.46899559358928117,
+      "expected_information_gain": 0.5310044064107189,
+      "selection_score": 1.5171554468877684,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-007"
+    },
+    {
+      "id": "E6",
+      "title": "Check if _parse_mpd_formats handles multiple Representation elements correctly",
+      "what_is_tested": "The ability of the _parse_mpd_formats function to handle multiple Representation elements with different @id attributes within a Period.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from youtube_dl.extractor.common import InfoExtractor\nmpd_doc = {'Period': [{'AdaptationSet': [{'Representation': [{'@id': '318597'}]}}, {'AdaptationSet': [{'Representation': [{'@id': '318598'}]}]}]}}\ninfo_extractor = InfoExtractor()\nformats = info_extractor._parse_mpd_formats(mpd_doc)\nprint('DIAG_H1_BUG' if len(formats) != 2 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.46899559358928117,
+      "expected_information_gain": 0.5310044064107189,
+      "selection_score": 1.5171554468877684,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_36657100",
+      "invocation_id": "inv_0002_36657100",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T16:44:44.066152+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Check if _parse_mpd_formats mutates earlier format entry) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0012_23df61ca",
+      "invocation_id": "inv_0012_23df61ca",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:45:40.839087+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Check if _parse_mpd_formats handles multiple Representation elements correctly) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0014_1ec3da45",
+      "invocation_id": "inv_0014_1ec3da45",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:45:47.223199+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Check if _parse_mpd_formats handles multiple Representation elements correctly) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0016_9293ce84",
+      "invocation_id": "inv_0016_9293ce84",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:46:40.369692+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Check if _parse_mpd_formats mutates earlier format entry) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0018_364f3b2a",
+      "invocation_id": "inv_0018_364f3b2a",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:46:45.029028+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Check if _parse_mpd_formats handles multiple Representation elements correctly) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0020_80f688a5",
+      "invocation_id": "inv_0020_80f688a5",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:47:29.159297+00:00"
+    },
+    {
+      "evidence_id": "EV-007",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Check if _parse_mpd_formats mutates earlier format entry) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0022_0960ba6b",
+      "invocation_id": "inv_0022_0960ba6b",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T16:47:32.914697+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 6,
+    "tool_calls": 22,
+    "model_calls": 10,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 174.057144,
+    "input_tokens": 20143,
+    "output_tokens": 3024,
+    "total_tokens": 23167,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_realworld_bugsinpy_qwen7b\\runs\\frozen_realworld_bugsinpy_qwen7b_real-005_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_realworld_bugsinpy_qwen7b\\runs\\frozen_realworld_bugsinpy_qwen7b_real-005_hypothesis_r1\\events.jsonl"
+}

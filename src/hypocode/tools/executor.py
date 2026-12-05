@@ -105,9 +105,11 @@ _HIDDEN_LIST_DIRS: frozenset[str] = frozenset(
     }
 )
 
-_SITECUSTOMIZE_SOURCE = '''"""HypoCode subprocess network guard loaded automatically via PYTHONPATH."""
+_SITECUSTOMIZE_SOURCE = r'''"""HypoCode subprocess C-runtime audit & network sandbox loaded automatically via PYTHONPATH."""
 
+import os
 import socket
+import sys
 import threading
 
 _guard_state = threading.local()
@@ -116,6 +118,88 @@ _orig_connect_ex = socket.socket.connect_ex
 _orig_create_connection = socket.create_connection
 _orig_sendto = socket.socket.sendto
 _orig_socketpair = getattr(socket, "socketpair", None)
+
+_BLOCK_NET = os.environ.get("_HYPOCODE_SANDBOX_BLOCK_NET", "1") == "1"
+_WS_RAW = os.environ.get("_HYPOCODE_SANDBOX_WORKSPACE", "").strip()
+_TMP_RAW = os.environ.get("_HYPOCODE_SANDBOX_TMP", "").strip()
+_WRITE_FLAGS = (
+    getattr(os, "O_WRONLY", 1)
+    | getattr(os, "O_RDWR", 2)
+    | getattr(os, "O_CREAT", 0)
+    | getattr(os, "O_TRUNC", 0)
+    | getattr(os, "O_APPEND", 0)
+)
+_BLOCKED_SPAWN_BINARIES = frozenset(
+    {
+        "curl",
+        "curl.exe",
+        "wget",
+        "wget.exe",
+        "powershell",
+        "powershell.exe",
+        "pwsh",
+        "pwsh.exe",
+        "nc",
+        "ncat",
+        "netcat",
+        "ssh",
+        "ssh.exe",
+        "scp",
+        "scp.exe",
+    }
+)
+
+
+def _collect_allowed_write_roots():
+    roots = []
+    for raw in (_WS_RAW, _TMP_RAW):
+        if not raw:
+            continue
+        for fn in (os.path.abspath, os.path.realpath):
+            try:
+                norm = os.path.normcase(fn(raw)).rstrip(os.sep)
+                if norm and norm not in roots:
+                    roots.append(norm)
+            except OSError:
+                pass
+    return tuple(roots)
+
+
+_ALLOWED_WRITE_ROOTS = _collect_allowed_write_roots() if _WS_RAW else ()
+_NULL_DEVICES = frozenset({os.path.normcase(os.devnull), "nul", r"\\.\nul", "/dev/null"})
+
+
+def _is_null_device(text: str) -> bool:
+    norm = os.path.normcase(text.strip())
+    return norm in _NULL_DEVICES or norm.endswith("\\nul")
+
+
+
+def _is_within_allowed_roots(norm_path: str) -> bool:
+    for root in _ALLOWED_WRITE_ROOTS:
+        if norm_path == root or norm_path.startswith(root + os.sep):
+            return True
+    return False
+
+
+def _is_allowed_write_target(raw_target) -> bool:
+    try:
+        text = os.fsdecode(raw_target)
+    except Exception:
+        return False
+    low = text.lower()
+    if ".evaluator_vault" in low:
+        return False
+    if _is_null_device(text):
+        return True
+    if not _ALLOWED_WRITE_ROOTS:
+        return True
+    try:
+        abs_norm = os.path.normcase(os.path.abspath(text))
+        real_norm = os.path.normcase(os.path.realpath(text))
+    except OSError:
+        return False
+    return _is_within_allowed_roots(abs_norm) and _is_within_allowed_roots(real_norm)
 
 
 def _blocked_connect(self, address):
@@ -146,12 +230,142 @@ def _guarded_socketpair(*args, **kwargs):
         _guard_state.in_socketpair = False
 
 
-socket.socket.connect = _blocked_connect
-socket.socket.connect_ex = _blocked_connect_ex
-socket.create_connection = _blocked_create_connection
-socket.socket.sendto = _blocked_sendto
-if _orig_socketpair is not None:
-    socket.socketpair = _guarded_socketpair
+def _hypocode_audit_hook(event, args):
+    if getattr(_guard_state, "in_audit", False):
+        return
+    _guard_state.in_audit = True
+    try:
+        if event in ("socket.connect", "socket.sendto"):
+            if _BLOCK_NET and not getattr(_guard_state, "in_socketpair", False):
+                raise RuntimeError("Network access blocked by HypoCode sandbox")
+            return
+
+        if event == "subprocess.Popen" and _BLOCK_NET and args:
+            executable = args[0]
+            cmd_args = args[1] if len(args) > 1 else None
+            cand = ""
+            if isinstance(executable, (str, bytes, os.PathLike)):
+                cand = os.path.basename(os.fsdecode(executable)).lower()
+            elif isinstance(cmd_args, (list, tuple)) and cmd_args:
+                cand = os.path.basename(str(cmd_args[0])).lower()
+            if cand in _BLOCKED_SPAWN_BINARIES:
+                raise PermissionError(f"Subprocess executable {cand!r} blocked by HypoCode sandbox")
+            return
+
+        if event == "open" and args:
+            path_arg = args[0]
+            mode_arg = args[1] if len(args) > 1 else None
+            flags_arg = args[2] if len(args) > 2 else 0
+            if isinstance(path_arg, (str, bytes, os.PathLike)):
+                path_str = os.fsdecode(path_arg)
+                if ".evaluator_vault" in path_str.lower():
+                    raise PermissionError("Access to .evaluator_vault blocked by HypoCode sandbox")
+                is_write = (isinstance(mode_arg, str) and any(ch in mode_arg for ch in "wax+")) or (
+                    isinstance(flags_arg, int) and bool(flags_arg & _WRITE_FLAGS)
+                )
+                if is_write and _WS_RAW and not _is_allowed_write_target(path_str):
+                    raise PermissionError(
+                        f"Filesystem write outside workspace blocked by HypoCode sandbox: {path_str}"
+                    )
+            return
+
+        if event in ("os.remove", "os.unlink", "os.rmdir", "os.mkdir", "shutil.rmtree") and args:
+            target = args[0]
+            if _WS_RAW and isinstance(target, (str, bytes, os.PathLike)) and not _is_allowed_write_target(target):
+                raise PermissionError(
+                    f"Filesystem mutation ({event}) outside workspace blocked by HypoCode sandbox: "
+                    f"{os.fsdecode(target)}"
+                )
+            return
+
+        if event in ("os.rename", "os.replace") and len(args) >= 2:
+            for target in (args[0], args[1]):
+                if _WS_RAW and isinstance(target, (str, bytes, os.PathLike)) and not _is_allowed_write_target(target):
+                    raise PermissionError(
+                        f"Filesystem rename/replace outside workspace blocked by HypoCode sandbox: "
+                        f"{os.fsdecode(target)}"
+                    )
+    finally:
+        _guard_state.in_audit = False
+
+
+if _BLOCK_NET:
+    socket.socket.connect = _blocked_connect
+    socket.socket.connect_ex = _blocked_connect_ex
+    socket.create_connection = _blocked_create_connection
+    socket.socket.sendto = _blocked_sendto
+    if _orig_socketpair is not None:
+        socket.socketpair = _guarded_socketpair
+
+sys.addaudithook(_hypocode_audit_hook)
+'''
+
+_PROBE_TRACE_RUNNER_SOURCE = r'''import json
+import os
+import runpy
+import sys
+
+def _main() -> None:
+    ws_root = os.path.normcase(os.path.realpath(sys.argv[1])).rstrip(os.sep)
+    trace_out = sys.argv[2]
+    probe_script = sys.argv[3]
+    sys.argv = [probe_script, *sys.argv[4:]]
+    ws_dir = os.path.realpath(ws_root)
+    if ws_dir not in sys.path:
+        sys.path.insert(0, ws_dir)
+    src_dir = os.path.join(ws_dir, "src")
+    if os.path.isdir(src_dir) and src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+
+    executed_files: set[str] = set()
+    executed_funcs: set[str] = set()
+    probe_dir_prefix = os.path.normcase(os.path.join(ws_root, ".hypocode_probes"))
+
+    def _profiler(frame, event, _arg):
+        if event != "call":
+            return
+        code = frame.f_code
+        fname = code.co_filename
+        if not fname or fname.startswith("<"):
+            return
+        try:
+            real_f = os.path.normcase(os.path.realpath(fname))
+        except OSError:
+            return
+        if not (real_f == ws_root or real_f.startswith(ws_root + os.sep)):
+            return
+        if real_f == probe_dir_prefix or real_f.startswith(probe_dir_prefix + os.sep):
+            return
+        try:
+            rel = os.path.relpath(os.path.realpath(fname), ws_dir).replace("\\", "/")
+        except ValueError:
+            return
+        if rel.startswith("..") or rel.startswith(".hypocode_probes/"):
+            return
+        executed_files.add(rel)
+        fn_name = code.co_name
+        if fn_name and fn_name != "<module>":
+            executed_funcs.add(f"{rel}:{fn_name}")
+
+    sys.setprofile(_profiler)
+    try:
+        runpy.run_path(probe_script, run_name="__main__")
+    finally:
+        sys.setprofile(None)
+        try:
+            with open(trace_out, "w", encoding="utf-8") as fh:
+                json.dump(
+                    {
+                        "executed_workspace_files": sorted(executed_files),
+                        "executed_workspace_functions": sorted(executed_funcs),
+                    },
+                    fh,
+                )
+        except OSError:
+            pass
+
+if __name__ == "__main__":
+    _main()
 '''
 
 
@@ -163,6 +377,7 @@ class _ExecutionOutcome:
     affected_files: list[str] = field(default_factory=list)
     git_diff_after: str | None = None
     error_info: str | None = None
+    execution_trace: dict[str, Any] | None = None
 
 
 @dataclass
@@ -495,7 +710,7 @@ class WorkspaceToolExecutor:
         block_network_in_subprocesses: bool = True,
         python_executable: str | None = None,
         allowed_executables: set[str] | None = None,
-        docker_image: str = "python:3.11-slim",
+        docker_image: str = "hypocode-sandbox:py312",
     ) -> None:
         if default_timeout_seconds <= 0:
             raise ValueError("default_timeout_seconds must be > 0")
@@ -512,14 +727,34 @@ class WorkspaceToolExecutor:
         self._allowed_executables = (
             {name.lower() for name in allowed_executables}
             if allowed_executables is not None
-            else {"python", "python3", "python.exe", "python3.exe", "pytest", "pytest.exe", "git", "git.exe"}
+            else {
+                "python",
+                "python3",
+                "python.exe",
+                "python3.exe",
+                "pytest",
+                "pytest.exe",
+                "git",
+                "git.exe",
+                "node",
+                "node.exe",
+                "npm",
+                "npm.cmd",
+                "npx",
+                "npx.cmd",
+                "go",
+                "go.exe",
+                "cargo",
+                "cargo.exe",
+                "dotnet",
+                "dotnet.exe",
+            }
         )
         self._docker_image = docker_image
         self._counter = 0
         self._counter_lock = threading.Lock()
         self._netguard_dir = self._artifact_store.artifacts_dir / "_netguard"
-        if self._block_network_in_subprocesses:
-            self._ensure_netguard_dir()
+        self._ensure_netguard_dir()
 
     @property
     def workspace_path(self) -> Path:
@@ -623,6 +858,7 @@ class WorkspaceToolExecutor:
             affected_files=outcome.affected_files,
             git_diff_after=outcome.git_diff_after,
             error_info=outcome.error_info,
+            execution_trace=outcome.execution_trace,
         )
         saved_ref = self._artifact_store.save(artifact)
 
@@ -636,6 +872,7 @@ class WorkspaceToolExecutor:
             duration_seconds=duration,
             affected_files=outcome.affected_files,
             error_info=outcome.error_info,
+            execution_trace=outcome.execution_trace,
             evidence_artifact_ref=saved_ref,
         )
 
@@ -877,6 +1114,175 @@ class WorkspaceToolExecutor:
                 error_info=str(exc),
             )
 
+    @staticmethod
+    def _apply_unique_text_edit(
+        updated_text: str,
+        old_text: str,
+        new_text: str,
+        file_path: str,
+        idx: int,
+    ) -> str:
+        """Apply a single search-replace edit with exact match first, then unambiguous whitespace/indent fallback."""
+        # 1. Exact literal match
+        occurrences = updated_text.count(old_text)
+        if occurrences == 1:
+            return updated_text.replace(old_text, new_text, 1)
+        if occurrences > 1:
+            raise ValueError(
+                f"Edit #{idx} failed: old_text matched {occurrences} locations in {file_path}; must be unique"
+            )
+
+        # 2. CRLF <-> LF line-ending normalization
+        if "\r\n" in updated_text and "\r\n" not in old_text:
+            crlf_old = old_text.replace("\n", "\r\n")
+            crlf_occ = updated_text.count(crlf_old)
+            if crlf_occ == 1:
+                return updated_text.replace(crlf_old, new_text.replace("\n", "\r\n"), 1)
+            if crlf_occ > 1:
+                raise ValueError(
+                    f"Edit #{idx} failed: old_text matched {crlf_occ} locations in {file_path}; must be unique"
+                )
+        elif "\r\n" in old_text and "\r\n" not in updated_text:
+            lf_old = old_text.replace("\r\n", "\n")
+            lf_occ = updated_text.count(lf_old)
+            if lf_occ == 1:
+                return updated_text.replace(lf_old, new_text.replace("\r\n", "\n"), 1)
+            if lf_occ > 1:
+                raise ValueError(
+                    f"Edit #{idx} failed: old_text matched {lf_occ} locations in {file_path}; must be unique"
+                )
+
+        # 3. Line-oriented trailing-whitespace & uniform indentation-shift fallback (strictly unique == 1)
+        newline = "\r\n" if "\r\n" in updated_text else "\n"
+        raw_lines = updated_text.splitlines(keepends=True)
+        file_lines = [ln.rstrip("\r\n") for ln in raw_lines]
+
+        cand_variants: list[tuple[list[str], list[str]]] = []
+        base_old_lines = old_text.replace("\r\n", "\n").split("\n")
+        base_new_lines = new_text.replace("\r\n", "\n").split("\n")
+        # Drop trailing empty element produced by trailing '\n' on multi-line blocks
+        if len(base_old_lines) > 1 and base_old_lines[-1] == "":
+            trimmed_old = base_old_lines[:-1]
+            trimmed_new = base_new_lines[:-1] if (len(base_new_lines) > 1 and base_new_lines[-1] == "") else base_new_lines
+            cand_variants.append((trimmed_old, trimmed_new))
+        cand_variants.append((base_old_lines, base_new_lines))
+
+        # Also allow stripping outer blank context lines if LLM wrapped snippet in blank lines
+        for o_lns, n_lns in list(cand_variants):
+            o_s = list(o_lns)
+            n_s = list(n_lns)
+            changed = False
+            while o_s and not o_s[0].strip() and n_s and not n_s[0].strip():
+                o_s.pop(0)
+                n_s.pop(0)
+                changed = True
+            while o_s and not o_s[-1].strip() and n_s and not n_s[-1].strip():
+                o_s.pop()
+                n_s.pop()
+                changed = True
+            if changed and o_s:
+                cand_variants.append((o_s, n_s))
+
+        def _replace_line_slice(start_i: int, end_i: int, replacement_lines: list[str]) -> str:
+            had_trailing_nl = raw_lines[end_i - 1].endswith(("\n", "\r")) if end_i > start_i else True
+            joined = newline.join(replacement_lines)
+            if had_trailing_nl and (replacement_lines or end_i < len(raw_lines)):
+                joined += newline
+            return "".join(raw_lines[:start_i]) + joined + "".join(raw_lines[end_i:])
+
+        # Pass 3A: Trailing-whitespace-normalized line match (exact indentation preserved)
+        for o_lines, n_lines in cand_variants:
+            m = len(o_lines)
+            if m == 0 or m > len(file_lines):
+                continue
+            if not any(ln.strip() for ln in o_lines):
+                continue
+            norm_old = [ln.rstrip() for ln in o_lines]
+            hits_exact_indent = [
+                i
+                for i in range(len(file_lines) - m + 1)
+                if [fl.rstrip() for fl in file_lines[i : i + m]] == norm_old
+            ]
+            if len(hits_exact_indent) == 1:
+                return _replace_line_slice(hits_exact_indent[0], hits_exact_indent[0] + m, n_lines)
+            if len(hits_exact_indent) > 1:
+                raise ValueError(
+                    f"Edit #{idx} failed: old_text matched {len(hits_exact_indent)} locations in {file_path}; must be unique"
+                )
+
+        # Pass 3B: Uniform space-indentation-shifted block match (preserves relative indentation)
+        for o_lines, n_lines in cand_variants:
+            m = len(o_lines)
+            non_empty_old = [ln for ln in o_lines if ln.strip()]
+            if not non_empty_old or m > len(file_lines):
+                continue
+            if len(non_empty_old) == 1 and len(non_empty_old[0].strip()) < 10:
+                continue
+            if any(ln.startswith("\t") for ln in non_empty_old):
+                continue
+
+            min_old_indent = min(len(ln) - len(ln.lstrip(" ")) for ln in non_empty_old)
+            dedented_old = [ln[min_old_indent:].rstrip() if ln.strip() else "" for ln in o_lines]
+
+            indent_hits: list[tuple[int, int]] = []
+            for i in range(len(file_lines) - m + 1):
+                window = file_lines[i : i + m]
+                if any(bool(w.strip()) != bool(o.strip()) for w, o in zip(window, o_lines)):
+                    continue
+                non_empty_win = [w for w in window if w.strip()]
+                if any(w.startswith("\t") for w in non_empty_win):
+                    continue
+                min_win_indent = min(len(w) - len(w.lstrip(" ")) for w in non_empty_win)
+                dedented_win = [w[min_win_indent:].rstrip() if w.strip() else "" for w in window]
+                if dedented_win == dedented_old:
+                    indent_hits.append((i, min_win_indent - min_old_indent))
+
+            if len(indent_hits) == 1:
+                hit_idx, indent_delta = indent_hits[0]
+                reindented_new: list[str] = []
+                for nl in n_lines:
+                    if not nl.strip():
+                        reindented_new.append("")
+                    elif indent_delta >= 0:
+                        reindented_new.append((" " * indent_delta) + nl.rstrip())
+                    else:
+                        strip_n = min(-indent_delta, len(nl) - len(nl.lstrip(" ")))
+                        reindented_new.append(nl[strip_n:].rstrip())
+                return _replace_line_slice(hit_idx, hit_idx + m, reindented_new)
+            if len(indent_hits) > 1:
+                raise ValueError(
+                    f"Edit #{idx} failed: old_text matched {len(indent_hits)} locations in {file_path}; must be unique"
+                )
+
+        # Build closest-window diagnostic snippet so retries see exact quotes/backslashes/lines
+        closest_hint = ""
+        if file_lines and base_old_lines:
+            import difflib
+
+            win_len = max(1, min(len(file_lines), max(len(base_old_lines), 4)))
+            needle_joined = "\n".join(ln.strip() for ln in base_old_lines if ln.strip())[:400]
+            best_score = 0.0
+            best_start = 0
+            step = 1 if len(file_lines) <= 400 else max(1, win_len // 2)
+            for start_i in range(0, max(1, len(file_lines) - win_len + 1), step):
+                cand_joined = "\n".join(ln.strip() for ln in file_lines[start_i : start_i + win_len] if ln.strip())[:400]
+                if not cand_joined:
+                    continue
+                ratio = difflib.SequenceMatcher(None, needle_joined, cand_joined).quick_ratio()
+                if ratio > best_score:
+                    best_score = ratio
+                    best_start = start_i
+            if best_score >= 0.35:
+                s0 = max(0, best_start - 1)
+                s1 = min(len(file_lines), best_start + win_len + 2)
+                snippet_txt = "\n".join(file_lines[s0:s1])
+                closest_hint = (
+                    f" (Closest verbatim lines {s0 + 1}-{s1} in {file_path}:\n{snippet_txt}\n"
+                    "Ensure exact quotes and double-escaped JSON backslashes.)"
+                )
+
+        raise ValueError(f"Edit #{idx} failed: old_text not found in {file_path}{closest_hint}")
+
     def _apply_search_replace_edits(
         self,
         file_path: str,
@@ -893,29 +1299,40 @@ class WorkspaceToolExecutor:
         before_text = before_bytes.decode("utf-8")
         updated_text = before_text
 
+        was_valid_py = False
+        if rel_posix.lower().endswith(".py"):
+            import ast
+
+            try:
+                ast.parse(before_text)
+                was_valid_py = True
+            except SyntaxError:
+                was_valid_py = False
+
         for idx, edit in enumerate(edits, start=1):
             if edit.old_text == "":
                 raise ValueError(f"Edit #{idx} has empty old_text")
             if edit.old_text == edit.new_text:
                 raise ValueError(f"Edit #{idx} is a no-op (old_text == new_text)")
 
-            eff_old = edit.old_text
-            eff_new = edit.new_text
-            occurrences = updated_text.count(eff_old)
-            if occurrences == 0 and "\r\n" in updated_text and "\r\n" not in eff_old:
-                crlf_old = eff_old.replace("\n", "\r\n")
-                occurrences = updated_text.count(crlf_old)
-                if occurrences > 0:
-                    eff_old = crlf_old
-                    eff_new = eff_new.replace("\n", "\r\n")
+            updated_text = self._apply_unique_text_edit(
+                updated_text=updated_text,
+                old_text=edit.old_text,
+                new_text=edit.new_text,
+                file_path=file_path,
+                idx=idx,
+            )
 
-            if occurrences == 0:
-                raise ValueError(f"Edit #{idx} failed: old_text not found in {file_path}")
-            if occurrences > 1:
+        if was_valid_py:
+            import ast
+
+            try:
+                ast.parse(updated_text)
+            except SyntaxError as syn_exc:
                 raise ValueError(
-                    f"Edit #{idx} failed: old_text matched {occurrences} locations in {file_path}; must be unique"
-                )
-            updated_text = updated_text.replace(eff_old, eff_new, 1)
+                    f"Patch introduced Python SyntaxError in {file_path} at line {syn_exc.lineno}: "
+                    f"{syn_exc.msg} (check indentation and JSON backslash escaping)"
+                ) from syn_exc
 
         expected_bytes = updated_text.encode("utf-8")
         if expected_bytes == before_bytes:
@@ -1120,22 +1537,21 @@ class WorkspaceToolExecutor:
                 f"Executable {exe_raw!r} is not in the HypoCode safe debugging allowlist"
             )
 
-        # Python / Python3 mapping
+        # Python / Python3 mapping (always block flags that ignore PYTHONPATH/sitecustomize sandbox)
         if is_configured_python or exe_name in ("python", "python3", "python.exe", "python3.exe"):
-            if self._block_network_in_subprocesses:
-                for arg in rest:
-                    if arg in ("-c", "-m") or not arg.startswith("-"):
-                        break
-                    if arg in _DISALLOWED_PYTHON_SANDBOX_FLAGS or arg == "--isolated":
-                        raise ValueError(
-                            f"Python flag {arg!r} is disallowed when subprocess network blocking is enabled"
-                        )
-                    if arg.startswith("-") and not arg.startswith("--") and any(
-                        ch in arg[1:] for ch in ("I", "E", "S")
-                    ):
-                        raise ValueError(
-                            f"Python flag {arg!r} is disallowed when subprocess network blocking is enabled"
-                        )
+            for arg in rest:
+                if arg in ("-c", "-m") or not arg.startswith("-"):
+                    break
+                if arg in _DISALLOWED_PYTHON_SANDBOX_FLAGS or arg == "--isolated":
+                    raise ValueError(
+                        f"Python flag {arg!r} is disallowed by HypoCode subprocess sandbox"
+                    )
+                if arg.startswith("-") and not arg.startswith("--") and any(
+                    ch in arg[1:] for ch in ("I", "E", "S")
+                ):
+                    raise ValueError(
+                        f"Python flag {arg!r} is disallowed by HypoCode subprocess sandbox"
+                    )
             if self._isolation_mode == IsolationMode.DOCKER_NONE_NET:
                 return ["python3", *rest]
             return [self._python_executable, *rest]
@@ -1181,12 +1597,23 @@ class WorkspaceToolExecutor:
         env["PIP_NO_INDEX"] = "1"
         env["PYTHONUNBUFFERED"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
+        env.setdefault(
+            "PYTHONWARNINGS",
+            'ignore:The configuration option "asyncio_default_fixture_loop_scope" is unset',
+        )
         env["GIT_CEILING_DIRECTORIES"] = str(self.workspace_path.parent)
         env["GIT_TERMINAL_PROMPT"] = "0"
+        sandbox_tmp = (self._netguard_dir / "_tmp").resolve()
+        sandbox_tmp.mkdir(parents=True, exist_ok=True)
+        env["TEMP"] = str(sandbox_tmp)
+        env["TMP"] = str(sandbox_tmp)
+        env["TMPDIR"] = str(sandbox_tmp)
+        env["_HYPOCODE_SANDBOX_WORKSPACE"] = str(self.workspace_path.resolve())
+        env["_HYPOCODE_SANDBOX_TMP"] = str(sandbox_tmp)
+        env["_HYPOCODE_SANDBOX_BLOCK_NET"] = "1" if self._block_network_in_subprocesses else "0"
 
         py_paths: list[str] = []
-        if self._block_network_in_subprocesses:
-            py_paths.append(str(self._ensure_netguard_dir()))
+        py_paths.append(str(self._ensure_netguard_dir()))
         py_paths.append(str(self.workspace_path))
         src_dir = self.workspace_path / "src"
         if src_dir.is_dir():
@@ -1222,12 +1649,22 @@ class WorkspaceToolExecutor:
 
         rel_cwd = cwd.relative_to(self.workspace_path).as_posix()
         workdir = "/workspace" if rel_cwd in ("", ".") else f"/workspace/{rel_cwd}"
+        container_name = f"hypocode_sbx_{uuid.uuid4().hex[:12]}"
         docker_cmd = [
             docker_bin,
             "run",
             "--rm",
+            "--name",
+            container_name,
             "--network",
             "none",
+            "--cap-drop=ALL",
+            "--security-opt",
+            "no-new-privileges",
+            "--pids-limit",
+            "128",
+            "--memory",
+            "512m",
             "-v",
             f"{self.workspace_path}:/workspace",
             "-w",
@@ -1239,6 +1676,10 @@ class WorkspaceToolExecutor:
             "-e",
             "PYTHONUNBUFFERED=1",
             "-e",
+            "_HYPOCODE_SANDBOX_WORKSPACE=/workspace",
+            "-e",
+            "_HYPOCODE_SANDBOX_BLOCK_NET=1",
+            "-e",
             "PYTHONPATH=/workspace:/workspace/src",
             self._docker_image,
             *container_argv,
@@ -1249,6 +1690,17 @@ class WorkspaceToolExecutor:
             timeout=timeout,
             on_output_chunk=on_output_chunk,
         )
+        if outcome.exit_status == 124:
+            try:
+                subprocess.run(
+                    [docker_bin, "rm", "-f", container_name],
+                    capture_output=True,
+                    timeout=5.0,
+                    shell=False,
+                    check=False,
+                )
+            except Exception:
+                pass
         if outcome.exit_status == 125 and outcome.error_info is None:
             outcome.error_info = f"Docker container execution failed (exit 125): {outcome.raw_stderr.strip()}"
         return outcome
@@ -1526,10 +1978,25 @@ class WorkspaceToolExecutor:
         if not probe_path.is_file():
             raise FileNotFoundError(f"Probe script does not exist: {probe_rel}")
 
+        runner_rel = ".hypocode_probes/_hypocode_trace_runner.py"
+        runner_path = self._workspace_manager.resolve_safe_path(runner_rel, allow_probe_dir=True)
+        runner_path.parent.mkdir(parents=True, exist_ok=True)
+        runner_path.write_text(_PROBE_TRACE_RUNNER_SOURCE, encoding="utf-8")
+        trace_rel = f".hypocode_probes/{probe_name}.trace.json"
+        trace_path = self._workspace_manager.resolve_safe_path(trace_rel, allow_probe_dir=True)
+        trace_path.unlink(missing_ok=True)
+
         if self._isolation_mode == IsolationMode.DOCKER_NONE_NET:
-            exec_argv = ["python3", probe_rel, *probe_args]
+            exec_argv = ["python3", runner_rel, "/workspace", trace_rel, probe_rel, *probe_args]
         else:
-            exec_argv = [self._python_executable, probe_rel, *probe_args]
+            exec_argv = [
+                self._python_executable,
+                runner_rel,
+                str(self.workspace_path),
+                str(trace_path),
+                probe_rel,
+                *probe_args,
+            ]
 
         validated_args.update(
             {
@@ -1539,12 +2006,25 @@ class WorkspaceToolExecutor:
                 "resolved_argv": exec_argv,
             }
         )
-        return self._execute_isolated_process(
+        outcome = self._execute_isolated_process(
             exec_argv,
             cwd=self.workspace_path,
             timeout=timeout,
             on_output_chunk=on_output_chunk,
         )
+        trace_data: dict[str, Any] | None = None
+        if trace_path.is_file():
+            try:
+                parsed_trace = json.loads(trace_path.read_text(encoding="utf-8"))
+                if isinstance(parsed_trace, dict):
+                    trace_data = parsed_trace
+            except Exception:
+                trace_data = None
+            finally:
+                trace_path.unlink(missing_ok=True)
+        runner_path.unlink(missing_ok=True)
+        outcome.execution_trace = trace_data
+        return outcome
 
     # ------------------------------------------------------------------
     # 10. reset_workspace

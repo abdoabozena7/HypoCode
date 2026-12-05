@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0014_8b2c84dc",
+  "invocation_id": "inv_0014_8b2c84dc",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from profmerge.registry import TenantProfileRegistry\nfrom profmerge.presets import get_preset_template\n\n# Setup: Configure two tenants using the same preset ('starter')\nregistry = TenantProfileRegistry()\nregistry.configure_tenant('tenant_a', 'starter', {'limits': {'max_connections': 75}})\nregistry.configure_tenant('tenant_b', 'starter')\n\n# Step 1: Resolve tenant A (This is expected to cause the mutation if H2 is true)\ntemplate_a = registry.resolve('tenant_a')\n\n# Step 2: Check for leakage by resolving tenant B immediately after.\n# If H2 is true, template_b will inherit the change from tenant_a's merge.\ntemplate_b = registry.resolve('tenant_b')\n\n# Diagnostic check: Compare a key value that should be pristine (e.g., 'limits.max_connections' for tenant B)\n# We check if template_b['limits']['max_connections'] reflects the change from A, or if it remains at the original preset value.\nprint('DIAG_H2_BUG' if template_b.get('limits', {}).get('max_connections') == 75 else 'DIAG_H2_CLEAN')",
+    "description": "Test for shared mutation of nested dicts across multiple resolutions"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test for shared mutation of nested dicts across multiple resolutions)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19767890009097755,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:24:40.149051+00:00"
+}

@@ -155,8 +155,6 @@ class OpenAICompatibleProvider(ModelProvider):
                 raw_content=response.text,
             )
 
-        parsed_json = extract_json_payload(content, provider_kind=self.provider_kind)
-
         usage_raw = body.get("usage")
         input_tokens: int | None = None
         output_tokens: int | None = None
@@ -187,6 +185,12 @@ class OpenAICompatibleProvider(ModelProvider):
             total_tokens=total_tokens,
             estimated_cost_usd=estimated_cost_usd,
         )
+
+        try:
+            parsed_json = extract_json_payload(content, provider_kind=self.provider_kind)
+        except ProviderError as exc:
+            exc.usage = usage
+            raise
 
         return ModelResponse(
             content=content,

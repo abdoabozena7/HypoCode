@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0004_924f0b0e",
+  "invocation_id": "inv_0004_924f0b0e",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "depgraph/graph.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from collections import deque\n4: \n5: \n6: class DependencyGraph:\n7:     def __init__(self) -> None:\n8:         self._deps: dict[str, list[str]] = {}\n9:         self._reverse_deps: dict[str, set[str]] = {}\n10: \n11:     def add_node(self, name: str, depends_on: list[str] | None = None) -> None:\n12:         deps = list(depends_on or [])\n13:         for old_dep in self._deps.get(name, []):\n14:             if name in self._reverse_deps.get(old_dep, set()):\n15:                 self._reverse_deps[old_dep].remove(name)\n16:         self._deps[name] = deps\n17:         self._reverse_deps.setdefault(name, set())\n18:         for dep in deps:\n19:             self._deps.setdefault(dep, [])\n20:             self._reverse_deps.setdefault(dep, set()).add(name)\n21: \n22:     def dependencies_of(self, name: str) -> list[str]:\n23:         return list(self._deps.get(name, []))\n24: \n25:     def affected_ancestors(self, start_node: str) -> set[str]:\n26:         visited: set[str] = {start_node}\n27:         queue: deque[str] = deque([start_node])\n28:         while queue:\n29:             current = queue.popleft()\n30:             for parent in self._reverse_deps.get(current, set()):\n31:                 if parent not in visited:\n32:                     visited.add(parent)\n33:         return visited",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0015942000318318605,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:46:58.079955+00:00"
+}

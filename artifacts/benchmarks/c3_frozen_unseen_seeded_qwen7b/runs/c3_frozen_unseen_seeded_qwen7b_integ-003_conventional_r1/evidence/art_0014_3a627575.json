@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0014_3a627575",
+  "invocation_id": "inv_0014_3a627575",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "metricpipe/exporter.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from metricpipe.aggregator import RouteSummary\n4: \n5: \n6: def _to_ms(value: float, unit: str) -> float:\n7:     if unit == \"ms\":\n8:         return value\n9:     if unit == \"s\":\n10:         return value * 1_000.0\n11:     raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n12: \n13: \n14: def render_latency_lines(summaries: list[RouteSummary]) -> list[str]:\n15:     lines: list[str] = []\n16:     for summary in summaries:\n17:         p50_ms = _to_ms(summary.p50, summary.unit)\n18:         p95_ms = _to_ms(summary.p95, summary.unit)\n19:         max_ms = _to_ms(summary.max_value, summary.unit)\n20:         lines.append(\n21:             f'http_latency_ms{{route=\"{summary.route}\"}} '\n22:             f\"count={summary.count} p50={p50_ms:.1f} p95={p95_ms:.1f} max={max_ms:.1f}\"\n23:         )\n24:     return lines",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0015047001652419567,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:06:40.087364+00:00"
+}

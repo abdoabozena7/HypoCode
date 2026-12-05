@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0006_fa3b7105",
+  "invocation_id": "inv_0006_fa3b7105",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "profmerge/presets.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from typing import Any\n4: \n5: _PRESETS: dict[str, dict[str, Any]] = {\n6:     \"starter\": {\n7:         \"limits\": {\"max_connections\": 10, \"rate_per_min\": 120},\n8:         \"features\": {\"audit_log\": False, \"webhooks\": True},\n9:         \"allowed_scopes\": [\"read:items\"],\n10:     },\n11:     \"enterprise\": {\n12:         \"limits\": {\"max_connections\": 200, \"rate_per_min\": 5000},\n13:         \"features\": {\"audit_log\": True, \"webhooks\": True},\n14:         \"allowed_scopes\": [\"read:items\", \"write:items\", \"admin:export\"],\n15:     },\n16: }\n17: \n18: \n19: def get_preset_template(preset_name: str) -> dict[str, Any]:\n20:     if preset_name not in _PRESETS:\n21:         raise KeyError(f\"Unknown preset: {preset_name}\")\n22:     return dict(_PRESETS[preset_name])",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011261999607086182,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:23:30.194568+00:00"
+}

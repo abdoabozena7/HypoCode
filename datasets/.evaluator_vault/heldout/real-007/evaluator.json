@@ -1,0 +1,25 @@
+{
+  "case_id": "real-007",
+  "known_root_cause": "VAULT_TRUTH_REAL_007: cookiecutter/hooks.py::run_script returns proc.wait() instead of raising exceptions.FailedHookException on non-zero exit_status, and cookiecutter/generate.py::generate_files checks EXIT_SUCCESS without catching FailedHookException or removing project_dir via shutil.rmtree on pre_gen_project failure.",
+  "root_cause_files": [
+    "cookiecutter/exceptions.py",
+    "cookiecutter/hooks.py",
+    "cookiecutter/generate.py"
+  ],
+  "root_cause_functions": [
+    "run_script",
+    "run_script_with_context",
+    "run_hook",
+    "generate_files"
+  ],
+  "root_cause_keywords": [
+    "FailedHookException",
+    "run_script",
+    "run_hook",
+    "generate_files",
+    "rmtree"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_007.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_007.py"
+}

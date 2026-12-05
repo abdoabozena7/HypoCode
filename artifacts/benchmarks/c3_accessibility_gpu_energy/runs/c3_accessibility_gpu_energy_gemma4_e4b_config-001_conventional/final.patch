@@ -1,0 +1,18 @@
+diff --git a/cfgstack/loader.py b/cfgstack/loader.py
+index 147a86f..50da18d 100644
+--- a/cfgstack/loader.py
++++ b/cfgstack/loader.py
+@@ -10,9 +10,12 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:
+     merged: dict[str, Any] = {}
+     for layer in layers:
+         for key, value in layer.items():
+-            if value:
++            if value is not None:
++                # Overwrite existing keys if the new layer has a value for it.
++                # This handles explicit overrides from later layers (like env vars).
+                 merged[key] = value
+             elif key not in merged and value is not None:
++                # Only set if the key hasn't been set by an earlier layer AND value is not None
+                 merged[key] = value
+     return merged
+ 

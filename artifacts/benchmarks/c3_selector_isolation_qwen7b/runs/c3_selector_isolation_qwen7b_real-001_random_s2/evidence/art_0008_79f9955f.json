@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0008_79f9955f",
+  "invocation_id": "inv_0008_79f9955f",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "pysnooper/pycompat.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2019 Ram Rachum.\n2: # This program is distributed under the MIT license.\n3: '''Python 2/3 compatibilty'''\n4: \n5: import abc\n6: import os\n7: \n8: if hasattr(abc, 'ABC'):\n9:     ABC = abc.ABC\n10: else:\n11:     class ABC(object):\n12:         \"\"\"Helper class that provides a standard way to create an ABC using\n13:         inheritance.\n14:         \"\"\"\n15:         __metaclass__ = abc.ABCMeta\n16:         __slots__ = ()\n17: \n18: \n19: if hasattr(os, 'PathLike'):\n20:     PathLike = os.PathLike\n21: else:\n22:     class PathLike(ABC):\n23:         \"\"\"Abstract base class for implementing the file system path protocol.\"\"\"\n24: \n25:         @abc.abstractmethod\n26:         def __fspath__(self):\n27:             \"\"\"Return the file system path representation of the object.\"\"\"\n28:             raise NotImplementedError\n29: \n30:         @classmethod\n31:         def __subclasshook__(cls, subclass):\n32:             return hasattr(subclass, '__fspath__')",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.00127399992197752,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:37:40.981671+00:00"
+}

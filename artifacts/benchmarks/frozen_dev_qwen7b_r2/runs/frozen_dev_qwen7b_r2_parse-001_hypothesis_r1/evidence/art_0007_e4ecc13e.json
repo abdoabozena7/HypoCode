@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0007_e4ecc13e",
+  "invocation_id": "inv_0007_e4ecc13e",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "telemparse/coercer.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: \n6: @dataclass(frozen=True)\n7: class TelemetryRow:\n8:     host: str\n9:     install_dir: str\n10:     latency_ms: float\n11:     status_code: int\n12:     note: str\n13: \n14: \n15: def coerce_row(columns: dict[str, str]) -> TelemetryRow:\n16:     return TelemetryRow(\n17:         host=columns[\"host\"].strip(),\n18:         install_dir=columns[\"install_dir\"],\n19:         latency_ms=float(columns[\"latency_ms\"].strip()),\n20:         status_code=int(columns[\"status_code\"].strip()),\n21:         note=columns[\"note\"],\n22:     )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0017569998744875193,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:00:12.069220+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0014_8a9c3b92",
+  "invocation_id": "inv_0014_8a9c3b92",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from youtube_dl.YoutubeDL import YoutubeDL\nimport os\n\n# Setup mock info dictionary mimicking the failing test case structure\ninfo = {\n    'id': 'test_env',\n    'ext': 'mp4',\n    'title1': '$PATH',\n    'title2': '%PATH%',\n    'description': 'Test description with literal %%% and $$.',\n    'width': 1920,\n    'height': 1080\n}\n\n# Setup mock outtmpl template to test environment variable expansion\nouttmpl = \"My Video Title: %(title)s.%(ext)s\\nLiteral %% escape test: %%\\\\%%\\%\" \n\n# Mocking the necessary parts of YoutubeDL for a minimal test run\ntry:\n    ydl = YoutubeDL({'outtmpl': outtmpl, 'format': 'best'}) # Use format to trigger filename generation logic\n    # We must call prepare_filename directly or simulate its usage path.\n    # Since we cannot easily mock the entire class structure, we rely on calling it with known inputs.\n    result = ydl.prepare_filename(info)\n    print('DIAG_H2_CLEAN')\nexcept Exception as e:\n    # Catching any exception during execution path to ensure probe runs\n    print('DIAG_ERROR')\n",
+    "description": "Test filename formatting with literal environment variable placeholders"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test filename formatting with literal environment variable placeholders)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20629709982313216,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:49:55.554570+00:00"
+}

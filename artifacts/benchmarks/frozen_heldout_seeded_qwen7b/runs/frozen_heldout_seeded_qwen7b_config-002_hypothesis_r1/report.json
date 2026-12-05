@@ -1,0 +1,309 @@
+{
+  "run_id": "frozen_heldout_seeded_qwen7b_config-002_hypothesis_r1",
+  "case_id": "config-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In TenantProfileRegistry, resolving configuration for a tenant that overrides nested limits (e.g. limits.max_connections=75 on the 'starter' preset) mutates the shared preset so subsequent tenants using 'starter' receive max_connections=75 instead of 10.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:02:53.538166+00:00",
+  "completed_at": "2026-12-04T17:04:00.405220+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in profmerge/merger.py (Closest verbatim lines 14-18 in profmerge/merger.py:\n        elif isinstance(override_val, list):\n            result[key] = list(override_val)\n        else:\n            result[key] = override_val\n    return result\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_33c1bb44",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `deep_merge` function in `profmerge/merger.py` is mutating the input dictionaries instead of creating a new merged dictionary.",
+      "suspected_files": [
+        "profmerge/merger.py"
+      ],
+      "suspected_functions": [
+        "deep_merge"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Experiment to test if `deep_merge` is mutating input dictionaries): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `TenantProfileRegistry` class in `profmerge/registry.py` is not correctly handling the merging of presets and overrides, leading to unintended side effects.",
+      "suspected_files": [
+        "profmerge/registry.py"
+      ],
+      "suspected_functions": [
+        "configure_tenant",
+        "resolve"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Experiment to test if `deep_merge` is mutating input dictionaries): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The preset data in `profmerge/presets.py` is being modified when it should be immutable, causing the issue.",
+      "suspected_files": [
+        "profmerge/presets.py"
+      ],
+      "suspected_functions": [
+        "get_preset_template"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Experiment to test if `deep_merge` is mutating input dictionaries): matched_assertion (direct, L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment to test if `deep_merge` is mutating input dictionaries",
+      "what_is_tested": "The behavior of the `deep_merge` function in `profmerge/merger.py` when merging nested limits.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from profmerge.merger import deep_merge\nbase = {'limits': {'max_connections': 10}}\noverrides = {'limits': {'max_connections': 75}}\nres = deep_merge(base, overrides)\nprint('DIAG_H1_BUG' if base['limits']['max_connections'] == 75 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment to test if `TenantProfileRegistry` is correctly handling preset merging",
+      "what_is_tested": "The behavior of the `configure_tenant` and `resolve` methods in `profmerge/registry.py` when resolving tenant configurations.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from profmerge.registry import TenantProfileRegistry\nregistry = TenantProfileRegistry()\nregistry.configure_tenant('tenant1', 'starter', {'limits': {'max_connections': 75}})\nres = registry.resolve('tenant1')\nprint('DIAG_H2_BUG' if res['limits']['max_connections'] == 75 else 'DIAG_H2_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Experiment to test if preset data is being modified",
+      "what_is_tested": "The behavior of the `get_preset_template` function in `profmerge/presets.py` when retrieving preset configurations.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from profmerge.presets import get_preset_template\npreset = get_preset_template('starter')\npreset['limits']['max_connections'] = 75\nprint('DIAG_H3_BUG' if preset['limits']['max_connections'] == 75 else 'DIAG_H3_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H3_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H3_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_33c1bb44",
+      "invocation_id": "inv_0002_33c1bb44",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:02:55.026115+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment to test if `deep_merge` is mutating input dictionaries) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0009_e9897f64",
+      "invocation_id": "inv_0009_e9897f64",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:03:47.041942+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The `deep_merge` function was mutating the input dictionaries instead of creating a new merged dictionary. By wrapping `existing` in `dict()`, we ensure that the original dictionary is not modified.",
+  "root_cause_evidence_refs": [
+    "art_0002_33c1bb44",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "profmerge/merger.py"
+  ],
+  "suspected_root_cause_functions": [
+    "deep_merge"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n____ test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset ____\n\n    def test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset() -> None:\n        reg = TenantProfileRegistry()\n        reg.configure_tenant(\n            \"tenant-alpha\",\n            \"starter\",\n            overrides={\"limits\": {\"max_connections\": 75}},\n        )\n        reg.configure_tenant(\"tenant-beta\", \"starter\")\n    \n        alpha_cfg = reg.resolve(\"tenant-alpha\")\n        beta_cfg = reg.resolve(\"tenant-beta\")\n    \n>       assert alpha_cfg[\"limits\"][\"max_connections\"] == 75\nE       assert 10 == 75\n\ntests\\test_reproduce.py:24: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_tenant_override_does_not_bleed_into_other_tenants_sharing_preset\n1 failed, 1 passed in 0.11s\n",
+    "stderr": "",
+    "duration_seconds": 1.3800391999538988,
+    "artifact_ref": "art_0012_54756467",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 14,
+    "model_calls": 5,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 53.503891,
+    "total_duration_seconds": 66.867057,
+    "input_tokens": 6567,
+    "output_tokens": 1543,
+    "total_tokens": 8110,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_config-002_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_seeded_qwen7b\\runs\\frozen_heldout_seeded_qwen7b_config-002_hypothesis_r1\\events.jsonl"
+}

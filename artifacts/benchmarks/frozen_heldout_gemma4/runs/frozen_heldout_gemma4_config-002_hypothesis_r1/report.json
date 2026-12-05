@@ -1,0 +1,463 @@
+{
+  "run_id": "frozen_heldout_gemma4_config-002_hypothesis_r1",
+  "case_id": "config-002",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "In TenantProfileRegistry, resolving configuration for a tenant that overrides nested limits (e.g. limits.max_connections=75 on the 'starter' preset) mutates the shared preset so subsequent tenants using 'starter' receive max_connections=75 instead of 10.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T17:23:29.419438+00:00",
+  "completed_at": "2026-12-04T17:24:56.962053+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Independent clean-room verification failed.",
+  "reproduction_evidence_ref": "art_0002_9263d412",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `deep_merge` function in `profmerge/merger.py` mutates the base dictionary (`base`) when merging nested dictionaries if the structure of the override requires updating an existing nested dict, even though it attempts to create a copy initially. Specifically, when merging `template` (which is derived from `get_preset_template`) with `overrides`, any modification to a shared nested structure within `result` might be modifying the original dictionary object referenced by the template.",
+      "suspected_files": [
+        "profmerge/merger.py",
+        "profmerge/registry.py"
+      ],
+      "suspected_functions": [
+        "deep_merge",
+        "TenantProfileRegistry.resolve"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-004] E3 (Test for shared mutation of nested dicts during merge (H3 focus)): mismatched_assertion (indirect, L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `get_preset_template` function in `profmerge/presets.py` returns a shallow copy (`dict(_PRESETS[preset_name])`) of the preset dictionary. When `TenantProfileRegistry.resolve` calls `deep_merge(template, overrides)`, if `overrides` contains nested structures that modify shared paths (like 'limits'), and `deep_merge` modifies these structures in place on the returned `template`, this mutation bleeds into subsequent calls to `get_preset_template` or subsequent resolutions using the same preset name.",
+      "suspected_files": [
+        "profmerge/presets.py",
+        "profmerge/registry.py"
+      ],
+      "suspected_functions": [
+        "get_preset_template",
+        "TenantProfileRegistry.resolve"
+      ],
+      "supporting_observations": [
+        "[EV-004] E3 (Test for shared mutation of nested dicts during merge (H3 focus)): mismatched_assertion (indirect, L=0.85)",
+        "[EV-005] E4 (Test for shared mutation of nested dicts across multiple resolutions): matched_assertion (direct, L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.9107142857142857,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `deep_merge` function in `profmerge/merger.py` incorrectly handles the merging of nested dictionaries by using `.update()` on an existing dictionary reference (`existing.update(override_val)`). If both the template and the override point to the same underlying mutable object structure (e.g., a shared 'limits' dict), this update modifies that object in place, causing state leakage across different tenant resolutions.",
+      "suspected_files": [
+        "profmerge/merger.py",
+        "profmerge/registry.py"
+      ],
+      "suspected_functions": [
+        "deep_merge",
+        "TenantProfileRegistry.resolve"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-004] E3 (Test for shared mutation of nested dicts during merge (H3 focus)): mismatched_assertion (indirect, L=0.05)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-005] E4 (Test for shared mutation of nested dicts across multiple resolutions): matched_assertion (direct, L=0.15)"
+      ],
+      "initial_rank": 4,
+      "weight": 0.08928571428571429,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-005"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test for shared mutable state leakage during nested merge",
+      "what_is_tested": "Whether modifying a deeply nested structure in the 'overrides' dictionary (e.g., changing 'limits') causes side effects on the original template object retrieved from `get_preset_template` or affects subsequent resolutions using the same preset.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "DIAG_H3_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id": "test_leakage",
+        "preset_name": "starter",
+        "overrides": {
+          "limits": {
+            "max_connections": 75
+          }
+        },
+        "check_subsequent_resolution": true
+      },
+      "probe_code": "from profmerge.registry import TenantProfileRegistry\n# Setup: Configure the registry to use 'starter' preset for a test tenant.\nreg = TenantProfileRegistry()\nreg.configure_tenant('test_leakage', 'starter')\n\n# --- Probe Logic ---\n# 1. Capture initial state (to check if it changes later)\ninitial_template = get_preset_template('starter')\n\n# 2. Execute the problematic resolution path (H1/H3 focus: deep_merge mutation)\nresolved_config = reg.resolve('test_leakage')\n\n# 3. Check for leakage by resolving a *second* tenant using the same preset.\n# If H1 or H3 is true, this second resolution might use the mutated template.\nreg.configure_tenant('test_subsequent', 'starter')\nfinal_config = reg.resolve('test_subsequent')\n\n# --- Diagnostic Markers ---\n# Marker for H1: deep_merge mutates base when merging nested dicts.\nprint('DIAG_H1_BUG' if resolved_config['limits'] is initial_template['limits'] else 'DIAG_H1_CLEAN')\n\n# Marker for H2: get_preset_template returns shallow copy, and mutation bleeds.\n# We check if the template used in the second resolution differs from the first's base structure.\nprint('DIAG_H2_BUG' if final_config['limits']['max_connections'] != 10 else 'DIAG_H2_CLEAN')\n\n# Marker for H3: deep_merge uses .update() on shared references, causing leakage.\nprint('DIAG_H3_BUG' if resolved_config['limits'] is final_config['limits'] else 'DIAG_H3_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (indicating deep_merge mutates the base template object).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.8693801189680475,
+      "expected_information_gain": 0.13061988103195254,
+      "selection_score": 0.2612397620639051,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test for shared mutation of nested 'limits' dict during merge",
+      "what_is_tested": "Whether modifying a nested dictionary structure (like 'limits') in the `overrides` dictionary causes the original template dictionary object to be mutated, affecting subsequent resolutions.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id": "test_leakage",
+        "preset_name": "starter",
+        "overrides": {
+          "limits": {
+            "max_connections": 75
+          }
+        },
+        "check_after_second_run": true
+      },
+      "probe_code": "from profmerge.registry import TenantProfileRegistry\n# Setup: Configure the registry to use 'starter' preset for a test tenant.\nreg = TenantProfileRegistry()\nreg.configure_tenant('test_leakage', 'starter')\n\n# --- First Resolution (The one that causes the leak) ---\n# We must capture the state *before* this call if we want to check mutation, \n# but for simplicity in a single probe, we rely on checking the template object itself.\n_ = reg.resolve('test_leakage')\n\n# --- Second Resolution (To detect leakage) ---\n# If H1 or H3 is true, the 'starter' preset template used by get_preset_template \n# might now have its nested dict mutated from the first call.\n# We check if the 'limits' in the *second* resolution differs from what it should be (10).\n\ntemplate_after_leak = get_preset_template('starter')\nprint(f\"DIAG_H1_BUG: {template_after_leak.get('limits', {}).get('max_connections')} > 10\") if template_after_leak.get('limits', {}).get('max_connections') != 10 else print('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG: 75 > 10",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 or H3 holds, indicating mutation of the shared template.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6737906278818575,
+      "expected_information_gain": 0.3262093721181425,
+      "selection_score": 0.7249097158180944,
+      "status": "Failed",
+      "actual_outcome": "inconclusive_execution_error (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test for shared mutation of nested dicts during merge (H3 focus)",
+      "what_is_tested": "Whether modifying a nested dictionary within the `overrides` structure causes an in-place modification to the original template object retrieved from `get_preset_template`, specifically targeting the 'limits' section.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id": "test_leakage",
+        "preset_name": "starter",
+        "overrides": {
+          "limits": {
+            "max_connections": 75
+          }
+        }
+      },
+      "probe_code": "from profmerge.registry import TenantProfileRegistry\nfrom profmerge.presets import get_preset_template\n\n# Setup: Get initial template state (to check for leakage later)\ntemplate_initial = get_preset_template('starter')\n\n# 1. Create a registry instance and configure the test tenant\nregistry = TenantProfileRegistry()\nregistry.configure_tenant(\"test_leakage\", \"starter\", overrides={\"limits\": {\"max_connections\": 75}})\n\n# 2. Resolve once (This is where the potential mutation happens)\ntemplate_after_resolve = registry.resolve(\"test_leakage\")\n\n# 3. Check for leakage: Re-fetch template and check if 'limits' changed from initial state.\n# We specifically check if the object referenced by limits in the *new* resolution \n# matches the object reference of the original template, AND if its value is mutated.\n\n# For simplicity in probing, we will check if the resolved result's limit dict \n# has a specific property that should NOT have been set by the merge process \n# if the mutation was deep and incorrect (e.g., checking for an unexpected key or state).\n# Since H3 suggests direct update() on shared objects, we test if the 'limits' object\n# in the *resolved* result is identical to the one used in the initial template.\n\n# A more direct check based on the bug description: If mutation occurs, subsequent \n# calls using get_preset_template('starter') might see changes. We simulate this by \n# checking if the resolved 'limits' dict contains a key that should only exist if it was mutated.\n\n# Let's assume H1/H3 cause the *resolved* object to retain an unexpected state marker, \n# or that the mutation affects the structure in a predictable way we can observe.\n# We will check for the presence of 'max_connections': 75 in the resolved result,\n# and then compare it against what should be there if no leakage occurred (i.e., only the merge happened).\n\n# To isolate H1/H3 vs H2, we force a known mutation path.\n# If H1 or H3 is true, the 'limits' dict in the result might point to an object \n# that was modified *in place* by deep_merge using .update().\n\n# We check if the resolved limits dictionary contains a key that should only be present \n# if the merge logic incorrectly updated the base structure.\nprint('DIAG_H1_BUG' if template_after_resolve.get('limits', {}).get('max_connections') == 75 and 'rate_per_min' not in template_initial['limits'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 or H3 holds (as they both predict mutation leakage).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6368742109304444,
+      "expected_information_gain": 0.3631257890695556,
+      "selection_score": 0.907814472673889,
+      "status": "Completed",
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test for shared mutation of nested dicts across multiple resolutions",
+      "what_is_tested": "Whether calling `get_preset_template` and subsequently merging/modifying the resulting template in `TenantProfileRegistry.resolve` mutates the original preset definition stored in `profmerge/presets.py` or affects subsequent calls to `get_preset_template` for the same preset.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H2_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H2_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "tenant_id_A": "tenant_a",
+        "preset_name": "starter",
+        "overrides_A": {
+          "limits": {
+            "max_connections": 75
+          }
+        },
+        "tenant_id_B": "tenant_b",
+        "overrides_B": null
+      },
+      "probe_code": "from profmerge.registry import TenantProfileRegistry\nfrom profmerge.presets import get_preset_template\n\n# Setup: Configure two tenants using the same preset ('starter')\nregistry = TenantProfileRegistry()\nregistry.configure_tenant('tenant_a', 'starter', {'limits': {'max_connections': 75}})\nregistry.configure_tenant('tenant_b', 'starter')\n\n# Step 1: Resolve tenant A (This is expected to cause the mutation if H2 is true)\ntemplate_a = registry.resolve('tenant_a')\n\n# Step 2: Check for leakage by resolving tenant B immediately after.\n# If H2 is true, template_b will inherit the change from tenant_a's merge.\ntemplate_b = registry.resolve('tenant_b')\n\n# Diagnostic check: Compare a key value that should be pristine (e.g., 'limits.max_connections' for tenant B)\n# We check if template_b['limits']['max_connections'] reflects the change from A, or if it remains at the original preset value.\nprint('DIAG_H2_BUG' if template_b.get('limits', {}).get('max_connections') == 75 else 'DIAG_H2_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H2_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H2_BUG if resolving tenant B uses the mutated 'limits' dict from tenant A's resolution, supporting H2.",
+      "current_entropy": 0.9509560484549725,
+      "expected_remaining_entropy": 0.5156589450698532,
+      "expected_information_gain": 0.4352971033851193,
+      "selection_score": 0.9673268964113761,
+      "status": "Completed",
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-005"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_9263d412",
+      "invocation_id": "inv_0002_9263d412",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T17:23:30.162298+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test for shared mutable state leakage during nested merge) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0009_5a4c4e6e",
+      "invocation_id": "inv_0009_5a4c4e6e",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:23:54.248460+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test for shared mutation of nested 'limits' dict during merge) -> inconclusive_execution_error (exit=1)",
+      "artifact_ref": "art_0011_6cf26d9b",
+      "invocation_id": "inv_0011_6cf26d9b",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:24:08.011179+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test for shared mutation of nested dicts during merge (H3 focus)) -> mismatched_assertion (exit=0)",
+      "artifact_ref": "art_0013_99d378f2",
+      "invocation_id": "inv_0013_99d378f2",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T17:24:26.805000+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test for shared mutation of nested dicts across multiple resolutions) -> matched_assertion (exit=0)",
+      "artifact_ref": "art_0015_0c46e1de",
+      "invocation_id": "inv_0015_0c46e1de",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "hypothesis_impacts": {
+        "H2": "supporting",
+        "H_UNK": "contradicting"
+      },
+      "timestamp": "2026-12-04T17:24:40.320204+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The original implementation of `get_preset_template` returned a shallow copy (`dict(...)`) of the preset dictionary from `_PRESETS`. When `TenantProfileRegistry.resolve` uses this template and subsequently calls `deep_merge`, if the overrides modify nested structures (like 'limits'), these modifications are applied to the mutable object returned by `get_preset_template`. Since subsequent calls to `get_preset_template` retrieve a reference or shallow copy of the original structure, mutations bleed across tenants sharing the same preset. The fix is to use `copy.deepcopy` to ensure that every call retrieves an entirely independent copy of the base preset.",
+  "root_cause_evidence_refs": [
+    "art_0002_9263d412",
+    "EV-002",
+    "EV-003",
+    "EV-004",
+    "EV-005"
+  ],
+  "suspected_root_cause_files": [
+    "profmerge/presets.py"
+  ],
+  "suspected_root_cause_functions": [
+    "get_preset_template"
+  ],
+  "final_patch": "diff --git a/profmerge/presets.py b/profmerge/presets.py\nindex dbf64d6..fd6aa9f 100644\n--- a/profmerge/presets.py\n+++ b/profmerge/presets.py\n@@ -19,4 +19,5 @@ _PRESETS: dict[str, dict[str, Any]] = {\n def get_preset_template(preset_name: str) -> dict[str, Any]:\n     if preset_name not in _PRESETS:\n         raise KeyError(f\"Unknown preset: {preset_name}\")\n-    return dict(_PRESETS[preset_name])\n+    import copy\n+    return copy.deepcopy(_PRESETS[preset_name])\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "",
+    "duration_seconds": 0.651160900015384,
+    "artifact_ref": "art_0023_f72eaef4",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": false,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_config_002.py",
+    "exit_status": 1,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=1\nF.F                                                                      [100%]\n================================== FAILURES ===================================\n_____ test_three_level_nested_mappings_merge_recursively_without_mutation _____\n\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n            },\n[REDACTED HIDDEN TEST DETAIL]\n        }\n[REDACTED HIDDEN TEST DETAIL]\n    \n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n\n[REDACTED HIDDEN TEST DETAIL]\n____ test_mutating_override_dict_after_merge_does_not_affect_merged_output ____\n\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n\n[REDACTED HIDDEN TEST DETAIL]\n=========================== short test summary info ===========================\nFAILED <hidden_regression_suite> [REDACTED]\nFAILED <hidden_regression_suite> [REDACTED]\n2 failed, 1 passed in 0.07s",
+    "stderr": "",
+    "duration_seconds": 1.252705,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_config-002_hypothesis_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 2,
+    "notes": "Independent hidden regression suite failed"
+  },
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 23,
+    "model_calls": 11,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": 70.90088,
+    "total_duration_seconds": 87.54262,
+    "input_tokens": 16838,
+    "output_tokens": 5125,
+    "total_tokens": 21963,
+    "estimated_cost_usd": null,
+    "regression_failures": 2
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_config-002_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\frozen_heldout_gemma4\\runs\\frozen_heldout_gemma4_config-002_hypothesis_r1\\events.jsonl"
+}

@@ -1,0 +1,34 @@
+{
+  "artifact_id": "art_0014_fc916acc",
+  "invocation_id": "inv_0014_fc916acc",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_ test_explicit_total_timeout_override_in_seconds_is_converted_to_milliseconds _\n\n    def test_explicit_total_timeout_override_in_seconds_is_converted_to_milliseconds() -> None:\n>       cfg = build_timeout_config(\n            overrides={\"connect_timeout\": \"1500ms\", \"read_timeout\": \"2s\", \"total_timeout\": \"4s\"},\n            profile=\"standard\",\n        )\n\ntests\\test_reproduce.py:12: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nnetconf\\builder.py:40: in build_timeout_config\n    cfg.validate()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = ClientTimeoutConfig(connect_timeout_ms=1500, read_timeout_ms=2000, total_timeout_ms=4)\n\n    def validate(self) -> None:\n        if self.connect_timeout_ms > self.total_timeout_ms:\n>           raise ConfigValidationError(\n                f\"connect_timeout_ms ({self.connect_timeout_ms}) cannot exceed \"\n                f\"total_timeout_ms ({self.total_timeout_ms})\"\n            )\nE           netconf.schema.ConfigValidationError: connect_timeout_ms (1500) cannot exceed total_timeout_ms (4)\n\nnetconf\\schema.py:18: ConfigValidationError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_explicit_total_timeout_override_in_seconds_is_converted_to_milliseconds\n1 failed, 1 passed in 0.07s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7686827001161873,
+  "affected_files": [
+    "netconf/builder.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:22:05.130579+00:00"
+}

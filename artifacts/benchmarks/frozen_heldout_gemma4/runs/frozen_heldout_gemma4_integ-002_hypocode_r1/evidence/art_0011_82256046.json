@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0011_82256046",
+  "invocation_id": "inv_0011_82256046",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "hookauth/headers.py",
+    "old_text": "    return WebhookHeaders(\n        timestamp=int(lowered[\"x-webhook-timestamp\"]),\n        event_type=lowered.get(\"x-webhook-event-type\", \"\"),\n        signature_hex=sig_raw[3:],\n    )",
+    "new_text": "    return WebhookHeaders(\n        timestamp=int(lowered[\"x-webhook-timestamp\"]),\n        event_type=lowered.get(\"x-webhook-event\", \"\"),\n        signature_hex=sig_raw[3:],\n    )",
+    "edits": [
+      {
+        "old_text": "    return WebhookHeaders(\n        timestamp=int(lowered[\"x-webhook-timestamp\"]),\n        event_type=lowered.get(\"x-webhook-event-type\", \"\"),\n        signature_hex=sig_raw[3:],\n    )",
+        "new_text": "    return WebhookHeaders(\n        timestamp=int(lowered[\"x-webhook-timestamp\"]),\n        event_type=lowered.get(\"x-webhook-event\", \"\"),\n        signature_hex=sig_raw[3:],\n    )"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to hookauth/headers.py\ndiff --git a/hookauth/headers.py b/hookauth/headers.py\nindex f6aaa04..c2d1380 100644\n--- a/hookauth/headers.py\n+++ b/hookauth/headers.py\n@@ -25,6 +25,6 @@ def extract_webhook_headers(raw_headers: Mapping[str, str]) -> WebhookHeaders:\n \n     return WebhookHeaders(\n         timestamp=int(lowered[\"x-webhook-timestamp\"]),\n-        event_type=lowered.get(\"x-webhook-event-type\", \"\"),\n+        event_type=lowered.get(\"x-webhook-event\", \"\"),\n         signature_hex=sig_raw[3:],\n     )\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22958329995162785,
+  "affected_files": [
+    "hookauth/headers.py"
+  ],
+  "git_diff_after": "diff --git a/hookauth/headers.py b/hookauth/headers.py\nindex f6aaa04..c2d1380 100644\n--- a/hookauth/headers.py\n+++ b/hookauth/headers.py\n@@ -25,6 +25,6 @@ def extract_webhook_headers(raw_headers: Mapping[str, str]) -> WebhookHeaders:\n \n     return WebhookHeaders(\n         timestamp=int(lowered[\"x-webhook-timestamp\"]),\n-        event_type=lowered.get(\"x-webhook-event-type\", \"\"),\n+        event_type=lowered.get(\"x-webhook-event\", \"\"),\n         signature_hex=sig_raw[3:],\n     )\n",
+  "error_info": null,
+  "created_at": "2026-12-04T17:29:06.564232+00:00"
+}

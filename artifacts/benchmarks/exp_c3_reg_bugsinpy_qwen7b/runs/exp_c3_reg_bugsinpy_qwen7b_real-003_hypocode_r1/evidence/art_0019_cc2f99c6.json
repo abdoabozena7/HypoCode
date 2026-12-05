@@ -1,0 +1,58 @@
+{
+  "artifact_id": "art_0019_cc2f99c6",
+  "invocation_id": "inv_0019_cc2f99c6",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_qwen7b_real-003_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_qwen7b_real-003_hypocode_r1\\.hypocode_probes\\probe_e3.trace.json",
+      ".hypocode_probes/probe_e3.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_qwen7b_real-003_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_qwen7b_real-003_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e3.py\", line 4, in <module>\n    utils.make_executable(script_path)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\exp_c3_reg_bugsinpy_qwen7b_real-003_hypocode_r1\\cookiecutter\\utils.py\", line 68, in make_executable\n    status = os.stat(script_path)\nFileNotFoundError: [WinError 3] The system cannot find the path specified: 'tests/test-hooks/hooks/pre_gen_project.sh'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 3.991053400095552,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cookiecutter/__init__.py",
+      "cookiecutter/environment.py",
+      "cookiecutter/exceptions.py",
+      "cookiecutter/prompt.py",
+      "cookiecutter/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "cookiecutter/environment.py:ExtensionLoaderMixin",
+      "cookiecutter/environment.py:StrictEnvironment",
+      "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+      "cookiecutter/exceptions.py:ContextDecodingException",
+      "cookiecutter/exceptions.py:CookiecutterException",
+      "cookiecutter/exceptions.py:FailedHookException",
+      "cookiecutter/exceptions.py:InvalidConfiguration",
+      "cookiecutter/exceptions.py:InvalidModeException",
+      "cookiecutter/exceptions.py:InvalidZipRepository",
+      "cookiecutter/exceptions.py:MissingProjectDir",
+      "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+      "cookiecutter/exceptions.py:OutputDirExistsException",
+      "cookiecutter/exceptions.py:RepositoryCloneFailed",
+      "cookiecutter/exceptions.py:RepositoryNotFound",
+      "cookiecutter/exceptions.py:UndefinedVariableInTemplate",
+      "cookiecutter/exceptions.py:UnknownExtension",
+      "cookiecutter/exceptions.py:UnknownRepoType",
+      "cookiecutter/exceptions.py:UnknownTemplateDirException",
+      "cookiecutter/exceptions.py:VCSNotInstalled",
+      "cookiecutter/utils.py:make_executable"
+    ]
+  },
+  "created_at": "2026-12-04T19:46:54.433007+00:00"
+}

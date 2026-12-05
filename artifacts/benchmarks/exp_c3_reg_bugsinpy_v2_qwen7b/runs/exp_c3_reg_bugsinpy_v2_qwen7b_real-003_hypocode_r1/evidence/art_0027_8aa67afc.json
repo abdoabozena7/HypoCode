@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0027_8aa67afc",
+  "invocation_id": "inv_0027_8aa67afc",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py\nindex 20ccae2..ee339ba 100644\n--- a/cookiecutter/hooks.py\n+++ b/cookiecutter/hooks.py\n@@ -71,7 +71,7 @@ def run_script(script_path, cwd='.'):\n     if script_path.endswith('.py'):\n         script_command = [sys.executable, script_path]\n     else:\n-        script_command = [script_path]\n+        script_command = ['sh', script_path] if sys.platform.startswith('win') else [script_path]\n \n     utils.make_executable(script_path)\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.15589820011518896,
+  "affected_files": [
+    "cookiecutter/hooks.py"
+  ],
+  "git_diff_after": "diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py\nindex 20ccae2..ee339ba 100644\n--- a/cookiecutter/hooks.py\n+++ b/cookiecutter/hooks.py\n@@ -71,7 +71,7 @@ def run_script(script_path, cwd='.'):\n     if script_path.endswith('.py'):\n         script_command = [sys.executable, script_path]\n     else:\n-        script_command = [script_path]\n+        script_command = ['sh', script_path] if sys.platform.startswith('win') else [script_path]\n \n     utils.make_executable(script_path)\n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:04:41.208738+00:00"
+}

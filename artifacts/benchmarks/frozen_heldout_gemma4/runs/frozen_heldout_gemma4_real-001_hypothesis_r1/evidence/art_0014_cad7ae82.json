@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0014_cad7ae82",
+  "invocation_id": "inv_0014_cad7ae82",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from pysnooper import snoop\nimport os\n# Ensure the file path is unique and temporary for testing\npath = '/tmp/hypocode_test_write.log'\ntry:\n    snoop(output=path)\nexcept NameError as e:\n    print('DIAG_H2_BUG' if 'name ‘ output_path “ is not defined' in str(e) else 'DIAG_H2_CLEAN')\nexcept Exception:\n    # Catch other potential errors during execution flow testing\n    print('DIAG_H2_OTHER_FAIL')\nfinally:\n    if os.path.exists(path): os.remove(path)",
+    "description": "Test file path writing with a known variable scope issue"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test file path writing with a known variable scope issue)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18101880000904202,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:30:27.905954+00:00"
+}

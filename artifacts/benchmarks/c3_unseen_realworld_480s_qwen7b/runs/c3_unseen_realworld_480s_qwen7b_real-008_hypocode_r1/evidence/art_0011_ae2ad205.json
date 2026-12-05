@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_ae2ad205",
+  "invocation_id": "inv_0011_ae2ad205",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.utils import js_to_json\nres = js_to_json('{\"duration\": \"00:01:07\", \"segments\": [{\"offset\": -3.885780586188048e-16, \"duration\": 39.75}]}\n')\nprint('DIAG_H1_BUG' if 'e-16",
+    "description": "Experiment to Discriminate H1 from H3"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment to Discriminate H1 from H3)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23211159999482334,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T23:11:19.610516+00:00"
+}

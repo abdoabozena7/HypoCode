@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0012_96b3338d",
+  "invocation_id": "inv_0012_96b3338d",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "python_code": "from dslquery.scanner import tokenize\ntokens = tokenize(\"postal_code == '07030' AND bin_code == '2e4'\")\nprint('DIAG_H1_BUG' if any(t.value.startswith('0') or t.value.lower().endswith('e') for t in tokens) else 'DIAG_H1_CLEAN')",
+    "description": "Test Quoted Leading Zero Zip and Scientific SKU with Tokenize"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e6.py (Test Quoted Leading Zero Zip and Scientific SKU with Tokenize)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2145291999913752,
+  "affected_files": [
+    ".hypocode_probes/probe_e6.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:54:04.601576+00:00"
+}

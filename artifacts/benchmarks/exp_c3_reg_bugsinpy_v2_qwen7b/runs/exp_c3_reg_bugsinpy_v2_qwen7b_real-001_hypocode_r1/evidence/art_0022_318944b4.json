@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0022_318944b4",
+  "invocation_id": "inv_0022_318944b4",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "pysnooper/tracer.py",
+    "old_text": "with open(output_path, 'a') as output_file:",
+    "new_text": "with open(output, 'a') as output_file:",
+    "edits": [
+      {
+        "old_text": "with open(output_path, 'a') as output_file:",
+        "new_text": "with open(output, 'a') as output_file:"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in pysnooper/tracer.py (Closest verbatim lines 58-64 in pysnooper/tracer.py:\n    loader = frame.f_globals.get('__loader__')\n\n    source = None\n    if hasattr(loader, 'get_source'):\n        try:\n            source = loader.get_source(module_name)\n        except ImportError:\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20944759994745255,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in pysnooper/tracer.py (Closest verbatim lines 58-64 in pysnooper/tracer.py:\n    loader = frame.f_globals.get('__loader__')\n\n    source = None\n    if hasattr(loader, 'get_source'):\n        try:\n            source = loader.get_source(module_name)\n        except ImportError:\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-04T19:55:53.679295+00:00"
+}

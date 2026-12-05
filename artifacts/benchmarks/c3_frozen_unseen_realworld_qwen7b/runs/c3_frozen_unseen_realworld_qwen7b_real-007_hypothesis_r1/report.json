@@ -1,0 +1,500 @@
+{
+  "run_id": "c3_frozen_unseen_realworld_qwen7b_real-007_hypothesis_r1",
+  "case_id": "real-007",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "When an external pre_gen_project or post_gen_project hook script exits with a non-zero status code, hook execution returns the non-zero exit status instead of raising FailedHookException, and a failing pre_gen_project hook during project generation leaves the created project directory on disk instead of cleaning it up.",
+  "reproduction_command": "pytest -q tests/test_hooks.py::TestExternalHooks::test_run_failing_hook",
+  "started_at": "2026-12-04T20:25:47.205833+00:00",
+  "completed_at": "2026-12-04T20:29:50.759872+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 240.0s exceeded (243.55s).",
+  "reproduction_evidence_ref": "art_0002_c67fd1f3",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `FailedHookException` class is not defined in the `cookiecutter.exceptions` module, leading to an AttributeError when trying to raise it.",
+      "suspected_files": [
+        "cookiecutter/exceptions.py"
+      ],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `run_hook` function in `cookiecutter/hooks.py` does not handle non-zero exit statuses from hook scripts correctly, leading to the script's exit status being returned instead of raising an exception.",
+      "suspected_files": [
+        "cookiecutter/hooks.py"
+      ],
+      "suspected_functions": [
+        "run_hook"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-006] E7 (Check hook script exit handling): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `FailedHookException` class is not defined in the `cookiecutter.exceptions` module, leading to an AttributeError when trying to raise it.",
+      "suspected_files": [
+        "cookiecutter/exceptions.py"
+      ],
+      "suspected_functions": [
+        "__init__"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H4",
+      "description": "The `run_hook` function in `cookiecutter/hooks.py` does not handle non-zero exit statuses from hook scripts correctly, leading to the script's exit status being returned instead of raising an exception.",
+      "suspected_files": [
+        "cookiecutter/hooks.py"
+      ],
+      "suspected_functions": [
+        "run_script",
+        "run_script_with_context"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 1
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [
+        "[EV-006] E7 (Check hook script exit handling): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-003",
+        "EV-004",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 1
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check for FailedHookException definition",
+      "what_is_tested": "Whether the `FailedHookException` class is defined in the `cookiecutter.exceptions` module.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.exceptions import FailedHookException\nprint('DIAG_H1_BUG' if isinstance(FailedHookException, type) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/exceptions.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/exceptions.py:ConfigDoesNotExistException",
+        "cookiecutter/exceptions.py:ContextDecodingException",
+        "cookiecutter/exceptions.py:CookiecutterException",
+        "cookiecutter/exceptions.py:InvalidConfiguration",
+        "cookiecutter/exceptions.py:InvalidModeException",
+        "cookiecutter/exceptions.py:MissingProjectDir",
+        "cookiecutter/exceptions.py:NonTemplatedInputDirException",
+        "cookiecutter/exceptions.py:OutputDirExistsException",
+        "cookiecutter/exceptions.py:UnknownRepoType",
+        "cookiecutter/exceptions.py:UnknownTemplateDirException",
+        "cookiecutter/exceptions.py:VCSNotInstalled"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Check hook script exit handling",
+      "what_is_tested": "Whether the `run_hook` function in `cookiecutter/hooks.py` handles non-zero exit statuses from hook scripts correctly.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter import hooks\nimport subprocess\ntmp_dir = tempfile.TemporaryDirectory()\nhook_path = os.path.join(tmp_dir.name, 'pre_gen_project.py')\nwith open(hook_path, 'w') as f:\n    f.write('#!/usr/bin/env python\\nexit(1)\\n')\nsubprocess.run(['python', hook_path], cwd=tmp_dir.name, check=True)\nhooks.run_hook('pre_gen_project', tmp_dir.name, {})\ntmp_dir.cleanup()\nprint('DIAG_H1_BUG' if False else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 1.05,
+      "required_preconditions": [],
+      "temporarily_modifies_code": true,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 0.3371456548639482,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E4",
+      "title": "Check hook script exit handling",
+      "what_is_tested": "Whether the `run_hook` function in `cookiecutter/hooks.py` handles non-zero exit statuses from hook scripts correctly.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from unittest.mock import patch\nimport tempfile\nfrom cookiecutter.hooks import run_hook\nwith tempfile.TemporaryDirectory() as tmp_dir:\n    hook_path = os.path.join(tmp_dir, 'pre_gen_project.py')\n    with open(hook_path, 'w') as f:\n        f.write('#!/usr/bin/env python\\nimport sys\\nsys.exit(1)\\n')\n    run_hook('pre_gen_project', tmp_dir, {})\nprint('DIAG_H1_BUG' if os.path.exists(tmp_dir) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E6",
+      "title": "Check hook script exit handling",
+      "what_is_tested": "Whether the `run_hook` function in `cookiecutter/hooks.py` handles non-zero exit statuses from hook scripts correctly.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from unittest.mock import patch\nimport tempfile\nfrom cookiecutter.hooks import run_hook\nwith tempfile.TemporaryDirectory() as tmp_dir:\n    hook_path = os.path.join(tmp_dir, 'pre_gen_project.py')\n    with open(hook_path, 'w') as f:\n        f.write('#!/usr/bin/env python\\nimport sys\\nsys.exit(1)\\n')\n    run_hook('pre_gen_project', tmp_dir, {})\nprint('DIAG_H1_BUG' if isinstance(sys.exc_info()[0], SystemExit) and sys.exc_info()[1].code != 0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e6",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.4598827883236778,
+      "expected_information_gain": 0.12507971239747828,
+      "selection_score": 0.357370606849938,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E7",
+      "title": "Check hook script exit handling",
+      "what_is_tested": "The correct handling of non-zero exit statuses from hook scripts in the `run_hook` function.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H_UNK": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from unittest.mock import patch\nimport tempfile\nimport os\nfrom cookiecutter.hooks import run_hook\nwith tempfile.TemporaryDirectory() as tmp_dir:\n    hook_path = os.path.join(tmp_dir, 'pre_gen_project.py')\n    with open(hook_path, 'w') as f:\n        f.write('#!/usr/bin/env python\\nimport sys\\nsys.exit(1)\\n')\n    run_hook('pre_gen_project', tmp_dir, {})\nprint('DIAG_H1_BUG' if os.path.exists(tmp_dir) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e7",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/hooks.py:find_hooks, cookiecutter/hooks.py:run_hook)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/hooks.py:find_hooks",
+        "cookiecutter/hooks.py:run_hook"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-006"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_c67fd1f3",
+      "invocation_id": "inv_0002_c67fd1f3",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T20:25:48.074537+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Check for FailedHookException definition) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0012_8ee9c038",
+      "invocation_id": "inv_0012_8ee9c038",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:26:27.003441+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Check hook script exit handling) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0014_71bac86d",
+      "invocation_id": "inv_0014_71bac86d",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:26:33.986458+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Check hook script exit handling) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0017_990ddfd5",
+      "invocation_id": "inv_0017_990ddfd5",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:27:06.706283+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E6",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E6 (Check hook script exit handling) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0019_1bd78270",
+      "invocation_id": "inv_0019_1bd78270",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-04T20:27:52.814671+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E7",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E7 (Check hook script exit handling) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/hooks.py:find_hooks, cookiecutter/hooks.py:run_hook))",
+      "artifact_ref": "art_0021_d0bbfcf8",
+      "invocation_id": "inv_0021_d0bbfcf8",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/hooks.py:find_hooks, cookiecutter/hooks.py:run_hook)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "contradicting",
+        "H_UNK": "supporting"
+      },
+      "timestamp": "2026-12-04T20:28:25.009437+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 5,
+    "tool_calls": 20,
+    "model_calls": 14,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 243.554042,
+    "input_tokens": 36558,
+    "output_tokens": 5639,
+    "total_tokens": 42197,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_realworld_qwen7b\\runs\\c3_frozen_unseen_realworld_qwen7b_real-007_hypothesis_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_realworld_qwen7b\\runs\\c3_frozen_unseen_realworld_qwen7b_real-007_hypothesis_r1\\events.jsonl"
+}

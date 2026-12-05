@@ -1,0 +1,32 @@
+{
+  "artifact_id": "art_0002_97b04626",
+  "invocation_id": "inv_0002_97b04626",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n____ test_quoted_leading_zero_zip_and_scientific_sku_preserved_as_strings _____\n\n    def test_quoted_leading_zero_zip_and_scientific_sku_preserved_as_strings() -> None:\n        rows = [\n            {\"order_id\": \"A1\", \"postal_code\": \"07030\", \"bin_code\": \"2e4\"},\n            {\"order_id\": \"A2\", \"postal_code\": \"10001\", \"bin_code\": \"9b1\"},\n        ]\n        by_zip = filter_records(rows, 'postal_code == \"07030\"')\n        by_bin = filter_records(rows, 'bin_code == \"2e4\"')\n    \n>       assert [r[\"order_id\"] for r in by_zip] == [\"A1\"]\nE       AssertionError: assert [] == ['A1']\nE         \nE         Right contains one more item: 'A1'\nE         Use -v to get more diff\n\ntests\\test_reproduce.py:22: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_quoted_leading_zero_zip_and_scientific_sku_preserved_as_strings\n1 failed, 1 passed in 0.08s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7706951000727713,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:52:10.866973+00:00"
+}

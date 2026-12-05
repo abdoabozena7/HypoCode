@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0017_4b3496ea",
+  "invocation_id": "inv_0017_4b3496ea",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "python_code": "from cookiecutter.prompt import read_user_choice\nres = read_user_choice('var', ['option1', 'option2'])\nprint('DIAG_H5_BUG' if res == 'Select var:\n  1 - option1\n  2 - option2\nChoose from 1, 2: 1 (option1)' else 'DIAG_H_UNK_CLEAN')",
+    "description": "Check if click.prompt is incorrectly formatting the prompt string"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e6.py (Check if click.prompt is incorrectly formatting the prompt string)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3046023000497371,
+  "affected_files": [
+    ".hypocode_probes/probe_e6.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:33:57.514459+00:00"
+}

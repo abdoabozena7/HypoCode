@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_d6f10454",
+  "invocation_id": "inv_0011_d6f10454",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from pysnooper.utils import get_repr_function\n\ndef test_single_pair():\n    # Simulate the failing case: passing a single pair (condition, action)\n    # We use types.FunctionType for condition and lambda for action to mimic structure.\n    # The actual call in the bug report is: custom_repr=( (large, print_list_size) )\n    \n    # Mocking necessary components/types from context:\n    class MockCondition(type): pass\n    def mock_condition(x):\n        return True # Always true for testing loop structure\n    def mock_action():\n        return 'mocked_repr'\n\n    # The failing input structure: a tuple containing one pair (condition, action)\n    single_pair_input = ((MockCondition, lambda x: 'dummy'), (lambda l: True, lambda: 'dummy')) # Structure must be iterable of pairs\n    \n    # To force the single-pair failure mode described in H1:\n    # We pass a tuple containing only one element which is itself a pair.\n    buggy_input = ((MockCondition, lambda x: 'dummy'),)\n    \n    try:\n        get_repr_function(None, buggy_input)\n        print('DIAG_H1_CLEAN') # If it passes without error/bug marker\n    except TypeError:\n        # Expecting a TypeError if the loop unpacks incorrectly on the single element tuple\n        print('DIAG_H1_BUG') \n",
+    "description": "Test single (condition, transform) pair in custom_repr"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test single (condition, transform) pair in custom_repr)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21599779999814928,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:14:25.696436+00:00"
+}

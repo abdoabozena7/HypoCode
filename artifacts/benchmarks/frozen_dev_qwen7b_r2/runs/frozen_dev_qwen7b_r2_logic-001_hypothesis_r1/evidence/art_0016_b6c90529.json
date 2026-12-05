@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0016_b6c90529",
+  "invocation_id": "inv_0016_b6c90529",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from tierbill.invoice import generate_invoice\nplan = standard_api_plan()\nres = generate_invoice(plan, 1500)\nprint('DIAG_H2_BUG' if res.usage_fee_cents == 7500 else 'DIAG_H2_CLEAN')",
+    "description": "Test generate_invoice with exactly 1500 units"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Test generate_invoice with exactly 1500 units)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.192277500173077,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:09:38.800338+00:00"
+}

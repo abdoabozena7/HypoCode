@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0019_0ceafc03",
+  "invocation_id": "inv_0019_0ceafc03",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from unittest.mock import patch\nfrom cookiecutter.prompt import read_user_choice\ndef fake_prompt(prompt, **kwargs):\n    return '1'\nwith patch('click.prompt', side_effect=fake_prompt) as m:\n    res = read_user_choice('varname', ['hello', 'world'], show_choices=False)\nprint('DIAG_H1_BUG' if prompt != EXPECTED_PROMPT else 'DIAG_H1_CLEAN')",
+    "description": "Check if `read_user_choice` function correctly formats the prompt string"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Check if `read_user_choice` function correctly formats the prompt string)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18848989997059107,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:11:01.408824+00:00"
+}

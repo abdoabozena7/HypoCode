@@ -715,13 +715,19 @@ class ScriptedProvider(ModelProvider):
         else:
             probe_target_file = lead_file or (matching_cand.file_path if matching_cand else "")
             probe_needle = snippet or lead_func or "def "
+            mod_dotted = (
+                probe_target_file.removesuffix(".py").removeprefix("src/").replace("/", ".")
+                if probe_target_file.endswith(".py")
+                else ""
+            )
             probe_code = (
-                "from pathlib import Path\n"
-                "import sys\n"
-                f"target = Path({probe_target_file!r})\n"
+                "import importlib, inspect, pathlib, sys\n"
+                f"target = pathlib.Path({probe_target_file!r})\n"
                 "if not target.is_file():\n"
                 "    sys.exit(1)\n"
-                "text = target.read_text(encoding='utf-8')\n"
+                f"mod = importlib.import_module({mod_dotted!r}) if {bool(mod_dotted)!r} else None\n"
+                f"fn_obj = getattr(mod, {lead_func!r}, None) if mod is not None and {bool(lead_func)!r} else None\n"
+                "text = inspect.getsource(fn_obj) if fn_obj is not None else (inspect.getsource(mod) if mod is not None else target.read_text(encoding='utf-8'))\n"
                 f"needle = {probe_needle!r}\n"
                 "print('PROBE_MATCH' if needle in text else 'PROBE_MISS')\n"
                 "sys.exit(0 if needle in text else 1)\n"

@@ -1,0 +1,33 @@
+{
+  "artifact_id": "art_0002_80263b62",
+  "invocation_id": "inv_0002_80263b62",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "-q",
+      "test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "-q",
+      "test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-005_hypocode_r1\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nFAIL: test_parse_mpd_formats (test.test_InfoExtractor.TestInfoExtractor.test_parse_mpd_formats)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-005_hypocode_r1\\test\\test_InfoExtractor.py\", line 668, in test_parse_mpd_formats\n    expect_value(self, formats, expected_formats, None)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_realworld_bugsinpy_qwen7b_real-005_hypocode_r1\\test\\helper.py\", line 137, in expect_value\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        len(expected), len(got),\n        ^^^^^^^^^^^^^^^^^^^^^^^^\n        'Expect a list of length %d, but got a list of length %d for field %s' % (\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            len(expected), len(got), field))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 7 != 6 : Expect a list of length 7, but got a list of length 6 for field None\n\n----------------------------------------------------------------------\nRan 1 test in 0.048s\n\nFAILED (failures=1)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 5.746815299848095,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:47:47.869443+00:00"
+}

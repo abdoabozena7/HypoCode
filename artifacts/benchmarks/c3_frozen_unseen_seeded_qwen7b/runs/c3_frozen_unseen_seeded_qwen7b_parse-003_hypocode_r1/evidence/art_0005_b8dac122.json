@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_b8dac122",
+  "invocation_id": "inv_0005_b8dac122",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "dslquery/ast_nodes.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: from typing import Any\n5: \n6: from dslquery.scanner import Token, tokenize\n7: \n8: \n9: @dataclass(frozen=True)\n10: class ComparisonExpr:\n11:     field: str\n12:     op: str\n13:     literal: Any\n14: \n15: \n16: def _coerce_unquoted_scalar(raw: str) -> Any:\n17:     lowered = raw.lower()\n18:     if lowered == \"true\":\n19:         return True\n20:     if lowered == \"false\":\n21:         return False\n22:     if lowered in (\"null\", \"none\"):\n23:         return None\n24:     try:\n25:         return int(raw)\n26:     except ValueError:\n27:         pass\n28:     try:\n29:         return float(raw)\n30:     except ValueError:\n31:         return raw\n32: \n33: \n34: def build_comparison(field_tok: Token, op_tok: Token, val_tok: Token) -> ComparisonExpr:\n35:     if field_tok.kind != \"WORD\" or field_tok.quoted:\n36:         raise ValueError(f\"Invalid field identifier: {field_tok.value!r}\")\n37:     if op_tok.kind != \"OP\":\n38:         raise ValueError(f\"Expected operator, got: {op_tok.value!r}\")\n39:     if val_tok.kind != \"WORD\":\n40:         raise ValueError(f\"Expected literal value, got: {val_tok.value!r}\")\n41:     literal_val = _coerce_unquoted_scalar(val_tok.value)\n42:     return ComparisonExpr(field=field_tok.value, op=op_tok.value, literal=literal_val)\n43: \n44: \n45: def parse_query(expr: str) -> list[ComparisonExpr]:\n46:     tokens = tokenize(expr)\n47:     if not tokens:\n48:         return []\n49:     clauses: list[ComparisonExpr] = []\n50:     idx = 0\n51:     while idx < len(tokens):\n52:         if idx + 3 > len(tokens):\n53:             raise ValueError(\"Incomplete comparison clause\")\n54:         clauses.append(build_comparison(tokens[idx], tokens[idx + 1], tokens[idx + 2]))\n55:         idx += 3\n56:         if idx < len(tokens):\n57:             if tokens[idx].kind != \"AND\":\n58:                 raise ValueError(f\"Expected AND conjunction, got {tokens[idx].value!r}\")\n59:             idx += 1\n60:             if idx >= len(tokens):\n61:                 raise ValueError(\"Trailing AND in query\")\n62:     return clauses",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009856000542640686,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:54:43.570540+00:00"
+}

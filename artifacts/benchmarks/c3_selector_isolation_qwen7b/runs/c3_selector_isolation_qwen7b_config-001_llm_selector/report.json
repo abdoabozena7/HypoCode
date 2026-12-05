@@ -1,0 +1,332 @@
+{
+  "run_id": "c3_selector_isolation_qwen7b_config-001_llm_selector",
+  "case_id": "config-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypothesis",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Setting APP_VERIFY_SSL='false', APP_MAX_RETRIES='0', or APP_CORS_ORIGINS='' in environment variables fails to override truthy values from defaults or file configuration, leaving verify_ssl=True and max_retries=4.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T22:22:08.007756+00:00",
+  "completed_at": "2026-12-04T22:22:26.309225+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after applying repair patch.",
+  "reproduction_evidence_ref": "art_0002_bedfea6f",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `merge_layers` function is incorrectly handling boolean values, causing the environment variables to be ignored.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "merge_layers"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Experiment to Test H1: Incorrect Handling of Boolean Values in merge_layers): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `_parse_bool` function in `env_parser.py` is not correctly handling the case when the environment variable value is an empty string.",
+      "suspected_files": [
+        "cfgstack/env_parser.py"
+      ],
+      "suspected_functions": [
+        "_parse_bool"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Experiment to Test H1: Incorrect Handling of Boolean Values in merge_layers): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `load_runtime_settings` function is incorrectly prioritizing the default values over the environment variables, even when they are set to falsy values.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "load_runtime_settings"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Experiment to Test H1: Incorrect Handling of Boolean Values in merge_layers): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment to Test H1: Incorrect Handling of Boolean Values in merge_layers",
+      "what_is_tested": "The `merge_layers` function's handling of boolean values when merging layers.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.loader import merge_layers\nres = merge_layers({'verify_ssl': False}, {'verify_ssl': 'false'})\nprint('DIAG_H1_BUG' if res['verify_ssl'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/loader.py:merge_layers)",
+      "executed_workspace_files": [
+        "cfgstack/__init__.py",
+        "cfgstack/defaults.py",
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "executed_workspace_functions": [
+        "cfgstack/defaults.py:RuntimeSettings",
+        "cfgstack/loader.py:merge_layers"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment to Test H2: Incorrect Handling of Empty String in _parse_bool",
+      "what_is_tested": "The `_parse_bool` function's handling of an empty string.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.env_parser import _parse_bool\ntry: res = _parse_bool('')\nexcept ValueError: print('DIAG_H1_BUG')\nelse: print('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Experiment to Test H3: Incorrect Prioritization of Default Values in load_runtime_settings",
+      "what_is_tested": "The `load_runtime_settings` function's prioritization of default values over environment variables.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.loader import load_runtime_settings\nres = load_runtime_settings(environ={'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0', 'APP_CORS_ORIGINS': ''})\nprint('DIAG_H1_BUG' if res.verify_ssl or res.max_retries != 0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_bedfea6f",
+      "invocation_id": "inv_0002_bedfea6f",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T22:22:08.755851+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment to Test H1: Incorrect Handling of Boolean Values in merge_layers) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/loader.py:merge_layers))",
+      "artifact_ref": "art_0009_7ee1a8b8",
+      "invocation_id": "inv_0009_7ee1a8b8",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/defaults.py:RuntimeSettings, cfgstack/loader.py:merge_layers)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T22:22:13.953310+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The `merge_layers` function incorrectly handles boolean values by only checking if the value is truthy, which causes environment variables to be ignored when they are set to 'false' or '0'. By adding a check for `value is not None`, we ensure that environment variables with explicit falsy values (like 'false' or '0') are correctly overridden.",
+  "root_cause_evidence_refs": [
+    "art_0002_bedfea6f",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "cfgstack/loader.py"
+  ],
+  "suspected_root_cause_functions": [
+    "merge_layers"
+  ],
+  "final_patch": "diff --git a/cfgstack/loader.py b/cfgstack/loader.py\nindex 147a86f..bb51ebe 100644\n--- a/cfgstack/loader.py\n+++ b/cfgstack/loader.py\n@@ -10,7 +10,7 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n     merged: dict[str, Any] = {}\n     for layer in layers:\n         for key, value in layer.items():\n-            if value:\n+            if value is not None and value:\n                 merged[key] = value\n             elif key not in merged and value is not None:\n                 merged[key] = value\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n___ test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults ____\n\n    def test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults() -> None:\n        cfg = load_runtime_settings(\n            file_config={\"verify_ssl\": True, \"max_retries\": 4},\n            environ={\n                \"APP_VERIFY_SSL\": \"false\",\n                \"APP_MAX_RETRIES\": \"0\",\n                \"APP_CORS_ORIGINS\": \"\",\n            },\n        )\n>       assert cfg.verify_ssl is False\nE       AssertionError: assert True is False\nE        +  where True = RuntimeSettings(service_name='core-gateway', verify_ssl=True, max_retries=4, timeout_seconds=15.0, cors_origins=('https://portal.internal',)).verify_ssl\n\ntests\\test_reproduce.py:24: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults\n1 failed, 1 passed in 0.07s\n",
+    "stderr": "",
+    "duration_seconds": 0.7828967000823468,
+    "artifact_ref": "art_0016_cc87d6e6",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 16,
+    "model_calls": 3,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": 5.945647,
+    "total_duration_seconds": 18.301471,
+    "input_tokens": 4615,
+    "output_tokens": 399,
+    "total_tokens": 5014,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_selector_isolation_qwen7b\\runs\\c3_selector_isolation_qwen7b_config-001_llm_selector",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_selector_isolation_qwen7b\\runs\\c3_selector_isolation_qwen7b_config-001_llm_selector\\events.jsonl"
+}

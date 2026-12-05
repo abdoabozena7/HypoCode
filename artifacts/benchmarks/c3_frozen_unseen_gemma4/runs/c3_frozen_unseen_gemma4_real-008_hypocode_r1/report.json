@@ -1,0 +1,127 @@
+{
+  "run_id": "c3_frozen_unseen_gemma4_real-008_hypocode_r1",
+  "case_id": "real-008",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "When youtube_dl.utils.js_to_json converts JavaScript object or array literals containing numbers in scientific notation (such as 4.2e1 or -3.885780586188048e-16), the exponent suffix is misparsed and quoted, producing malformed JSON that fails json.loads().",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_edgecases test.test_utils.TestUtil.test_js_to_json_realworld",
+  "started_at": "2026-12-04T21:21:09.013328+00:00",
+  "completed_at": "2026-12-04T21:21:36.820523+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "Provider error in PLAN_EXPERIMENTS: Ollama returned HTTP 500: {\"error\":\"prediction aborted, token repeat limit reached\"}",
+  "reproduction_evidence_ref": "art_0002_bc3375b9",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `js_to_json` function in `youtube_dl/utils.py` incorrectly handles floating-point numbers represented in scientific notation (e.g., '4.2e1', '-3.885780586188048e-16') when parsing JavaScript literals. The regex or the subsequent replacement logic fails to correctly escape or format these numbers, leading to malformed JSON that `json.loads()` rejects.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "js_to_json"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The regex used in `js_to_json` within `youtube_dl/utils.py` is too greedy or insufficiently specific when matching numeric literals, causing it to capture parts of the scientific notation string incorrectly, especially when adjacent to other characters or delimiters.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "js_to_json"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The test case `test_js_to_json_realworld` in `test/test_utils.py` expects the output to be a string that, when parsed by `json.loads()`, yields specific floating-point values. The failure suggests that `js_to_json` is producing an intermediate string representation of these floats that Python's standard JSON encoder/decoder cannot handle correctly for scientific notation within the context of JS literal parsing.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "js_to_json"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_bc3375b9",
+      "invocation_id": "inv_0002_bc3375b9",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:21:13.237022+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 10,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 27.807199,
+    "input_tokens": 4734,
+    "output_tokens": 379,
+    "total_tokens": 5113,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_real-008_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_real-008_hypocode_r1\\events.jsonl"
+}

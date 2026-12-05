@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0017_98d4dfd5",
+  "invocation_id": "inv_0017_98d4dfd5",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "youtube_dl/downloader/dash.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import unicode_literals\n2: \n3: from .fragment import FragmentFD\n4: from ..compat import compat_urllib_error\n5: from ..utils import urljoin\n6: \n7: \n8: class DashSegmentsFD(FragmentFD):\n9:     \"\"\"\n10:     Download segments in a DASH manifest\n11:     \"\"\"\n12: \n13:     FD_NAME = 'dashsegments'\n14: \n15:     def real_download(self, filename, info_dict):\n16:         fragment_base_url = info_dict.get('fragment_base_url')\n17:         fragments = info_dict['fragments'][:1] if self.params.get(\n18:             'test', False) else info_dict['fragments']\n19: \n20:         ctx = {\n21:             'filename': filename,\n22:             'total_frags': len(fragments),\n23:         }\n24: \n25:         self._prepare_and_start_frag_download(ctx)\n26: \n27:         fragment_retries = self.params.get('fragment_retries', 0)\n28:         skip_unavailable_fragments = self.params.get('skip_unavailable_fragments', True)\n29: \n30:         frag_index = 0\n31:         for i, fragment in enumerate(fragments):\n32:             frag_index += 1\n33:             if frag_index <= ctx['fragment_index']:\n34:                 continue\n35:             # In DASH, the first segment contains necessary headers to\n36:             # generate a valid MP4 file, so always abort for the first segment\n37:             fatal = i == 0 or not skip_unavailable_fragments\n38:             count = 0\n39:             while count <= fragment_retries:\n40:                 try:\n41:                     fragment_url = fragment.get('url')\n42:                     if not fragment_url:\n43:                         assert fragment_base_url\n44:                         fragment_url = urljoin(fragment_base_url, fragment['path'])\n45:                     success, frag_content = self._download_fragment(ctx, fragment_url, info_dict)\n46:                     if not success:\n47:                         return False\n48:                     self._append_fragment(ctx, frag_content)\n49:                     break\n50:                 except compat_urllib_error.HTTPError as err:\n51:                     # YouTube may often return 404 HTTP error for a fragment causing the\n52:                     # whole download to fail. However if the same fragment is immediately\n53:                     # retried with the same request data this usually succeeds (1-2 attemps\n54:                     # is usually enough) thus allowing to download the whole file successfully.\n55:                     # To be future-proof we will retry all fragments that fail with any\n56:                     # HTTP error.\n57:                     count += 1\n58:                     if count <= fragment_retries:\n59:                         self.report_retry_fragment(err, frag_index, count, fragment_retries)\n60:             if count > fragment_retries:\n61:                 if not fatal:\n62:                     self.report_skip_fragment(frag_index)\n63:                     continue\n64:                 self.report_error('giving up after %s fragment retries' % fragment_retries)\n65:                 return False\n66: \n67:         self._finish_frag_download(ctx)\n68: \n69:         return True",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013985000550746918,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:06:06.405140+00:00"
+}

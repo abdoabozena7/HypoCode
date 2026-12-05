@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0021_dea35948",
+  "invocation_id": "inv_0021_dea35948",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cfgstack/env_parser.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from typing import Any, Mapping\n4: \n5: _BOOL_MAP = {\n6:     \"1\": True,\n7:     \"true\": True,\n8:     \"yes\": True,\n9:     \"on\": True,\n10:     \"0\": False,\n11:     \"false\": False,\n12:     \"no\": False,\n13:     \"off\": False,\n14: }\n15: \n16: \n17: def _parse_bool(raw: str) -> bool:\n18:     key = raw.strip().lower()\n19:     if key not in _BOOL_MAP:\n20:         raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n21:     return _BOOL_MAP[key]\n22: \n23: \n24: def _parse_csv_list(raw: str) -> list[str]:\n25:     stripped = raw.strip()\n26:     if stripped == \"\":\n27:         return []\n28:     return [item.strip() for item in stripped.split(\",\") if item.strip()]\n29: \n30: \n31: def parse_env_layer(environ: Mapping[str, str], prefix: str = \"APP_\") -> dict[str, Any]:\n32:     parsed: dict[str, Any] = {}\n33:     if f\"{prefix}SERVICE_NAME\" in environ:\n34:         parsed[\"service_name\"] = environ[f\"{prefix}SERVICE_NAME\"].strip()\n35:     if f\"{prefix}VERIFY_SSL\" in environ:\n36:         parsed[\"verify_ssl\"] = _parse_bool(environ[f\"{prefix}VERIFY_SSL\"])\n37:     if f\"{prefix}MAX_RETRIES\" in environ:\n38:         parsed[\"max_retries\"] = int(environ[f\"{prefix}MAX_RETRIES\"].strip())\n39:     if f\"{prefix}TIMEOUT_SECONDS\" in environ:\n40:         parsed[\"timeout_seconds\"] = float(environ[f\"{prefix}TIMEOUT_SECONDS\"].strip())\n41:     if f\"{prefix}CORS_ORIGINS\" in environ:\n42:         parsed[\"cors_origins\"] = _parse_csv_list(environ[f\"{prefix}CORS_ORIGINS\"])\n43:     return parsed",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.001249199965968728,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T16:18:07.555243+00:00"
+}

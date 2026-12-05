@@ -1,0 +1,63 @@
+benchmark_id,run_id,case_id,category,split,source_type,strategy,repeat_index,provider_kind,model_name,is_scripted_provider,final_status,verified_fixed,visible_tests_passed,root_cause_localized,localization_score,experiments_executed,tool_calls,model_calls,source_code_edits,time_to_supported_root_cause_seconds,total_duration_seconds,input_tokens,output_tokens,total_tokens,estimated_cost_usd,regression_failures,is_inconclusive,is_infrastructure_failure,is_blocked,report_path,events_path,notes
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_cache-003_conventional_r1,cache-003,caching_state,heldout,seeded,conventional,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.0,0,13,7,1,,33.050285,12580,796,13376,,1,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_cache-003_conventional_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_cache-003_conventional_r1\events.jsonl,"Edit #1 failed: old_text not found in depgraph/planner.py (Closest verbatim lines 43-50 in depgraph/planner.py:
+
+        hasher = hashlib.sha256()
+        hasher.update(f""self:{name}:{self._sources[name]}\n"".encode(""utf-8""))
+        for dep in sorted(self._graph.dependencies_of(name)):
+            dep_digest = self.target_digest(dep)
+            hasher.update(f""dep:{dep}:{dep_digest}\n"".encode(""utf-8""))
+        digest = hasher.hexdigest()[:16]
+        self._memo.put(name, digest)
+Ensure exact quotes and double-escaped JSON backslashes.)"
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_cache-003_hypothesis_r1,cache-003,caching_state,heldout,seeded,hypothesis,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.0,1,16,5,2,56.108867,70.444429,9710,1769,11479,,3,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_cache-003_hypothesis_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_cache-003_hypothesis_r1\events.jsonl,Reproduction command failed after applying repair patch.; Both visible and independent clean-room suites failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1,cache-003,caching_state,heldout,seeded,hypocode,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.0,6,26,7,2,,176.446909,18324,4496,22820,,3,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1\events.jsonl,Reproduction command failed after applying repair patch.; Both visible and independent clean-room suites failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_parse-003_conventional_r1,parse-003,data_parsing,heldout,seeded,conventional,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.0,0,14,6,2,,31.248072,11024,688,11712,,3,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_parse-003_conventional_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_parse-003_conventional_r1\events.jsonl,Reproduction command failed after conventional patch.; Both visible and independent clean-room suites failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_parse-003_hypothesis_r1,parse-003,data_parsing,heldout,seeded,hypothesis,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.075,4,22,12,1,119.058896,152.21691,23706,3777,27483,,1,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_parse-003_hypothesis_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_parse-003_hypothesis_r1\events.jsonl,"Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in dslquery/scanner.py (Closest verbatim lines 35-41 in dslquery/scanner.py:
+                i += 1
+            if i >= n:
+                raise ValueError(""Unterminated string literal in query"")
+            i += 1
+            tokens.append(Token(""WORD"", """".join(buf), quoted=True))
+            continue
+        start = i
+Ensure exact quotes and double-escaped JSON backslashes.)"
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_parse-003_hypocode_r1,parse-003,data_parsing,heldout,seeded,hypocode,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.0,2,20,5,2,32.432558,91.92931,12475,1512,13987,,2,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_parse-003_hypocode_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_parse-003_hypocode_r1\events.jsonl,Reproduction command failed after applying repair patch.; Both visible and independent clean-room suites failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_logic-003_conventional_r1,logic-003,boundary_logic,heldout,seeded,conventional,1,ollama,qwen2.5-coder:7b,False,inconclusive,False,False,True,0.55,0,22,20,0,,59.138082,53285,1314,54599,,0,True,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_logic-003_conventional_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_logic-003_conventional_r1\events.jsonl,"Edit #1 failed: old_text not found in cursorpage/paginator.py (Closest verbatim lines 26-32 in cursorpage/paginator.py:
+        return item.score > cursor_score
+    return item.item_id > cursor_id
+
+
+class KeysetPaginator:
+    def __init__(self, items: list[LeaderboardItem], descending_score: bool = True) -> None:
+        self._descending = descending_score
+Ensure exact quotes and double-escaped JSON backslashes.)"
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_logic-003_hypothesis_r1,logic-003,boundary_logic,heldout,seeded,hypothesis,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,True,0.925,1,18,7,1,50.857581,76.90358,13118,2034,15152,,1,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_logic-003_hypothesis_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_logic-003_hypothesis_r1\events.jsonl,"Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in cursorpage/paginator.py (Closest verbatim lines 42-48 in cursorpage/paginator.py:
+            c_score, c_id = decode_cursor(after_cursor)
+            candidates = [
+                it
+                for it in self._ordered
+                if _is_strictly_after(it, c_score, c_id, self._descending)
+            ]
+
+Ensure exact quotes and double-escaped JSON backslashes.)"
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_logic-003_hypocode_r1,logic-003,boundary_logic,heldout,seeded,hypocode,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,True,0.85,1,18,5,2,37.126677,55.629923,10646,1392,12038,,5,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_logic-003_hypocode_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_logic-003_hypocode_r1\events.jsonl,Reproduction command failed after applying repair patch.; Both visible and independent clean-room suites failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_config-003_conventional_r1,config-003,config_errors,heldout,seeded,conventional,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.0,0,14,6,2,,25.134808,9954,554,10508,,4,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_config-003_conventional_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_config-003_conventional_r1\events.jsonl,Reproduction command failed after conventional patch.; Both visible and independent clean-room suites failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_config-003_hypothesis_r1,config-003,config_errors,heldout,seeded,hypothesis,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.0,6,26,12,2,,124.311392,17844,3137,20981,,4,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_config-003_hypothesis_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_config-003_hypothesis_r1\events.jsonl,Reproduction command failed after applying repair patch.; Both visible and independent clean-room suites failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1,config-003,config_errors,heldout,seeded,hypocode,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,False,0.0,6,26,7,2,,122.609864,17034,3097,20131,,3,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_config-003_hypocode_r1\events.jsonl,Reproduction command failed after applying repair patch.; Both visible and independent clean-room suites failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_integ-003_conventional_r1,integ-003,multifile_integration,heldout,seeded,conventional,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,True,False,0.0,0,26,20,1,,71.623584,54600,1581,56181,,2,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_integ-003_conventional_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_integ-003_conventional_r1\events.jsonl,Independent clean-room verification failed.; Independent hidden regression suite failed
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_integ-003_hypothesis_r1,integ-003,multifile_integration,heldout,seeded,hypothesis,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,True,0.85,6,24,14,0,,146.251051,25709,3864,29573,,0,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_integ-003_hypothesis_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_integ-003_hypothesis_r1\events.jsonl,"Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in metricpipe/aggregator.py (Closest verbatim lines 44-49 in metricpipe/aggregator.py:
+        route=route,
+        count=len(ordered),
+        p50=_percentile(ordered, 50.0),
+        p95=_percentile(ordered, 95.0),
+        max_value=ordered[-1],
+    )
+Ensure exact quotes and double-escaped JSON backslashes.)"
+c3_frozen_unseen_seeded_qwen7b,c3_frozen_unseen_seeded_qwen7b_integ-003_hypocode_r1,integ-003,multifile_integration,heldout,seeded,hypocode,1,ollama,qwen2.5-coder:7b,False,failed_verification,False,False,True,0.85,6,24,8,0,,123.699736,22542,3256,25798,,0,False,False,False,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_integ-003_hypocode_r1\report.json,D:\projects\Ai\HypoCode\artifacts\benchmarks\c3_frozen_unseen_seeded_qwen7b\runs\c3_frozen_unseen_seeded_qwen7b_integ-003_hypocode_r1\events.jsonl,"Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in metricpipe/aggregator.py (Closest verbatim lines 44-49 in metricpipe/aggregator.py:
+        route=route,
+        count=len(ordered),
+        p50=_percentile(ordered, 50.0),
+        p95=_percentile(ordered, 95.0),
+        max_value=ordered[-1],
+    )
+Ensure exact quotes and double-escaped JSON backslashes.)"

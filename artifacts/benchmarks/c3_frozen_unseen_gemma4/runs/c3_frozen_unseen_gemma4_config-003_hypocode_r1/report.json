@@ -1,0 +1,334 @@
+{
+  "run_id": "c3_frozen_unseen_gemma4_config-003_hypocode_r1",
+  "case_id": "config-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Calling build_timeout_config() with overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'} raises ConfigValidationError claiming connect_timeout_ms exceeds total_timeout_ms even though 1500ms < 4000ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-04T21:22:57.273957+00:00",
+  "completed_at": "2026-12-04T21:23:46.447155+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_cf89d370",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The logic for determining `total_timeout_ms` in `build_timeout_config` incorrectly assumes that if an override is present, it must be parsed as seconds and then converted to milliseconds via `parse_duration_seconds`. When the input string like '4s' (which should result in 4000) is passed through this specific conditional path, something causes a loss of precision or incorrect unit handling compared to when it might otherwise be processed.",
+      "suspected_files": [
+        "netconf/builder.py",
+        "netconf/units.py"
+      ],
+      "suspected_functions": [
+        "build_timeout_config",
+        "parse_duration_seconds"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test explicit total timeout override ('4s') causing validation failure.): matched_assertion (L=0.90)",
+        "[EV-003] E2 (Test total timeout override with '4s' using direct millisecond parsing path.): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.5454545454545455,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `ClientTimeoutConfig` validation logic in `netconf/schema.py` is flawed because it only checks if `connect_timeout_ms > total_timeout_ms`. It fails to account for the fact that when overrides are used, other potential constraints (like read timeout vs total timeout) might be violated *after* unit parsing has occurred, or perhaps there's an implicit assumption about how '4s' should map if it bypasses standard pathing.",
+      "suspected_files": [
+        "netconf/schema.py",
+        "netconf/builder.py"
+      ],
+      "suspected_functions": [
+        "ClientTimeoutConfig.__init__",
+        "build_timeout_config"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test explicit total timeout override ('4s') causing validation failure.): matched_assertion (L=0.15)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `parse_duration_seconds` function in `netconf/units.py`, when called from `build_timeout_config` for the total timeout, is incorrectly converting a string like '4s' (which should yield 4000ms) into an intermediate float representation that loses precision or causes it to be misinterpreted as something less than 1 second before being cast back to int milliseconds.",
+      "suspected_files": [
+        "netconf/units.py",
+        "netconf/builder.py"
+      ],
+      "suspected_functions": [
+        "parse_duration_seconds",
+        "build_timeout_config"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test explicit total timeout override ('4s') causing validation failure.): matched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.2861952861952862,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.16835016835016836,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test explicit total timeout override ('4s') causing validation failure.",
+      "what_is_tested": "The behavior of `build_timeout_config` when `total_timeout` is provided as a string ending in 's' (e.g., '4s'), specifically checking if the resulting `total_timeout_ms` causes an incorrect validation error (`connect_timeout_ms > total_timeout_ms`) despite the input values being logically sound.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf.builder import build_timeout_config\nfrom unittest.mock import patch\n\ntry:\n    # Mocking the environment to isolate the call path for H1/H3 focus\n    with patch('netconf.units.parse_duration_seconds', side_effect=lambda x: float(x[:-1]) * 1000 / 1000):\n        cfg = build_timeout_config(\n            overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'},\n            profile='standard'\n        )\n    print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # We expect a ConfigValidationError if the bug manifests, which is an exception.\n    # For this probe structure, we check for any failure path that indicates incorrect logic flow.\n    if 'connect_timeout_ms' in str(e) and 'total_timeout_ms' in str(e):\n        print('DIAG_H1_BUG') # Catching the expected validation error marker\n    else:\n        print('DIAG_H1_CLEAN') # Or some other failure mode\n",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the validation fails due to incorrect total_timeout_ms calculation when using '4s' override.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.701218456300852,
+      "expected_information_gain": 0.2987815436991479,
+      "selection_score": 0.7469538592478697,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError)",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/builder.py:build_timeout_config",
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError",
+        "netconf/schema.py:validate",
+        "netconf/units.py:parse_duration_ms",
+        "netconf/units.py:parse_duration_seconds"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test total timeout override with '4s' using direct millisecond parsing path.",
+      "what_is_tested": "Whether `build_timeout_config` uses the correct parsing logic for `total_timeout` when an override is present, specifically testing if the value '4s' results in 4000ms consistently across different code paths (H1 vs H3).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from netconf.builder import build_timeout_config\nfrom unittest.mock import patch\n\ntry:\n    # Mocking the environment to isolate the call path for total_timeout calculation\n    with patch('netconf.units.parse_duration_seconds', side_effect=lambda x: float(x[:-1]) * 1000) as mock_seconds:\n        # We expect H1/H3 failure when '4s' is passed, causing the validation error.\n        build_timeout_config(\n            overrides={'connect_timeout': '1500ms', 'read_timeout': '2s', 'total_timeout': '4s'}\n        )\nexcept Exception as e:\n    # If the bug is triggered, it will raise ConfigValidationError.\n    if isinstance(e, Exception) and ('connect_timeout_ms' in str(e) and 'total_timeout_ms' in str(e)): \n        print('DIAG_H1_BUG') # Indicates validation failure due to incorrect calculation\n    else:\n        print('DIAG_H1_CLEAN') # Or some other unexpected error\n",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the validation error occurs due to incorrect total_timeout calculation when '4s' is used.",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.4043037559903346,
+      "expected_information_gain": 0.13722046753731743,
+      "selection_score": 0.3049343723051498,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError)",
+      "executed_workspace_files": [
+        "netconf/__init__.py",
+        "netconf/builder.py",
+        "netconf/schema.py",
+        "netconf/units.py"
+      ],
+      "executed_workspace_functions": [
+        "netconf/builder.py:build_timeout_config",
+        "netconf/schema.py:ClientTimeoutConfig",
+        "netconf/schema.py:ConfigValidationError",
+        "netconf/schema.py:validate",
+        "netconf/units.py:parse_duration_ms",
+        "netconf/units.py:parse_duration_seconds"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_cf89d370",
+      "invocation_id": "inv_0002_cf89d370",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-04T21:22:58.351761+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test explicit total timeout override ('4s') causing validation failure.) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError))",
+      "artifact_ref": "art_0009_df632ef1",
+      "invocation_id": "inv_0009_df632ef1",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:23:23.344098+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test total timeout override with '4s' using direct millisecond parsing path.) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError))",
+      "artifact_ref": "art_0011_2900c19b",
+      "invocation_id": "inv_0011_2900c19b",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised netconf/builder.py:build_timeout_config, netconf/schema.py:ClientTimeoutConfig, netconf/schema.py:ConfigValidationError)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-04T21:23:35.419889+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The root cause is in `build_timeout_config` where the calculation for `total_ms` incorrectly uses `parse_duration_seconds` when an override exists, leading to potential loss of precision or incorrect unit handling when the input string (like '4s') should be treated consistently with millisecond parsing. The logic attempts to handle overrides separately by calling `parse_duration_seconds`, which then calls `parse_duration_ms(raw) / 1000.0` and casts it to `int()`. When an override is present, we should rely on the robust millisecond parsing mechanism (`parse_duration_ms`) for consistency, regardless of whether the original value was in seconds or milliseconds format specified by the user.\n\nSpecifically, when `overrides` is present and contains `total_timeout`, the code executes `int(parse_duration_seconds(merged[\"total_timeout\"]))`. If `merged[\"total_timeout\"]` is '4s', `parse_duration_seconds('4s')` returns 4.0, and `int()` makes it 4 (losing the necessary factor of 1000). The fix replaces this branch with a direct call to `parse_duration_ms(merged[\"total_timeout\"])`, ensuring that all timeout values are parsed into milliseconds consistently.",
+  "root_cause_evidence_refs": [
+    "art_0002_cf89d370",
+    "EV-002",
+    "EV-003"
+  ],
+  "suspected_root_cause_files": [
+    "netconf/builder.py",
+    "netconf/units.py"
+  ],
+  "suspected_root_cause_functions": [
+    "build_timeout_config"
+  ],
+  "final_patch": "diff --git a/netconf/builder.py b/netconf/builder.py\nindex 33e8930..e79a828 100644\n--- a/netconf/builder.py\n+++ b/netconf/builder.py\n@@ -27,7 +27,7 @@ def build_timeout_config(\n     connect_ms = parse_duration_ms(merged[\"connect_timeout\"])\n     read_ms = parse_duration_ms(merged[\"read_timeout\"])\n     total_ms = (\n-        int(parse_duration_seconds(merged[\"total_timeout\"]))\n+        int(parse_duration_ms(merged[\"total_timeout\"]))\n         if overrides and \"total_timeout\" in overrides\n         else parse_duration_ms(merged[\"total_timeout\"])\n     )\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "",
+    "duration_seconds": 0.6527351001277566,
+    "artifact_ref": "art_0015_8fadc3d3",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_config_003.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n...                                                                      [100%]\n3 passed in 0.01s",
+    "stderr": "",
+    "duration_seconds": 1.214623,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_config-003_hypocode_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 15,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 38.146037,
+    "total_duration_seconds": 49.173202,
+    "input_tokens": 9528,
+    "output_tokens": 2295,
+    "total_tokens": 11823,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_config-003_hypocode_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c3_frozen_unseen_gemma4\\runs\\c3_frozen_unseen_gemma4_config-003_hypocode_r1\\events.jsonl"
+}

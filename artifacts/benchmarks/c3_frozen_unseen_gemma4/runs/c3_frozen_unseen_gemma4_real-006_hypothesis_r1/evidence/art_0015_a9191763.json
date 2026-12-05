@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_a9191763",
+  "invocation_id": "inv_0015_a9191763",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from pysnooper.utils import get_repr_function\n\ntry:\n    # Simulate the failing call: passing a single pair directly\n    single_pair = (list, lambda l: 'foofoo!')\n    get_repr_function(object(), custom_repr=single_pair)\nexcept TypeError as e:\n    print('DIAG_H2_BUG') # Expecting TypeError due to incorrect iteration/unpacking\nexcept Exception:\n    # Catch other potential errors if the structure is handled differently\n    pass\nelse:\n    print('DIAG_H2_CLEAN')",
+    "description": "Test single (condition, transform) pair in custom_repr"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test single (condition, transform) pair in custom_repr)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2111905999481678,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:14:52.816958+00:00"
+}

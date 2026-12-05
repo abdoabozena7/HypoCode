@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0014_053a5e1b",
+  "invocation_id": "inv_0014_053a5e1b",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from ratelimit.limiter import SlidingWindowLimiter\nfrom ratelimit.policy import RatePolicy\nfrom ratelimit.bucket import WindowBucket\n\n# Setup state mimicking the scenario: 3 requests at t=0, t=2, t=5.\npolicy = RatePolicy(max_requests=3, window_seconds=10.0)\nlimiter = SlidingWindowLimiter(policy)\nkey = 'test_boundary'\n\n# Manually set the bucket state to simulate prior calls (t=0, t=2, t=5)\nbucket = WindowBucket()\nbucket._timestamps.extend([0.0, 2.0, 5.0]) # Use internal structure for setup fidelity\nlimiter._buckets[key] = bucket\n\n# Execute the function under test with now=10.0\ndecision = limiter.check_and_consume(key, 10.0)\nprint('DIAG_H2_BUG' if decision.retry_after != 0.0 else 'DIAG_H2_CLEAN') # H2 focuses on pruning/state management leading to incorrect wait\nprint('DIAG_H3_BUG' if decision.retry_after != 0.0 else 'DIAG_H3_CLEAN') # H3 focuses specifically on the boundary calculation",
+    "description": "Test boundary condition for retry_after when window fully elapsed (t=10.0)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test boundary condition for retry_after when window fully elapsed (t=10.0))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18250049999915063,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T17:21:35.125210+00:00"
+}

@@ -1,0 +1,24 @@
+{
+  "artifact_id": "art_0020_7eb823a3",
+  "invocation_id": "inv_0020_7eb823a3",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e6",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/probe_e6.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_heldout_seeded_qwen7b_integ-002_hypocode_r1\\.hypocode_probes\\probe_e6.py\", line 9, in <module>\n    res = verify_webhook(secret, payload, headers, timestamp)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_heldout_seeded_qwen7b_integ-002_hypocode_r1\\hookauth\\receiver.py\", line 37, in verify_webhook\n    raise SignatureVerificationError(\"Webhook HMAC signature mismatch\")\nhookauth.receiver.SignatureVerificationError: Webhook HMAC signature mismatch\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\frozen_heldout_seeded_qwen7b_integ-002_hypocode_r1\\.hypocode_probes\\probe_e6.py\", line 11, in <module>\n    except SignatureVerificationError as e:\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name 'SignatureVerificationError' is not defined\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18558629998005927,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:09:50.819414+00:00"
+}

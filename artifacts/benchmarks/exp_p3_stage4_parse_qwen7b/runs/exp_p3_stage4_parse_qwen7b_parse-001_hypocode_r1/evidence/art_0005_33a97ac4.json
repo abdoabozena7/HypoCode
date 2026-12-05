@@ -1,0 +1,20 @@
+{
+  "artifact_id": "art_0005_33a97ac4",
+  "invocation_id": "inv_0005_33a97ac4",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "telemparse/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from telemparse.coercer import TelemetryRow, coerce_row\n2: from telemparse.ingest import ingest_csv_batch\n3: from telemparse.lexer import split_csv_record\n4: \n5: __all__ = [\"TelemetryRow\", \"coerce_row\", \"ingest_csv_batch\", \"split_csv_record\"]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.001337599940598011,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T15:37:15.678201+00:00"
+}

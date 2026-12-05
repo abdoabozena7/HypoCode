@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0009_151e7a3a",
+  "invocation_id": "inv_0009_151e7a3a",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache.resolver import FeatureFlagResolver, _build_cache_key\nfrom flagcache.backend import CacheBackend\n\n# Setup minimal environment to test key generation logic directly\nbackend = CacheBackend(ttl_seconds=120.0)\nresolver = FeatureFlagResolver(backend)\n\n# Test case simulating the problematic sequence: first call uses 'pro', second uses 'free'\ntenant = \"acme\"\nflag = \"ai_search\"\n\n# 1. Simulate initial state (e.g., cache is empty or clean)\n# We force a write to establish a baseline key for 'pro' traits.\ninitial_traits = {\"plan_tier\": \"pro\"}\nkey_pro = _build_cache_key(tenant, flag, initial_traits)\nbackend.put(key_pro, \"PRO_RESULT\", tags=set()) # Write dummy data\n\n# 2. Simulate the second call with different traits ('free') but potentially hitting stale cache logic.\nsecond_traits = {\"plan_tier\": \"free\"}\nkey_free = _build_cache_key(tenant, flag, second_traits)\n\nprint('DIAG_H1_BUG' if key_pro != key_free else 'DIAG_H1_CLEAN')",
+    "description": "Test Cache Key Generation with Trait Changes"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test Cache Key Generation with Trait Changes)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19008349999785423,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:45:55.280531+00:00"
+}

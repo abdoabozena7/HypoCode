@@ -1,0 +1,28 @@
+{
+  "artifact_id": "art_0008_b67d920a",
+  "invocation_id": "inv_0008_b67d920a",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "telemparse/lexer.py",
+    "old_text": "if in_quotes:",
+    "new_text": "if not in_quotes and escaped:",
+    "edits": [
+      {
+        "old_text": "if in_quotes:",
+        "new_text": "if not in_quotes and escaped:"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to telemparse/lexer.py\ndiff --git a/telemparse/lexer.py b/telemparse/lexer.py\nindex 5780448..ded80cf 100644\n--- a/telemparse/lexer.py\n+++ b/telemparse/lexer.py\n@@ -25,7 +25,7 @@ def split_csv_record(line: str, delimiter: str = \",\") -> list[str]:\n             continue\n         buf.append(ch)\n \n-    if in_quotes:\n+    if not in_quotes and escaped:\n         raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n \n     fields.append(\"\".join(buf))\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3351320999208838,
+  "affected_files": [
+    "telemparse/lexer.py"
+  ],
+  "git_diff_after": "diff --git a/telemparse/lexer.py b/telemparse/lexer.py\nindex 5780448..ded80cf 100644\n--- a/telemparse/lexer.py\n+++ b/telemparse/lexer.py\n@@ -25,7 +25,7 @@ def split_csv_record(line: str, delimiter: str = \",\") -> list[str]:\n             continue\n         buf.append(ch)\n \n-    if in_quotes:\n+    if not in_quotes and escaped:\n         raise ValueError(f\"Unterminated quoted field in CSV line: {line!r}\")\n \n     fields.append(\"\".join(buf))\n",
+  "error_info": null,
+  "created_at": "2026-12-04T15:59:28.754358+00:00"
+}

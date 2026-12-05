@@ -1,0 +1,43 @@
+{
+  "artifact_id": "art_0013_3d7f9cac",
+  "invocation_id": "inv_0013_3d7f9cac",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1\\.hypocode_probes\\probe_e3.trace.json",
+      ".hypocode_probes/probe_e3.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 66, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\benchmark_workspaces\\c3_frozen_unseen_seeded_qwen7b_cache-003_hypocode_r1\\.hypocode_probes\\_hypocode_trace_runner.py\", line 50, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e3.py\", line 8, in <module>\n    graph.invalidate_nodes({'schema'})\n    ^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'DependencyGraph' object has no attribute 'invalidate_nodes'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3431574001442641,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "depgraph/__init__.py",
+      "depgraph/graph.py",
+      "depgraph/memo.py",
+      "depgraph/planner.py"
+    ],
+    "executed_workspace_functions": [
+      "depgraph/graph.py:DependencyGraph",
+      "depgraph/graph.py:__init__",
+      "depgraph/graph.py:add_node",
+      "depgraph/graph.py:affected_ancestors",
+      "depgraph/memo.py:DigestMemo",
+      "depgraph/planner.py:BuildPlanner"
+    ]
+  },
+  "created_at": "2026-12-04T20:49:35.758089+00:00"
+}

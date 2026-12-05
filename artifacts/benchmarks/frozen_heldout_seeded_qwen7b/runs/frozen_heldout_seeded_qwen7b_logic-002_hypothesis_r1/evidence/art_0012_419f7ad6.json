@@ -1,0 +1,33 @@
+{
+  "artifact_id": "art_0012_419f7ad6",
+  "invocation_id": "inv_0012_419f7ad6",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n___________________ test_denies_burst_within_active_window ____________________\n\n    def test_denies_burst_within_active_window() -> None:\n        limiter = SlidingWindowLimiter(RatePolicy(max_requests=2, window_seconds=10.0))\n        assert limiter.check_and_consume(\"client-a\", now=1.0).allowed is True\n        assert limiter.check_and_consume(\"client-a\", now=3.0).allowed is True\n        denied = limiter.check_and_consume(\"client-a\", now=4.0)\n        assert denied.allowed is False\n>       assert denied.retry_after == 7.0\nE       assert 13.0 == 7.0\nE        +  where 13.0 = Decision(allowed=False, remaining=0, retry_after=13.0).retry_after\n\ntests\\test_reproduce.py:10: AssertionError\n________________ test_allows_request_at_exact_window_boundary _________________\n\n    def test_allows_request_at_exact_window_boundary() -> None:\n        limiter = SlidingWindowLimiter(RatePolicy(max_requests=3, window_seconds=10.0))\n        assert limiter.check_and_consume(\"client-b\", now=0.0).allowed is True\n        assert limiter.check_and_consume(\"client-b\", now=2.0).allowed is True\n        assert limiter.check_and_consume(\"client-b\", now=5.0).allowed is True\n    \n        at_ten = limiter.check_and_consume(\"client-b\", now=10.0)\n>       assert at_ten.allowed is True\nE       assert False is True\nE        +  where False = Decision(allowed=False, remaining=0, retry_after=20.0).allowed\n\ntests\\test_reproduce.py:20: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_denies_burst_within_active_window - asse...\nFAILED tests/test_reproduce.py::test_allows_request_at_exact_window_boundary\n2 failed in 0.24s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 2.860399700002745,
+  "affected_files": [
+    "ratelimit/limiter.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "created_at": "2026-12-04T17:00:25.153711+00:00"
+}

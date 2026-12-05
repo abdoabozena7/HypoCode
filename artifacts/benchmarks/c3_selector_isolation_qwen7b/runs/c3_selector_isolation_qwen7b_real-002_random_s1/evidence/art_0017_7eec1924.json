@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_7eec1924",
+  "invocation_id": "inv_0017_7eec1924",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from unittest.mock import patch\nfrom cookiecutter.prompt import read_user_choice\nwith patch('click.prompt', return_value='1') as m:\n    res = read_user_choice('varname', ['hello', 'world'], show_choices=False)\nprint('DIAG_H1_BUG' if 'show_choices' in m.call_args[0][0] else 'DIAG_H1_CLEAN')",
+    "description": "Check if `read_user_choice` function handles the `show_choices` parameter correctly"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Check if `read_user_choice` function handles the `show_choices` parameter correctly)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2252816001418978,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T22:50:19.490218+00:00"
+}

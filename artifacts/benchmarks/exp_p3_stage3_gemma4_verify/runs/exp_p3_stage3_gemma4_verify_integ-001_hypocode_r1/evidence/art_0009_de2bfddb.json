@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0009_de2bfddb",
+  "invocation_id": "inv_0009_de2bfddb",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from orderflow.discounts import compute_promo_cents\n# Test case: $100 subtotal, 'SAVE20' promo.\n# H1 predicts discount is too low (e.g., 20% of 100 = 2000).\n# H3 predicts discount should be much higher (e.g., 80% or fixed amount).\ndiscount_cents, net_subtotal_cents = compute_promo_cents(10000, 'SAVE20')\nprint('DIAG_H1_BUG' if discount_cents < 5000 else 'DIAG_H1_CLEAN') # Check for low discount (e.g., < 50% of subtotal)\nprint('DIAG_H3_BUG' if discount_cents != 8000 else 'DIAG_H3_CLEAN') # Explicitly check against the expected 80% value\n",
+    "description": "Test Discount Calculation for 'SAVE20' on a known subtotal"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test Discount Calculation for 'SAVE20' on a known subtotal)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19743199995718896,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T15:29:07.287530+00:00"
+}

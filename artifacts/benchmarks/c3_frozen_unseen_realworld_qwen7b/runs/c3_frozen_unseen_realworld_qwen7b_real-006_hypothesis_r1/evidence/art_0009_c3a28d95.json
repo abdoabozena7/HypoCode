@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0009_c3a28d95",
+  "invocation_id": "inv_0009_c3a28d95",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "pysnooper/pycompat.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2019 Ram Rachum and collaborators.\n2: # This program is distributed under the MIT license.\n3: '''Python 2/3 compatibility'''\n4: \n5: import abc\n6: import os\n7: import inspect\n8: import sys\n9: \n10: PY3 = (sys.version_info[0] == 3)\n11: PY2 = not PY3\n12: \n13: if hasattr(abc, 'ABC'):\n14:     ABC = abc.ABC\n15: else:\n16:     class ABC(object):\n17:         \"\"\"Helper class that provides a standard way to create an ABC using\n18:         inheritance.\n19:         \"\"\"\n20:         __metaclass__ = abc.ABCMeta\n21:         __slots__ = ()\n22: \n23: \n24: if hasattr(os, 'PathLike'):\n25:     PathLike = os.PathLike\n26: else:\n27:     class PathLike(ABC):\n28:         \"\"\"Abstract base class for implementing the file system path protocol.\"\"\"\n29: \n30:         @abc.abstractmethod\n31:         def __fspath__(self):\n32:             \"\"\"Return the file system path representation of the object.\"\"\"\n33:             raise NotImplementedError\n34: \n35:         @classmethod\n36:         def __subclasshook__(cls, subclass):\n37:             return (\n38:                 hasattr(subclass, '__fspath__') or\n39:                 # Make a concession for older `pathlib` versions:g\n40:                 (hasattr(subclass, 'open') and\n41:                  'path' in subclass.__name__.lower())\n42:             )\n43: \n44: \n45: try:\n46:     iscoroutinefunction = inspect.iscoroutinefunction\n47: except AttributeError:\n48:     iscoroutinefunction = lambda whatever: False # Lolz\n49: \n50: \n51: if PY3:\n52:     string_types = (str,)\n53:     text_type = str\n54: else:\n55:     string_types = (basestring,)\n56:     text_type = unicode\n57: \n58: try:\n59:     from collections import abc as collections_abc\n60: except ImportError: # Python 2.7\n61:     import collections as collections_abc",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011628998909145594,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T20:16:05.726662+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0007_24dce9b8",
+  "invocation_id": "inv_0007_24dce9b8",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "metricpipe/exporter.py",
+    "old_text": "p50_ms = _to_ms(summary.p50, summary.unit)\n        p95_ms = _to_ms(summary.p95, summary.unit)\n        max_ms = _to_ms(summary.max_value, summary.unit)",
+    "new_text": "p50_ms = summary.p50\n        p95_ms = summary.p95\n        max_ms = summary.max_value",
+    "edits": [
+      {
+        "old_text": "p50_ms = _to_ms(summary.p50, summary.unit)\n        p95_ms = _to_ms(summary.p95, summary.unit)\n        max_ms = _to_ms(summary.max_value, summary.unit)",
+        "new_text": "p50_ms = summary.p50\n        p95_ms = summary.p95\n        max_ms = summary.max_value"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to metricpipe/exporter.py\ndiff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..d49ac4f 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -14,9 +14,9 @@ def _to_ms(value: float, unit: str) -> float:\n def render_latency_lines(summaries: list[RouteSummary]) -> list[str]:\n     lines: list[str] = []\n     for summary in summaries:\n-        p50_ms = _to_ms(summary.p50, summary.unit)\n-        p95_ms = _to_ms(summary.p95, summary.unit)\n-        max_ms = _to_ms(summary.max_value, summary.unit)\n+        p50_ms = summary.p50\n+        p95_ms = summary.p95\n+        max_ms = summary.max_value\n         lines.append(\n             f'http_latency_ms{{route=\"{summary.route}\"}} '\n             f\"count={summary.count} p50={p50_ms:.1f} p95={p95_ms:.1f} max={max_ms:.1f}\"\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.25184720009565353,
+  "affected_files": [
+    "metricpipe/exporter.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..d49ac4f 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -14,9 +14,9 @@ def _to_ms(value: float, unit: str) -> float:\n def render_latency_lines(summaries: list[RouteSummary]) -> list[str]:\n     lines: list[str] = []\n     for summary in summaries:\n-        p50_ms = _to_ms(summary.p50, summary.unit)\n-        p95_ms = _to_ms(summary.p95, summary.unit)\n-        max_ms = _to_ms(summary.max_value, summary.unit)\n+        p50_ms = summary.p50\n+        p95_ms = summary.p95\n+        max_ms = summary.max_value\n         lines.append(\n             f'http_latency_ms{{route=\"{summary.route}\"}} '\n             f\"count={summary.count} p50={p50_ms:.1f} p95={p95_ms:.1f} max={max_ms:.1f}\"\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-04T21:06:29.103494+00:00"
+}

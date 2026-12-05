@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0017_196b63e2",
+  "invocation_id": "inv_0017_196b63e2",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from youtube_dl.extractor.common import InfoExtractor\nie = InfoExtractor()\nmpd_doc = {'Period': [{'AdaptationSet': [{'Representation': [{'@id': '318597'}]}}, {'AdaptationSet': [{'Representation': [{'@id': '318598'}]}]}]}}}\nres = ie._parse_mpd_formats(mpd_doc)\nprint('DIAG_H1_BUG' if len(res) != 2 else 'DIAG_H1_CLEAN')",
+    "description": "Check if _parse_mpd_formats handles multiple Representation elements correctly"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Check if _parse_mpd_formats handles multiple Representation elements correctly)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20620819996111095,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "created_at": "2026-12-04T16:49:27.446377+00:00"
+}

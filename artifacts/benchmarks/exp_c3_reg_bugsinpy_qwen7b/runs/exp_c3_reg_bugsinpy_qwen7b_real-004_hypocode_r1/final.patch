@@ -1,0 +1,13 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 027d127..30c2fbb 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -2571,6 +2571,8 @@ def _match_one(filter_part, dct):
+                             m.group('intval'), filter_part))
+         if actual_value is None:
+             return m.group('none_inclusive')
++        if isinstance(comparison_value, bool) and isinstance(actual_value, bool):
++            return op(int(actual_value), int(comparison_value))
+         return op(actual_value, comparison_value)
+ 
+     UNARY_OPERATORS = {
