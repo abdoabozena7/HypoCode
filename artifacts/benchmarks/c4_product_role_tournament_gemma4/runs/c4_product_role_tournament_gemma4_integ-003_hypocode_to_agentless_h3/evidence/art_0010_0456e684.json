@@ -1,0 +1,32 @@
+{
+  "artifact_id": "art_0010_0456e684",
+  "invocation_id": "inv_0010_0456e684",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_ test_recorded_second_durations_export_true_milliseconds_without_double_scaling _\n\n    def test_recorded_second_durations_export_true_milliseconds_without_double_scaling() -> None:\n        collector = LatencyCollector()\n        for sec in (0.100, 0.150, 0.200, 0.250):\n            collector.record_seconds(\"/v1/search\", sec)\n    \n        summary = summarize_route(\"/v1/search\", collector.drain_route(\"/v1/search\"))\n        lines = render_latency_lines([summary])\n>       assert lines == [\n            'http_latency_ms{route=\"/v1/search\"} count=4 p50=150.0 p95=250.0 max=250.0'\n        ]\nE       assert ['http_latenc...max=250000.0'] == ['http_latenc....0 max=250.0']\nE         \nE         At index 0 diff: 'http_latency_ms{route=\"/v1/search\"} count=4 p50=150000.0 p95=250000.0 max=250000.0' != 'http_latency_ms{route=\"/v1/search\"} count=4 p50=150.0 p95=250.0 max=250.0'\nE         Use -v to get more diff\n\ntests\\test_reproduce.py:17: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_recorded_second_durations_export_true_milliseconds_without_double_scaling\n1 failed, 1 passed in 0.07s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.8216976998373866,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:12:23.665345+00:00"
+}

@@ -1,0 +1,14 @@
+diff --git a/pysnooper/pysnooper.py b/pysnooper/pysnooper.py
+index 8d0c6a7..d0fb9d1 100644
+--- a/pysnooper/pysnooper.py
++++ b/pysnooper/pysnooper.py
+@@ -21,7 +21,8 @@ def get_write_function(output):
+         def write(s):
+             stderr = sys.stderr
+             stderr.write(s)
+-    elif isinstance(output, (pycompat.PathLike, str)):
++    elif isinstance(output, (pycompat.PathLike, str)): 
++        output_path = str(output) # Ensure it's a string path for consistency
+         def write(s):
+             with open(output_path, 'a') as output_file:
+                 output_file.write(s)

@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_gemma4_real-010_hypocode_escalated_s1",
+  "case_id": "real-010",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Calling tqdm.format_meter(...) without specifying ncols (including with a custom bar_format whether total is provided or omitted) returns None instead of the rendered progress string, and trimming ANSI-styled progress bars to a fixed ncols width produces redundant trailing ANSI reset codes.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_format_meter",
+  "started_at": "2026-12-05T07:35:34.925185+00:00",
+  "completed_at": "2026-12-05T07:36:31.477825+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Patch failed to apply: Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 1-7 in tqdm/_tqdm.py:\nfrom .std import *  # NOQA\nfrom .std import __all__  # NOQA\nfrom .std import TqdmDeprecationWarning\nfrom warnings import warn\nwarn(\"This function will be removed in tqdm==5.0.0\\n\"\n     \"Please use `tqdm.std.*` instead of `tqdm._tqdm.*`\",\n     TqdmDeprecationWarning, stacklevel=2)\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_adaba058",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code returned `tqdm._get_formatted_bar(self, bar_format)` directly when a custom format was provided. If this internal function returned `None` (which seems to happen in certain edge cases or when called without necessary context), the calling function would incorrectly propagate `None`. The fix ensures that if `_get_formatted_bar` returns `None`, we fall back gracefully to calling `self._format_default()` instead, guaranteeing a string return value as expected by tests.",
+  "root_cause_evidence_refs": [
+    "art_0002_adaba058"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 56.552453,
+    "input_tokens": 5885,
+    "output_tokens": 486,
+    "total_tokens": 6371,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-010_hypocode_escalated\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-010_hypocode_escalated\\stage1_fast_pass\\events.jsonl"
+}

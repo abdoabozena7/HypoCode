@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0010_5ba95c1f",
+  "invocation_id": "inv_0010_5ba95c1f",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cookiecutter/__main__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: \"\"\"Allow cookiecutter to be executable through `python -m cookiecutter`.\"\"\"\n2: from cookiecutter.cli import main\n3: \n4: \n5: if __name__ == \"__main__\":  # pragma: no cover\n6:     main(prog_name=\"cookiecutter\")",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.001003500074148178,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T08:03:16.759464+00:00"
+}

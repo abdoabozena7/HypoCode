@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_5d715a4c",
+  "invocation_id": "inv_0015_5d715a4c",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from cookiecutter.prompt import read_user_choice\nimport click\ntry:\n    res = read_user_choice('varname', 'hello')\nexcept TypeError:\n    print('DIAG_H1_BUG')",
+    "description": "Experiment 3: Test read_user_choice with incorrect options type"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment 3: Test read_user_choice with incorrect options type)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18412470002658665,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:39:45.566051+00:00"
+}

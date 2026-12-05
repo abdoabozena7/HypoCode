@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0024_21aa2b69",
+  "invocation_id": "inv_0024_21aa2b69",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..6dac4cf 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -360,7 +360,10 @@ class tqdm(object):\n         self.n = 0\n \n     def __len__(self):\n-        return len(self.iterable)\n+        if self.iterable is not None:\n+            return len(self.iterable)\n+        else:\n+            return 0\n \n     def __iter__(self):\n         ''' Backward-compatibility to use: for x in tqdm(iterable) '''\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13853720016777515,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..6dac4cf 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -360,7 +360,10 @@ class tqdm(object):\n         self.n = 0\n \n     def __len__(self):\n-        return len(self.iterable)\n+        if self.iterable is not None:\n+            return len(self.iterable)\n+        else:\n+            return 0\n \n     def __iter__(self):\n         ''' Backward-compatibility to use: for x in tqdm(iterable) '''\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:15:54.645118+00:00"
+}

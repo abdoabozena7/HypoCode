@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_930e0041",
+  "invocation_id": "inv_0016_930e0041",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from metricpipe import render_latency_lines\nsummary = {'route': '/v1/search', 'count': 1, 'p50': 250.0, 'p95': 250.0, 'max_value': 250.0, 'unit': 'ms'}\nlines = render_latency_lines([summary])\nprint('DIAG_H1_BUG' if lines[0].split()[-1] == '250000.0ms' else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 1: Check if `render_latency_lines` scales latency values by a factor of 1000"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment 1: Check if `render_latency_lines` scales latency values by a factor of 1000)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2283338000997901,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:35:15.320652+00:00"
+}

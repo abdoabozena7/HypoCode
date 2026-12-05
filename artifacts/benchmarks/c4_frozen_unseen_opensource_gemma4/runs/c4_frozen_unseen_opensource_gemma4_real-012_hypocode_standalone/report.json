@@ -1,0 +1,433 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_gemma4_real-012_hypocode_standalone",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T07:55:19.111841+00:00",
+  "completed_at": "2026-12-05T07:57:48.472047+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Repair proposal missing target file_path or unified_diff.",
+  "reproduction_evidence_ref": "art_0002_251fe1e9",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `format_meter` function in `tqdm/_utils.py` (or related module handling SI formatting) incorrectly handles rounding boundaries when `unit_scale=True`. Specifically, when the value is $9999$, it seems to calculate the scaled display as '10.0K' but the internal logic might be using floating-point arithmetic that rounds down or truncates prematurely before formatting, leading to an incorrect representation like '10.00K' instead of the desired '10.0K'.",
+      "suspected_files": [
+        "tqdm/_utils.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E2 (Test len() on manually updated tqdm instance): matched_assertion (L=0.05)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `__len__` method in the `tqdm` class within `tqdm/_tqdm.py` relies on accessing `self.iterable`. When a user manually initializes `tqdm(total=N)` without passing an iterable, or when the underlying mechanism for tracking progress (like setting `total`) doesn't correctly populate or maintain the state of `self.iterable` to be non-None, calling `len()` results in attempting `len(None)`, causing a `TypeError`. The fix might involve ensuring that if no iterable is provided, `__len__` should return the value of `total` directly instead of calling `len(self.iterable)`.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "tqdm.__init__",
+        "tqdm.__len__"
+      ],
+      "supporting_observations": [
+        "[EV-002] E2 (Test len() on manually updated tqdm instance): matched_assertion (L=0.90)",
+        "[EV-004] E3 (Test len() on manually updated tqdm instance with total set): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.6821052631578947,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The manual update mechanism in `tqdm` (when no iterable is passed) might be incorrectly setting or accessing the internal state that `__len__` reads. The test failure suggests `self.iterable` becomes `None` when only `total` is set and updates are performed manually. If `tqdm` is initialized with `total=N`, it should perhaps store $N$ directly as a length proxy, bypassing reliance on the iterable's length or state.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "tqdm.__init__",
+        "tqdm.__len__"
+      ],
+      "supporting_observations": [
+        "[EV-002] E2 (Test len() on manually updated tqdm instance): matched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [
+        "[EV-004] E3 (Test len() on manually updated tqdm instance with total set): matched_assertion (L=0.15)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.10736842105263157,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.21052631578947367,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test SI formatting boundary condition (9999)",
+      "what_is_tested": "The `format_meter` function in `tqdm/_utils.py` when `unit_scale=True`, specifically checking if 9999 results in '10.0K' instead of '10.00K'.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._utils import format_meter\n# Test case derived from the bug description: 9999 should round cleanly.\n# We use a known failing input structure for H1 testing.\ntry:\n    result = format_meter(9999, 10000, 1.0, unit_scale=True)\n    expected_clean = \"...\" # Placeholder for expected clean output if bug is fixed\n    # Since we cannot know the exact correct string without running it, \n    # we check for a known incorrect pattern indicative of the boundary issue.\n    if '10.00K' in result:\n        print('DIAG_H1_BUG')\nexcept Exception: # Catching any exception during execution\n    pass",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if format_meter incorrectly formats 9999 when unit_scale=True.",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.4455051639569823,
+      "expected_information_gain": 0.0960190595706698,
+      "selection_score": 0.3200635319022327,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_utils.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E2",
+      "title": "Test len() on manually updated tqdm instance",
+      "what_is_tested": "Calling `len()` on a `tqdm` object initialized with only `total=N` and then updated manually, checking for `TypeError`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import tqdm\nimport sys\ntry:\n    # Simulate the failure case: initialized with total, no iterable provided.\n    t = tqdm(total=100)\n    # Manually update to trigger state change that might break __len__\n    t.update(50)\n    # The failing operation is calling len() on this object\n    _ = len(t)\nexcept TypeError:\n    print('DIAG_H1_BUG') # Expecting TypeError if H2 or H3 holds\nexcept Exception: \n    pass",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if calling len() on a manually updated tqdm instance raises TypeError (indicating incorrect state management in __len__).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6075999512322237,
+      "expected_information_gain": 0.39240004876777634,
+      "selection_score": 1.3080001625592546,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_utils.py"
+      ],
+      "executed_workspace_functions": [
+        "tqdm/_tqdm.py:StatusPrinter",
+        "tqdm/_tqdm.py:__init__",
+        "tqdm/_tqdm.py:__len__",
+        "tqdm/_tqdm.py:format_interval",
+        "tqdm/_tqdm.py:format_meter",
+        "tqdm/_tqdm.py:print_status",
+        "tqdm/_tqdm.py:update",
+        "tqdm/_utils.py:_environ_cols",
+        "tqdm/_utils.py:_is_utf",
+        "tqdm/_utils.py:_supports_unicode"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E3",
+      "title": "Test len() on manually updated tqdm instance with total set",
+      "what_is_tested": "The behavior of `tqdm.__len__` when initialized with a `total` but no iterable, and then manually updated.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import tqdm\ntry:\n    # Simulate manual update scenario: initialize with total, no iterable\n    t = tqdm(total=10)\n    # Manually advance progress (this should trigger the buggy path if H2/H3 is true)\n    t.update(5)\n    # The failure point: calling len() on this instance\n    _ = len(t)\nexcept TypeError:\n    print('DIAG_H1_BUG') # Catching the expected TypeError from len(None) or similar\n",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if H2 is correct (len(None) TypeError).",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.1839563262106894,
+      "expected_information_gain": 0.3575678973169627,
+      "selection_score": 1.1918929910565423,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_utils.py"
+      ],
+      "executed_workspace_functions": [
+        "tqdm/_tqdm.py:StatusPrinter",
+        "tqdm/_tqdm.py:__init__",
+        "tqdm/_tqdm.py:__len__",
+        "tqdm/_tqdm.py:format_interval",
+        "tqdm/_tqdm.py:format_meter",
+        "tqdm/_tqdm.py:print_status",
+        "tqdm/_tqdm.py:update",
+        "tqdm/_utils.py:_environ_cols",
+        "tqdm/_utils.py:_is_utf",
+        "tqdm/_utils.py:_supports_unicode"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test SI formatting boundary condition (9999)",
+      "what_is_tested": "The `format_meter` function's handling of unit scaling boundaries, specifically when the value rounds incorrectly (e.g., 9999 -> '10.00K').",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import format_meter\n# Test case derived from bug report: 9999 units, scaled by 1000 (Kilo)\n# We expect the output to NOT contain '10.00K' if the formatting is correct.\n# Since we cannot assert on string content easily without complex mocking, \n# we will check for a specific known incorrect pattern that indicates failure.\n\ntry:\n    result = format_meter(9999, 1000, 1)\n    if '10.00K' in result:\n        print('DIAG_H1_BUG') # Trigger bug marker if the specific incorrect formatting appears\nexcept Exception: \n    pass",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the SI formatting bug (9999 -> '10.00K') is present.",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.4293794899840522,
+      "expected_information_gain": 0.11214473354359988,
+      "selection_score": 0.3738157784786663,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_251fe1e9",
+      "invocation_id": "inv_0002_251fe1e9",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T07:55:19.923126+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test len() on manually updated tqdm instance) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__))",
+      "artifact_ref": "art_0011_e7c635f2",
+      "invocation_id": "inv_0011_e7c635f2",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T07:56:10.660247+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test SI formatting boundary condition (9999)) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0013_2f41dde2",
+      "invocation_id": "inv_0013_2f41dde2",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T07:56:11.200845+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test len() on manually updated tqdm instance with total set) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__))",
+      "artifact_ref": "art_0015_7d052800",
+      "invocation_id": "inv_0015_7d052800",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__)",
+      "hypothesis_impacts": {
+        "H2": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T07:56:38.586723+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The `__len__` method in the `tqdm` class within `tqdm/_tqdm.py` relies on accessing `self.iterable`. When a user manually initializes `tqdm(total=N)` without passing an iterable, or when the underlying mechanism for tracking progress (like setting `total`) doesn't correctly populate or maintain the state of `self.iterable` to be non-None, calling `len()` results in attempting `len(None)`, causing a `TypeError`. The fix might involve ensuring that if no iterable is provided, `__len__` should return the value of `total` directly instead of calling `len(self.iterable)`.",
+  "root_cause_evidence_refs": [
+    "art_0002_251fe1e9",
+    "EV-002",
+    "EV-003",
+    "EV-004"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "tqdm.__init__",
+    "tqdm.__len__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 3,
+    "tool_calls": 16,
+    "model_calls": 7,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 79.474986,
+    "total_duration_seconds": 149.360209,
+    "input_tokens": 37304,
+    "output_tokens": 2872,
+    "total_tokens": 40176,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-012_hypocode_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-012_hypocode_standalone\\events.jsonl"
+}

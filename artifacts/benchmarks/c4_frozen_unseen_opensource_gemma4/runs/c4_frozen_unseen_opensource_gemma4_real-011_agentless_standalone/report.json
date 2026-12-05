@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_gemma4_real-011_agentless_standalone",
+  "case_id": "real-011",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Constructing a disabled tqdm or trange instance (for example with disable=True or non-TTY output) and evaluating bool(bar) or len(bar) crashes with AttributeError instead of matching the truthiness and length behavior of an enabled progress bar.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool",
+  "started_at": "2026-12-05T07:40:43.950247+00:00",
+  "completed_at": "2026-12-05T07:42:50.022374+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_e960a4d7",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug report indicates that when `tqdm` is disabled (e.g., `disable=True`), calling `bool(bar)` or `len(bar)` raises an `AttributeError`. This happens because the internal state management for disabled instances lacks proper implementations of `__bool__` and `__len__`. I have added these methods to the `tqdm` class to ensure predictable behavior when checking truthiness or length, especially in testing contexts where the bar object is evaluated without actual iteration.",
+  "root_cause_evidence_refs": [
+    "art_0002_e960a4d7"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "__init__"
+  ],
+  "final_patch": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex f0261da..4506139 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -115,7 +115,11 @@ class tqdm(Comparable):\n     like the original iterable, but prints a dynamically updating\n     progressbar every time a value is requested.\n     \"\"\"\n-\n+    def __bool__(self): \n+        return self.total > 0 or hasattr(self, '__iter__') and not isinstance(self, type)\n+    \n+    def __len__(self): \n+        return getattr(self, 'total', len(self._iterable)) if hasattr(self, 'total') else len(self._iterable)\n     monitor_interval = 10  # set to 0 to disable the thread\n     monitor = None\n     _lock = TqdmDefaultWriteLock()\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 10,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 126.071865,
+    "input_tokens": 11104,
+    "output_tokens": 1856,
+    "total_tokens": 12960,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-011_agentless_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-011_agentless_standalone\\events.jsonl"
+}

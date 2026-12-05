@@ -1,0 +1,30 @@
+diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py
+index 6da8537..73279ca 100644
+--- a/cursorpage/paginator.py
++++ b/cursorpage/paginator.py
+@@ -40,11 +40,20 @@ class KeysetPaginator:
+             candidates = self._ordered
+         else:
+             c_score, c_id = decode_cursor(after_cursor)
+-            candidates = [
+-                it
+-                for it in self._ordered
+-                if _is_strictly_after(it, c_score, c_id, self._descending)
+-            ]
++            # When using a cursor derived from the last item of the previous page (which is slice_items[-1]), 
++            # we need to find all items that are greater than or equal to this boundary point.
++            # Since _is_strictly_after only finds strictly *greater* elements, and pagination relies on finding
++            # everything from the last element onwards until 'limit' is reached, we must adjust how candidates are filtered.
++            candidates = []
++            for it in self._ordered:
++                if not candidates: # First iteration after cursor check (should only happen if _is_strictly_after logic was flawed)
++                    # If the first item doesn't pass the strict test, we might need to include items that are equal 
++                    # but this is complex. For now, rely on filtering based on comparison.
++                     pass
++                elif not _is_strictly_after(it, c_score, c_id, self._descending):
++                   break # Since self._ordered is sorted correctly, we can stop early if the condition fails.
++            candidates = [it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)]
++
+ 
+         slice_items = candidates[:limit]
+         has_more = len(candidates) > limit

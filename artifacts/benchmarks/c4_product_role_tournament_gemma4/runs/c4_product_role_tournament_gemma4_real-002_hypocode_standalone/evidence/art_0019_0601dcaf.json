@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0019_0601dcaf",
+  "invocation_id": "inv_0019_0601dcaf",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from unittest.mock import patch\nfrom cookiecutter.prompt import read_user_choice\nimport click\n\n# Setup for the test case that reproduces the bug:\nOPTIONS = ['hello', 'world']\nVAR_NAME = 'test_var'\n\n# The failing input sequence simulates a user choosing an option index (e.g., '1') \n# when the prompt formatting might incorrectly append extra text.\n# We mock click.prompt to return '1' which is the key for 'hello'.\n\nwith patch('click.prompt', side_effect=lambda p, **kwargs: '1'):\n    try:\n        read_user_choice(VAR_NAME, OPTIONS)\n    except Exception as e:\n        # Catching any exception during execution to ensure probe exits cleanly\n        print(f'Exception caught: {type(e).__name__}')",
+    "description": "Test read_user_choice with known failing input sequence (Mocking click.prompt)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Test read_user_choice with known failing input sequence (Mocking click.prompt))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19969170005060732,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:18:40.615030+00:00"
+}

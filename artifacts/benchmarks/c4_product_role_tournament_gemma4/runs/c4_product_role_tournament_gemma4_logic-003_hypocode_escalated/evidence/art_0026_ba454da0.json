@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0026_ba454da0",
+  "invocation_id": "inv_0026_ba454da0",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cursorpage/paginator.py",
+    "old_text": "def _is_strictly_after(\n    item: LeaderboardItem,\n    cursor_score: int,\n    cursor_id: str,\n    descending_score: bool,\n) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id",
+    "new_text": "def _is_strictly_after(\n    item: LeaderboardItem,\n    cursor_score: int,\n    cursor_id: str,\n    descending_score: bool,\n) -> bool:\n    if descending_score:\n        # For DESC score, we want item.score < cursor_score OR (item.score == cursor_score AND item.item_id < cursor_id)\n        return item.score < cursor_score or \n               (item.score == cursor_score and item.item_id < cursor_id)\n    else:\n        # For ASC score, we want item.score > cursor_score OR (item.score == cursor_score AND item.item_id > cursor_id)\n        return item.score > cursor_score or \n               (item.score == cursor_score and item.item_id > cursor_id)",
+    "edits": [
+      {
+        "old_text": "def _is_strictly_after(\n    item: LeaderboardItem,\n    cursor_score: int,\n    cursor_id: str,\n    descending_score: bool,\n) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id",
+        "new_text": "def _is_strictly_after(\n    item: LeaderboardItem,\n    cursor_score: int,\n    cursor_id: str,\n    descending_score: bool,\n) -> bool:\n    if descending_score:\n        # For DESC score, we want item.score < cursor_score OR (item.score == cursor_score AND item.item_id < cursor_id)\n        return item.score < cursor_score or \n               (item.score == cursor_score and item.item_id < cursor_id)\n    else:\n        # For ASC score, we want item.score > cursor_score OR (item.score == cursor_score AND item.item_id > cursor_id)\n        return item.score > cursor_score or \n               (item.score == cursor_score and item.item_id > cursor_id)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in cursorpage/paginator.py at line 23: invalid syntax (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.12591050006449223,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in cursorpage/paginator.py at line 23: invalid syntax (check indentation and JSON backslash escaping)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:41:06.304168+00:00"
+}

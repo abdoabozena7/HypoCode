@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0006_cea1d1a1",
+  "invocation_id": "inv_0006_cea1d1a1",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "tqdm/_tqdm.py",
+    "old_text": "def format_sizeof(num, suffix=''):\n    \"\"\"\n    Formats a number (greater than unity) with SI Order of Magnitude prefixes.\n\n    Parameters\n    ----------\n    num  : float\n        Number ( >= 1) to format.\n    suffix  : str, optional\n        Post-postfix [default: ''].\n\n    Returns\n    -------\n    out  : str\n        Number with Order of Magnitude SI unit postfix.\n    \"\"\"\n    for unit in ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z']:\n        if abs(num) < 1000.0:\n            if abs(num) < 100.0:\n                if abs(num) < 10.0:\n                    return '{0:1.2f}'.format(num) + unit + suffix\n                return '{0:2.1f}'.format(num) + unit + suffix\n            return '{0:3.0f}'.format(num) + unit + suffix\n        num /= 1000.0\n    return '{0:3.1f}Y'.format(num) + suffix\n",
+    "new_text": "def format_sizeof(num, suffix=''):\n    \"\"\"\n    Formats a number (greater than unity) with SI Order of Magnitude prefixes.\n\n    Parameters\n    ----------\n    num  : float\n        Number ( >= 1) to format.\n    suffix  : str, optional\n        Post-postfix [default: ''].\n\n    Returns\n    -------\n    out  : str\n        Number with Order of Magnitude SI unit postfix.\n    \"\"\"\n    for unit in ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z']:\n        if abs(num) < 1000.0:\n            return '{0:2.1f}'.format(num) + unit + suffix\n        num /= 1000.0\n    return '{0:3.1f}Y'.format(num) + suffix\n",
+    "edits": [
+      {
+        "old_text": "def format_sizeof(num, suffix=''):\n    \"\"\"\n    Formats a number (greater than unity) with SI Order of Magnitude prefixes.\n\n    Parameters\n    ----------\n    num  : float\n        Number ( >= 1) to format.\n    suffix  : str, optional\n        Post-postfix [default: ''].\n\n    Returns\n    -------\n    out  : str\n        Number with Order of Magnitude SI unit postfix.\n    \"\"\"\n    for unit in ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z']:\n        if abs(num) < 1000.0:\n            if abs(num) < 100.0:\n                if abs(num) < 10.0:\n                    return '{0:1.2f}'.format(num) + unit + suffix\n                return '{0:2.1f}'.format(num) + unit + suffix\n            return '{0:3.0f}'.format(num) + unit + suffix\n        num /= 1000.0\n    return '{0:3.1f}Y'.format(num) + suffix\n",
+        "new_text": "def format_sizeof(num, suffix=''):\n    \"\"\"\n    Formats a number (greater than unity) with SI Order of Magnitude prefixes.\n\n    Parameters\n    ----------\n    num  : float\n        Number ( >= 1) to format.\n    suffix  : str, optional\n        Post-postfix [default: ''].\n\n    Returns\n    -------\n    out  : str\n        Number with Order of Magnitude SI unit postfix.\n    \"\"\"\n    for unit in ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z']:\n        if abs(num) < 1000.0:\n            return '{0:2.1f}'.format(num) + unit + suffix\n        num /= 1000.0\n    return '{0:3.1f}Y'.format(num) + suffix\n"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to tqdm/_tqdm.py\ndiff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..4cd0260 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -39,11 +39,7 @@ def format_sizeof(num, suffix=''):\n     \"\"\"\n     for unit in ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z']:\n         if abs(num) < 1000.0:\n-            if abs(num) < 100.0:\n-                if abs(num) < 10.0:\n-                    return '{0:1.2f}'.format(num) + unit + suffix\n-                return '{0:2.1f}'.format(num) + unit + suffix\n-            return '{0:3.0f}'.format(num) + unit + suffix\n+            return '{0:2.1f}'.format(num) + unit + suffix\n         num /= 1000.0\n     return '{0:3.1f}Y'.format(num) + suffix\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.374953499995172,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..4cd0260 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -39,11 +39,7 @@ def format_sizeof(num, suffix=''):\n     \"\"\"\n     for unit in ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z']:\n         if abs(num) < 1000.0:\n-            if abs(num) < 100.0:\n-                if abs(num) < 10.0:\n-                    return '{0:1.2f}'.format(num) + unit + suffix\n-                return '{0:2.1f}'.format(num) + unit + suffix\n-            return '{0:3.0f}'.format(num) + unit + suffix\n+            return '{0:2.1f}'.format(num) + unit + suffix\n         num /= 1000.0\n     return '{0:3.1f}Y'.format(num) + suffix\n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:14:13.584226+00:00"
+}

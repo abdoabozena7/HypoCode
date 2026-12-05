@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0007_1564b903",
+  "invocation_id": "inv_0007_1564b903",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tqdm/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from ._tqdm import tqdm\n2: from ._tqdm import trange\n3: from ._tqdm_gui import tqdm_gui\n4: from ._tqdm_gui import tgrange\n5: from ._tqdm_pandas import tqdm_pandas\n6: from ._main import main\n7: from ._monitor import TMonitor, TqdmSynchronisationWarning\n8: from ._version import __version__  # NOQA\n9: from ._tqdm import TqdmTypeError, TqdmKeyError, TqdmWarning, \\\n10:     TqdmDeprecationWarning, TqdmExperimentalWarning, \\\n11:     TqdmMonitorWarning\n12: \n13: __all__ = ['tqdm', 'tqdm_gui', 'trange', 'tgrange', 'tqdm_pandas',\n14:            'tqdm_notebook', 'tnrange', 'main', 'TMonitor',\n15:            'TqdmTypeError', 'TqdmKeyError',\n16:            'TqdmWarning', 'TqdmDeprecationWarning',\n17:            'TqdmExperimentalWarning',\n18:            'TqdmMonitorWarning', 'TqdmSynchronisationWarning',\n19:            '__version__']\n20: \n21: \n22: def tqdm_notebook(*args, **kwargs):  # pragma: no cover\n23:     \"\"\"See tqdm._tqdm_notebook.tqdm_notebook for full documentation\"\"\"\n24:     from ._tqdm_notebook import tqdm_notebook as _tqdm_notebook\n25:     return _tqdm_notebook(*args, **kwargs)\n26: \n27: \n28: def tnrange(*args, **kwargs):  # pragma: no cover\n29:     \"\"\"\n30:     A shortcut for tqdm_notebook(xrange(*args), **kwargs).\n31:     On Python3+ range is used instead of xrange.\n32:     \"\"\"\n33:     from ._tqdm_notebook import tnrange as _tnrange\n34:     return _tnrange(*args, **kwargs)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011221000459045172,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:42:52.016669+00:00"
+}

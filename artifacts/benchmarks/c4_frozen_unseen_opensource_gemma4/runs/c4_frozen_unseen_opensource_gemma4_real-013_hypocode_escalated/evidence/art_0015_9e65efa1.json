@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_9e65efa1",
+  "invocation_id": "inv_0015_9e65efa1",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "import json\nimport tempfile\nimport os\nfrom cookiecutter.generate import generate_context\n\ntemp_dir = tempfile.TemporaryDirectory()\ncontext_file_path = os.path.join(temp_dir.name, 'test_non_ascii_context.json')\n\n# Write the known good (UTF-8) content to a temporary file\nwith open(context_file_path, 'w', encoding='utf-8') as f:\n    f.write(\"{\\\"title\\\": \\\"Résumé avec éèà\\\", \\\"author\\\": \\\"Jean-Pierre\\\"}\")\n\n# --- Control Input (Should work regardless of locale) ---\n# We simulate the control by using a known simple JSON file path/content if possible, \n# but since we are testing the failure mode, we focus on making the failing input trigger.\n\n# For this probe, we assume the environment setup will place the buggy context file at 'cookiecutter.json'\n# and we must simulate the call structure that fails.\n\ntry:\n    # Simulate calling generate_context with our controlled path/data\n    generate_context(context_file=context_file_path)\nexcept Exception as e:\n    # If any exception occurs during execution, it's treated as a failure for the probe logic\n    print('DIAG_H1_BUG') # This is a placeholder to ensure *some* output if the bug manifests as an error\nfinally:\n    temp_dir.cleanup()",
+    "description": "Test context generation with known non-ASCII JSON file"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test context generation with known non-ASCII JSON file)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22205780004151165,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T08:09:30.806194+00:00"
+}

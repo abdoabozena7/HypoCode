@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0012_e8adb7da",
+  "invocation_id": "inv_0012_e8adb7da",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "metricpipe/exporter.py",
+    "old_text": "def _to_ms(value: float, unit: str) -> float:\n    if unit == \"ms\":\n        return value\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+    "new_text": "def _to_ms(value: float, unit: str) -> float:\n    # If the original unit was seconds ('s'), it means 'summary' calculated values in seconds.\n    if unit == \"s\":\n        return value * 1000.0 # Convert to ms for final output format\n    elif unit == \"ms\":\n        return value\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+    "edits": [
+      {
+        "old_text": "def _to_ms(value: float, unit: str) -> float:\n    if unit == \"ms\":\n        return value\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+        "new_text": "def _to_ms(value: float, unit: str) -> float:\n    # If the original unit was seconds ('s'), it means 'summary' calculated values in seconds.\n    if unit == \"s\":\n        return value * 1000.0 # Convert to ms for final output format\n    elif unit == \"ms\":\n        return value\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to metricpipe/exporter.py\ndiff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..7f45823 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -4,10 +4,11 @@ from metricpipe.aggregator import RouteSummary\n \n \n def _to_ms(value: float, unit: str) -> float:\n-    if unit == \"ms\":\n-        return value\n+    # If the original unit was seconds ('s'), it means 'summary' calculated values in seconds.\n     if unit == \"s\":\n-        return value * 1_000.0\n+        return value * 1000.0 # Convert to ms for final output format\n+    elif unit == \"ms\":\n+        return value\n     raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n \n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23316199984401464,
+  "affected_files": [
+    "metricpipe/exporter.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..7f45823 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -4,10 +4,11 @@ from metricpipe.aggregator import RouteSummary\n \n \n def _to_ms(value: float, unit: str) -> float:\n-    if unit == \"ms\":\n-        return value\n+    # If the original unit was seconds ('s'), it means 'summary' calculated values in seconds.\n     if unit == \"s\":\n-        return value * 1_000.0\n+        return value * 1000.0 # Convert to ms for final output format\n+    elif unit == \"ms\":\n+        return value\n     raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n \n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:07:26.238420+00:00"
+}

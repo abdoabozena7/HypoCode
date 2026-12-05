@@ -1,0 +1,13 @@
+diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py
+index ced6421..712154a 100644
+--- a/metricpipe/exporter.py
++++ b/metricpipe/exporter.py
+@@ -7,7 +7,7 @@ def _to_ms(value: float, unit: str) -> float:
+     if unit == "ms":
+         return value
+     if unit == "s":
+-        return value * 1_000.0
++        return value * 1000.0
+     raise ValueError(f"Unsupported summary unit: {unit!r}")
+ 
+ 

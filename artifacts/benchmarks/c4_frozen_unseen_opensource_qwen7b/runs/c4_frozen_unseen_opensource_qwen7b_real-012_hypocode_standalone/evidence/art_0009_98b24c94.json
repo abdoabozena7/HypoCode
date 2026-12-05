@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0009_98b24c94",
+  "invocation_id": "inv_0009_98b24c94",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "examples/simple_examples.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: \"\"\"\n2: Simple tqdm examples and profiling\n3: \"\"\"\n4: \n5: from time import sleep\n6: from timeit import timeit\n7: \n8: # Simple demo\n9: from tqdm import trange\n10: for i in trange(16, leave=True):\n11:     sleep(0.1)\n12: \n13: # Profiling/overhead tests\n14: stmts = (\n15:          # Benchmark\n16:          '[i for i in xrange(int(1e8))]',\n17:          # Basic demo\n18:          'import tqdm; [i for i in tqdm.trange(int(1e8))]',\n19:          # Some decorations\n20:          'import tqdm; [i for i in tqdm.trange(int(1e8), miniters=int(1e6),'\n21:          '    ascii=True, desc=\"cool\")]',\n22:          # Experimental GUI demo\n23:          'import tqdm; [i for i in tqdm.trange(int(1e8), gui=True)]',\n24:          # Comparison to https://code.google.com/p/python-progressbar/\n25:          'from progressbar.progressbar import ProgressBar;'\n26:          '    [i for i in ProgressBar()(xrange(int(1e8)))]')\n27: for s in stmts:\n28:     print s\n29:     print timeit(stmt=s, number=1), 'seconds'",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0016660999972373247,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:12:39.115238+00:00"
+}

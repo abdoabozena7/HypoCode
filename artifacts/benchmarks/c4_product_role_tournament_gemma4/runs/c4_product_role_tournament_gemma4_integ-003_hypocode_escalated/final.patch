@@ -1,0 +1,26 @@
+diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py
+index a67522d..412624f 100644
+--- a/metricpipe/aggregator.py
++++ b/metricpipe/aggregator.py
+@@ -27,17 +27,20 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:
+     if not samples:
+         return RouteSummary(route=route, count=0, p50=0.0, p95=0.0, max_value=0.0, unit="ms")
+ 
++    # Determine the expected base unit from the first sample, assuming it dictates normalization.
+     first_unit = samples[0].unit
+     normalized: list[float] = []
+     for sample in samples:
+         if sample.unit == first_unit:
+             normalized.append(sample.value)
+         elif sample.unit == "s" and first_unit == "ms":
++            # Sample is seconds, base unit is milliseconds -> scale up
+             normalized.append(sample.value * 1_000.0)
+         elif sample.unit == "ms" and first_unit == "s":
++            # Sample is milliseconds, base unit is seconds -> scale down
+             normalized.append(sample.value / 1_000.0)
+         else:
+-            raise ValueError(f"Unsupported unit: {sample.unit!r}")
++            raise ValueError(f"Unsupported unit combination: {sample.unit!r} vs expected base {first_unit!r}")
+ 
+     ordered = sorted(normalized)
+     return RouteSummary(

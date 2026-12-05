@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0005_f2c245ae",
+  "invocation_id": "inv_0005_f2c245ae",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cursorpage/paginator.py",
+    "old_text": "_is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id",
+    "new_text": "_is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id <= cursor_id  # Changed '<' to '<='\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id >= cursor_id  # Changed '>' to '>='",
+    "edits": [
+      {
+        "old_text": "_is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id",
+        "new_text": "_is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id <= cursor_id  # Changed '<' to '<='\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id >= cursor_id  # Changed '>' to '>='"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in cursorpage/paginator.py (Closest verbatim lines 23-33 in cursorpage/paginator.py:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id\n\n\nclass KeysetPaginator:\n    def __init__(self, items: list[LeaderboardItem], descending_score: bool = True) -> None:\n        self._descending = descending_score\n        self._ordered = sort_leaderboard(items, descending_score=descending_score)\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18133919988758862,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in cursorpage/paginator.py (Closest verbatim lines 23-33 in cursorpage/paginator.py:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id\n\n\nclass KeysetPaginator:\n    def __init__(self, items: list[LeaderboardItem], descending_score: bool = True) -> None:\n        self._descending = descending_score\n        self._ordered = sort_leaderboard(items, descending_score=descending_score)\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:00:36.788157+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0020_aad6c1c6",
+  "invocation_id": "inv_0020_aad6c1c6",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm.std import format_meter\n# Test case mimicking the failure: calling without explicit ncols, using known values.\ntry:\n    result = format_meter(0, 1000, 0)\n    print('DIAG_H1_BUG' if result is None else 'DIAG_H1_CLEAN')\nexcept Exception as e:\n    # Catching any exception during execution path testing\n    print('DIAG_H1_BUG') # Treat unexpected crash as failure for this probe structure",
+    "description": "Test format_meter with missing ncols (H3 trigger)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test format_meter with missing ncols (H3 trigger))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18002419988624752,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:37:45.118687+00:00"
+}

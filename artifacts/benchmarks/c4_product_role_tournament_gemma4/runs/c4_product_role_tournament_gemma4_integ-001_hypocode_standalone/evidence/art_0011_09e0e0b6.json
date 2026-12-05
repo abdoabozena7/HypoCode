@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_09e0e0b6",
+  "invocation_id": "inv_0011_09e0e0b6",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from orderflow import LineItem, LedgerBook, finalize_checkout\n\ndef run_test():\n    # Setup for SAVE20 test case: $100.00 subtotal (10000 cents)\n    ledger = LedgerBook()\n    items = [LineItem(\"monitor\", 10000, 1)]\n    promo_code = \"SAVE20\"\n    tax_rate_bps = 1000 # 10%\n\n    # The failing test expects discount=2000 (20%) but the assertion implies a different logic.\n    # We are testing if the actual calculation matches the expected failure mode implied by H1/H3.\n    try:\n        receipt = finalize_checkout(\n            \"ord-test\",\n            items,\n            tax_rate_bps=tax_rate_bps,\n            ledger=ledger,\n            promo_code=promo_code,\n        )\n        # Check if the calculated discount matches what is expected to fail (2000 cents vs 8000 net subtotal implies a different logic)\n        expected_discount_if_buggy = 2000 # Actual calculation result\n        actual_discount = receipt.discount_cents\n        \n        # We check if the actual discount is NOT what the test expects (i.e., it's not 2000, but something else that leads to 8000 net)\n        if actual_discount != expected_discount_if_buggy:\n             print('DIAG_H1_BUG')\n    except Exception: \n        # Catch any unexpected errors during execution\n        pass\n\nrun_test()",
+    "description": "Test SAVE20 Promo Calculation with Specific Expected Discount"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test SAVE20 Promo Calculation with Specific Expected Discount)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18356100004166365,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:54:44.035122+00:00"
+}

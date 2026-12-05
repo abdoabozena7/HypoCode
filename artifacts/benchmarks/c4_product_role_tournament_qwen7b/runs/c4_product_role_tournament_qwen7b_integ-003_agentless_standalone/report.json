@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_product_role_tournament_qwen7b_integ-003_agentless_standalone",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T05:07:01.281231+00:00",
+  "completed_at": "2026-12-05T05:07:31.692979+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_4cabaeed",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `summarize_route` function was incorrectly scaling the durations by a factor of 1000 twice, once when converting from seconds to milliseconds and again in the return statement. This resulted in values that were 1000 times too large.",
+  "root_cause_evidence_refs": [
+    "art_0002_4cabaeed"
+  ],
+  "suspected_root_cause_files": [
+    "metricpipe/aggregator.py"
+  ],
+  "suspected_root_cause_functions": [
+    "summarize_route"
+  ],
+  "final_patch": "diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py\nindex a67522d..a3412f6 100644\n--- a/metricpipe/aggregator.py\n+++ b/metricpipe/aggregator.py\n@@ -43,7 +43,7 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n     return RouteSummary(\n         route=route,\n         count=len(ordered),\n-        p50=_percentile(ordered, 50.0),\n-        p95=_percentile(ordered, 95.0),\n-        max_value=ordered[-1],\n+        p50=_percentile(ordered, 50.0) * 1_000.0,\n+        p95=_percentile(ordered, 95.0) * 1_000.0,\n+        max_value=ordered[-1] * 1_000.0,\n     )\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 30.411517,
+    "input_tokens": 5009,
+    "output_tokens": 708,
+    "total_tokens": 5717,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_integ-003_agentless_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_integ-003_agentless_standalone\\events.jsonl"
+}

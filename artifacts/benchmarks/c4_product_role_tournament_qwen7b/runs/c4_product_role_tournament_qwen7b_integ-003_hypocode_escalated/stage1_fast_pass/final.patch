@@ -1,0 +1,13 @@
+diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py
+index a67522d..3495b8a 100644
+--- a/metricpipe/aggregator.py
++++ b/metricpipe/aggregator.py
+@@ -33,7 +33,7 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:
+         if sample.unit == first_unit:
+             normalized.append(sample.value)
+         elif sample.unit == "s" and first_unit == "ms":
+-            normalized.append(sample.value * 1_000.0)
++            normalized.append(sample.value)
+         elif sample.unit == "ms" and first_unit == "s":
+             normalized.append(sample.value / 1_000.0)
+         else:

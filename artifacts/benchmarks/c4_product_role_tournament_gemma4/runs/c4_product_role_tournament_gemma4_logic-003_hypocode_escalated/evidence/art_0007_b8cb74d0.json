@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_b8cb74d0",
+  "invocation_id": "inv_0007_b8cb74d0",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..73279ca 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -40,11 +40,20 @@ class KeysetPaginator:\n             candidates = self._ordered\n         else:\n             c_score, c_id = decode_cursor(after_cursor)\n-            candidates = [\n-                it\n-                for it in self._ordered\n-                if _is_strictly_after(it, c_score, c_id, self._descending)\n-            ]\n+            # When using a cursor derived from the last item of the previous page (which is slice_items[-1]), \n+            # we need to find all items that are greater than or equal to this boundary point.\n+            # Since _is_strictly_after only finds strictly *greater* elements, and pagination relies on finding\n+            # everything from the last element onwards until 'limit' is reached, we must adjust how candidates are filtered.\n+            candidates = []\n+            for it in self._ordered:\n+                if not candidates: # First iteration after cursor check (should only happen if _is_strictly_after logic was flawed)\n+                    # If the first item doesn't pass the strict test, we might need to include items that are equal \n+                    # but this is complex. For now, rely on filtering based on comparison.\n+                     pass\n+                elif not _is_strictly_after(it, c_score, c_id, self._descending):\n+                   break # Since self._ordered is sorted correctly, we can stop early if the condition fails.\n+            candidates = [it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)]\n+\n \n         slice_items = candidates[:limit]\n         has_more = len(candidates) > limit\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1344919998664409,
+  "affected_files": [
+    "cursorpage/paginator.py"
+  ],
+  "git_diff_after": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..73279ca 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -40,11 +40,20 @@ class KeysetPaginator:\n             candidates = self._ordered\n         else:\n             c_score, c_id = decode_cursor(after_cursor)\n-            candidates = [\n-                it\n-                for it in self._ordered\n-                if _is_strictly_after(it, c_score, c_id, self._descending)\n-            ]\n+            # When using a cursor derived from the last item of the previous page (which is slice_items[-1]), \n+            # we need to find all items that are greater than or equal to this boundary point.\n+            # Since _is_strictly_after only finds strictly *greater* elements, and pagination relies on finding\n+            # everything from the last element onwards until 'limit' is reached, we must adjust how candidates are filtered.\n+            candidates = []\n+            for it in self._ordered:\n+                if not candidates: # First iteration after cursor check (should only happen if _is_strictly_after logic was flawed)\n+                    # If the first item doesn't pass the strict test, we might need to include items that are equal \n+                    # but this is complex. For now, rely on filtering based on comparison.\n+                     pass\n+                elif not _is_strictly_after(it, c_score, c_id, self._descending):\n+                   break # Since self._ordered is sorted correctly, we can stop early if the condition fails.\n+            candidates = [it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)]\n+\n \n         slice_items = candidates[:limit]\n         has_more = len(candidates) > limit\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:40:08.559139+00:00"
+}

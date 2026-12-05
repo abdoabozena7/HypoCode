@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0009_a614429e",
+  "invocation_id": "inv_0009_a614429e",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from cookiecutter.prompt import read_user_choice\nimport click\n\n# Setup mocks to simulate the failing test environment's context\n# We must mock 'click.prompt' to observe its arguments.\nfrom unittest.mock import patch\n\nOPTIONS = ['hello', 'world', 'foo', 'bar']\nEXPECTED_PROMPT = \"Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4\"\n\ndef probe():\n    # Mock click.prompt to capture arguments passed during the call.\n    with patch('click.prompt') as mock_prompt:\n        # Set a return value that simulates successful user input (e.g., '1')\n        mock_prompt.return_value = '1'\n        \n        try:\n            read_user_choice('varname', OPTIONS)\n        except Exception as e:\n            print(f\"Caught exception: {type(e).__name__}\")\n            # If an unexpected exception occurs, we treat it as a failure for this probe's logic.\n            return 'DIAG_H1_BUG'\n    \n    # Check the arguments passed to click.prompt\n    call_args = mock_prompt.call_args[0]\n    \n    # The core check: Did the call include show_choices=False?\n    # We inspect the keyword arguments passed.\n    kwargs = mock_prompt.call_args[1]\n    if 'show_choices' in kwargs and kwargs['show_choices'] is False:\n        return 'DIAG_H1_BUG'\n    else:\n        # If show_choices=False was missing or set differently, we assume the bug condition (H1) is not met.\n        return 'DIAG_H1_CLEAN'",
+    "description": "Test click.prompt call signature with explicit show_choices=False"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test click.prompt call signature with explicit show_choices=False)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21132320002652705,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:20:10.352232+00:00"
+}

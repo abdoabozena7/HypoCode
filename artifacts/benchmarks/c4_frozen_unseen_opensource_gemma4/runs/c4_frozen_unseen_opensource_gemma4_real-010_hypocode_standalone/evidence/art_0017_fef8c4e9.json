@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_fef8c4e9",
+  "invocation_id": "inv_0017_fef8c4e9",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from tqdm.std import format_meter\n# Test case simulating the failure: calling with explicit ncols=50\ntry:\n    # We expect a string, and if H2 is true, this call will produce redundant ANSI codes.\n    result = format_meter(0, 1000, 13, ncols=50)\n    # Check for the specific pattern indicating trailing reset codes (simplified check for demonstration)\n    if '\\r' in str(result) and result.count('\\r') > 1: \n        print('DIAG_H1_BUG')\n    else:\n        print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # If an exception occurs, we assume it's not the specific bug being tested here.\n    print('DIAG_H1_BUG')",
+    "description": "Test format_meter with explicit ncols (H2)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test format_meter with explicit ncols (H2))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1784804998897016,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:31:58.223129+00:00"
+}

@@ -1,0 +1,327 @@
+{
+  "run_id": "c4_product_role_tournament_qwen7b_logic-003_hypocode_standalone",
+  "case_id": "logic-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "KeysetPaginator sorts leaderboard items by (score DESC, item_id ASC). When multiple items share the same score across a page boundary, fetching subsequent pages via next_cursor drops remaining tied items and fails to visit every item exactly once.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T05:01:47.089181+00:00",
+  "completed_at": "2026-12-05T05:03:02.159269+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 failed: old_text not found in cursorpage/paginator.py (Closest verbatim lines 42-48 in cursorpage/paginator.py:\n            c_score, c_id = decode_cursor(after_cursor)\n            candidates = [\n                it\n                for it in self._ordered\n                if _is_strictly_after(it, c_score, c_id, self._descending)\n            ]\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_8bd8d4b2",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `KeysetPaginator` class is not correctly handling the sorting and pagination of items with tied scores across page boundaries.",
+      "suspected_files": [
+        "cursorpage/paginator.py"
+      ],
+      "suspected_functions": [
+        "fetch_page"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test Pagination with Tied Scores): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "There might be an issue in the `sort_leaderboard` function that is causing items with tied scores to not sort correctly.",
+      "suspected_files": [
+        "cursorpage/sorter.py"
+      ],
+      "suspected_functions": [
+        "sort_leaderboard"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test Pagination with Tied Scores): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The cursor encoding and decoding functions might be incorrectly handling the serialization of item IDs, leading to incorrect pagination results.",
+      "suspected_files": [
+        "cursorpage/cursor.py"
+      ],
+      "suspected_functions": [
+        "encode_cursor",
+        "decode_cursor"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test Pagination with Tied Scores): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test Pagination with Tied Scores",
+      "what_is_tested": "Pagination behavior when items have tied scores across page boundaries.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cursorpage import KeysetPaginator, LeaderboardItem\nitems = [LeaderboardItem('item-d', 100), LeaderboardItem('item-a', 100), LeaderboardItem('item-c', 100), LeaderboardItem('item-b', 100), LeaderboardItem('item-e', 80)]\npaginator = KeysetPaginator(items, descending_score=True)\ncursor = None\nseen = []\nwhile True:\n    page = paginator.fetch_page(limit=2, after_cursor=cursor)\n    seen.extend(it.item_id for it in page.items)\n    if page.next_cursor is None:\n        break\n    cursor = page.next_cursor\nprint('DIAG_H1_BUG' if seen != ['item-a', 'item-b', 'item-c', 'item-d', 'item-e'] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cursorpage/cursor.py:decode_cursor, cursorpage/cursor.py:encode_cursor, cursorpage/paginator.py:__init__)",
+      "executed_workspace_files": [
+        "cursorpage/__init__.py",
+        "cursorpage/cursor.py",
+        "cursorpage/paginator.py",
+        "cursorpage/sorter.py"
+      ],
+      "executed_workspace_functions": [
+        "cursorpage/cursor.py:decode_cursor",
+        "cursorpage/cursor.py:encode_cursor",
+        "cursorpage/paginator.py:__init__",
+        "cursorpage/paginator.py:_is_strictly_after",
+        "cursorpage/paginator.py:fetch_page",
+        "cursorpage/sorter.py:<lambda>",
+        "cursorpage/sorter.py:sort_leaderboard"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test Sorting with Tied Scores",
+      "what_is_tested": "Sorting behavior when items have tied scores.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cursorpage import sort_leaderboard\nitems = [LeaderboardItem('item-d', 100), LeaderboardItem('item-a', 100), LeaderboardItem('item-c', 100), LeaderboardItem('item-b', 100), LeaderboardItem('item-e', 80)]\nsorted_items = sort_leaderboard(items, descending_score=True)\nprint('DIAG_H1_BUG' if sorted_items != [LeaderboardItem('item-d', 100), LeaderboardItem('item-a', 100), LeaderboardItem('item-c', 100), LeaderboardItem('item-b', 100), LeaderboardItem('item-e', 80)] else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7585777234438839,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Test Cursor Encoding and Decoding",
+      "what_is_tested": "Cursor encoding and decoding behavior.",
+      "distinguishes_hypotheses": [
+        "H3"
+      ],
+      "predictions": {
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cursorpage import encode_cursor, decode_cursor\nscore = 100\nitem_id = 'item-a'\ntoken = encode_cursor(score, item_id)\ndecoded_score, decoded_item_id = decode_cursor(token)\nprint('DIAG_H1_BUG' if (decoded_score != score or decoded_item_id != item_id) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7585777234438839,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_8bd8d4b2",
+      "invocation_id": "inv_0002_8bd8d4b2",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T05:01:47.840663+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test Pagination with Tied Scores) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cursorpage/cursor.py:decode_cursor, cursorpage/cursor.py:encode_cursor, cursorpage/paginator.py:__init__))",
+      "artifact_ref": "art_0009_172a268f",
+      "invocation_id": "inv_0009_172a268f",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cursorpage/cursor.py:decode_cursor, cursorpage/cursor.py:encode_cursor, cursorpage/paginator.py:__init__)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T05:02:34.507949+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The original implementation of `_is_strictly_after` was incorrectly used to filter candidates. It should use `_is_strictly_before` instead to ensure that all items with tied scores are included in the pagination.",
+  "root_cause_evidence_refs": [
+    "art_0002_8bd8d4b2",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "cursorpage/paginator.py"
+  ],
+  "suspected_root_cause_functions": [
+    "fetch_page"
+  ],
+  "final_patch": "",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_______ test_tied_scores_across_page_boundary_visit_all_items_in_order ________\n\n    def test_tied_scores_across_page_boundary_visit_all_items_in_order() -> None:\n        items = [\n            LeaderboardItem(\"item-d\", 100),\n            LeaderboardItem(\"item-a\", 100),\n            LeaderboardItem(\"item-c\", 100),\n            LeaderboardItem(\"item-b\", 100),\n            LeaderboardItem(\"item-e\", 80),\n        ]\n        paginator = KeysetPaginator(items, descending_score=True)\n    \n        seen: list[str] = []\n        cursor: str | None = None\n        while True:\n            page = paginator.fetch_page(limit=2, after_cursor=cursor)\n            seen.extend(it.item_id for it in page.items)\n            if page.next_cursor is None:\n                break\n            cursor = page.next_cursor\n    \n>       assert seen == [\"item-a\", \"item-b\", \"item-c\", \"item-d\", \"item-e\"]\nE       AssertionError: assert ['item-a', 'i...-a', 'item-e'] == ['item-a', 'i...-d', 'item-e']\nE         \nE         At index 2 diff: 'item-a' != 'item-c'\nE         Right contains one more item: 'item-e'\nE         Use -v to get more diff\n\ntests\\test_reproduce.py:36: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_tied_scores_across_page_boundary_visit_all_items_in_order\n1 failed, 1 passed in 0.07s\n",
+    "stderr": "",
+    "duration_seconds": 0.811885500093922,
+    "artifact_ref": "art_0012_a4d596ea",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 18,
+    "model_calls": 6,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 47.418864,
+    "total_duration_seconds": 75.070093,
+    "input_tokens": 12159,
+    "output_tokens": 1932,
+    "total_tokens": 14091,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_logic-003_hypocode_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_logic-003_hypocode_standalone\\events.jsonl"
+}

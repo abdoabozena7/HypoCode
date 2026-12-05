@@ -1,0 +1,13 @@
+diff --git a/cookiecutter/generate.py b/cookiecutter/generate.py
+index 37365a4..12e6638 100644
+--- a/cookiecutter/generate.py
++++ b/cookiecutter/generate.py
+@@ -83,7 +83,7 @@ def generate_context(
+ 
+     try:
+         with open(context_file) as file_handle:
+-            obj = json.load(file_handle, object_pairs_hook=OrderedDict)
++            obj = json.load(file_handle, object_pairs_hook=OrderedDict, encoding='utf-8')
+     except ValueError as e:
+         # JSON decoding error.  Let's throw a new exception that is more
+         # friendly for the developer or user.

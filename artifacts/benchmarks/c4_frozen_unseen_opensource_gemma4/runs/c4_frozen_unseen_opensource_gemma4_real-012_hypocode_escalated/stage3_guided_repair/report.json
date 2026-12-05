@@ -1,0 +1,50 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_gemma4_real-012_hypocode_escalated_s3_repair",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T08:00:13.431506+00:00",
+  "completed_at": "2026-12-05T08:00:52.286557+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0025_e1026924",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `__len__` method fails with a TypeError when `self.iterable` is `None` (which happens in manual update scenarios where only `total` is set). If `self.iterable` is None, we should fall back to returning the stored `self.total` as the intended length for a manually managed progress bar.",
+  "root_cause_evidence_refs": [
+    "art_0025_e1026924"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "__len__",
+    "format_meter"
+  ],
+  "final_patch": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..2458fef 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -360,6 +360,8 @@ class tqdm(object):\n         self.n = 0\n \n     def __len__(self):\n+        if self.iterable is None:\n+            return self.total\n         return len(self.iterable)\n \n     def __iter__(self):\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 2,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 38.85481,
+    "input_tokens": 5343,
+    "output_tokens": 527,
+    "total_tokens": 5870,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-012_hypocode_escalated\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-012_hypocode_escalated\\stage3_guided_repair\\events.jsonl"
+}

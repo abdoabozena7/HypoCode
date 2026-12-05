@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_69795653",
+  "invocation_id": "inv_0016_69795653",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache import CacheBackend\nbackend = CacheBackend()\nkey = 'test_key'\nvalue = {'enabled': True}\nttl_seconds = 5\ntag = 'test_tag'\n\n# Put initial value in cache\nbackend.put(key, value, tags={tag}, now=0)\n\n# Retrieve and verify the value\nres1 = backend.get(key, now=0)\nassert res1 == value\n\n# Update the value with a new tag\nnew_tag = 'new_test_tag'\nbackend.put(key, value, tags={new_tag}, now=0)\n\n# Retrieve and verify that the old tag is still present\nres2 = backend.get(key, now=0)\nassert res2 == value\n\n# Delete by old tag and retrieve again\ndeleted_count = backend.delete_by_tag(tag)\nassert deleted_count == 1\nres3 = backend.get(key, now=0)\nassert res3 is None",
+    "description": "Experiment 1: Cache Invalidation Test"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment 1: Cache Invalidation Test)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22053489997051656,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:29:47.884518+00:00"
+}

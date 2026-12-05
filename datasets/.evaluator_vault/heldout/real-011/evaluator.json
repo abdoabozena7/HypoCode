@@ -1,0 +1,20 @@
+{
+  "case_id": "real-011",
+  "known_root_cause": "VAULT_TRUTH_REAL_011: tqdm/_tqdm.py::tqdm.__init__ returns early when disable is True before inferring total = len(iterable) and without assigning self.total = total, leaving disabled tqdm instances missing the total attribute accessed by __len__ and boolean evaluation.",
+  "root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "root_cause_functions": [
+    "__init__",
+    "__len__"
+  ],
+  "root_cause_keywords": [
+    "disable",
+    "self.total",
+    "iterable",
+    "__len__"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_011.py",
+  "independent_test_command": "pytest -q -c setup.cfg hidden_tests/test_independent_real_011.py"
+}

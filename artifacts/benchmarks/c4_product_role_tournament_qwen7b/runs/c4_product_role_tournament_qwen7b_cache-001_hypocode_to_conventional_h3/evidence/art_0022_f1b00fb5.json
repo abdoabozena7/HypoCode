@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0022_f1b00fb5",
+  "invocation_id": "inv_0022_f1b00fb5",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "flagcache/backend.py",
+    "old_text": "def delete_by_tag(self, tag: str) -> int:",
+    "new_text": "def delete_by_tag(self, tag: str) -> int:\n        to_remove = [k for k, entry in self._entries.items() if tag in entry.tags]\n        for key in to_remove:\n            del self._entries[key]\n        return len(to_remove)",
+    "edits": [
+      {
+        "old_text": "def delete_by_tag(self, tag: str) -> int:",
+        "new_text": "def delete_by_tag(self, tag: str) -> int:\n        to_remove = [k for k, entry in self._entries.items() if tag in entry.tags]\n        for key in to_remove:\n            del self._entries[key]\n        return len(to_remove)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to flagcache/backend.py\ndiff --git a/flagcache/backend.py b/flagcache/backend.py\nindex 138e0ea..0a86097 100644\n--- a/flagcache/backend.py\n+++ b/flagcache/backend.py\n@@ -37,6 +37,10 @@ class CacheBackend:\n         for key in to_remove:\n             del self._entries[key]\n         return len(to_remove)\n+        to_remove = [k for k, entry in self._entries.items() if tag in entry.tags]\n+        for key in to_remove:\n+            del self._entries[key]\n+        return len(to_remove)\n \n     def size(self) -> int:\n         return len(self._entries)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21930349990725517,
+  "affected_files": [
+    "flagcache/backend.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/backend.py b/flagcache/backend.py\nindex 138e0ea..0a86097 100644\n--- a/flagcache/backend.py\n+++ b/flagcache/backend.py\n@@ -37,6 +37,10 @@ class CacheBackend:\n         for key in to_remove:\n             del self._entries[key]\n         return len(to_remove)\n+        to_remove = [k for k, entry in self._entries.items() if tag in entry.tags]\n+        for key in to_remove:\n+            del self._entries[key]\n+        return len(to_remove)\n \n     def size(self) -> int:\n         return len(self._entries)\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T04:53:40.275276+00:00"
+}

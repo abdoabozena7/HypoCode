@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0007_13989862",
+  "invocation_id": "inv_0007_13989862",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from unittest.mock import patch\nfrom orderflow.discounts import compute_promo_cents\n\n# Mocking the environment to isolate compute_promo_cents call\n# We are testing the direct output of this function.\ntry:\n    # Test case: $10,000 gross subtotal with 'SAVE20' (Expected discount: 20% = 2000 cents)\n    gross_subtotal = 10000\n    promo_code = \"SAVE20\"\n    \n    # The probe must check if the actual output violates the expected contract.\n    # We assume compute_promo_cents returns (net_subtotal, discount_cents)\n    actual_net, actual_discount = compute_promo_cents(gross_subtotal, promo_code)\n    \n    expected_discount = 2000 # 20% of 10000\n    expected_net = 8000   # 10000 - 2000\n    \n    # Check for the specific failure pattern: discount is wrong (e.g., 8000 instead of 2000)\n    if actual_discount != expected_discount or actual_net != expected_net:\n        print('DIAG_H1_BUG')\n    else:\n        print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # Catching any unexpected runtime errors during the test execution itself\n    print('DIAG_H1_BUG') # Treat unexpected failure as a bug for safety in this probe context",
+    "description": "Test 'SAVE20' promo code calculation using a controlled environment."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test 'SAVE20' promo code calculation using a controlled environment.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18841650011017919,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:55:45.672013+00:00"
+}

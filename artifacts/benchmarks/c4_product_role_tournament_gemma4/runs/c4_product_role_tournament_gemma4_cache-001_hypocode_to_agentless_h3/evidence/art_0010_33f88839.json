@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0010_33f88839",
+  "invocation_id": "inv_0010_33f88839",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from flagcache import FeatureFlagResolver, CacheBackend, FlagDefinition, SegmentRule\nfrom unittest.mock import patch\n\n# Setup: Use a minimal setup to isolate the cache key logic.\nbackend = CacheBackend(ttl_seconds=120.0)\nresolver = FeatureFlagResolver(backend)\n\n# Define a flag that has rules based on traits, ensuring evaluation happens.\ndef setup_flag():\n    rule_pro = SegmentRule(\"plan_tier_pro\", {\"plan_tier\": \"pro\"}, True, \"v2\")\n    rule_free = SegmentRule(\"plan_tier_free\", {\"plan_tier\": \"free\"}, False, \"control\")\n    definition = FlagDefinition(name=\"test_flag\", rules=[rule_pro, rule_free])\n    resolver.register(definition)\n\nsetup_flag()\n\n# 1. First call (Pro traits) - This sets the expected 'buggy' state.\n# We must ensure this first call succeeds and populates a cache key.\nresolver.evaluate(\"test_flag\", \"tenantA\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n\n# 2. Second call (Free traits) - This should ideally use a different key, but if the bug exists,\n# it might retrieve the 'pro' result due to key collision/omission.\ntry:\n    resolver.evaluate(\"test_flag\", \"tenantA\", traits={\"plan_tier\": \"free\"}, now=10.5)\nexcept Exception as e:\n    print(f\"Exception caught: {e}\")\n",
+    "description": "Test cache key generation with varying trait sets for the same tenant/flag"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test cache key generation with varying trait sets for the same tenant/flag)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2237467998638749,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:46:26.310800+00:00"
+}

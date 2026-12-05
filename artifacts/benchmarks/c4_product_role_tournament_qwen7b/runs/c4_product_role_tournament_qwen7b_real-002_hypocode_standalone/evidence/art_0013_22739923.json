@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_22739923",
+  "invocation_id": "inv_0013_22739923",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from cookiecutter.prompt import read_user_choice\nimport click\nres = read_user_choice('varname', ['hello', 'world'], show_choices=True)\nprint('DIAG_H1_BUG' if res != 'hello' else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 2: Test read_user_choice with incorrect show_choices parameter"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Experiment 2: Test read_user_choice with incorrect show_choices parameter)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18519670004025102,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:39:42.080888+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_57595db4",
+  "invocation_id": "inv_0008_57595db4",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..5ebe4cf 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -40,17 +40,15 @@ class KeysetPaginator:\n             candidates = self._ordered\n         else:\n             c_score, c_id = decode_cursor(after_cursor)\n-            candidates = [\n-                it\n-                for it in self._ordered\n-                if _is_strictly_after(it, c_score, c_id, self._descending)\n-            ]\n-\n-        slice_items = candidates[:limit]\n-        has_more = len(candidates) > limit\n-        next_tok = (\n-            encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n-            if has_more and slice_items\n-            else None\n-        )\n-        return Page(items=slice_items, next_cursor=next_tok)\n+            # Find the index of the first item that comes strictly after the cursor.\n+            start_index = -1\n+            for i, it in enumerate(self._ordered):\n+                if _is_strictly_after(it, c_score, c_id, self._descending):\n+                    start_index = i\n+                    break\n+            \n+            if start_index == -1:\n+                candidates = []\n+            else:\n+                candidates = self._ordered[start_index:]\n+\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13574990001507103,
+  "affected_files": [
+    "cursorpage/paginator.py"
+  ],
+  "git_diff_after": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..5ebe4cf 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -40,17 +40,15 @@ class KeysetPaginator:\n             candidates = self._ordered\n         else:\n             c_score, c_id = decode_cursor(after_cursor)\n-            candidates = [\n-                it\n-                for it in self._ordered\n-                if _is_strictly_after(it, c_score, c_id, self._descending)\n-            ]\n-\n-        slice_items = candidates[:limit]\n-        has_more = len(candidates) > limit\n-        next_tok = (\n-            encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n-            if has_more and slice_items\n-            else None\n-        )\n-        return Page(items=slice_items, next_cursor=next_tok)\n+            # Find the index of the first item that comes strictly after the cursor.\n+            start_index = -1\n+            for i, it in enumerate(self._ordered):\n+                if _is_strictly_after(it, c_score, c_id, self._descending):\n+                    start_index = i\n+                    break\n+            \n+            if start_index == -1:\n+                candidates = []\n+            else:\n+                candidates = self._ordered[start_index:]\n+\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:58:22.715442+00:00"
+}

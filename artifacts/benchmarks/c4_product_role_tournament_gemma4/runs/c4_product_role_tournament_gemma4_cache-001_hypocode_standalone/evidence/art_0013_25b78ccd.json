@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_25b78ccd",
+  "invocation_id": "inv_0013_25b78ccd",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from flagcache import FeatureFlagResolver, CacheBackend, FlagDefinition, SegmentRule\nfrom unittest.mock import patch\n\ndef setup_resolver() -> tuple[FeatureFlagResolver, CacheBackend]:\n    backend = CacheBackend(ttl_seconds=120.0)\n    resolver = FeatureFlagResolver(backend)\n    # Setup flag with a rule that depends on traits\n    resolver.register(\n        FlagDefinition(\n            name=\"ai_search\",\n            default_enabled=False,\n            rules=[\n                SegmentRule(\n                    name=\"pro_tier\",\n                    required_traits={\"plan_tier\": \"pro\"},\n                    enabled=True,\n                    variant=\"vector_v2\",\n                ),\n            ],\n        )\n    )\n    return resolver, backend\n\ndef test_trait_variation_collision():\n    resolver, _ = setup_resolver()\n    tenant = \"acme\"\n    flag = \"ai_search\"\n    now = 10.0\n\n    # 1. First call: Pro user (sets cache)\n    res_pro = resolver.evaluate(flag, tenant, traits={\"plan_tier\": \"pro\"}, now=now)\n    assert res_pro.enabled is True\n\n    # 2. Second call: Free user (should use different key/cache or fail gracefully if collision occurs)\n    # If H1/H3 are true, the cache might return 'pro' result for 'free' traits.\n    res_free = resolver.evaluate(flag, tenant, traits={\"plan_tier\": \"free\"}, now=now + 1) \n    \n    # We expect res_free to be False (default/fallback), but if the cache is polluted by the 'pro' result,\n    # it might incorrectly return True or a stale value.\n    if res_free.enabled != False: # Check for deviation from expected fallback state\n        print('DIAG_H1_BUG')\n    else:\n        print('DIAG_H1_CLEAN')",
+    "description": "Test Cache Key Generation with Trait Set Variation (Order/Content)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test Cache Key Generation with Trait Set Variation (Order/Content))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17867349996231496,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:45:05.267485+00:00"
+}

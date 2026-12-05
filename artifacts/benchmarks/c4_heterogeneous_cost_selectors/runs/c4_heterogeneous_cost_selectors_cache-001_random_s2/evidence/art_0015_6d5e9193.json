@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0015_6d5e9193",
+  "invocation_id": "inv_0015_6d5e9193",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..46e2166 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -31,7 +31,7 @@ class FeatureFlagResolver:\n         effective_traits = dict(traits or {})\n         cache_key = _build_cache_key(tenant_id, flag_name, effective_traits)\n         cached = self._backend.get(cache_key, now=now)\n-        if cached is not None:\n+        if cached is not None and cached.tenant_id == tenant_id:\n             return cached\n \n         definition = self._flags.get(flag_name)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14358039991930127,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..46e2166 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -31,7 +31,7 @@ class FeatureFlagResolver:\n         effective_traits = dict(traits or {})\n         cache_key = _build_cache_key(tenant_id, flag_name, effective_traits)\n         cached = self._backend.get(cache_key, now=now)\n-        if cached is not None:\n+        if cached is not None and cached.tenant_id == tenant_id:\n             return cached\n \n         definition = self._flags.get(flag_name)\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:19:12.972480+00:00"
+}

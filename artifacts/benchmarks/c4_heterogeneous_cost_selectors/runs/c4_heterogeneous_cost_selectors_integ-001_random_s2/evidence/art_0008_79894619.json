@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0008_79894619",
+  "invocation_id": "inv_0008_79894619",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "orderflow/ledger.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: \n6: class LedgerReconciliationError(ValueError):\n7:     \"\"\"Raised when debits and credits for an order do not balance.\"\"\"\n8: \n9: \n10: @dataclass(frozen=True)\n11: class LedgerEntry:\n12:     order_id: str\n13:     gross_subtotal_cents: int\n14:     discount_cents: int\n15:     net_subtotal_cents: int\n16:     tax_cents: int\n17:     charged_total_cents: int\n18: \n19: \n20: class LedgerBook:\n21:     def __init__(self) -> None:\n22:         self._entries: dict[str, LedgerEntry] = {}\n23: \n24:     def post_order(\n25:         self,\n26:         order_id: str,\n27:         gross_subtotal_cents: int,\n28:         discount_cents: int,\n29:         net_subtotal_cents: int,\n30:         tax_cents: int,\n31:         charged_total_cents: int,\n32:     ) -> LedgerEntry:\n33:         if gross_subtotal_cents - discount_cents != net_subtotal_cents:\n34:             raise LedgerReconciliationError(\"Net subtotal does not equal gross minus discount\")\n35:         if net_subtotal_cents + tax_cents != charged_total_cents:\n36:             raise LedgerReconciliationError(\"Charged total does not equal net subtotal plus tax\")\n37: \n38:         entry = LedgerEntry(\n39:             order_id=order_id,\n40:             gross_subtotal_cents=gross_subtotal_cents,\n41:             discount_cents=discount_cents,\n42:             net_subtotal_cents=net_subtotal_cents,\n43:             tax_cents=tax_cents,\n44:             charged_total_cents=charged_total_cents,\n45:         )\n46:         self._entries[order_id] = entry\n47:         return entry\n48: \n49:     def get_entry(self, order_id: str) -> LedgerEntry:\n50:         return self._entries[order_id]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010376002173870802,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:23:12.137407+00:00"
+}

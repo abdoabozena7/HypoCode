@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0021_8c2932f0",
+  "invocation_id": "inv_0021_8c2932f0",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from tqdm import tqdm\nbar = tqdm(total=10, disable=True)\ntry:\n    print(bar.total)\nexcept AttributeError:\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Experiment 3: Check exception handling"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment 3: Check exception handling)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18097169999964535,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:11:02.545821+00:00"
+}

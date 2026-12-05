@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0007_a43aa651",
+  "invocation_id": "inv_0007_a43aa651",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from orderflow.discounts import compute_promo_cents\n# Test case: $10,000 gross subtotal with 'SAVE20' (20% off)\ngross = 10000\npromo = \"SAVE20\"\n# Expected discount for 20% off $100.00 is 2000 cents.\n# The failure suggests the actual result is 8000 cents, or that net_subtotal calculation is flawed.\n# We check if the returned discount matches the expected 2000 cents.\ndiscount, _ = compute_promo_cents(gross, promo)\nprint('DIAG_H1_BUG' if discount != 2000 else 'DIAG_H1_CLEAN')",
+    "description": "Test SAVE20 promo calculation in compute_promo_cents"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test SAVE20 promo calculation in compute_promo_cents)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18607900012284517,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:56:45.868104+00:00"
+}

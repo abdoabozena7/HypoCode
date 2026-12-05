@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_f28a28dd",
+  "invocation_id": "inv_0015_f28a28dd",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from cookiecutter.generate import generate_context\nimport tempfile\nwith tempfile.TemporaryDirectory() as td:\n    with open(os.path.join(td, 'test.json'), 'w', encoding='utf-8') as f:\n        f.write('{\"some_key\": \"José\"}')\n    try:\n        context = generate_context(context_file=os.path.join(td, 'test.json'))\n        print('DIAG_H1_BUG' if 'José' not in context['test'] else 'DIAG_H1_CLEAN')\n    except ContextDecodingException:\n        print('DIAG_H1_BUG')",
+    "description": "Test JSON decoding with non-ASCII characters"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test JSON decoding with non-ASCII characters)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2547227998729795,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:24:01.898205+00:00"
+}

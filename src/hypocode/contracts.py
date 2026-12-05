@@ -85,6 +85,8 @@ class StrategyName(str, Enum):
     CONVENTIONAL = "conventional"
     HYPOTHESIS = "hypothesis"
     HYPOCODE = "hypocode"
+    AGENTLESS = "agentless"
+    ESCALATED = "escalated"
 
 
 class ProviderKind(str, Enum):

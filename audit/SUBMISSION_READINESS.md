@@ -1,11 +1,11 @@
-# HypoCode Submission & Eligibility Readiness Checklist (`Cycle 3 — Audited`)
+# HypoCode Submission & Eligibility Readiness Checklist (`Cycle 4 — Audited`)
 
 - **Competition**: Arab Open University AI Summit 2026 Hackathon
 - **Track**: Agentic AI & Autonomous Intelligent Systems
-- **Application Deadline**: **10 December 2026** *(6 days remaining from `2026-12-04`)*
+- **Application Deadline**: **10 December 2026** *(5 days remaining from `2026-12-05`)*
 - **Finalist Announcement**: 18 December 2026
 - **In-Person Finals**: 28–29 December 2026 — Triumph Luxury Hotel (Imperia Ballroom), Cairo, Egypt
-- **Current Audited Technical Score**: **`73.0 / 100.0`** (`+18.0` over `Cycle 0` `55.0/100`, `+4.0` over `Cycle 2` `69.0/100`; see [READINESS_HISTORY.md](./READINESS_HISTORY.md))
+- **Current Audited Technical Score**: **`73.5 / 100.0`** *(strict outcome-only ledger: **`72.5 / 100.0`**; `+18.5` over `Cycle 0` `55.0/100`, `+0.5` net over `Cycle 3`; see [READINESS_HISTORY.md](./READINESS_HISTORY.md))*
 
 > **Separation Principle**: Per Section 5 of the audit specification, administrative and deliverable eligibility gates are tracked independently here and **never hidden inside the 100-point technical readiness score**. Cycle 3 unblocked the live public Demo Link (`SUB-02`, `HTTP 200`), **but application submission remains BLOCKED until the human team completes `SUB-01`, `SUB-03`, `SUB-04`, and `ADM-01..05` before December 10**.
 
@@ -36,7 +36,7 @@ Source: Official *"Required Deliverables — With your application (by 10 Decemb
 | **`SUB-02`** | **Working Demo Link** | **LIVE & VERIFIED (`HTTP 200` — STATIC REPLAY)** | <https://abdoabozena7.github.io/HypoCode/> is live (`HTTP 200`, verified in Chromium) and explicitly badged `◉ STATIC HISTORICAL REPLAY — NOT A LIVE SERVER AGENT` (`P2 = 1.0/2.0`, meeting the static/replay rubric anchor honestly without claiming remote AI execution). | `GOAL-04` |
 | **`SUB-03`** | **Project Proposal (Official Application Form Template)** | **DRAFT READY / FORM SUBMISSION PENDING** | Criteria-mapped proposal text drafted in [DEMO_AND_PROPOSAL_KIT.md](../docs/DEMO_AND_PROPOSAL_KIT.md), **but team must sign into Google Form (`EVD-COMP-002`) to verify exact template fields and submit**. | `GOAL-05`, `GOAL-06` |
 | **`SUB-04`** | **Faculty Endorsement Letter** | **MISSING (Human Admin Blocker)** | Tracked under `ADM-05` — requires Dean or authorized delegate signature before Dec 10. | Human Team |
-| **`SUB-05`** | **GitHub Repository Link** *(optional on form, strongly recommended for technical credibility)* | **READY TO COMMIT & PUSH** | `87/87` automated tests passing (`EVD-TEST-002`), `QA-012` fixed in TUI & regenerated SVGs, `85` new live runs across `development` and `heldout`/`BugsInPy` persisted (`EVD-BENCH-005..010`). Must be committed and pushed to `abdoabozena7/HypoCode`. | `GOAL-00`, `GOAL-03`, `GOAL-04` |
+| **`SUB-05`** | **GitHub Repository Link** *(optional on form, strongly recommended for technical credibility)* | **LIVE & UPDATED (`Cycle 4`)** | **`96/96` automated tests passing**, `28/28` clean-room dataset cases (`PySnooper`, `cookiecutter`, `youtube-dl`/`black`, `tqdm`), **`356` cumulative live model runs** (`132` new Cycle 4 runs with raw `power_samples.csv`), committed and pushed to `abdoabozena7/HypoCode` + `gh-pages`. | `GOAL-00`, `GOAL-03`, `GOAL-04` |
 
 ---
 

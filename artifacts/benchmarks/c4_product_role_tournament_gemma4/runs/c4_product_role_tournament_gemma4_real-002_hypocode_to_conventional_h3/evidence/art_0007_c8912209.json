@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0007_c8912209",
+  "invocation_id": "inv_0007_c8912209",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cookiecutter.prompt import read_user_choice\nimport click\nfrom unittest.mock import patch, MagicMock\n\n# Mocking the entire module to control call signatures for testing purposes\nwith patch('click.prompt') as mock_prompt:\n    # Setup mocks to simulate the failing test's environment\n    mock_choice = MagicMock()\n    mock_choice.return_value = click.Choice(['hello', 'world', 'foo', 'bar'])\n    \n    # Configure the mock to capture arguments passed to it\n    def side_effect(*args, **kwargs):\n        # This function simulates the actual call and checks kwargs for show_choices=False\n        if 'show_choices' in kwargs and kwargs['show_choices'] is False:\n            return \"mocked_result\"\n        # If it doesn't match the expected buggy signature, we simulate a clean run or failure based on H1 prediction.\n        # For this probe, we rely on the mock capturing the call arguments directly.\n        pass\n    \n    mock_prompt.side_effect = side_effect\n    \n    try:\n        read_user_choice('varname', ['hello', 'world', 'foo', 'bar'])\n        # If we reach here without an explicit bug marker, it means the call signature was different.\n        print(\"DIAG_H1_CLEAN\") \n    except Exception:\n        # Catching any unexpected exception during execution\n        pass",
+    "description": "Test click.prompt call signature with explicit show_choices=False"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test click.prompt call signature with explicit show_choices=False)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2263332000002265,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:19:52.748090+00:00"
+}

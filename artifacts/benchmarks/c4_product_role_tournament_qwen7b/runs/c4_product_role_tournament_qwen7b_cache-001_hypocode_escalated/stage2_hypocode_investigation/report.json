@@ -1,0 +1,389 @@
+{
+  "run_id": "c4_product_role_tournament_qwen7b_cache-001_hypocode_escalated_s2_diag",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T06:28:44.650816+00:00",
+  "completed_at": "2026-12-05T06:30:29.069985+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 98.90991093495396s exceeded (104.42s).",
+  "reproduction_evidence_ref": "art_0011_c4a67c9e",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because the cache backend is not properly invalidating old entries when new evaluations are made. This leads to stale data being returned for the same user segment, causing incorrect results.",
+      "suspected_files": [
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "CacheBackend.put",
+        "CacheBackend.delete_by_tag"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem might be in how the `FeatureFlagResolver` is handling trait matching. Specifically, there could be an issue with the logic that determines which rule to apply when multiple rules match for a given user segment.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "FeatureFlagResolver._evaluate_rules"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The bug could be related to the way the `EvaluationResult` objects are being cached and retrieved. There might be an issue with how the cache key is constructed or how the results are stored, leading to incorrect evaluations for different user segments.",
+      "suspected_files": [
+        "flagcache/resolver.py",
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "FeatureFlagResolver.evaluate",
+        "_build_cache_key"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1: Cache Invalidation Test",
+      "what_is_tested": "Whether the cache backend is properly invalidating old entries when new evaluations are made.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache import CacheBackend\nbackend = CacheBackend()\nkey = 'test_key'\nvalue = {'enabled': True}\nttl_seconds = 5\ntag = 'test_tag'\n\n# Put initial value in cache\nbackend.put(key, value, tags={tag}, now=0)\n\n# Retrieve and verify the value\nres1 = backend.get(key, now=0)\nassert res1 == value\n\n# Update the value with a new tag\nnew_tag = 'new_test_tag'\nbackend.put(key, value, tags={new_tag}, now=0)\n\n# Retrieve and verify that the old tag is still present\nres2 = backend.get(key, now=0)\nassert res2 == value\n\n# Delete by old tag and retrieve again\ndeleted_count = backend.delete_by_tag(tag)\nassert deleted_count == 1\nres3 = backend.get(key, now=0)\nassert res3 is None",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (AssertionError)",
+      "executed_workspace_files": [
+        "flagcache/__init__.py",
+        "flagcache/backend.py",
+        "flagcache/invalidator.py",
+        "flagcache/models.py",
+        "flagcache/resolver.py"
+      ],
+      "executed_workspace_functions": [
+        "flagcache/backend.py:__init__",
+        "flagcache/backend.py:delete_by_tag",
+        "flagcache/backend.py:get",
+        "flagcache/backend.py:put"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Experiment 2: Trait Matching Logic Test",
+      "what_is_tested": "Whether the `FeatureFlagResolver` is handling trait matching correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H2": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache import FeatureFlagResolver\nresolver = FeatureFlagResolver()\nflag_def = {\n    'name': 'ai_search',\n    'default_enabled': False,\n    'default_variant': 'control',\n    'rules': [\n        {'name': 'pro_tier', 'required_traits': {'plan_tier': 'pro'}, 'enabled': True, 'variant': 'vector_v2'}\n    ]\n}\nresolver.register(flag_def)\n\n# Evaluate with plan_tier='free' first and then 'pro'\nres1 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'free'}, now=10.0)\nres2 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'pro'}, now=11.0)\n\n# Check if the second evaluation is correct\nassert res2.enabled is True",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.9738191351932788,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "executed_workspace_files": [
+        "flagcache/__init__.py",
+        "flagcache/backend.py",
+        "flagcache/invalidator.py",
+        "flagcache/models.py",
+        "flagcache/resolver.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Cache Invalidation Test",
+      "what_is_tested": "Whether the cache backend is properly invalidating old entries when new evaluations are made.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache import CacheBackend\nbackend = CacheBackend()\nkey = 'test_key'\nvalue = {'enabled': True}\nttl_seconds = 60.0\ntags = {'tag1'}\n\n# Put initial value in cache\nbackend.put(key, value, tags)\n\n# Retrieve and verify the value\nretrieved_value = backend.get(key)\nassert retrieved_value == value\n\n# Delete by tag\ndeleted_count = backend.delete_by_tag('tag1')\nassert deleted_count == 1\n\n# Retrieve again to ensure it's deleted\nretrieved_value_after_delete = backend.get(key)\nassert retrieved_value_after_delete is None",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E4",
+      "title": "Trait Matching Logic Test",
+      "what_is_tested": "Whether the `FeatureFlagResolver` is handling trait matching correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache import FeatureFlagResolver\nresolver = FeatureFlagResolver()\nflag_name = 'ai_search'\ntenant_id = 'acme'\ntraits_pro = {'plan_tier': 'pro'}\ntraits_free = {'plan_tier': 'free'}\n\n# Evaluate with pro traits first\nres_pro_first = resolver.evaluate(flag_name, tenant_id, traits_pro)\nassert res_pro_first.enabled is True\n\n# Evaluate with free traits second\nres_free_second = resolver.evaluate(flag_name, tenant_id, traits_free)\nassert res_free_second.enabled is False",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0011_c4a67c9e",
+      "invocation_id": "inv_0011_c4a67c9e",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:28:45.513309+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1: Cache Invalidation Test) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (AssertionError))",
+      "artifact_ref": "art_0017_bd7c9c8c",
+      "invocation_id": "inv_0017_bd7c9c8c",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (AssertionError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:29:48.616660+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Experiment 2: Trait Matching Logic Test) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (TypeError))",
+      "artifact_ref": "art_0019_6f0defb7",
+      "invocation_id": "inv_0019_6f0defb7",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:29:49.500198+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 10,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 104.419175,
+    "input_tokens": 6838,
+    "output_tokens": 2730,
+    "total_tokens": 9568,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_cache-001_hypocode_escalated\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_cache-001_hypocode_escalated\\stage2_hypocode_investigation\\events.jsonl"
+}

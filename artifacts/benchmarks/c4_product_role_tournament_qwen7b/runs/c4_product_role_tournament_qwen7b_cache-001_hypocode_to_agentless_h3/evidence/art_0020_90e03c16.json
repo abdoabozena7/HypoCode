@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0020_90e03c16",
+  "invocation_id": "inv_0020_90e03c16",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/flagcache/backend.py b/flagcache/backend.py\nindex 138e0ea..6cc5abb 100644\n--- a/flagcache/backend.py\n+++ b/flagcache/backend.py\n@@ -26,6 +26,8 @@ class CacheBackend:\n         return entry.value\n \n     def put(self, key: str, value: Any, tags: set[str], now: float = 0.0) -> None:\n+        if key in self._entries and self._entries[key].tags == frozenset(tags):\n+            return\n         self._entries[key] = _CacheEntry(\n             value=value,\n             expires_at=now + self._ttl_seconds,\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13476580008864403,
+  "affected_files": [
+    "flagcache/backend.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/backend.py b/flagcache/backend.py\nindex 138e0ea..6cc5abb 100644\n--- a/flagcache/backend.py\n+++ b/flagcache/backend.py\n@@ -26,6 +26,8 @@ class CacheBackend:\n         return entry.value\n \n     def put(self, key: str, value: Any, tags: set[str], now: float = 0.0) -> None:\n+        if key in self._entries and self._entries[key].tags == frozenset(tags):\n+            return\n         self._entries[key] = _CacheEntry(\n             value=value,\n             expires_at=now + self._ttl_seconds,\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T04:52:33.038466+00:00"
+}

@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0010_a42aec59",
+  "invocation_id": "inv_0010_a42aec59",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "flagcache/resolver.py",
+    "old_text": "        if cached is not None and traits == cached.traits:",
+    "new_text": "        if cached is not None and effective_traits == cached.traits:",
+    "edits": [
+      {
+        "old_text": "        if cached is not None and traits == cached.traits:",
+        "new_text": "        if cached is not None and effective_traits == cached.traits:"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in flagcache/resolver.py (Closest verbatim lines 33-39 in flagcache/resolver.py:\n        cached = self._backend.get(cache_key, now=now)\n        if cached is not None:\n            return cached\n\n        definition = self._flags.get(flag_name)\n        if definition is None:\n            raise KeyError(f\"Unknown feature flag: {flag_name}\")\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18318539997562766,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in flagcache/resolver.py (Closest verbatim lines 33-39 in flagcache/resolver.py:\n        cached = self._backend.get(cache_key, now=now)\n        if cached is not None:\n            return cached\n\n        definition = self._flags.get(flag_name)\n        if definition is None:\n            raise KeyError(f\"Unknown feature flag: {flag_name}\")\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T04:50:18.392733+00:00"
+}

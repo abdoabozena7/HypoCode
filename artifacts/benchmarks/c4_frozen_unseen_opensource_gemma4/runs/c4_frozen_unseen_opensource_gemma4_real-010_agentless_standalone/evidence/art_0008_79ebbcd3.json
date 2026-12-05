@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_79ebbcd3",
+  "invocation_id": "inv_0008_79ebbcd3",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/tqdm/utils.py b/tqdm/utils.py\nindex 474b1c8..9d57e12 100644\n--- a/tqdm/utils.py\n+++ b/tqdm/utils.py\n@@ -181,6 +181,7 @@ class ObjectWrapper(object):\n         return object.__setattr__(self, name, value)\n \n     def __init__(self, wrapped):\n+        super(ObjectWrapper, self).__init__(wrapped)\n         \"\"\"\n         Thin wrapper around a given object\n         \"\"\"\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13800289994105697,
+  "affected_files": [
+    "tqdm/utils.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/utils.py b/tqdm/utils.py\nindex 474b1c8..9d57e12 100644\n--- a/tqdm/utils.py\n+++ b/tqdm/utils.py\n@@ -181,6 +181,7 @@ class ObjectWrapper(object):\n         return object.__setattr__(self, name, value)\n \n     def __init__(self, wrapped):\n+        super(ObjectWrapper, self).__init__(wrapped)\n         \"\"\"\n         Thin wrapper around a given object\n         \"\"\"\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:31:06.121798+00:00"
+}

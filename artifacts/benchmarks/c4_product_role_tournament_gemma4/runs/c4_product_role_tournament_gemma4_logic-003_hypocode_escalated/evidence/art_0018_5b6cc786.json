@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0018_5b6cc786",
+  "invocation_id": "inv_0018_5b6cc786",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tempfile import TemporaryDirectory\nfrom cursorpage.paginator import KeysetPaginator, Page\nfrom cursorpage.sorter import LeaderboardItem\n\n# Setup items that force a boundary condition failure if H1 is true:\n# Scores: 100 (d), 100 (a), 100 (c), 100 (b), 80 (e)\nitems = [\n    LeaderboardItem(\"item-d\", 100),\n    LeaderboardItem(\"item-a\", 100),\n    LeaderboardItem(\"item-c\", 100),\n    LeaderboardItem(\"item-b\", 100),\n    LeaderboardItem(\"item-e\", 80),\n]\n\npaginator = KeysetPaginator(items, descending_score=True)\n\n# Simulate the loop structure from the failing test case:\nseen: list[str] = []\ncursor: str | None = None\nwhile True:\n    page = paginator.fetch_page(limit=2, after_cursor=cursor)\n    seen.extend([it.item_id for it in page.items])\n    if page.next_cursor is None:\n        break\n    cursor = page.next_cursor\n\n# The probe checks if the final 'seen' list matches the expected order, \n# which implies that all items were visited correctly across boundaries.\nexpected_order = [\"item-a\", \"item-b\", \"item-c\", \"item-d\", \"item-e\"]\nif seen != expected_order:\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Test boundary condition with tied scores across page break (H1 focus)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test boundary condition with tied scores across page break (H1 focus))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21373769990168512,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:40:35.760679+00:00"
+}

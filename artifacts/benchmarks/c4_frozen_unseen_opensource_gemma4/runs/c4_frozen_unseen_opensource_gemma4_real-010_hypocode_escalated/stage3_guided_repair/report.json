@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_gemma4_real-010_hypocode_escalated_s3_repair",
+  "case_id": "real-010",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Calling tqdm.format_meter(...) without specifying ncols (including with a custom bar_format whether total is provided or omitted) returns None instead of the rendered progress string, and trimming ANSI-styled progress bars to a fixed ncols width produces redundant trailing ANSI reset codes.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_format_meter",
+  "started_at": "2026-12-05T07:37:46.432484+00:00",
+  "completed_at": "2026-12-05T07:39:20.826169+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "Provider error: Failed to parse valid JSON object or array from model response.",
+  "reproduction_evidence_ref": "art_0024_a5db78a8",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The function `format_meter` is incorrectly returning `None` when called in the test case (`test_format_meter`), instead of the expected formatted string. This suggests that the logic within `format_meter`, particularly when handling `ncols` or formatting the output, fails to explicitly return the constructed progress bar string under certain conditions (like when `ncols` is provided). Furthermore, the secondary bug regarding redundant trailing ANSI reset codes points to flawed string manipulation/padding logic interacting with terminal escape sequences within this function. The fix requires ensuring that a formatted string is always returned and correctly managing the width calculation to prevent over-printing reset codes.",
+  "root_cause_evidence_refs": [
+    "art_0024_a5db78a8"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/std.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 4,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 94.393366,
+    "input_tokens": 5519,
+    "output_tokens": 1698,
+    "total_tokens": 7217,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-010_hypocode_escalated\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-010_hypocode_escalated\\stage3_guided_repair\\events.jsonl"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_02d070ad",
+  "invocation_id": "inv_0017_02d070ad",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from unittest.mock import patch\nfrom cookiecutter.prompt import read_user_choice\nimport click\n\n# Setup mocks to simulate the failing scenario where the prompt string is incorrectly formatted.\n# We mock click.prompt to return a value that forces the buggy path, and we capture stdout/stderr if possible,\n# but since we are testing the *internal* call signature issue, we focus on mocking the result.\n\nOPTIONS = ['hello', 'world']\nVAR_NAME = 'test_var'\n\n# Mocking click.prompt to return a known choice that should trigger the bug if formatting is wrong.\n# We use a context manager approach for clean patching.\nwith patch('click.prompt') as mock_prompt:\n    # Configure the mock to simulate user input matching the first option ('hello' -> '1')\n    mock_prompt.return_value = '1'\n    \n    try:\n        read_user_choice(VAR_NAME, OPTIONS)\n    except Exception as e:\n        print(f\"Caught exception: {type(e).__name__}\")\n",
+    "description": "Test read_user_choice with a known failing input sequence (Mocking click.prompt)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test read_user_choice with a known failing input sequence (Mocking click.prompt))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19537790003232658,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:18:26.448418+00:00"
+}

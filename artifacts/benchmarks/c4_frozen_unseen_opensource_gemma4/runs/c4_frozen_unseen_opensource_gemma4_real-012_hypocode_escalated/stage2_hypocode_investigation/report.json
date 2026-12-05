@@ -1,0 +1,400 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_gemma4_real-012_hypocode_escalated_s2_diag",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T07:58:44.943605+00:00",
+  "completed_at": "2026-12-05T08:00:13.284971+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Diagnostic-only investigation supported H2: The `__len__` method implemented in the `tqdm` class relies on accessing an internal iterable (`self.iterable`). When `tqdm` is initialized with a fixed `total` but no actual iterable (or when it's manually managed, as implied by `test_update`), this attribute might be set to `None` or not correctly updated/cached, causing `len(self.iterable)` to fail with a `TypeError: object of type 'NoneType' has no len()`.",
+  "reproduction_evidence_ref": "art_0012_32bc8ecb",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `format_meter` function incorrectly handles the rounding and formatting logic when calculating SI prefixes for values near powers of 10 (e.g., 9999). Specifically, when the value is just below a clean boundary (like 10000), the internal scaling or string formatting might be prematurely truncating or rounding up to the next unit level incorrectly, leading to '10.0K' being formatted as '10.00K'.",
+      "suspected_files": [
+        "tqdm/_utils.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-004] E4 (Test TypeError when calling len() on manually managed tqdm instance): matched_assertion (L=0.05)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `__len__` method implemented in the `tqdm` class relies on accessing an internal iterable (`self.iterable`). When `tqdm` is initialized with a fixed `total` but no actual iterable (or when it's manually managed, as implied by `test_update`), this attribute might be set to `None` or not correctly updated/cached, causing `len(self.iterable)` to fail with a `TypeError: object of type 'NoneType' has no len()`.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "__init__",
+        "__len__"
+      ],
+      "supporting_observations": [
+        "[EV-004] E4 (Test TypeError when calling len() on manually managed tqdm instance): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.35714285714285715,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test boundary formatting for SI prefixes (9999 -> 10.0K vs 10.00K)",
+      "what_is_tested": "The `format_meter` function's logic when `unit_scale=True` and the value is near a power of 10 boundary, specifically checking if 9999 results in '10.0K' instead of potentially being formatted as '10.00K'.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import format_meter\n# Test case derived from bug report: 9999 should ideally round cleanly.\n# We use a value that forces the boundary check, assuming 'total' and 'elapsed' are set to avoid other branches.\n# The failing test implies an issue when n/total is near 10^4 but unit_scale=True.\n\ntry:\n    # Use values known to trigger formatting logic around boundaries\n    result = format_meter(9999, 10000, 1.0, unit_scale=True)\n    if '10.0K' not in result and '10.00K' in result:\n        print('DIAG_H1_BUG')\nexcept Exception: # Catch any unexpected exception during execution\n    pass",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if format_meter incorrectly formats 9999 near a boundary when unit_scale=True.",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2787094458927435,
+      "expected_information_gain": 0.3062530548284126,
+      "selection_score": 1.0208435160947087,
+      "status": "Completed",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: probe produced empty stdout on stdout_contains check",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_utils.py"
+      ],
+      "executed_workspace_functions": [
+        "tqdm/_tqdm.py:format_interval",
+        "tqdm/_tqdm.py:format_meter",
+        "tqdm/_tqdm.py:format_sizeof"
+      ],
+      "actual_outcome": "mismatched_assertion [non_diagnostic] (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E2",
+      "title": "Test TypeError on len() for manually managed tqdm instance",
+      "what_is_tested": "The behavior of calling `len()` on a `tqdm` object initialized with `total` but no iterable, simulating the scenario where internal state (`self.iterable`) might be None or incorrectly set.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import tqdm\nimport tempfile\n\ntry:\n    # Simulate the failing scenario: tqdm initialized with total but no iterable, then len() called.\n    with tempfile.TemporaryDirectory() as tmpdir:\n        # We must mock or simulate the object state that causes the TypeError on __len__\n        # Since we cannot easily instantiate and manipulate private members without mocking the whole class,\n        # we rely on calling a function/method known to use this path, or directly testing the failure point.\n        # Given the context of tqdm/_tqdm.py, we simulate the call that fails if self.iterable is None.\n        \ntry:\n            # This simulates accessing __len__ when internal state is broken (e.g., self.iterable=None)\n            dummy_tq = tqdm(total=100) # Initialize with total but no iterable context\n            _ = len(dummy_tq)\n        except TypeError:\n            print('DIAG_H1_BUG')\n        except Exception: \n             pass\nexcept Exception:\n    pass",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if calling len() on a tqdm instance initialized with total but lacking an iterable raises TypeError.",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.1708949966925957,
+      "expected_information_gain": 0.4140675040285604,
+      "selection_score": 1.3802250134285348,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E3",
+      "title": "Test boundary formatting for SI prefixes (9999 -> 10.0K vs 10.00K)",
+      "what_is_tested": "The `format_meter` function's handling of rounding and string formatting when the input value is just below a clean power-of-ten boundary (e.g., 9999) while `unit_scale=True`. This tests if the logic incorrectly formats values near boundaries.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._utils import format_meter\n# Test case derived from bug report: 9999 should ideally show '10.0K' or similar, not '10.00K'\n# We use a known failing input structure to trigger the suspected path.\n# The function signature is (n, total, elapsed, ...)\n\n# Simulate n=9999, total=10000, elapsed=1.0 for testing boundary logic.\ntry:\n    result = format_meter(9999, 10000, 1.0, unit_scale=True, unit='it')\n    # Check if the output string contains '10.00K' which indicates incorrect formatting at boundaries\n    if \"10.00K\" in result:\n        print('DIAG_H1_BUG')\nexcept Exception as e:\n    # Catch any unexpected errors during execution, though we expect the function to run.\n    pass",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2787094458927435,
+      "expected_information_gain": 0.3062530548284126,
+      "selection_score": 0.8750087280811789,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E4",
+      "title": "Test TypeError when calling len() on manually managed tqdm instance",
+      "what_is_tested": "The `__len__` method of the `tqdm` class when initialized with a fixed `total` but no iterable, simulating manual management where internal state might be None.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import tqdm\nimport tempfile\n\ntry:\n    # Simulate the failing scenario: tqdm initialized with total but no iterable, then len() called.\n    with tempfile.TemporaryDirectory() as tmpdir:\n        # We must mock or simulate the internal state access that causes TypeError on NoneType\n        # Since we cannot easily force the exact internal state corruption without modifying source,\n        # we test the explicit failure mode described: calling len() when iterable is None.\n        t = tqdm(total=10, desc='Test')\n        # Manually simulate the condition that causes TypeError on len()\n        # In a real probe, this would involve mocking __init__ or setting internal state.\n        # Here we rely on calling len() directly if the structure allows it to fail based on H2's premise.\n        try:\n            _ = len(t)\n        except TypeError:\n            print('DIAG_H1_BUG')\nexcept Exception as e:\n    pass",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.1708949966925954,
+      "expected_information_gain": 0.41406750402856063,
+      "selection_score": 1.1830500115101732,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_utils.py"
+      ],
+      "executed_workspace_functions": [
+        "tqdm/_tqdm.py:StatusPrinter",
+        "tqdm/_tqdm.py:__init__",
+        "tqdm/_tqdm.py:__len__",
+        "tqdm/_tqdm.py:format_interval",
+        "tqdm/_tqdm.py:format_meter",
+        "tqdm/_tqdm.py:print_status",
+        "tqdm/_utils.py:_environ_cols",
+        "tqdm/_utils.py:_is_utf",
+        "tqdm/_utils.py:_supports_unicode"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-004"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0012_32bc8ecb",
+      "invocation_id": "inv_0012_32bc8ecb",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T07:58:45.746847+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test TypeError on len() for manually managed tqdm instance) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (IndentationError))",
+      "artifact_ref": "art_0018_c92d905d",
+      "invocation_id": "inv_0018_c92d905d",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T07:59:39.527943+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test boundary formatting for SI prefixes (9999 -> 10.0K vs 10.00K)) -> mismatched_assertion [non_diagnostic] (exit=0; non_diagnostic: probe produced empty stdout on stdout_contains check)",
+      "artifact_ref": "art_0020_b53b5fb8",
+      "invocation_id": "inv_0020_b53b5fb8",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion [non_diagnostic]",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: probe produced empty stdout on stdout_contains check",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T07:59:40.046038+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test TypeError when calling len() on manually managed tqdm instance) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__))",
+      "artifact_ref": "art_0022_ecb6a0a9",
+      "invocation_id": "inv_0022_ecb6a0a9",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:StatusPrinter, tqdm/_tqdm.py:__init__, tqdm/_tqdm.py:__len__)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T08:00:13.283449+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The `__len__` method implemented in the `tqdm` class relies on accessing an internal iterable (`self.iterable`). When `tqdm` is initialized with a fixed `total` but no actual iterable (or when it's manually managed, as implied by `test_update`), this attribute might be set to `None` or not correctly updated/cached, causing `len(self.iterable)` to fail with a `TypeError: object of type 'NoneType' has no len()`.",
+  "root_cause_evidence_refs": [
+    "art_0012_32bc8ecb",
+    "EV-002",
+    "EV-003",
+    "EV-004"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "__init__",
+    "__len__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 3,
+    "tool_calls": 12,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 88.339931,
+    "total_duration_seconds": 88.341368,
+    "input_tokens": 9962,
+    "output_tokens": 2805,
+    "total_tokens": 12767,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-012_hypocode_escalated\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-012_hypocode_escalated\\stage2_hypocode_investigation\\events.jsonl"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_53e21ac0",
+  "invocation_id": "inv_0011_53e21ac0",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from flagcache import FeatureFlagResolver, CacheBackend\nfrom unittest.mock import patch\n\n# Setup: Use a temporary backend to simulate the environment\nbackend = CacheBackend(ttl_seconds=120.0)\nresolver = FeatureFlagResolver(backend)\n\n# Register the flag definition as in the failing test case\ndef setup_flag(resolver):\n    definition = FlagDefinition(\n        name=\"ai_search\",\n        default_enabled=False,\n        default_variant=\"control\",\n        rules=[\n            SegmentRule(\n                name=\"pro_tier\",\n                required_traits={\"plan_tier\": \"pro\"},\n                enabled=True,\n                variant=\"vector_v2\",\n            ),\n        ],\n    )\n    resolver.register(definition)\n\nsetup_flag(resolver)\n\n# --- Test Sequence Mimicking Failure ---\n# 1. First call (Pro): Should cache a result based on {'plan_tier': 'pro'}\n# We must mock the backend to observe if the key changes or if stale data is read.\n\n# Mocking get/put to isolate the key generation logic for observation\nwith patch('flagcache.backend.CacheBackend.get', side_effect=lambda k, **kwargs: None):\n    # 1. Call with 'pro' traits (Expected successful cache write)\n    resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n\n# 2. Second call (Free): This is the critical step where stale data might be read or key collision occurs.\n# We expect this second call to fail/return wrong data if H1 or H3 are true, \n# because the cache key generation fails to distinguish between trait sets.\n\ntry:\n    resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=11.0)\nexcept Exception as e:\n    print(f'Exception caught: {e}') # Should not happen if logic is sound, but good practice\n",
+    "description": "Test Cache Key Generation with Trait Order/Content Variation"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test Cache Key Generation with Trait Order/Content Variation)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18118340009823442,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:44:50.172959+00:00"
+}

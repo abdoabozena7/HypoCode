@@ -1,0 +1,13 @@
+diff --git a/flagcache/resolver.py b/flagcache/resolver.py
+index 55a7486..0ce6de6 100644
+--- a/flagcache/resolver.py
++++ b/flagcache/resolver.py
+@@ -48,7 +48,7 @@ class FeatureFlagResolver:
+                 matched_rule="tenant_override",
+             )
+         else:
+-            result = self._evaluate_rules(definition, tenant_id, effective_traits)
++            result = self._evaluate_rules(definition, tenant_id, traits)
+ 
+         self._backend.put(
+             cache_key,

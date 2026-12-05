@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0013_73318abe",
+  "invocation_id": "inv_0013_73318abe",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "pysnooper/pysnooper.py",
+    "old_text": "elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output_path, 'a') as output_file:\n                output_file.write(s)",
+    "new_text": "elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output, 'a') as output_file:\n                output_file.write(s)",
+    "edits": [
+      {
+        "old_text": "elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output_path, 'a') as output_file:\n                output_file.write(s)",
+        "new_text": "elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output, 'a') as output_file:\n                output_file.write(s)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to pysnooper/pysnooper.py\ndiff --git a/pysnooper/pysnooper.py b/pysnooper/pysnooper.py\nindex 8d0c6a7..19139d3 100644\n--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -23,7 +23,7 @@ def get_write_function(output):\n             stderr.write(s)\n     elif isinstance(output, (pycompat.PathLike, str)):\n         def write(s):\n-            with open(output_path, 'a') as output_file:\n+            with open(output, 'a') as output_file:\n                 output_file.write(s)\n     else:\n         assert isinstance(output, utils.WritableStream)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.27135850000195205,
+  "affected_files": [
+    "pysnooper/pysnooper.py"
+  ],
+  "git_diff_after": "diff --git a/pysnooper/pysnooper.py b/pysnooper/pysnooper.py\nindex 8d0c6a7..19139d3 100644\n--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -23,7 +23,7 @@ def get_write_function(output):\n             stderr.write(s)\n     elif isinstance(output, (pycompat.PathLike, str)):\n         def write(s):\n-            with open(output_path, 'a') as output_file:\n+            with open(output, 'a') as output_file:\n                 output_file.write(s)\n     else:\n         assert isinstance(output, utils.WritableStream)\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:15:39.315692+00:00"
+}

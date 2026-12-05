@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0009_5ee1b3c0",
+  "invocation_id": "inv_0009_5ee1b3c0",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex f0261da..4506139 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -115,7 +115,11 @@ class tqdm(Comparable):\n     like the original iterable, but prints a dynamically updating\n     progressbar every time a value is requested.\n     \"\"\"\n-\n+    def __bool__(self): \n+        return self.total > 0 or hasattr(self, '__iter__') and not isinstance(self, type)\n+    \n+    def __len__(self): \n+        return getattr(self, 'total', len(self._iterable)) if hasattr(self, 'total') else len(self._iterable)\n     monitor_interval = 10  # set to 0 to disable the thread\n     monitor = None\n     _lock = TqdmDefaultWriteLock()\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13885400001890957,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex f0261da..4506139 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -115,7 +115,11 @@ class tqdm(Comparable):\n     like the original iterable, but prints a dynamically updating\n     progressbar every time a value is requested.\n     \"\"\"\n-\n+    def __bool__(self): \n+        return self.total > 0 or hasattr(self, '__iter__') and not isinstance(self, type)\n+    \n+    def __len__(self): \n+        return getattr(self, 'total', len(self._iterable)) if hasattr(self, 'total') else len(self._iterable)\n     monitor_interval = 10  # set to 0 to disable the thread\n     monitor = None\n     _lock = TqdmDefaultWriteLock()\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:42:48.934303+00:00"
+}

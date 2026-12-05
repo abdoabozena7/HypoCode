@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_8f04cf2f",
+  "invocation_id": "inv_0015_8f04cf2f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm import tqdm\nimport tempfile\nimport os\n\ntemp_dir = tempfile.TemporaryDirectory()\nwith open(os.path.join(temp_dir.name, 'test_output.txt'), 'w') as f:\n    # Test boolean evaluation (assert t)\n    try:\n        with tqdm(total=10, file=f, disable=True) as t:\n            # This line is expected to fail if H1/H2/H3 are true\n            _ = bool(t)\n    except AttributeError:\n        print('DIAG_H1_BUG') # Triggered by AttributeError on boolean check\n    except Exception: \n        pass # Ignore other exceptions for this specific test\n\n    # Test length evaluation (len(t))\n    try:\n        with tqdm(total=5, file=f, disable=True) as t:\n            _ = len(t)\n    except AttributeError:\n        print('DIAG_H1_BUG') # Triggered by AttributeError on len check\n    except Exception: \n        pass\n",
+    "description": "Test truthiness and length of disabled tqdm context manager"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test truthiness and length of disabled tqdm context manager)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2365947999060154,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:49:10.649791+00:00"
+}

@@ -1,0 +1,15 @@
+diff --git a/flagcache/backend.py b/flagcache/backend.py
+index 138e0ea..0a86097 100644
+--- a/flagcache/backend.py
++++ b/flagcache/backend.py
+@@ -37,6 +37,10 @@ class CacheBackend:
+         for key in to_remove:
+             del self._entries[key]
+         return len(to_remove)
++        to_remove = [k for k, entry in self._entries.items() if tag in entry.tags]
++        for key in to_remove:
++            del self._entries[key]
++        return len(to_remove)
+ 
+     def size(self) -> int:
+         return len(self._entries)

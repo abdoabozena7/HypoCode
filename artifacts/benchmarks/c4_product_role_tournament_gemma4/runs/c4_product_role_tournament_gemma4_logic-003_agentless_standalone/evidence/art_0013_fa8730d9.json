@@ -1,0 +1,34 @@
+{
+  "artifact_id": "art_0013_fa8730d9",
+  "invocation_id": "inv_0013_fa8730d9",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 124,
+  "raw_stdout": ".",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 30.117332300171256,
+  "affected_files": [
+    "cursorpage/paginator.py"
+  ],
+  "git_diff_after": null,
+  "error_info": "Command timed out after 30.00s",
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:59:00.204481+00:00"
+}

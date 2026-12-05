@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0006_99e0aa43",
+  "invocation_id": "inv_0006_99e0aa43",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cursorpage/paginator.py",
+    "old_text": "def _is_strictly_after(\n    item: LeaderboardItem,\n    cursor_score: int,\n    cursor_id: str,\n    descending_score: bool,\n) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id\n",
+    "new_text": "_is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id > cursor_id  # Changed from < to >\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id < cursor_id  # Changed from > to <\n",
+    "edits": [
+      {
+        "old_text": "def _is_strictly_after(\n    item: LeaderboardItem,\n    cursor_score: int,\n    cursor_id: str,\n    descending_score: bool,\n) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id\n",
+        "new_text": "_is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id > cursor_id  # Changed from < to >\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id < cursor_id  # Changed from > to <\n"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in cursorpage/paginator.py at line 15: invalid syntax (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13548119994811714,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in cursorpage/paginator.py at line 15: invalid syntax (check indentation and JSON backslash escaping)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:32:37.325716+00:00"
+}

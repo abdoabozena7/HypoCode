@@ -1,0 +1,234 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_qwen7b_real-012_hypocode_escalated_s2_diag",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T07:14:15.535403+00:00",
+  "completed_at": "2026-12-05T07:15:17.088814+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Diagnostic-only investigation supported H2: The `__len__` method of the `tqdm` class is not correctly implemented. This could be due to an issue in how the `iterable` attribute is being accessed or managed, leading to a `NoneType` error when trying to get its length.",
+  "reproduction_evidence_ref": "art_0011_057ab8d7",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `format_meter` function is not correctly handling the rounding of values when `unit_scale=True`. This could be due to an issue in the logic that determines the appropriate SI prefix and its corresponding scaling factor.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test `format_meter` with large number and unit_scale=True): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `__len__` method of the `tqdm` class is not correctly implemented. This could be due to an issue in how the `iterable` attribute is being accessed or managed, leading to a `NoneType` error when trying to get its length.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "__len__"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test `format_meter` with large number and unit_scale=True): mismatched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.6428571428571428,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3571428571428571,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test `format_meter` with large number and unit_scale=True",
+      "what_is_tested": "The behavior of the `format_meter` function when formatting a large number with `unit_scale=True`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "10.0K"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "10.00K"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nres = format_meter(9999, 10000, 1)\nprint('DIAG_H1_BUG' if res == '10.00K' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:format_interval, tqdm/_tqdm.py:format_meter)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_utils.py"
+      ],
+      "executed_workspace_functions": [
+        "tqdm/_tqdm.py:format_interval",
+        "tqdm/_tqdm.py:format_meter"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test `__len__` method of `tqdm` class",
+      "what_is_tested": "The behavior of the `__len__` method when called on a manually updated `tqdm` instance without an iterable.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "TypeError"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import tqdm\npbar = tqdm(total=1000)\ntry:\n    len(pbar)\nexcept TypeError:\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.4598827883236778,
+      "expected_information_gain": 0.12507971239747828,
+      "selection_score": 0.357370606849938,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0011_057ab8d7",
+      "invocation_id": "inv_0011_057ab8d7",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T07:14:16.729578+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test `format_meter` with large number and unit_scale=True) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:format_interval, tqdm/_tqdm.py:format_meter))",
+      "artifact_ref": "art_0017_676a89ab",
+      "invocation_id": "inv_0017_676a89ab",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_tqdm.py:format_interval, tqdm/_tqdm.py:format_meter)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T07:15:17.087397+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The `__len__` method of the `tqdm` class is not correctly implemented. This could be due to an issue in how the `iterable` attribute is being accessed or managed, leading to a `NoneType` error when trying to get its length.",
+  "root_cause_evidence_refs": [
+    "art_0011_057ab8d7",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "__len__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 8,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 61.552095,
+    "total_duration_seconds": 61.553413,
+    "input_tokens": 5842,
+    "output_tokens": 859,
+    "total_tokens": 6701,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_qwen7b\\runs\\c4_frozen_unseen_opensource_qwen7b_real-012_hypocode_escalated\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_qwen7b\\runs\\c4_frozen_unseen_opensource_qwen7b_real-012_hypocode_escalated\\stage2_hypocode_investigation\\events.jsonl"
+}

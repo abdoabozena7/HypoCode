@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_2b2208dd",
+  "invocation_id": "inv_0016_2b2208dd",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cursorpage.paginator import KeysetPaginator\nfrom cursorpage.sorter import LeaderboardItem\n\n# Setup data mimicking the failing test case structure for probing _is_strictly_after logic.\nitems = [\n    LeaderboardItem(\"item-d\", 100),\n    LeaderboardItem(\"item-a\", 100),\n    LeaderboardItem(\"item-c\", 100),\n    LeaderboardItem(\"item-b\", 100),\n    LeaderboardItem(\"item-e\", 80),\n]\n\npaginator = KeysetPaginator(items, descending_score=True)\n\n# Simulate the first page fetch (limit=2) to get a cursor.\npage1 = paginator.fetch_page(limit=2)\ncursor = page1.next_cursor\n\nif cursor:\n    # Fetching the second page, which should fail if H1 is true and _is_strictly_after fails on ties.\n    paginator.fetch_page(limit=2, after_cursor=cursor)",
+    "description": "Test boundary condition with tied scores across page break (H1 focus)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test boundary condition with tied scores across page break (H1 focus))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18466300005093217,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:40:23.045024+00:00"
+}

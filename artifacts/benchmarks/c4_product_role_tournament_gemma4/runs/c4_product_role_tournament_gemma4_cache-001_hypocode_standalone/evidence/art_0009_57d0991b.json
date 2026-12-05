@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0009_57d0991b",
+  "invocation_id": "inv_0009_57d0991b",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache.resolver import FeatureFlagResolver\nfrom flagcache.backend import CacheBackend\nfrom flagcache.models import FlagDefinition, SegmentRule\n\n# Setup: Use a minimal setup to isolate the cache key logic.\nbackend = CacheBackend(ttl_seconds=120.0)\nresolver = FeatureFlagResolver(backend)\n\n# Define a simple flag that should be evaluated differently based on traits.\nflag_def = FlagDefinition(\n    name=\"test_flag\",\n    default_enabled=False,\n    rules=[ \n        SegmentRule(name=\"pro_rule\", required_traits={\"plan_tier\": \"pro\"}, enabled=True, variant=\"pro\")\n    ]\n)\nresolver.register(flag_def)\n\n# --- Test Sequence Mimicking Bug Report ---\nTENANT = \"acme\"\nFLAG = \"test_flag\"\n\n# 1. First call: Pro traits (Expected result: Enabled=True, Variant='pro')\ntraits_pro = {\"plan_tier\": \"pro\"}\nresult_pro = resolver.evaluate(FLAG, TENANT, traits=traits_pro, now=10.0)\n\n# 2. Second call: Free traits (Expected result: Enabled=False, Variant='default')\n# If H1/H3 is true, the cache key might be polluted or incorrectly generated.\ntraits_free = {\"plan_tier\": \"free\"}\nresult_free = resolver.evaluate(FLAG, TENANT, traits=traits_free, now=10.5)\n\n# Check if the second result reflects the 'free' state (i.e., not polluted by 'pro').\n# We check for a specific failure marker that indicates the wrong value was returned.\nif result_free.enabled is True and traits_free.get(\"plan_tier\") == \"free\":\n    print('DIAG_H1_BUG') # Indicates pollution/incorrect cache retrieval\nelif result_free.enabled is False and traits_free.get(\"plan_tier\") == \"free\":\n    print('DIAG_H1_CLEAN') # Indicates correct evaluation for 'free'\nelse:\n    # Fallback for unexpected state, though the logic above should cover it.\n    pass",
+    "description": "Test Cache Key Generation with Trait Changes"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test Cache Key Generation with Trait Changes)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19733539992012084,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:44:36.138748+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0007_d0e1b131",
+  "invocation_id": "inv_0007_d0e1b131",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cookiecutter.prompt import read_user_choice\nimport click\n\n# Setup for the test case that triggers the suspected bug.\n# We mock click.prompt to capture its arguments, especially the prompt string and type.\n\nOPTIONS = ['hello', 'world']\nVAR_NAME = 'test_var'\n\ntry:\n    with tempfile.TemporaryDirectory() as tmpdir:\n        # Mocking click.prompt is necessary here because we cannot easily control \n        # the actual interactive session state for a deterministic test.\n        from unittest.mock import patch\n        \n        # We mock click.prompt to capture what it receives, simulating the failure condition.\n        # The goal is to see if the constructed prompt string contains an extra suffix.\n        with patch('click.prompt') as mock_prompt:\n            # Set a return value that simulates successful user input (e.g., '1' for the first choice)\n            mock_prompt.return_value = '1'\n\n            # Execute the function under test\n            read_user_choice(VAR_NAME, OPTIONS)\n\nexcept Exception as e:\n    print('DIAG_H1_BUG') # Catching any unexpected exception during execution path testing",
+    "description": "Test read_user_choice with a known failing input sequence"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test read_user_choice with a known failing input sequence)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19403299991972744,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:19:01.332755+00:00"
+}

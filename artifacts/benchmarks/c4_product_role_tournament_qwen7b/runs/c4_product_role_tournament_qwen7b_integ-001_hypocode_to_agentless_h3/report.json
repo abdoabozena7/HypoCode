@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_product_role_tournament_qwen7b_integ-001_hypocode_to_agentless_h3",
+  "case_id": "integ-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Orders without promo codes or with a 50% promo ('HALF50') charge the expected total, but orders using asymmetric percentage promos such as 'SAVE20' (20% off $100.00) charge $20.00 + tax instead of $80.00 + tax.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T04:58:05.959098+00:00",
+  "completed_at": "2026-12-05T04:58:25.112790+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0013_6e874d59",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original implementation of `compute_promo_cents` was using integer division, which truncates the discount amount. This leads to incorrect calculations for asymmetric percentage promos where the discount should be applied to a portion of the subtotal.",
+  "root_cause_evidence_refs": [
+    "art_0013_6e874d59"
+  ],
+  "suspected_root_cause_files": [
+    "orderflow/discounts.py"
+  ],
+  "suspected_root_cause_functions": [
+    "compute_promo_cents"
+  ],
+  "final_patch": "diff --git a/orderflow/discounts.py b/orderflow/discounts.py\nindex 9b4d7ed..6a30057 100644\n--- a/orderflow/discounts.py\n+++ b/orderflow/discounts.py\n@@ -20,6 +20,6 @@ def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[in\n         raise KeyError(f\"Unknown promo code: {promo_code}\")\n \n     pct = _PROMO_RATES_PCT[normalized]\n-    discount_cents = (subtotal_cents * pct) // 100\n+    discount_cents = round(subtotal_cents * pct / 100)\n     net_subtotal_cents = subtotal_cents - discount_cents\n     return discount_cents, net_subtotal_cents\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 3,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 19.152942,
+    "input_tokens": 4242,
+    "output_tokens": 407,
+    "total_tokens": 4649,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_integ-001_hypocode_to_agentless_h3",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_integ-001_hypocode_to_agentless_h3\\events.jsonl"
+}

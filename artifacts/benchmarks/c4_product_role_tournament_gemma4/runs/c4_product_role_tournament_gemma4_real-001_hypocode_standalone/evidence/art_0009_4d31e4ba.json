@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0009_4d31e4ba",
+  "invocation_id": "inv_0009_4d31e4ba",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "setup.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2019 Ram Rachum.\n2: # This program is distributed under the MIT license.\n3: \n4: import setuptools\n5: \n6: \n7: packages = [package for package in setuptools.find_packages()\n8:             if package != 'tests']\n9: \n10: setuptools.setup(\n11:     name='PySnooper',\n12:     version='0.0.6',\n13:     author='Ram Rachum',\n14:     author_email='ram@rachum.com',\n15:     description=\"A poor man's debugger for Python.\",\n16:     long_description=open('README.md', 'r').read(),\n17:     long_description_content_type='text/markdown',\n18:     url='https://github.com/cool-RR/PySnooper',\n19:     packages=packages,\n20:     install_requires=open('requirements.txt', 'r').read().split('\\n'),\n21:     tests_require=open('test_requirements.txt', 'r').read().split('\\n'),\n22:     classifiers=[\n23:         'Programming Language :: Python :: 2.7',\n24:         'Programming Language :: Python :: 3.4',\n25:         'Programming Language :: Python :: 3.5',\n26:         'Programming Language :: Python :: 3.6',\n27:         'Programming Language :: Python :: 3.7',\n28:         'Programming Language :: Python :: 3.8',\n29:         'License :: OSI Approved :: MIT License',\n30:         'Operating System :: OS Independent',\n31:     ],\n32: \n33: )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0017216999549418688,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:15:02.955443+00:00"
+}

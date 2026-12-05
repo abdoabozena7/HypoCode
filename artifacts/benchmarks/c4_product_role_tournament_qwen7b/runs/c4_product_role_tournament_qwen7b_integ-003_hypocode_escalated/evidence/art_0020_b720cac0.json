@@ -1,0 +1,38 @@
+{
+  "artifact_id": "art_0020_b720cac0",
+  "invocation_id": "inv_0020_b720cac0",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\w_4323c3f540",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\w_4323c3f540\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\w_4323c3f540\\.hypocode_probes\\_hypocode_trace_runner.py\", line 84, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\w_4323c3f540\\.hypocode_probes\\_hypocode_trace_runner.py\", line 68, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e2.py\", line 3, in <module>\n    summary = summarize_route('/v1/search', samples)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\w_4323c3f540\\metricpipe\\aggregator.py\", line 30, in summarize_route\n    first_unit = samples[0].unit\n                 ^^^^^^^^^^^^^^^\nAttributeError: 'dict' object has no attribute 'unit'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6312794999685138,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "metricpipe/__init__.py",
+      "metricpipe/aggregator.py",
+      "metricpipe/collector.py",
+      "metricpipe/exporter.py"
+    ],
+    "executed_workspace_functions": [
+      "metricpipe/aggregator.py:summarize_route"
+    ]
+  },
+  "created_at": "2026-12-05T06:35:16.818157+00:00"
+}

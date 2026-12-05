@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_qwen7b_real-013_hypocode_escalated_s1",
+  "case_id": "real-013",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Loading a template context JSON file containing non-ASCII UTF-8 characters (such as accented names) via cookiecutter.generate.generate_context corrupts the decoded string values or fails on hosts whose default locale is not UTF-8.",
+  "reproduction_command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+  "started_at": "2026-12-05T07:25:37.270406+00:00",
+  "completed_at": "2026-12-05T07:26:34.053332+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_43553589",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug is caused by the `generate_context` function in `cookiecutter/generate.py`. This function reads a JSON file and decodes its contents. However, it does not handle non-ASCII UTF-8 characters correctly when decoding the string values. As a result, the decoded string values are either corrupted or fail on hosts whose default locale is not UTF-8.",
+  "root_cause_evidence_refs": [
+    "art_0002_43553589"
+  ],
+  "suspected_root_cause_files": [
+    "cookiecutter/generate.py"
+  ],
+  "suspected_root_cause_functions": [
+    "generate_context"
+  ],
+  "final_patch": "diff --git a/cookiecutter/generate.py b/cookiecutter/generate.py\nindex 37365a4..12e6638 100644\n--- a/cookiecutter/generate.py\n+++ b/cookiecutter/generate.py\n@@ -83,7 +83,7 @@ def generate_context(\n \n     try:\n         with open(context_file) as file_handle:\n-            obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n+            obj = json.load(file_handle, object_pairs_hook=OrderedDict, encoding='utf-8')\n     except ValueError as e:\n         # JSON decoding error.  Let's throw a new exception that is more\n         # friendly for the developer or user.\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 8,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 56.782697,
+    "input_tokens": 4475,
+    "output_tokens": 299,
+    "total_tokens": 4774,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_qwen7b\\runs\\c4_frozen_unseen_opensource_qwen7b_real-013_hypocode_escalated\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_qwen7b\\runs\\c4_frozen_unseen_opensource_qwen7b_real-013_hypocode_escalated\\stage1_fast_pass\\events.jsonl"
+}

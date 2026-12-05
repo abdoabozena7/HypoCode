@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0010_1aa59319",
+  "invocation_id": "inv_0010_1aa59319",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm import tqdm\nimport sys\ntry:\n    # Simulate the failure case: initialized with total, no iterable provided.\n    t = tqdm(total=100)\n    # Manually update to trigger state change that might break __len__\n    t.update(50)\n    # The failing operation is calling len() on this object\n    _ = len(t)\nexcept TypeError:\n    print('DIAG_H1_BUG') # Expecting TypeError if H2 or H3 holds\nexcept Exception: \n    pass",
+    "description": "Test len() on manually updated tqdm instance"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test len() on manually updated tqdm instance)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2156860998366028,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:56:10.282632+00:00"
+}

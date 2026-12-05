@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0019_bfc19795",
+  "invocation_id": "inv_0019_bfc19795",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm import format_meter\n# Test case derived from bug report: 9999 should ideally round cleanly.\n# We use a value that forces the boundary check, assuming 'total' and 'elapsed' are set to avoid other branches.\n# The failing test implies an issue when n/total is near 10^4 but unit_scale=True.\n\ntry:\n    # Use values known to trigger formatting logic around boundaries\n    result = format_meter(9999, 10000, 1.0, unit_scale=True)\n    if '10.0K' not in result and '10.00K' in result:\n        print('DIAG_H1_BUG')\nexcept Exception: # Catch any unexpected exception during execution\n    pass",
+    "description": "Test boundary formatting for SI prefixes (9999 -> 10.0K vs 10.00K)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test boundary formatting for SI prefixes (9999 -> 10.0K vs 10.00K))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1834084999281913,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:59:39.712942+00:00"
+}

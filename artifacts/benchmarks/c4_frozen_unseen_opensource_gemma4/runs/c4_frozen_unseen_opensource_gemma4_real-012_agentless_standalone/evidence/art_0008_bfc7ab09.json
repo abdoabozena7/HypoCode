@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_bfc7ab09",
+  "invocation_id": "inv_0008_bfc7ab09",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..2458fef 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -360,6 +360,8 @@ class tqdm(object):\n         self.n = 0\n \n     def __len__(self):\n+        if self.iterable is None:\n+            return self.total\n         return len(self.iterable)\n \n     def __iter__(self):\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13747920002788305,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..2458fef 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -360,6 +360,8 @@ class tqdm(object):\n         self.n = 0\n \n     def __len__(self):\n+        if self.iterable is None:\n+            return self.total\n         return len(self.iterable)\n \n     def __iter__(self):\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:54:58.335837+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0006_5d4f4e7e",
+  "invocation_id": "inv_0006_5d4f4e7e",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cursorpage/paginator.py",
+    "old_text": "def _is_strictly_after(\n    item: LeaderboardItem,\n    cursor_score: int,\n    cursor_id: str,\n    descending_score: bool,\n) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id\n",
+    "new_text": "def _is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id <= cursor_id  # Changed '<' to '<='\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id >= cursor_id  # Changed '>' to '>='\n",
+    "edits": [
+      {
+        "old_text": "def _is_strictly_after(\n    item: LeaderboardItem,\n    cursor_score: int,\n    cursor_id: str,\n    descending_score: bool,\n) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id < cursor_id\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id > cursor_id\n",
+        "new_text": "def _is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n    if descending_score:\n        if item.score != cursor_score:\n            return item.score < cursor_score\n        return item.item_id <= cursor_id  # Changed '<' to '<='\n    if item.score != cursor_score:\n        return item.score > cursor_score\n    return item.item_id >= cursor_id  # Changed '>' to '>='\n"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cursorpage/paginator.py\ndiff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..3674d04 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -12,19 +12,14 @@ class Page:\n     next_cursor: str | None\n \n \n-def _is_strictly_after(\n-    item: LeaderboardItem,\n-    cursor_score: int,\n-    cursor_id: str,\n-    descending_score: bool,\n-) -> bool:\n+def _is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n     if descending_score:\n         if item.score != cursor_score:\n             return item.score < cursor_score\n-        return item.item_id < cursor_id\n+        return item.item_id <= cursor_id  # Changed '<' to '<='\n     if item.score != cursor_score:\n         return item.score > cursor_score\n-    return item.item_id > cursor_id\n+    return item.item_id >= cursor_id  # Changed '>' to '>='\n \n \n class KeysetPaginator:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2641361001878977,
+  "affected_files": [
+    "cursorpage/paginator.py"
+  ],
+  "git_diff_after": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..3674d04 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -12,19 +12,14 @@ class Page:\n     next_cursor: str | None\n \n \n-def _is_strictly_after(\n-    item: LeaderboardItem,\n-    cursor_score: int,\n-    cursor_id: str,\n-    descending_score: bool,\n-) -> bool:\n+def _is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n     if descending_score:\n         if item.score != cursor_score:\n             return item.score < cursor_score\n-        return item.item_id < cursor_id\n+        return item.item_id <= cursor_id  # Changed '<' to '<='\n     if item.score != cursor_score:\n         return item.score > cursor_score\n-    return item.item_id > cursor_id\n+    return item.item_id >= cursor_id  # Changed '>' to '>='\n \n \n class KeysetPaginator:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:00:37.054950+00:00"
+}

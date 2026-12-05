@@ -1,0 +1,32 @@
+{
+  "artifact_id": "art_0002_8e4a9b13",
+  "invocation_id": "inv_0002_8e4a9b13",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n__________ test_twenty_percent_promo_charges_eighty_percent_plus_tax __________\n\n    def test_twenty_percent_promo_charges_eighty_percent_plus_tax() -> None:\n        ledger = LedgerBook()\n        receipt = finalize_checkout(\n            \"ord-3\",\n            [LineItem(\"monitor\", 10_000, 1)],\n            tax_rate_bps=1_000,\n            ledger=ledger,\n            promo_code=\"SAVE20\",\n        )\n        assert receipt.gross_subtotal_cents == 10_000\n>       assert receipt.discount_cents == 2_000\nE       AssertionError: assert 8000 == 2000\nE        +  where 8000 = OrderReceipt(order_id='ord-3', gross_subtotal_cents=10000, discount_cents=8000, net_subtotal_cents=2000, tax_cents=200, total_cents=2200).discount_cents\n\ntests\\test_reproduce.py:36: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_twenty_percent_promo_charges_eighty_percent_plus_tax\n1 failed, 1 passed in 0.09s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.757252800045535,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:54:07.297990+00:00"
+}

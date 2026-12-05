@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0014_946031c7",
+  "invocation_id": "inv_0014_946031c7",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from pysnooper.tracer import Tracer\nfrom pysnooper.pysnooper import get_write_function\noutput_path = '/path/to/foo.log'\ndef write(s):\n    with open(output_path, 'a') as output_file:\n        output_file.write(s)\ntracer = Tracer(target_code_object=my_function.__code__, write=write)\ntracer.trace(my_function.__globals__['my_function'].__code__.co_frame)",
+    "description": "Experiment 3: Test `Tracer` with a string output path"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment 3: Test `Tracer` with a string output path)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.16699709999375045,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:24:37.565589+00:00"
+}

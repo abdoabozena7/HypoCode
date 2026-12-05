@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0005_0e2a6742",
+  "invocation_id": "inv_0005_0e2a6742",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "def __len__(self):",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.09602329996414483,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:00:30.620110+00:00"
+}

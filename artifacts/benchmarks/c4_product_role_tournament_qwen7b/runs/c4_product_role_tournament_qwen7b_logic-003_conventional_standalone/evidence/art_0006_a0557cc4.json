@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0006_a0557cc4",
+  "invocation_id": "inv_0006_a0557cc4",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "_is_strictly_after",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "cursorpage/paginator.py:15: def _is_strictly_after(\ncursorpage/paginator.py:46:                 if _is_strictly_after(it, c_score, c_id, self._descending)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0026852998416870832,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T04:59:35.270149+00:00"
+}

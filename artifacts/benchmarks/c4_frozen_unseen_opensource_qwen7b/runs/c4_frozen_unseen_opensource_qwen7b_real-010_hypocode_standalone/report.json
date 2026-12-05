@@ -1,0 +1,331 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_qwen7b_real-010_hypocode_standalone",
+  "case_id": "real-010",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Calling tqdm.format_meter(...) without specifying ncols (including with a custom bar_format whether total is provided or omitted) returns None instead of the rendered progress string, and trimming ANSI-styled progress bars to a fixed ncols width produces redundant trailing ANSI reset codes.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_format_meter",
+  "started_at": "2026-12-05T06:51:02.935681+00:00",
+  "completed_at": "2026-12-05T06:55:23.936329+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 240.0s exceeded (261.00s).",
+  "reproduction_evidence_ref": "art_0002_05214053",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `format_meter` function is not properly handling the case where `ncols` is not specified. It may be returning `None` because it expects a default value that is not being provided.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "There might be a bug in the ANSI escape code handling within the `format_meter` function. The trailing ANSI reset codes could be produced due to improper handling of these codes when trimming the progress bar.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3333333333333333,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment to Discriminate H1 and H3",
+      "what_is_tested": "The behavior of tqdm.format_meter when ncols is not specified.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "None"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nres = format_meter(0, 1000, 13)\nprint('DIAG_H1_BUG' if res is None else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H3 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_version.py",
+        "tqdm/cli.py",
+        "tqdm/gui.py",
+        "tqdm/std.py",
+        "tqdm/utils.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E3",
+      "title": "Experiment 2: Test format_meter with custom bar_format and total",
+      "what_is_tested": "The behavior of tqdm.format_meter when called with a custom bar_format and total.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "None"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "Rendered progress string"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nres = format_meter(0, 1000, 13, bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt}', total=1000)\nprint('DIAG_H1_BUG' if res is None else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_version.py",
+        "tqdm/cli.py",
+        "tqdm/gui.py",
+        "tqdm/std.py",
+        "tqdm/utils.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E5",
+      "title": "Experiment 2: Test format_meter with custom bar_format and total",
+      "what_is_tested": "The behavior of the `format_meter` function when called with a custom `bar_format` and `total`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nres = format_meter(0, 1000, 13, bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}s]', total=1000)\nprint('DIAG_H1_BUG' if res is None else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 1.584962500721156,
+      "expected_remaining_entropy": 1.2309595631140104,
+      "expected_information_gain": 0.35400293760714563,
+      "selection_score": 1.0114369645918446,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_version.py",
+        "tqdm/cli.py",
+        "tqdm/gui.py",
+        "tqdm/std.py",
+        "tqdm/utils.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_05214053",
+      "invocation_id": "inv_0002_05214053",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:51:04.104790+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment to Discriminate H1 and H3) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0012_a02bc90a",
+      "invocation_id": "inv_0012_a02bc90a",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:52:20.346468+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Experiment 2: Test format_meter with custom bar_format and total) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0014_4bdf9283",
+      "invocation_id": "inv_0014_4bdf9283",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:53:04.490000+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Experiment 2: Test format_meter with custom bar_format and total) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0016_f6aa2226",
+      "invocation_id": "inv_0016_f6aa2226",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:53:50.569635+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 3,
+    "tool_calls": 16,
+    "model_calls": 6,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 261.000656,
+    "input_tokens": 23697,
+    "output_tokens": 3162,
+    "total_tokens": 26859,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_qwen7b\\runs\\c4_frozen_unseen_opensource_qwen7b_real-010_hypocode_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_qwen7b\\runs\\c4_frozen_unseen_opensource_qwen7b_real-010_hypocode_standalone\\events.jsonl"
+}

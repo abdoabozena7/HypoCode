@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_8fa200fd",
+  "invocation_id": "inv_0016_8fa200fd",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm.std import format_meter\n# Working Control: Call with explicit ncols and standard parameters.\ncontrol_output = format_meter(0, 1000, 13, ncols=13)\nprint('DIAG_H1_CLEAN' if control_output is not None else 'DIAG_H1_BUG')\n\n# Failing Bug-Trigger: Call with parameters that might trigger the bug (e.g., omitting ncols or using a specific combination).\n# Based on H3 description, calling without explicit ncols might be the trigger path.\nfailing_output = format_meter(0, 1000, 13)\nprint('DIAG_H1_BUG' if failing_output is None else 'DIAG_H1_CLEAN')",
+    "description": "Test format_meter with explicit ncols=13 and no bar_format"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test format_meter with explicit ncols=13 and no bar_format)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20421930006705225,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:37:16.801970+00:00"
+}

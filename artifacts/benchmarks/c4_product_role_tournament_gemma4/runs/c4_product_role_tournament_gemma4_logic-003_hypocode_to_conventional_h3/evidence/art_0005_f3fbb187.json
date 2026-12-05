@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_f3fbb187",
+  "invocation_id": "inv_0005_f3fbb187",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cursorpage/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from cursorpage.cursor import decode_cursor, encode_cursor\n2: from cursorpage.paginator import KeysetPaginator, Page\n3: from cursorpage.sorter import LeaderboardItem, sort_leaderboard\n4: \n5: __all__ = [\n6:     \"KeysetPaginator\",\n7:     \"LeaderboardItem\",\n8:     \"Page\",\n9:     \"decode_cursor\",\n10:     \"encode_cursor\",\n11:     \"sort_leaderboard\",\n12: ]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0010284001473337412,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:02:16.381124+00:00"
+}

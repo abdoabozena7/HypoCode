@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0012_1696b995",
+  "invocation_id": "inv_0012_1696b995",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "orderflow/discounts.py",
+    "old_text": "discount_cents = (subtotal_cents * pct) // 100",
+    "new_text": "discount_cents = min((subtotal_cents * pct) // 100, subtotal_cents)",
+    "edits": [
+      {
+        "old_text": "discount_cents = (subtotal_cents * pct) // 100",
+        "new_text": "discount_cents = min((subtotal_cents * pct) // 100, subtotal_cents)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to orderflow/discounts.py\ndiff --git a/orderflow/discounts.py b/orderflow/discounts.py\nindex 9b4d7ed..8d4c827 100644\n--- a/orderflow/discounts.py\n+++ b/orderflow/discounts.py\n@@ -20,6 +20,6 @@ def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[in\n         raise KeyError(f\"Unknown promo code: {promo_code}\")\n \n     pct = _PROMO_RATES_PCT[normalized]\n-    discount_cents = (subtotal_cents * pct) // 100\n+    discount_cents = min((subtotal_cents * pct) // 100, subtotal_cents)\n     net_subtotal_cents = subtotal_cents - discount_cents\n     return discount_cents, net_subtotal_cents\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22070050006732345,
+  "affected_files": [
+    "orderflow/discounts.py"
+  ],
+  "git_diff_after": "diff --git a/orderflow/discounts.py b/orderflow/discounts.py\nindex 9b4d7ed..8d4c827 100644\n--- a/orderflow/discounts.py\n+++ b/orderflow/discounts.py\n@@ -20,6 +20,6 @@ def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[in\n         raise KeyError(f\"Unknown promo code: {promo_code}\")\n \n     pct = _PROMO_RATES_PCT[normalized]\n-    discount_cents = (subtotal_cents * pct) // 100\n+    discount_cents = min((subtotal_cents * pct) // 100, subtotal_cents)\n     net_subtotal_cents = subtotal_cents - discount_cents\n     return discount_cents, net_subtotal_cents\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T04:54:09.437325+00:00"
+}

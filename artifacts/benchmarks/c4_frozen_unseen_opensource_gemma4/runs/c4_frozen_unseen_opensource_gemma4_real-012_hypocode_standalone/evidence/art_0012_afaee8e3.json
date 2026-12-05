@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0012_afaee8e3",
+  "invocation_id": "inv_0012_afaee8e3",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm._utils import format_meter\n# Test case derived from the bug description: 9999 should round cleanly.\n# We use a known failing input structure for H1 testing.\ntry:\n    result = format_meter(9999, 10000, 1.0, unit_scale=True)\n    expected_clean = \"...\" # Placeholder for expected clean output if bug is fixed\n    # Since we cannot know the exact correct string without running it, \n    # we check for a known incorrect pattern indicative of the boundary issue.\n    if '10.00K' in result:\n        print('DIAG_H1_BUG')\nexcept Exception: # Catching any exception during execution\n    pass",
+    "description": "Test SI formatting boundary condition (9999)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test SI formatting boundary condition (9999))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18333199992775917,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:56:10.845359+00:00"
+}

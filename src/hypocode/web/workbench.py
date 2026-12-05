@@ -48,6 +48,10 @@ def _collect_recorded_runs(artifacts_dir: Path, max_runs: int = 36) -> list[dict
         seen_ids.add(report.run_id)
 
         events_path = rp.parent / "events.jsonl"
+        if not events_path.is_file():
+            alt_events = rp.parent / "stage2_hypocode_investigation" / "events.jsonl"
+            if alt_events.is_file():
+                events_path = alt_events
         compact_events: list[dict[str, Any]] = []
         if events_path.is_file():
             try:
@@ -141,12 +145,12 @@ def _collect_recorded_runs(artifacts_dir: Path, max_runs: int = 36) -> list[dict
         if len(records) >= max_runs:
             break
 
-    # Prioritize live verified HypoCode runs first so judges immediately see a real EIG investigation
+    # Prioritize live verified Escalated / HypoCode runs first so judges immediately see real causal investigations
     records.sort(
         key=lambda item: (
             1 if item["report"].get("is_scripted_provider") else 0,
             0 if item["report"].get("final_status") == "verified_fixed" else 1,
-            0 if item["report"].get("strategy") == "hypocode" else 1,
+            0 if item["report"].get("strategy") in ("escalated", "hypocode") else 1,
             0 if item["report"].get("source_type") == "real_world" else 1,
             item["run_id"],
         )
@@ -154,12 +158,27 @@ def _collect_recorded_runs(artifacts_dir: Path, max_runs: int = 36) -> list[dict
     return records
 
 
+def _load_tournament_summaries(artifacts_dir: Path) -> list[dict[str, Any]]:
+    """Load Cycle 4 budget-matched multi-arm tournament & GPU Joule summaries."""
+    benches_dir = artifacts_dir / "benchmarks"
+    if not benches_dir.is_dir():
+        return []
+    summaries: list[dict[str, Any]] = []
+    for tp in sorted(benches_dir.glob("*/tournament_summary.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            summaries.append(json.loads(tp.read_text(encoding="utf-8")))
+        except Exception:
+            continue
+    return summaries
+
+
 def build_workbench_bundle(config: HypoCodeConfig, *, live_server: bool = False) -> dict[str, Any]:
     """Assemble full JSON data bundle for the browser workbench."""
     repo = DatasetRepository(config.datasets_dir)
     cases = [c.model_dump(mode="json") for c in repo.list_cases()]
     benchmarks = [b.model_dump(mode="json") for b in load_benchmark_summaries(config.artifacts_dir)]
-    runs = _collect_recorded_runs(config.artifacts_dir, max_runs=48)
+    tournaments = _load_tournament_summaries(config.artifacts_dir)
+    runs = _collect_recorded_runs(config.artifacts_dir, max_runs=56)
     ollama_models = discover_ollama_models(config.ollama_base_url, timeout_seconds=1.5) if live_server else []
     auto_kind, auto_model = (
         resolve_auto_provider_spec(config, probe_timeout_seconds=1.5)
@@ -174,6 +193,7 @@ def build_workbench_bundle(config: HypoCodeConfig, *, live_server: bool = False)
         "ollama_models": ollama_models,
         "cases": cases,
         "benchmarks": benchmarks,
+        "tournaments": tournaments,
         "runs": runs,
     }
 
@@ -398,7 +418,7 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
   <nav class="top-tabs" role="tablist">
     <button class="active" data-tab="view-inspector">1. Scientific Investigation Explorer</button>
     <button data-tab="view-benchmarks">2. Multi-Strategy Benchmarks &amp; Sustainability</button>
-    <button data-tab="view-cases">3. 24-Case Dataset Catalog (Seeded + BugsInPy)</button>
+    <button data-tab="view-cases">3. 28-Case Dataset Catalog (Seeded + 4-Repo BugsInPy)</button>
     <button data-tab="view-live" id="tab-btn-live">4. Run Live Investigation</button>
   </nav>
 
@@ -456,6 +476,19 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
 
     <!-- TAB 2: BENCHMARKS & SUSTAINABILITY -->
     <section id="view-benchmarks" class="tab-view">
+      <div class="card" id="tournaments-card" style="display:none;">
+        <h3><span>Cycle 4 Product-Role Discovery &amp; GPU Energy Tournaments (Matched Budget + Agentless-Style Local Baseline)</span></h3>
+        <div class="controls-bar" style="margin-bottom:10px;">
+          <label for="tourn-select"><strong>Cycle 4 Tournament:</strong></label>
+          <select id="tourn-select" style="min-width:360px;"></select>
+          <span id="tourn-meta" class="muted"></span>
+        </div>
+        <p class="muted" style="margin-top:0;">
+          Single-pass budget-matched comparisons of standalone baselines (<code>conventional</code>, local 3-stage <code>agentless</code> reproduction modeled after Xia et al. FSE'24, monolithic <code>hypocode</code>) against intelligence-layer handoffs (<code>H3</code>) and triggered escalation (<code>hypocode_escalated</code>) with direct <code>nvidia-smi</code> GPU power integration (Joules). Note: <code>Traced Supported Diag</code> requires a runtime-traced probe + supported hypothesis (0% by design for non-probe baselines).
+        </p>
+        <div style="overflow-x:auto;"><table id="tourn-table"></table></div>
+      </div>
+
       <div class="controls-bar">
         <label for="bench-select"><strong>Benchmark Suite:</strong></label>
         <select id="bench-select" style="min-width:340px;"></select>
@@ -481,9 +514,9 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
     <!-- TAB 3: DATASET CATALOG -->
     <section id="view-cases" class="tab-view">
       <div class="card">
-        <h3><span>24 Reproducible Benchmark Cases (5 Dev Seeded • 10 Held-Out Seeded • 9 Held-Out Real-World BugsInPy)</span></h3>
+        <h3><span>28 Reproducible Benchmark Cases (5 Dev Seeded • 10 Held-Out Seeded • 13 Held-Out Real-World BugsInPy)</span></h3>
         <p class="muted" style="margin-top:0;">
-          Reference patches, root-cause ground truth, and hidden regression suites live strictly in <code>datasets/.evaluator_vault/</code> outside agent workspaces.
+          Spans 4 real open-source Python repositories (<code>PySnooper</code>, <code>cookiecutter</code>, <code>black</code>, <code>tqdm</code>) plus 15 controlled seeded multi-module projects. Reference patches, root-cause ground truth, and hidden regression suites live strictly in <code>datasets/.evaluator_vault/</code> outside agent workspaces.
         </p>
         <div style="overflow-x:auto;"><table id="cases-table"></table></div>
       </div>
@@ -503,7 +536,9 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
             <label>Case: <select id="live-case-select"></select></label>
             <label>Strategy:
               <select id="live-strategy-select">
-                <option value="hypocode">hypocode (EIG / Cost)</option>
+                <option value="escalated">escalated (Fast Pass → Triggered Scientific Escalation)</option>
+                <option value="hypocode">hypocode (Standalone EIG / Cost)</option>
+                <option value="agentless">agentless (Agentless-Style Local Baseline)</option>
                 <option value="hypothesis">hypothesis (LLM Selection)</option>
                 <option value="conventional">conventional (Unstructured Loop)</option>
               </select>
@@ -1043,8 +1078,55 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
       }
     };
 
+    function populateTournaments() {
+      const ts = BUNDLE.tournaments || [];
+      if (!ts.length) return;
+      document.getElementById('tournaments-card').style.display = 'block';
+      const sel = document.getElementById('tourn-select');
+      sel.innerHTML = '';
+      ts.forEach((t, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `[LIVE: ${t.model}] ${t.study_id} • N=${(t.cases || []).length} (${(t.cases || []).join(', ')})`;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => renderTournament(Number(sel.value));
+      renderTournament(0);
+    }
+
+    function renderTournament(idx) {
+      const t = (BUNDLE.tournaments || [])[idx];
+      if (!t) return;
+      const b = t.budget || {};
+      document.getElementById('tourn-meta').textContent = `Model: ${t.model} • Budget: max_model_calls=${b.max_model_calls}, max_tool_calls=${b.max_tool_calls}, wall=${b.max_wall_clock_seconds}s`;
+      const aggs = t.aggregates || [];
+      document.getElementById('tourn-table').innerHTML = `
+        <thead><tr>
+          <th>Arm</th><th>Verified Fixes</th><th>Patch Precision</th><th>Exact File</th>
+          <th>Exact Function</th><th>Traced Supported Diag</th><th>Hidden Regressions</th>
+          <th>Wasted Edits</th><th>Total Tokens</th><th>Tokens / Fix</th><th>Total GPU (J)</th><th>GPU J / Fix</th>
+        </tr></thead>
+        <tbody>${aggs.map(a => `
+          <tr>
+            <td><code>${esc(a.arm)}</code></td>
+            <td><strong>${a.verified_fixes}/${a.runs} (${((a.verified_repair_rate || 0) * 100).toFixed(1)}%)</strong></td>
+            <td>${a.patch_precision !== null && a.patch_precision !== undefined ? Math.round(a.patch_precision * 100) + '%' : 'N/A'}</td>
+            <td>${((a.exact_file_localization_rate || 0) * 100).toFixed(1)}%</td>
+            <td><strong>${((a.exact_function_localization_rate || 0) * 100).toFixed(1)}%</strong></td>
+            <td><strong>${((a.causal_diagnosis_rate || 0) * 100).toFixed(1)}%</strong></td>
+            <td>${a.hidden_regressions_introduced ?? 0}</td>
+            <td>${a.wasted_unverified_edits ?? 0}</td>
+            <td>${a.total_tokens !== null && a.total_tokens !== undefined ? a.total_tokens.toLocaleString() : 'N/A'}</td>
+            <td><strong>${a.tokens_per_verified_fix ? Math.round(a.tokens_per_verified_fix).toLocaleString() : 'N/A'}</strong></td>
+            <td>${a.total_gpu_joules !== null && a.total_gpu_joules !== undefined ? Math.round(a.total_gpu_joules).toLocaleString() + ' J' : 'N/A'}</td>
+            <td><strong>${a.gpu_joules_per_verified_fix ? Math.round(a.gpu_joules_per_verified_fix).toLocaleString() + ' J' : 'N/A'}</strong></td>
+          </tr>`).join('')}
+        </tbody>`;
+    }
+
     initHeader();
     populateRuns();
+    populateTournaments();
     populateBenchmarks();
     populateCases();
   </script>

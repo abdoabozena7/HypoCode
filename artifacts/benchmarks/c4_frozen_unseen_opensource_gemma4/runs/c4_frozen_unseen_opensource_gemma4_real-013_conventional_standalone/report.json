@@ -1,0 +1,114 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_gemma4_real-013_conventional_standalone",
+  "case_id": "real-013",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Loading a template context JSON file containing non-ASCII UTF-8 characters (such as accented names) via cookiecutter.generate.generate_context corrupts the decoded string values or fails on hosts whose default locale is not UTF-8.",
+  "reproduction_command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+  "started_at": "2026-12-05T08:00:55.374693+00:00",
+  "completed_at": "2026-12-05T08:02:15.716068+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_2ceea303",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_2ceea303",
+      "invocation_id": "inv_0002_2ceea303",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T08:00:56.944674+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 1.",
+      "artifact_ref": "art_0003_01ab2375",
+      "invocation_id": "inv_0003_01ab2375",
+      "exit_status": 1,
+      "observed_outcome": "non_zero_or_error",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T08:01:07.208749+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_c3cd07e0",
+      "invocation_id": "inv_0004_c3cd07e0",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T08:01:23.031378+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug report indicates that loading JSON files with non-ASCII characters fails or corrupts data when the default locale is not UTF-8. The `json.load` function reads from a file handle opened by `open(context_file)`. By explicitly opening the file with `encoding='utf-8'`, we ensure correct decoding of UTF-8 encoded JSON files, which is necessary for handling non-ASCII characters like accented letters.",
+  "root_cause_evidence_refs": [
+    "art_0002_2ceea303"
+  ],
+  "suspected_root_cause_files": [
+    "cookiecutter/generate.py"
+  ],
+  "suspected_root_cause_functions": [
+    "generate_context"
+  ],
+  "final_patch": "diff --git a/cookiecutter/generate.py b/cookiecutter/generate.py\nindex 37365a4..5b041f8 100644\n--- a/cookiecutter/generate.py\n+++ b/cookiecutter/generate.py\n@@ -82,9 +82,9 @@ def generate_context(\n     context = OrderedDict([])\n \n     try:\n-        with open(context_file) as file_handle:\n+        with open(context_file, encoding='utf-8') as file_handle:\n             obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n-    except ValueError as e:\n+    except UnicodeDecodeError as e:\n         # JSON decoding error.  Let's throw a new exception that is more\n         # friendly for the developer or user.\n         full_fpath = os.path.abspath(context_file)\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+    "exit_status": 0,
+    "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe\ncachedir: .pytest_cache\nrootdir: D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_frozen_unseen_opensource_gemma4\\w_09f17f0de7\nconfigfile: setup.cfg\nplugins: anyio-4.16.0, platformdirs-4.14.9, asyncio-1.5.0, cov-7.1.0, mock-3.17.0\nasyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 1 item\n\ntests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars PASSED [100%]\n\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover   Missing\n-----------------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          1      1     0%   2\ncookiecutter\\cli.py              56     56     0%   2-185\ncookiecutter\\config.py           53     53     0%   2-124\ncookiecutter\\environment.py      20     13    35%   23-36, 44-49, 64\ncookiecutter\\exceptions.py       23      4    83%   120-122, 126\ncookiecutter\\extensions.py       26     26     0%   2-51\ncookiecutter\\find.py             17     12    29%   16-31\ncookiecutter\\generate.py        175    141    19%   38-45, 50-67, 87-96, 106, 108, 135-189, 196-218, 223-226, 241-252, 272-380\ncookiecutter\\hooks.py            64     47    27%   29-36, 51-64, 73-93, 103-114, 125-131\ncookiecutter\\log.py              21     21     0%   2-51\ncookiecutter\\main.py             30     30     0%   7-115\ncookiecutter\\prompt.py           90     75    17%   19, 32, 41, 54-78, 86-96, 107-119, 139-156, 164-168, 177-226\ncookiecutter\\replay.py           27     27     0%   6-51\ncookiecutter\\repository.py       39     39     0%   2-127\ncookiecutter\\utils.py            48     32    33%   21-22, 30, 38-45, 54-60, 68-69, 84-107\ncookiecutter\\vcs.py              53     53     0%   2-120\ncookiecutter\\zipfile.py          56     56     0%   2-112\n-----------------------------------------------------------\nTOTAL                           800    686    14%\n============================== 1 passed in 0.21s ==============================\n",
+    "stderr": "",
+    "duration_seconds": 1.2289199999067932,
+    "artifact_ref": "art_0009_eed5a697",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars && pytest -q hidden_tests/test_independent_real_013.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n============================= test session starts =============================\nplatform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe\ncachedir: .pytest_cache\nrootdir: <clean_room>\nconfigfile: setup.cfg\nplugins: anyio-4.16.0, platformdirs-4.14.9, asyncio-1.5.0, cov-7.1.0, mock-3.17.0\nasyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 1 item\n\ntests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars PASSED [100%]\n\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover   Missing\n-----------------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          1      1     0%   2\ncookiecutter\\cli.py              56     56     0%   2-185\ncookiecutter\\config.py           53     53     0%   2-124\ncookiecutter\\environment.py      20     13    35%   23-36, 44-49, 64\ncookiecutter\\exceptions.py       23      4    83%   120-122, 126\ncookiecutter\\extensions.py       26     26     0%   2-51\ncookiecutter\\find.py             17     12    29%   16-31\ncookiecutter\\generate.py        175    141    19%   38-45, 50-67, 87-96, 106, 108, 135-189, 196-218, 223-226, 241-252, 272-380\ncookiecutter\\hooks.py            64     47    27%   29-36, 51-64, 73-93, 103-114, 125-131\ncookiecutter\\log.py              21     21     0%   2-51\ncookiecutter\\main.py             30     30     0%   7-115\ncookiecutter\\prompt.py           90     75    17%   19, 32, 41, 54-78, 86-96, 107-119, 139-156, 164-168, 177-226\ncookiecutter\\replay.py           27     27     0%   6-51\ncookiecutter\\repository.py       39     39     0%   2-127\ncookiecutter\\utils.py            48     32    33%   21-22, 30, 38-45, 54-60, 68-69, 84-107\ncookiecutter\\vcs.py              53     53     0%   2-120\ncookiecutter\\zipfile.py          56     56     0%   2-112\n-----------------------------------------------------------\nTOTAL                           800    686    14%\n============================== 1 passed in 0.24s ==============================\n[independent] exit=0\n============================= test session starts =============================\nplatform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe\ncachedir: .pytest_cache\nrootdir: <clean_room>\nconfigfile: setup.cfg\nplugins: anyio-4.16.0, platformdirs-4.14.9, asyncio-1.5.0, cov-7.1.0, mock-3.17.0\nasyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 3 items\n\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover   Missing\n-----------------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          1      1     0%   2\ncookiecutter\\cli.py              56     56     0%   2-185\ncookiecutter\\config.py           53     53     0%   2-124\ncookiecutter\\environment.py      20     13    35%   23-36, 44-49, 64\ncookiecutter\\exceptions.py       23      4    83%   120-122, 126\ncookiecutter\\extensions.py       26     26     0%   2-51\ncookiecutter\\find.py             17     12    29%   16-31\ncookiecutter\\generate.py        175    131    25%   38-45, 53, 87-96, 135-189, 196-218, 223-226, 241-252, 272-380\ncookiecutter\\hooks.py            64     47    27%   29-36, 51-64, 73-93, 103-114, 125-131\ncookiecutter\\log.py              21     21     0%   2-51\ncookiecutter\\main.py             30     30     0%   7-115\ncookiecutter\\prompt.py           90     75    17%   19, 32, 41, 54-78, 86-96, 107-119, 139-156, 164-168, 177-226\ncookiecutter\\replay.py           27     27     0%   6-51\ncookiecutter\\repository.py       39     39     0%   2-127\ncookiecutter\\utils.py            48     32    33%   21-22, 30, 38-45, 54-60, 68-69, 84-107\ncookiecutter\\vcs.py              53     53     0%   2-120\ncookiecutter\\zipfile.py          56     56     0%   2-112\n-----------------------------------------------------------\nTOTAL                           800    676    16%\n============================== 3 passed in 0.32s ==============================",
+    "stderr": "",
+    "duration_seconds": 2.376622,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-013_conventional_standalone\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 9,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 80.341377,
+    "input_tokens": 9268,
+    "output_tokens": 1223,
+    "total_tokens": 10491,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-013_conventional_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-013_conventional_standalone\\events.jsonl"
+}

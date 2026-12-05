@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_product_role_tournament_qwen7b_logic-003_hypocode_to_agentless_h3",
+  "case_id": "logic-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "KeysetPaginator sorts leaderboard items by (score DESC, item_id ASC). When multiple items share the same score across a page boundary, fetching subsequent pages via next_cursor drops remaining tied items and fails to visit every item exactly once.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T05:03:57.311056+00:00",
+  "completed_at": "2026-12-05T05:04:14.994495+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Patch failed to apply: Edit #1 failed: old_text not found in cursorpage/paginator.py (Closest verbatim lines 42-48 in cursorpage/paginator.py:\n            c_score, c_id = decode_cursor(after_cursor)\n            candidates = [\n                it\n                for it in self._ordered\n                if _is_strictly_after(it, c_score, c_id, self._descending)\n            ]\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0010_e4a99f8b",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code was incorrectly filtering out items that were not strictly after the cursor. This caused it to skip over tied items when decoding the cursor.",
+  "root_cause_evidence_refs": [
+    "art_0010_e4a99f8b"
+  ],
+  "suspected_root_cause_files": [
+    "cursorpage/paginator.py"
+  ],
+  "suspected_root_cause_functions": [
+    "fetch_page"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 8,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 17.683032,
+    "input_tokens": 4615,
+    "output_tokens": 379,
+    "total_tokens": 4994,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_logic-003_hypocode_to_agentless_h3",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_logic-003_hypocode_to_agentless_h3\\events.jsonl"
+}

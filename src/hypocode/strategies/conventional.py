@@ -74,10 +74,14 @@ class ConventionalAgentRunner:
         run_control: RunControl | None = None,
         on_event: EventCallback | None = None,
         independent_verifier: IndependentVerifierCallback | None = None,
+        diagnostic_brief: str = "",
+        pre_localized_files: list[str] | None = None,
     ) -> None:
         self.tool_executor = tool_executor
         self.provider = provider
         self.bug_report = bug_report
+        self.diagnostic_brief = diagnostic_brief.strip()
+        self._pre_localized_files = list(pre_localized_files or [])
         self.reproduction_command = reproduction_command
         self.visible_test_command = visible_test_command
         self.case_id = case_id
@@ -1043,8 +1047,14 @@ class ConventionalAgentRunner:
             if self._last_verification_feedback
             else ""
         )
+        diag_block = (
+            f"\nStructured Upstream Diagnostic Investigation Brief:\n{self.diagnostic_brief}\n"
+            if self.diagnostic_brief
+            else ""
+        )
         return (
-            f"Bug Report:\n{self.bug_report}\n\n"
+            f"Bug Report:\n{self.bug_report}\n"
+            f"{diag_block}\n"
             f"Reproduction Command: {self.reproduction_command}\n"
             f"Reproduction Output:\n{self._reproduction_output[:2500]}\n\n"
             f"Workspace Files (Ranked): {', '.join(ranked_files)}{extra_note}\n\n"

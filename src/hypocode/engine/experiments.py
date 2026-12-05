@@ -94,7 +94,9 @@ def _parse_predictions(
     predictions: dict[str, OutcomePrediction] = {}
     for hid, val in raw_preds.items():
         key = normalize_hypothesis_id_ref(str(hid), known_hypothesis_ids)
-        if not key:
+        # Keep open-world placeholder H_UNK strictly at its mathematical neutral prior (0.50)
+        # so falsifying one concrete hypothesis H1 never inflates H_UNK over uncontradicted H2!
+        if not key or key == "H_UNK":
             continue
         if isinstance(val, dict):
             raw_like = val.get("pass_likelihood", val.get("likelihood", 0.5))

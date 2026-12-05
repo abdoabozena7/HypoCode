@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0009_46406c41",
+  "invocation_id": "inv_0009_46406c41",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "tqdm/utils.py",
+    "old_text": "RE_ANSI = re.compile(r\"\\x1b\\[[;\\d]*[A-Za-z]\")\n",
+    "new_text": "RE_ANSI = re.compile(r\"\\x1b\\[[;\\d]*[A-Za-z]\"\n",
+    "edits": [
+      {
+        "old_text": "RE_ANSI = re.compile(r\"\\x1b\\[[;\\d]*[A-Za-z]\")\n",
+        "new_text": "RE_ANSI = re.compile(r\"\\x1b\\[[;\\d]*[A-Za-z]\"\n"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in tqdm/utils.py at line 12: '(' was never closed (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.44318990013562143,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in tqdm/utils.py at line 12: '(' was never closed (check indentation and JSON backslash escaping)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:30:46.825013+00:00"
+}

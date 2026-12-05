@@ -1,0 +1,17 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index da02d13..4cd0260 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -39,11 +39,7 @@ def format_sizeof(num, suffix=''):
+     """
+     for unit in ['', 'K', 'M', 'G', 'T', 'P', 'E', 'Z']:
+         if abs(num) < 1000.0:
+-            if abs(num) < 100.0:
+-                if abs(num) < 10.0:
+-                    return '{0:1.2f}'.format(num) + unit + suffix
+-                return '{0:2.1f}'.format(num) + unit + suffix
+-            return '{0:3.0f}'.format(num) + unit + suffix
++            return '{0:2.1f}'.format(num) + unit + suffix
+         num /= 1000.0
+     return '{0:3.1f}Y'.format(num) + suffix
+ 

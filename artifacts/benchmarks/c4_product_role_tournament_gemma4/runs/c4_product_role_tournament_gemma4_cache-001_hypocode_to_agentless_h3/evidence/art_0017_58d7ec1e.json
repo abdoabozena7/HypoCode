@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0017_58d7ec1e",
+  "invocation_id": "inv_0017_58d7ec1e",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "flagcache/resolver.py",
+    "old_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"",
+    "new_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    if not traits:\n        return f\"{normalized_tenant}::{normalized_flag}:\"\n\n    # Deterministically serialize traits by sorting keys\n    sorted_traits = sorted(traits.items()) \n    trait_string = \"|\".join([f\"{k}:{v}\" for k, v in sorted_traits])\n    return f\"{normalized_tenant}::{normalized_flag}:{trait_string}\"",
+    "edits": [
+      {
+        "old_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"",
+        "new_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    if not traits:\n        return f\"{normalized_tenant}::{normalized_flag}:\"\n\n    # Deterministically serialize traits by sorting keys\n    sorted_traits = sorted(traits.items()) \n    trait_string = \"|\".join([f\"{k}:{v}\" for k, v in sorted_traits])\n    return f\"{normalized_tenant}::{normalized_flag}:{trait_string}\""
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to flagcache/resolver.py\ndiff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..4e21683 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,13 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    if not traits:\n+        return f\"{normalized_tenant}::{normalized_flag}:\"\n+\n+    # Deterministically serialize traits by sorting keys\n+    sorted_traits = sorted(traits.items()) \n+    trait_string = \"|\".join([f\"{k}:{v}\" for k, v in sorted_traits])\n+    return f\"{normalized_tenant}::{normalized_flag}:{trait_string}\"\n \n \n class FeatureFlagResolver:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.24390739994123578,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..4e21683 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,13 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    if not traits:\n+        return f\"{normalized_tenant}::{normalized_flag}:\"\n+\n+    # Deterministically serialize traits by sorting keys\n+    sorted_traits = sorted(traits.items()) \n+    trait_string = \"|\".join([f\"{k}:{v}\" for k, v in sorted_traits])\n+    return f\"{normalized_tenant}::{normalized_flag}:{trait_string}\"\n \n \n class FeatureFlagResolver:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:46:41.185954+00:00"
+}

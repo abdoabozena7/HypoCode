@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0015_709bd602",
+  "invocation_id": "inv_0015_709bd602",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "metricpipe/exporter.py",
+    "old_text": "def _to_ms(value: float, unit: str) -> float:\n    if unit == \"ms\":\n        return value\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+    "new_text": "def _to_ms(value: float, unit: str) -> float:\n    if unit == \"ms\":\n        return value\n    # If the stored unit is 's', it means the original data was in seconds.\n    # Since render_latency_lines always outputs ms, we must convert s to ms.\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+    "edits": [
+      {
+        "old_text": "def _to_ms(value: float, unit: str) -> float:\n    if unit == \"ms\":\n        return value\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+        "new_text": "def _to_ms(value: float, unit: str) -> float:\n    if unit == \"ms\":\n        return value\n    # If the stored unit is 's', it means the original data was in seconds.\n    # Since render_latency_lines always outputs ms, we must convert s to ms.\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to metricpipe/exporter.py\ndiff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..33aa0c5 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -6,6 +6,8 @@ from metricpipe.aggregator import RouteSummary\n def _to_ms(value: float, unit: str) -> float:\n     if unit == \"ms\":\n         return value\n+    # If the stored unit is 's', it means the original data was in seconds.\n+    # Since render_latency_lines always outputs ms, we must convert s to ms.\n     if unit == \"s\":\n         return value * 1_000.0\n     raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.25431360001675785,
+  "affected_files": [
+    "metricpipe/exporter.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..33aa0c5 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -6,6 +6,8 @@ from metricpipe.aggregator import RouteSummary\n def _to_ms(value: float, unit: str) -> float:\n     if unit == \"ms\":\n         return value\n+    # If the stored unit is 's', it means the original data was in seconds.\n+    # Since render_latency_lines always outputs ms, we must convert s to ms.\n     if unit == \"s\":\n         return value * 1_000.0\n     raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:12:36.023512+00:00"
+}

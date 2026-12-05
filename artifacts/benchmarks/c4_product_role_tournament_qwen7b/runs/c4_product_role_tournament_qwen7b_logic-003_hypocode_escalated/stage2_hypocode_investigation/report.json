@@ -1,0 +1,446 @@
+{
+  "run_id": "c4_product_role_tournament_qwen7b_logic-003_hypocode_escalated_s2_diag",
+  "case_id": "logic-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "KeysetPaginator sorts leaderboard items by (score DESC, item_id ASC). When multiple items share the same score across a page boundary, fetching subsequent pages via next_cursor drops remaining tied items and fails to visit every item exactly once.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T06:32:37.487266+00:00",
+  "completed_at": "2026-12-05T06:33:56.552658+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Diagnostic-only investigation supported H1: The `fetch_page` method in `KeysetPaginator` is not correctly handling the case where multiple items share the same score across a page boundary. The method might be skipping over some items due to an incorrect comparison or filtering logic.",
+  "reproduction_evidence_ref": "art_0009_08bdf83f",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `fetch_page` method in `KeysetPaginator` is not correctly handling the case where multiple items share the same score across a page boundary. The method might be skipping over some items due to an incorrect comparison or filtering logic.",
+      "suspected_files": [
+        "cursorpage/paginator.py"
+      ],
+      "suspected_functions": [
+        "fetch_page"
+      ],
+      "supporting_observations": [
+        "[EV-004] E3 (Test Tied Scores Across Page Boundary with Unique IDs): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `sort_leaderboard` function in `cursorpage/sorter.py` might be producing an incorrect order of items, leading to the paginator skipping over tied items.",
+      "suspected_files": [
+        "cursorpage/sorter.py"
+      ],
+      "suspected_functions": [
+        "sort_leaderboard"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-004] E3 (Test Tied Scores Across Page Boundary with Unique IDs): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `decode_cursor` and `encode_cursor` functions in `cursorpage/cursor.py` might be producing incorrect cursor tokens, causing the paginator to skip over tied items when decoding.",
+      "suspected_files": [
+        "cursorpage/cursor.py"
+      ],
+      "suspected_functions": [
+        "decode_cursor",
+        "encode_cursor"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-004] E3 (Test Tied Scores Across Page Boundary with Unique IDs): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test Tied Scores Across Page Boundary with Unique IDs",
+      "what_is_tested": "The paginator's ability to handle tied scores across page boundaries when item IDs are unique.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cursorpage import KeysetPaginator, LeaderboardItem\nitems = [LeaderboardItem('item-a', 100), LeaderboardItem('item-b', 100), LeaderboardItem('item-c', 100)]\npaginator = KeysetPaginator(items)\nseen = []\ncursor = None\nwhile True:\n    page = paginator.fetch_page(limit=2, after_cursor=cursor)\n    seen.extend(it.item_id for it in page.items)\n    if page.next_cursor is None:\n        break\n    cursor = page.next_cursor\nassert seen == ['item-a', 'item-b', 'item-c']",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (AssertionError)",
+      "executed_workspace_files": [
+        "cursorpage/__init__.py",
+        "cursorpage/cursor.py",
+        "cursorpage/paginator.py",
+        "cursorpage/sorter.py"
+      ],
+      "executed_workspace_functions": [
+        "cursorpage/cursor.py:decode_cursor",
+        "cursorpage/cursor.py:encode_cursor",
+        "cursorpage/paginator.py:__init__",
+        "cursorpage/paginator.py:_is_strictly_after",
+        "cursorpage/paginator.py:fetch_page",
+        "cursorpage/sorter.py:<lambda>",
+        "cursorpage/sorter.py:sort_leaderboard"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test Tied Scores Across Page Boundary with Duplicate IDs",
+      "what_is_tested": "The paginator's ability to handle tied scores across page boundaries when item IDs are not unique.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cursorpage import KeysetPaginator, LeaderboardItem\nitems = [LeaderboardItem('item-a', 100), LeaderboardItem('item-b', 100), LeaderboardItem('item-a', 100)]\npaginator = KeysetPaginator(items)\nseen = []\ncursor = None\nwhile True:\n    page = paginator.fetch_page(limit=2, after_cursor=cursor)\n    seen.extend(it.item_id for it in page.items)\n    if page.next_cursor is None:\n        break\n    cursor = page.next_cursor\nassert seen == ['item-a', 'item-b', 'item-a']",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (AssertionError)",
+      "executed_workspace_files": [
+        "cursorpage/__init__.py",
+        "cursorpage/cursor.py",
+        "cursorpage/paginator.py",
+        "cursorpage/sorter.py"
+      ],
+      "executed_workspace_functions": [
+        "cursorpage/cursor.py:decode_cursor",
+        "cursorpage/cursor.py:encode_cursor",
+        "cursorpage/paginator.py:__init__",
+        "cursorpage/paginator.py:_is_strictly_after",
+        "cursorpage/paginator.py:fetch_page",
+        "cursorpage/sorter.py:<lambda>",
+        "cursorpage/sorter.py:sort_leaderboard"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test Tied Scores Across Page Boundary with Unique IDs",
+      "what_is_tested": "The KeysetPaginator's ability to handle tied scores across page boundaries when item IDs are unique.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cursorpage import KeysetPaginator, LeaderboardItem\nitems = [LeaderboardItem('item-a', 100), LeaderboardItem('item-b', 100), LeaderboardItem('item-c', 100)]\npaginator = KeysetPaginator(items)\np1 = paginator.fetch_page(limit=2)\np2 = paginator.fetch_page(limit=2, after_cursor=p1.next_cursor)\nprint('DIAG_H1_BUG' if p2.items[0].item_id != 'item-b' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cursorpage/cursor.py:decode_cursor, cursorpage/cursor.py:encode_cursor, cursorpage/paginator.py:__init__)",
+      "executed_workspace_files": [
+        "cursorpage/__init__.py",
+        "cursorpage/cursor.py",
+        "cursorpage/paginator.py",
+        "cursorpage/sorter.py"
+      ],
+      "executed_workspace_functions": [
+        "cursorpage/cursor.py:decode_cursor",
+        "cursorpage/cursor.py:encode_cursor",
+        "cursorpage/paginator.py:__init__",
+        "cursorpage/paginator.py:_is_strictly_after",
+        "cursorpage/paginator.py:fetch_page",
+        "cursorpage/sorter.py:<lambda>",
+        "cursorpage/sorter.py:sort_leaderboard"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test Tied Scores Across Page Boundary with Duplicate IDs",
+      "what_is_tested": "The KeysetPaginator's ability to handle tied scores across page boundaries when item IDs are not unique.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cursorpage import KeysetPaginator, LeaderboardItem\nitems = [LeaderboardItem('item-a', 100), LeaderboardItem('item-b', 100), LeaderboardItem('item-a', 100)]\npaginator = KeysetPaginator(items)\np1 = paginator.fetch_page(limit=2)\np2 = paginator.fetch_page(limit=2, after_cursor=p1.next_cursor)\nprint('DIAG_H1_BUG' if p2.items[0].item_id != 'item-b' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0009_08bdf83f",
+      "invocation_id": "inv_0009_08bdf83f",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:32:38.436142+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test Tied Scores Across Page Boundary with Unique IDs) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (AssertionError))",
+      "artifact_ref": "art_0015_a876af5f",
+      "invocation_id": "inv_0015_a876af5f",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (AssertionError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:33:28.289954+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test Tied Scores Across Page Boundary with Duplicate IDs) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unhandled runtime exception (AssertionError))",
+      "artifact_ref": "art_0017_73b577e6",
+      "invocation_id": "inv_0017_73b577e6",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unhandled runtime exception (AssertionError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:33:29.159114+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test Tied Scores Across Page Boundary with Unique IDs) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cursorpage/cursor.py:decode_cursor, cursorpage/cursor.py:encode_cursor, cursorpage/paginator.py:__init__))",
+      "artifact_ref": "art_0019_4f93a24b",
+      "invocation_id": "inv_0019_4f93a24b",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cursorpage/cursor.py:decode_cursor, cursorpage/cursor.py:encode_cursor, cursorpage/paginator.py:__init__)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:33:56.550984+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The `fetch_page` method in `KeysetPaginator` is not correctly handling the case where multiple items share the same score across a page boundary. The method might be skipping over some items due to an incorrect comparison or filtering logic.",
+  "root_cause_evidence_refs": [
+    "art_0009_08bdf83f",
+    "EV-002",
+    "EV-003",
+    "EV-004"
+  ],
+  "suspected_root_cause_files": [
+    "cursorpage/paginator.py"
+  ],
+  "suspected_root_cause_functions": [
+    "fetch_page"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 3,
+    "tool_calls": 12,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 79.063847,
+    "total_duration_seconds": 79.065396,
+    "input_tokens": 5829,
+    "output_tokens": 2170,
+    "total_tokens": 7999,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_logic-003_hypocode_escalated\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_logic-003_hypocode_escalated\\stage2_hypocode_investigation\\events.jsonl"
+}

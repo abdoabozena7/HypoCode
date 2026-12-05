@@ -1,0 +1,12 @@
+diff --git a/orderflow/discounts.py b/orderflow/discounts.py
+index 9b4d7ed..2fd1e89 100644
+--- a/orderflow/discounts.py
++++ b/orderflow/discounts.py
+@@ -20,6 +20,6 @@ def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[in
+         raise KeyError(f"Unknown promo code: {promo_code}")
+ 
+     pct = _PROMO_RATES_PCT[normalized]
+-    discount_cents = (subtotal_cents * pct) // 100
++    discount_cents = subtotal_cents * pct // 100
+     net_subtotal_cents = subtotal_cents - discount_cents
+     return discount_cents, net_subtotal_cents

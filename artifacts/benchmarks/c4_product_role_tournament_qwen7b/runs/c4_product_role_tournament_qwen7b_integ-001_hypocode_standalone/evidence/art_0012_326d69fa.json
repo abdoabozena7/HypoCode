@@ -1,0 +1,37 @@
+{
+  "artifact_id": "art_0012_326d69fa",
+  "invocation_id": "inv_0012_326d69fa",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\c4_product_role_tournament_qwen7b_integ-001_hypocode_standalone",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\c4_product_role_tournament_qwen7b_integ-001_hypocode_standalone\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\c4_product_role_tournament_qwen7b_integ-001_hypocode_standalone\\.hypocode_probes\\_hypocode_trace_runner.py\", line 84, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\c4_product_role_tournament_qwen7b_integ-001_hypocode_standalone\\.hypocode_probes\\_hypocode_trace_runner.py\", line 68, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e2.py\", line 2, in <module>\n    res = finalize_checkout('ord-3', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, promo_code='SAVE20')\n                                      ^^^^^^^^\nNameError: name 'LineItem' is not defined\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6401659999974072,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "orderflow/__init__.py",
+      "orderflow/checkout.py",
+      "orderflow/discounts.py",
+      "orderflow/ledger.py",
+      "orderflow/tax.py"
+    ],
+    "executed_workspace_functions": []
+  },
+  "created_at": "2026-12-05T04:55:41.033556+00:00"
+}

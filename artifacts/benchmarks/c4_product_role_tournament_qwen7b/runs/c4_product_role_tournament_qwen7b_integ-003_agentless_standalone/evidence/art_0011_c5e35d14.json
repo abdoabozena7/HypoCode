@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0011_c5e35d14",
+  "invocation_id": "inv_0011_c5e35d14",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py\nindex a67522d..a3412f6 100644\n--- a/metricpipe/aggregator.py\n+++ b/metricpipe/aggregator.py\n@@ -43,7 +43,7 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n     return RouteSummary(\n         route=route,\n         count=len(ordered),\n-        p50=_percentile(ordered, 50.0),\n-        p95=_percentile(ordered, 95.0),\n-        max_value=ordered[-1],\n+        p50=_percentile(ordered, 50.0) * 1_000.0,\n+        p95=_percentile(ordered, 95.0) * 1_000.0,\n+        max_value=ordered[-1] * 1_000.0,\n     )\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14877850003540516,
+  "affected_files": [
+    "metricpipe/aggregator.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py\nindex a67522d..a3412f6 100644\n--- a/metricpipe/aggregator.py\n+++ b/metricpipe/aggregator.py\n@@ -43,7 +43,7 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n     return RouteSummary(\n         route=route,\n         count=len(ordered),\n-        p50=_percentile(ordered, 50.0),\n-        p95=_percentile(ordered, 95.0),\n-        max_value=ordered[-1],\n+        p50=_percentile(ordered, 50.0) * 1_000.0,\n+        p95=_percentile(ordered, 95.0) * 1_000.0,\n+        max_value=ordered[-1] * 1_000.0,\n     )\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:07:30.931390+00:00"
+}

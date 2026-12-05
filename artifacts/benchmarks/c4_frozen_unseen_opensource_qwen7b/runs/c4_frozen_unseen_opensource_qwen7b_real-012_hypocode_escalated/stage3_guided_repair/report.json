@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_qwen7b_real-012_hypocode_escalated_s3_repair",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T07:15:17.254508+00:00",
+  "completed_at": "2026-12-05T07:15:55.440670+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0020_2ea83feb",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `__len__` method of the `tqdm` class is not correctly implemented. This could be due to an issue in how the `iterable` attribute is being accessed or managed, leading to a `NoneType` error when trying to get its length.",
+  "root_cause_evidence_refs": [
+    "art_0020_2ea83feb"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "__len__"
+  ],
+  "final_patch": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..6dac4cf 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -360,7 +360,10 @@ class tqdm(object):\n         self.n = 0\n \n     def __len__(self):\n-        return len(self.iterable)\n+        if self.iterable is not None:\n+            return len(self.iterable)\n+        else:\n+            return 0\n \n     def __iter__(self):\n         ''' Backward-compatibility to use: for x in tqdm(iterable) '''\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 2,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 38.185919,
+    "input_tokens": 4285,
+    "output_tokens": 171,
+    "total_tokens": 4456,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_qwen7b\\runs\\c4_frozen_unseen_opensource_qwen7b_real-012_hypocode_escalated\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_qwen7b\\runs\\c4_frozen_unseen_opensource_qwen7b_real-012_hypocode_escalated\\stage3_guided_repair\\events.jsonl"
+}

@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0018_f7d781fb",
+  "invocation_id": "inv_0018_f7d781fb",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "pysnooper/pysnooper.py",
+    "old_text": "elif isinstance(output, (pycompat.PathLike, str)):\n            def write(s):\n                with open(output_path, 'a') as output_file:\n                    output_file.write(s)",
+    "new_text": "elif isinstance(output, (pycompat.PathLike, str)):\n            def write(s):\n                with open(output, 'a') as output_file:\n                    output_file.write(s)",
+    "edits": [
+      {
+        "old_text": "elif isinstance(output, (pycompat.PathLike, str)):\n            def write(s):\n                with open(output_path, 'a') as output_file:\n                    output_file.write(s)",
+        "new_text": "elif isinstance(output, (pycompat.PathLike, str)):\n            def write(s):\n                with open(output, 'a') as output_file:\n                    output_file.write(s)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in pysnooper/pysnooper.py (Closest verbatim lines 23-29 in pysnooper/pysnooper.py:\n            stderr.write(s)\n    elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output_path, 'a') as output_file:\n                output_file.write(s)\n    else:\n        assert isinstance(output, utils.WritableStream)\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19372880016453564,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in pysnooper/pysnooper.py (Closest verbatim lines 23-29 in pysnooper/pysnooper.py:\n            stderr.write(s)\n    elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output_path, 'a') as output_file:\n                output_file.write(s)\n    else:\n        assert isinstance(output, utils.WritableStream)\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:26:50.672933+00:00"
+}

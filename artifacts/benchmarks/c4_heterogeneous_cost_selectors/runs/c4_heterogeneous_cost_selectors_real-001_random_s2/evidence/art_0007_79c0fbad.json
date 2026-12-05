@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0007_79c0fbad",
+  "invocation_id": "inv_0007_79c0fbad",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "pysnooper/utils.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2019 Ram Rachum.\n2: # This program is distributed under the MIT license.\n3: \n4: import abc\n5: import sys\n6: \n7: from .pycompat import ABC\n8: \n9: def _check_methods(C, *methods):\n10:     mro = C.__mro__\n11:     for method in methods:\n12:         for B in mro:\n13:             if method in B.__dict__:\n14:                 if B.__dict__[method] is None:\n15:                     return NotImplemented\n16:                 break\n17:         else:\n18:             return NotImplemented\n19:     return True\n20: \n21: \n22: class WritableStream(ABC):\n23:     @abc.abstractmethod\n24:     def write(self, s):\n25:         pass\n26: \n27:     @classmethod\n28:     def __subclasshook__(cls, C):\n29:         if cls is WritableStream:\n30:             return _check_methods(C, 'write')\n31:         return NotImplemented\n32: ",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0012419999111443758,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:27:03.845902+00:00"
+}

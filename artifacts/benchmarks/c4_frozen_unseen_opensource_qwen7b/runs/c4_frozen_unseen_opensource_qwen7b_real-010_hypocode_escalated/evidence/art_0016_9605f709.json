@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_9605f709",
+  "invocation_id": "inv_0016_9605f709",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm import format_meter\nres = format_meter(0, 1000, 13, bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt}')\nprint('DIAG_H1_BUG' if res is None else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 2: Test format_meter with custom bar_format"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Experiment 2: Test format_meter with custom bar_format)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18227809993550181,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:58:08.845969+00:00"
+}

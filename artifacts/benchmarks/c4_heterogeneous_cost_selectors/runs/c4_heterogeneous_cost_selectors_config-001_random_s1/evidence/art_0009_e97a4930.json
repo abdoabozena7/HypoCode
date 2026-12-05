@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0009_e97a4930",
+  "invocation_id": "inv_0009_e97a4930",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from cfgstack.loader import load_runtime_settings\nres = load_runtime_settings(environ={'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0', 'APP_CORS_ORIGINS': ''})\nprint('DIAG_H1_BUG' if res.verify_ssl or res.max_retries != 0 else 'DIAG_H1_CLEAN')",
+    "description": "Experiment to Test H3: Incorrect Prioritization of Default Values in load_runtime_settings"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment to Test H3: Incorrect Prioritization of Default Values in load_runtime_settings)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1798924000468105,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:20:48.568433+00:00"
+}

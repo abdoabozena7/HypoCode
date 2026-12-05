@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_175a0b7f",
+  "invocation_id": "inv_0005_175a0b7f",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "cursorpage/sorter.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: \n6: @dataclass(frozen=True)\n7: class LeaderboardItem:\n8:     item_id: str\n9:     score: int\n10:     label: str = \"\"\n11: \n12: \n13: def sort_leaderboard(\n14:     items: list[LeaderboardItem],\n15:     descending_score: bool = True,\n16: ) -> list[LeaderboardItem]:\n17:     if descending_score:\n18:         return sorted(items, key=lambda it: (-it.score, it.item_id))\n19:     return sorted(items, key=lambda it: (it.score, it.item_id))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013029000256210566,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:39:38.607317+00:00"
+}

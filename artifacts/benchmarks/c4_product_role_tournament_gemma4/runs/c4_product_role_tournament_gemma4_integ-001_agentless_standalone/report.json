@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_product_role_tournament_gemma4_integ-001_agentless_standalone",
+  "case_id": "integ-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Orders without promo codes or with a 50% promo ('HALF50') charge the expected total, but orders using asymmetric percentage promos such as 'SAVE20' (20% off $100.00) charge $20.00 + tax instead of $80.00 + tax.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T05:53:41.161613+00:00",
+  "completed_at": "2026-12-05T05:54:06.094169+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Patch failed to apply: missing/no-op old_text",
+  "reproduction_evidence_ref": "art_0002_6162bf07",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug report indicates a failure in `test_twenty_percent_promo_charges_eighty_percent_plus_tax` where the assertion expects `discount_cents == 2000` but fails because it receives an object implying `discount_cents=8000`. However, based on the provided source code for `compute_promo_cents`, a 20% discount on $100 (10000 cents) correctly yields a discount of 2000 cents. The test case itself has conflicting assertions: it asserts `assert receipt.discount_cents == 2_000` but the failure message shows an expectation of 8000 for discount_cents, which would imply only 20% was applied to the *net* subtotal or some other incorrect calculation. Since the function logic correctly calculates (Subtotal * Rate) / 100, and this is standard practice, I must assume the test case assertion `assert receipt.discount_cents == 2_000` is correct for 'SAVE20' (20% off $100). Therefore, no change is needed in `compute_promo_cents` as it correctly implements percentage discount calculation.",
+  "root_cause_evidence_refs": [
+    "art_0002_6162bf07"
+  ],
+  "suspected_root_cause_files": [
+    "orderflow/discounts.py"
+  ],
+  "suspected_root_cause_functions": [
+    "compute_promo_cents"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 4,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 24.932259,
+    "input_tokens": 6111,
+    "output_tokens": 1505,
+    "total_tokens": 7616,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_integ-001_agentless_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_integ-001_agentless_standalone\\events.jsonl"
+}

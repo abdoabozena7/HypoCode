@@ -16,7 +16,9 @@ from hypocode.contracts import (
     StrategyName,
     ToolExecutorProtocol,
 )
+from hypocode.strategies.agentless_baseline import AgentlessBaselineRunner
 from hypocode.strategies.conventional import ConventionalAgentRunner
+from hypocode.strategies.escalated import EscalatedScientificRunner
 from hypocode.strategies.hypocode_agent import HypoCodeAgentRunner
 from hypocode.strategies.hypothesis_agent import HypothesisAgentRunner
 
@@ -68,4 +70,8 @@ def execute_strategy_run(
         return HypothesisAgentRunner(**common_kwargs).run()
     if resolved_strategy == StrategyName.HYPOCODE:
         return HypoCodeAgentRunner(**common_kwargs).run()
+    if resolved_strategy == StrategyName.AGENTLESS:
+        return AgentlessBaselineRunner(**common_kwargs).run()
+    if resolved_strategy == StrategyName.ESCALATED:
+        return EscalatedScientificRunner(**common_kwargs).run()
     raise ValueError(f"Unsupported strategy: {resolved_strategy!r}")

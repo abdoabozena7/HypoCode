@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_1f1a6c4a",
+  "invocation_id": "inv_0008_1f1a6c4a",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..2420970 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -45,7 +45,7 @@ def format_sizeof(num, suffix=''):\n                 return '{0:2.1f}'.format(num) + unit + suffix\n             return '{0:3.0f}'.format(num) + unit + suffix\n         num /= 1000.0\n-    return '{0:3.1f}Y'.format(num) + suffix\n+    return '{0:2.1f}Y'.format(num) + suffix\n \n \n def format_interval(t):\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13301989994943142,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex da02d13..2420970 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -45,7 +45,7 @@ def format_sizeof(num, suffix=''):\n                 return '{0:2.1f}'.format(num) + unit + suffix\n             return '{0:3.0f}'.format(num) + unit + suffix\n         num /= 1000.0\n-    return '{0:3.1f}Y'.format(num) + suffix\n+    return '{0:2.1f}Y'.format(num) + suffix\n \n \n def format_interval(t):\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:12:36.912827+00:00"
+}

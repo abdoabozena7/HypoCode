@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0009_557ae8f3",
+  "invocation_id": "inv_0009_557ae8f3",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "orderflow/discounts.py",
+    "start_line": 1,
+    "end_line": 60
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: _PROMO_RATES_PCT: dict[str, int] = {\n4:     \"WELCOME10\": 10,\n5:     \"SAVE20\": 20,\n6:     \"SPRING25\": 25,\n7:     \"HALF50\": 50,\n8: }\n9: \n10: \n11: def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[int, int]:\n12:     \"\"\"Return (discount_cents, net_subtotal_cents) for the given subtotal and promo code.\"\"\"\n13:     if subtotal_cents < 0:\n14:         raise ValueError(\"subtotal_cents cannot be negative\")\n15:     if not promo_code:\n16:         return 0, subtotal_cents\n17: \n18:     normalized = promo_code.strip().upper()\n19:     if normalized not in _PROMO_RATES_PCT:\n20:         raise KeyError(f\"Unknown promo code: {promo_code}\")\n21: \n22:     pct = _PROMO_RATES_PCT[normalized]\n23:     discount_cents = (subtotal_cents * pct) // 100\n24:     net_subtotal_cents = subtotal_cents - discount_cents\n25:     return discount_cents, net_subtotal_cents",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0009794000070542097,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:22:38.121851+00:00"
+}

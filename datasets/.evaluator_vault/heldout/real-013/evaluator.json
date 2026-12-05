@@ -1,0 +1,19 @@
+{
+  "case_id": "real-013",
+  "known_root_cause": "VAULT_TRUTH_REAL_013: cookiecutter/generate.py::generate_context opens context_file via open(context_file) without specifying encoding='utf-8', causing platform-dependent locale decoding failures or mojibake on UTF-8 JSON template contexts.",
+  "root_cause_files": [
+    "cookiecutter/generate.py"
+  ],
+  "root_cause_functions": [
+    "generate_context"
+  ],
+  "root_cause_keywords": [
+    "generate_context",
+    "context_file",
+    "encoding",
+    "utf-8"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_013.py",
+  "independent_test_command": "pytest -q hidden_tests/test_independent_real_013.py"
+}

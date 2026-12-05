@@ -1,0 +1,13 @@
+diff --git a/flagcache/backend.py b/flagcache/backend.py
+index 138e0ea..6cc5abb 100644
+--- a/flagcache/backend.py
++++ b/flagcache/backend.py
+@@ -26,6 +26,8 @@ class CacheBackend:
+         return entry.value
+ 
+     def put(self, key: str, value: Any, tags: set[str], now: float = 0.0) -> None:
++        if key in self._entries and self._entries[key].tags == frozenset(tags):
++            return
+         self._entries[key] = _CacheEntry(
+             value=value,
+             expires_at=now + self._ttl_seconds,

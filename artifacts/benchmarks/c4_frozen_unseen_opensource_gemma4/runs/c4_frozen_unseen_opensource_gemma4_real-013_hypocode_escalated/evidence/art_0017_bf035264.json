@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_bf035264",
+  "invocation_id": "inv_0017_bf035264",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "import json\nfrom tempfile import TemporaryDirectory\nimport os\n\n# Setup: Create a temporary JSON file with non-ASCII characters\ntemp_dir = TemporaryDirectory()\ncontext_file_path = os.path.join(temp_dir.name, 'test_non_ascii_context.json')\nwith open(context_file_path, 'w', encoding='utf-8') as f:\n    f.write(\"{\\\"project_name\\\": \\\"Résumé\\\", \\\"author\\\": \\\"René\\\"}\")\n\n# Mocking the necessary environment/logging setup for a minimal test run\n# We must simulate the call to generate_context using the temporary file.\n\nfrom cookiecutter.generate import generate_context\n\ntry:\n    # The actual function call under test, using the path we created\n    context = generate_context(context_file=context_file_path)\n    # If successful and no bug is triggered, print CLEAN marker (for internal logic check)\n    print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # Catching any exception during the process to ensure we only signal BUG if expected.\n    # Since we are testing for corruption/failure due to encoding, an unexpected failure is a bug indicator.\n    if 'UnicodeDecodeError' in str(e) or 'json.JSONDecodeError' in str(e):\n        print('DIAG_H1_BUG')\n    else:\n        # For other errors, we assume clean exit for this specific probe structure\n        pass\nfinally:\n    temp_dir.cleanup()",
+    "description": "Test context generation with known non-ASCII JSON file"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test context generation with known non-ASCII JSON file)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21230249991640449,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T08:09:53.798708+00:00"
+}

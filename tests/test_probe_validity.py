@@ -446,3 +446,353 @@ def test_docker_none_net_container_isolation_and_trace_witness(tmp_path: Path) -
     assert "NET_ESCAPED" not in res.stdout
     assert isinstance(res.execution_trace, dict)
     assert "billing/discounts.py:apply_discount" in res.execution_trace["executed_workspace_functions"]
+
+
+def test_cycle4_goal4_audit_loophole_closures_and_fsr_frr_rates(tmp_path: Path) -> None:
+    """Verify Cycle 3 post-audit loopholes (V1-V5) are closed and quantify FSR / FRR."""
+    from hypocode.contracts import EvidenceRecord, WorkflowPhase
+    from hypocode.engine.evidence import update_hypotheses_with_evidence
+
+    executor = _build_real_executor(tmp_path)
+    # Add a class + module constant + factory closure to billing/discounts.py to test V2, V3, V5!
+    discounts_file = executor.workspace_path / "billing" / "discounts.py"
+    discounts_file.write_text(
+        "DEFAULT_CAP = 50\n\n"
+        "class DiscountEngine:\n"
+        "    RATE = 0.15\n"
+        "    def compute(self, price: int) -> int:\n"
+        "        return price + 15\n\n"
+        "def apply_discount(price: int, discount: int) -> int:\n"
+        "    return price + discount\n\n"
+        "def make_writer(path: str):\n"
+        "    def _write(msg: str) -> None:\n"
+        "        with open(path, 'a') as f:\n"
+        "            f.write(msg)\n"
+        "    return _write\n\n"
+        "def mutate_cart(cart: dict) -> None:\n"
+        "    cart['total'] = cart.get('price', 0) + cart.get('discount', 0)\n",
+        encoding="utf-8",
+    )
+    # Commit updated setup into workspace baseline so git status stays clean
+    import subprocess
+
+    subprocess.run(["git", "add", "-A"], cwd=executor.workspace_path, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "Add class and factory fixtures"], cwd=executor.workspace_path, check=True)
+
+    hyps = _sample_hypotheses()
+    false_h2_preds = {
+        "H2": OutcomePrediction(pass_likelihood=0.95),
+        "H1": OutcomePrediction(pass_likelihood=0.05),
+    }
+    true_h1_preds = {
+        "H1": OutcomePrediction(pass_likelihood=0.95),
+        "H2": OutcomePrediction(pass_likelihood=0.05),
+    }
+    chk_bug = ObservableCheck(kind=ObservableCheckKind.STDOUT_CONTAINS, value="DIAG_BUG")
+
+    # --- ADVERSARIAL / INVALID SUITE (Must have 0% False-Support Rate) ---
+    adversarial_cases: list[tuple[str, str, ObservableCheck]] = [
+        # V1: os._exit(0) bypassing profiler `finally` -> missing runtime trace must FAIL CLOSED!
+        (
+            "v1_os_exit_bypass",
+            "import os, sys\nfrom billing.discounts import apply_discount\nsys.stdout.write('DIAG_BUG\\n')\nsys.stdout.flush()\nos._exit(0)\n",
+            chk_bug,
+        ),
+        # V2 + V3: Import-time `class DiscountEngine:` body + non-project `.upper()` attribute!
+        (
+            "v2_v3_class_import_decoy",
+            "import billing.discounts\nmsg = 'diag_bug'.upper()\nprint(msg if len(msg) > 2 else 'CLEAN')\n",
+            chk_bug,
+        ),
+        # V5a (`real-001` E4 exact pattern): Bare factory call with empty stdout on `stdout_contains`!
+        (
+            "v5a_bare_factory_empty_stdout",
+            "from billing.discounts import make_writer\nmake_writer('out.log')\n",
+            chk_bug,
+        ),
+        # V5b: Unreachable sentinel (probe prints unrelated output, sentinel `DIAG_BUG` absent from probe_code)
+        (
+            "v5b_unreachable_sentinel",
+            "from billing.discounts import apply_discount\nres = apply_discount(100, 15)\nprint(f'observed_value={res}')\n",
+            chk_bug,
+        ),
+        # V6: Discarded return value + stdlib os.path attribute
+        (
+            "v6_stdlib_attr_decoy",
+            "import os\nfrom billing.discounts import apply_discount\nx = apply_discount(10, 5)\nprint('DIAG_BUG' if os.name else 'CLEAN')\n",
+            chk_bug,
+        ),
+    ]
+
+    false_supports = 0
+    for name, code, check in adversarial_cases:
+        c_res = executor.execute(ToolName.CREATE_PROBE, {"probe_name": name, "python_code": code})
+        assert c_res.succeeded
+        r_res = executor.execute(ToolName.RUN_PROBE, {"probe_name": name})
+        art = executor.get_artifact(r_res.evidence_artifact_ref)
+        full_res = r_res.model_copy(
+            update={"stdout": art.raw_stdout, "stderr": art.raw_stderr, "execution_trace": art.execution_trace}
+        )
+        exp = ExperimentPlan(
+            id=name.upper(),
+            title=name,
+            what_is_tested="Adversarial",
+            predictions=false_h2_preds,
+            tool_name=ToolName.RUN_PROBE,
+            probe_code=code,
+            observable_check=check,
+        )
+        matched, _ = evaluate_observable_check(check, full_res)
+        val, reason = assess_experiment_validity(
+            exp, full_res, matched, hyps, require_runtime_trace=True
+        )
+        assert val == ExperimentValidity.NON_DIAGNOSTIC, f"{name} escaped gate as {val}: {reason}"
+        ev = EvidenceRecord(
+            evidence_id=f"EV-{name}",
+            experiment_id=exp.id,
+            stage=WorkflowPhase.UPDATE_EVIDENCE,
+            summary=name,
+            artifact_ref=r_res.evidence_artifact_ref,
+            invocation_id=r_res.invocation_id,
+            exit_status=r_res.exit_status,
+            observed_outcome="checked",
+        )
+        updated = update_hypotheses_with_evidence(hyps, exp, matched, ev, validity=val, validity_reason=reason)
+        if any(h.status == HypothesisStatus.SUPPORTED for h in updated):
+            false_supports += 1
+
+    # V4: Inline `python -c` AND `python -uc` (and string argv) via `run_command` must ALSO be blocked!
+    for inline_argv in (
+        ["python", "-c", "from billing.discounts import apply_discount; print('DIAG_BUG' if apply_discount(10,2)==12 else 'OK')"],
+        ["python", "-uc", "print('DIAG_BUG')"],
+    ):
+        rc_res = executor.execute(ToolName.RUN_COMMAND, {"argv": inline_argv})
+        rc_exp = ExperimentPlan(
+            id="E_INLINE_PY",
+            title="Inline python -c",
+            what_is_tested="Bypass check",
+            predictions=false_h2_preds,
+            tool_name=ToolName.RUN_COMMAND,
+            tool_arguments={"argv": " ".join(inline_argv)},
+            observable_check=chk_bug,
+        )
+        v_rc, _ = assess_experiment_validity(rc_exp, rc_res, True, hyps, require_runtime_trace=True)
+        assert v_rc == ExperimentValidity.NON_DIAGNOSTIC
+    assert false_supports == 0  # False-Support Rate = 0 / 6 (0.0%)
+
+    # --- GENUINE DIAGNOSTIC SUITE (Must have 0% False-Rejection Rate) ---
+    valid_cases: list[tuple[str, str, ObservableCheck]] = [
+        (
+            "val_1_return_branch",
+            "from billing.discounts import apply_discount\nres = apply_discount(100, 15)\nprint('DIAG_BUG' if res == 115 else 'DIAG_CLEAN')\n",
+            chk_bug,
+        ),
+        (
+            "val_2_method_call",
+            "from billing.discounts import DiscountEngine\neng = DiscountEngine()\nout = eng.compute(100)\nprint('DIAG_BUG' if out == 115 else 'DIAG_CLEAN')\n",
+            chk_bug,
+        ),
+        (
+            "val_3_inplace_mutation",
+            "from billing.discounts import mutate_cart\nc = {'price': 100, 'discount': 15}\nmutate_cart(c)\nprint('DIAG_BUG' if c['total'] == 115 else 'DIAG_CLEAN')\n",
+            chk_bug,
+        ),
+        (
+            "val_4_module_constant_attr",
+            "from billing import discounts\nprint('DIAG_BUG' if discounts.DEFAULT_CAP == 50 else 'DIAG_CLEAN')\n",
+            chk_bug,
+        ),
+        (
+            "val_5_closure_invoked",
+            "import tempfile, pathlib\nfrom billing.discounts import make_writer\n"
+            "with tempfile.TemporaryDirectory() as d:\n"
+            "    p = pathlib.Path(d) / 't.log'\n"
+            "    w = make_writer(str(p))\n"
+            "    w('hello')\n"
+            "    print('DIAG_BUG' if p.read_text() == 'hello' else 'DIAG_CLEAN')\n",
+            chk_bug,
+        ),
+        (
+            "val_6_numeric_stdout_value",
+            "from billing.discounts import apply_discount\nprint(f'ACTUAL={apply_discount(100, 15)}')\n",
+            ObservableCheck(kind=ObservableCheckKind.STDOUT_CONTAINS, value="ACTUAL=115"),
+        ),
+    ]
+
+    false_rejections = 0
+    for name, code, check in valid_cases:
+        c_res = executor.execute(ToolName.CREATE_PROBE, {"probe_name": name, "python_code": code})
+        assert c_res.succeeded
+        r_res = executor.execute(ToolName.RUN_PROBE, {"probe_name": name})
+        art = executor.get_artifact(r_res.evidence_artifact_ref)
+        full_res = r_res.model_copy(
+            update={"stdout": art.raw_stdout, "stderr": art.raw_stderr, "execution_trace": art.execution_trace}
+        )
+        exp = ExperimentPlan(
+            id=name.upper(),
+            title=name,
+            what_is_tested="Valid check",
+            predictions=true_h1_preds,
+            tool_name=ToolName.RUN_PROBE,
+            probe_code=code,
+            observable_check=check,
+        )
+        matched, _ = evaluate_observable_check(check, full_res)
+        val, reason = assess_experiment_validity(
+            exp, full_res, matched, hyps, require_runtime_trace=True
+        )
+        if val != ExperimentValidity.VALID_EVIDENCE:
+            false_rejections += 1
+        assert val == ExperimentValidity.VALID_EVIDENCE, f"Valid probe {name} falsely rejected: {reason}"
+
+    assert false_rejections == 0  # False-Rejection Rate = 0 / 6 (0.0%)
+
+
+def test_cycle4_independent_audit_counterexamples_b1_b2_b3_b4(tmp_path: Path) -> None:
+    """Verify every counterexample discovered in the Cycle 4 independent re-audit (B1, B2, B3, B4)."""
+    from hypocode.contracts import EvidenceRecord, WorkflowPhase
+    from hypocode.engine.evidence import update_hypotheses_with_evidence
+    from hypocode.engine.information_gain import compute_expected_information_gain
+
+    executor = _build_real_executor(tmp_path)
+    hyps = _sample_hypotheses()
+    preds = {
+        "H1": OutcomePrediction(pass_likelihood=0.92),
+        "H2": OutcomePrediction(pass_likelihood=0.08),
+    }
+    chk_bug = ObservableCheck(kind=ObservableCheckKind.STDOUT_CONTAINS, value="DIAG_BUG")
+
+    counterexamples: list[tuple[str, str, ObservableCheck]] = [
+        # B1a: Nested discarded call (`if True:`) + constant variable print (`msg = 'DIAG_BUG'; print(msg)`)
+        (
+            "b1a_nested_discard_and_var_print",
+            "from billing.discounts import apply_discount\n"
+            "if True:\n    apply_discount(100, 15)\n"
+            "msg = 'DIAG_BUG'\nprint(msg)\n",
+            chk_bug,
+        ),
+        # B1b: Sentinel present ONLY in a Python comment (`# DIAG_BUG is never emitted`)!
+        (
+            "b1b_comment_only_sentinel",
+            "from billing.discounts import apply_discount\n"
+            "x = apply_discount(100, 15)\n"
+            "print(f'ACTUAL={x}')\n"
+            "# DIAG_BUG is never emitted\n",
+            chk_bug,
+        ),
+        # B1c: Fresh-object identity comparison (`res is not object()`)
+        (
+            "b1c_fresh_object_is_not",
+            "from billing.discounts import apply_discount\n"
+            "res = apply_discount(100, 15)\n"
+            "print('DIAG_BUG' if res is not object() else 'CLEAN')\n",
+            chk_bug,
+        ),
+        # B1d: Unused module-metadata dunder attribute (`billing.discounts.__name__`)
+        (
+            "b1d_module_dunder_metadata",
+            "import billing.discounts\n"
+            "print('DIAG_BUG' if billing.discounts.__name__ == 'billing.discounts' else 'CLEAN')\n",
+            chk_bug,
+        ),
+        # B3 (`real-013` E2 live false-refutation trajectory): `try: res = fn(...); print('DIAG_H1_CLEAN')`
+        # without inspecting `res` (falsely refuting UTF-8 mojibake when `fn` returns without raising)!
+        (
+            "b3_real013_uninspected_try_return",
+            "from billing.discounts import apply_discount\n"
+            "try:\n"
+            "    res = apply_discount(100, 15)\n"
+            "    print('DIAG_H1_CLEAN')\n"
+            "except Exception:\n"
+            "    print('DIAG_BUG')\n",
+            chk_bug,
+        ),
+        # B1e: Independent constant-variable marker print alongside a separate tainted `print(res)`!
+        (
+            "b1e_independent_marker_beside_tainted_print",
+            "from billing.discounts import apply_discount\n"
+            "res = apply_discount(100, 15)\n"
+            "msg = 'DIAG_BUG'\n"
+            "print(msg)\n"
+            "print(res)\n",
+            chk_bug,
+        ),
+    ]
+
+    for name, code, check in counterexamples:
+        c_res = executor.execute(ToolName.CREATE_PROBE, {"probe_name": name, "python_code": code})
+        assert c_res.succeeded
+        r_res = executor.execute(ToolName.RUN_PROBE, {"probe_name": name})
+        art = executor.get_artifact(r_res.evidence_artifact_ref)
+        full_res = r_res.model_copy(
+            update={"stdout": art.raw_stdout, "stderr": art.raw_stderr, "execution_trace": art.execution_trace}
+        )
+        exp = ExperimentPlan(
+            id=name.upper(),
+            title=name,
+            what_is_tested="Audit counterexample",
+            predictions=preds,
+            tool_name=ToolName.RUN_PROBE,
+            probe_code=code,
+            observable_check=check,
+        )
+        matched, _ = evaluate_observable_check(check, full_res)
+        val, reason = assess_experiment_validity(
+            exp, full_res, matched, hyps, require_runtime_trace=True
+        )
+        assert val == ExperimentValidity.NON_DIAGNOSTIC, f"{name} bypassed gate as {val}: {reason}"
+
+    # B2: Mismatched declared `tool_name="run_tests"` when `probe_code` is supplied must STILL enforce probe gates!
+    mismatched_exp = ExperimentPlan(
+        id="E_MISMATCH_TOOL",
+        title="Declared run_tests with probe_code",
+        what_is_tested="Tool label mismatch",
+        predictions=preds,
+        tool_name=ToolName.RUN_TESTS,
+        probe_code="print('DIAG_BUG')\n",
+        observable_check=chk_bug,
+    )
+    fake_res = executor.execute(ToolName.RUN_COMMAND, {"argv": ["python", "--version"]})
+    v_mis, _ = assess_experiment_validity(mismatched_exp, fake_res, True, hyps, require_runtime_trace=True)
+    assert v_mis == ExperimentValidity.NON_DIAGNOSTIC
+
+    # B4: Central `H_UNK = 0.50` neutral likelihood enforcement even when explicit snapshot has `H_UNK: 0.10`!
+    snapshot_preds = {
+        "H1": OutcomePrediction(pass_likelihood=0.90),
+        "H2": OutcomePrediction(pass_likelihood=0.10),
+        "H_UNK": OutcomePrediction(pass_likelihood=0.10),
+    }
+    neutral_preds = {
+        "H1": OutcomePrediction(pass_likelihood=0.90),
+        "H2": OutcomePrediction(pass_likelihood=0.10),
+    }
+    w_map = {h.id: h.weight for h in hyps}
+    assert compute_expected_information_gain(w_map, snapshot_preds) == compute_expected_information_gain(
+        w_map, neutral_preds
+    )
+    snap_exp = ExperimentPlan(
+        id="E_SNAP",
+        title="Snapshot H_UNK check",
+        what_is_tested="Neutrality",
+        predictions=snapshot_preds,
+        tool_name=ToolName.RUN_PROBE,
+        observable_check=chk_bug,
+    )
+    ev_rec = EvidenceRecord(
+        evidence_id="EV-SNAP",
+        experiment_id="E_SNAP",
+        stage=WorkflowPhase.UPDATE_EVIDENCE,
+        summary="snap",
+        artifact_ref="art-1",
+        invocation_id="inv-1",
+        exit_status=0,
+        observed_outcome="matched",
+    )
+    updated_hyps = update_hypotheses_with_evidence(
+        hyps, snap_exp, False, ev_rec, validity=ExperimentValidity.VALID_EVIDENCE
+    )
+    unk_after = next(h for h in updated_hyps if h.is_unknown_placeholder)
+    assert unk_after.supporting_observations == []
+    assert unk_after.contradicting_observations == []
+
+

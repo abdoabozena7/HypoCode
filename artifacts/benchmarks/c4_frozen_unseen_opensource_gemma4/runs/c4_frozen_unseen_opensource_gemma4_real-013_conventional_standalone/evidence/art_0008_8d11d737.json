@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_8d11d737",
+  "invocation_id": "inv_0008_8d11d737",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cookiecutter/generate.py b/cookiecutter/generate.py\nindex 37365a4..5b041f8 100644\n--- a/cookiecutter/generate.py\n+++ b/cookiecutter/generate.py\n@@ -82,9 +82,9 @@ def generate_context(\n     context = OrderedDict([])\n \n     try:\n-        with open(context_file) as file_handle:\n+        with open(context_file, encoding='utf-8') as file_handle:\n             obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n-    except ValueError as e:\n+    except UnicodeDecodeError as e:\n         # JSON decoding error.  Let's throw a new exception that is more\n         # friendly for the developer or user.\n         full_fpath = os.path.abspath(context_file)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.15527869993820786,
+  "affected_files": [
+    "cookiecutter/generate.py"
+  ],
+  "git_diff_after": "diff --git a/cookiecutter/generate.py b/cookiecutter/generate.py\nindex 37365a4..5b041f8 100644\n--- a/cookiecutter/generate.py\n+++ b/cookiecutter/generate.py\n@@ -82,9 +82,9 @@ def generate_context(\n     context = OrderedDict([])\n \n     try:\n-        with open(context_file) as file_handle:\n+        with open(context_file, encoding='utf-8') as file_handle:\n             obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n-    except ValueError as e:\n+    except UnicodeDecodeError as e:\n         # JSON decoding error.  Let's throw a new exception that is more\n         # friendly for the developer or user.\n         full_fpath = os.path.abspath(context_file)\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T08:02:09.349296+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0010_d666db13",
+  "invocation_id": "inv_0010_d666db13",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tqdm/_utils.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: try:    # pragma: no cover\n2:     _range = xrange\n3: except NameError:    # pragma: no cover\n4:     _range = range\n5: \n6: \n7: try:    # pragma: no cover\n8:     _unich = unichr\n9: except NameError:    # pragma: no cover\n10:     _unich = chr\n11: \n12: \n13: def _is_utf(encoding):\n14:     return ('U8' == encoding) or ('utf' in encoding) or ('UTF' in encoding)\n15: \n16: \n17: def _supports_unicode(file):\n18:     if not getattr(file, 'encoding', None):\n19:         return False\n20:     return _is_utf(file.encoding)\n21: \n22: \n23: def _environ_cols(file):  # pragma: no cover\n24:     try:\n25:         from termios import TIOCGWINSZ\n26:         from fcntl import ioctl\n27:         from array import array\n28:     except ImportError:\n29:         return None\n30:     else:\n31:         try:\n32:             return array('h', ioctl(file, TIOCGWINSZ, '\\0' * 8))[1]\n33:         except:\n34:             try:\n35:                 from os.environ import get\n36:             except ImportError:\n37:                 return None\n38:             else:\n39:                 return int(get('COLUMNS', 1)) - 1",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011634998954832554,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:53:43.311178+00:00"
+}

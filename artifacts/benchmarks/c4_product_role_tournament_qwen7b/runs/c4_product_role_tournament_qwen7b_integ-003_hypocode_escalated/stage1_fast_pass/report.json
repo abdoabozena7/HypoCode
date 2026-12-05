@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_product_role_tournament_qwen7b_integ-003_hypocode_escalated_s1",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T06:34:17.216900+00:00",
+  "completed_at": "2026-12-05T06:34:31.268078+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_cce33788",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug is caused by double scaling of durations in the `summarize_route` function. The duration values are first converted from seconds to milliseconds in the `record_seconds` method, and then again in the `summarize_route` method when calculating percentiles. This results in durations being multiplied by 1000 twice, leading to incorrect values.",
+  "root_cause_evidence_refs": [
+    "art_0002_cce33788"
+  ],
+  "suspected_root_cause_files": [
+    "metricpipe/aggregator.py"
+  ],
+  "suspected_root_cause_functions": [
+    "summarize_route"
+  ],
+  "final_patch": "diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py\nindex a67522d..3495b8a 100644\n--- a/metricpipe/aggregator.py\n+++ b/metricpipe/aggregator.py\n@@ -33,7 +33,7 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n         if sample.unit == first_unit:\n             normalized.append(sample.value)\n         elif sample.unit == \"s\" and first_unit == \"ms\":\n-            normalized.append(sample.value * 1_000.0)\n+            normalized.append(sample.value)\n         elif sample.unit == \"ms\" and first_unit == \"s\":\n             normalized.append(sample.value / 1_000.0)\n         else:\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 8,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 14.050935,
+    "input_tokens": 3089,
+    "output_tokens": 322,
+    "total_tokens": 3411,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_integ-003_hypocode_escalated\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_qwen7b\\runs\\c4_product_role_tournament_qwen7b_integ-003_hypocode_escalated\\stage1_fast_pass\\events.jsonl"
+}

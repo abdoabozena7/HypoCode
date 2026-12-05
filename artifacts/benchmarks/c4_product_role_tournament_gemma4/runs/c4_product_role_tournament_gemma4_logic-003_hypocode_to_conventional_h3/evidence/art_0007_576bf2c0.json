@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0007_576bf2c0",
+  "invocation_id": "inv_0007_576bf2c0",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cursorpage.paginator import KeysetPaginator\nfrom cursorpage.sorter import LeaderboardItem\n\n# Setup items mimicking the failing test case structure for testing boundary logic\nitems = [\n    LeaderboardItem(\"item-d\", 100),\n    LeaderboardItem(\"item-a\", 100),\n    LeaderboardItem(\"item-c\", 100),\n    LeaderboardItem(\"item-b\", 100),\n    LeaderboardItem(\"item-e\", 80)\n]\npaginator = KeysetPaginator(items, descending_score=True)\n\n# Simulate the first page fetch (limit=2) to get a cursor\npage1 = paginator.fetch_page(limit=2)\ncursor = page1.next_cursor\n\nif cursor:\n    # Simulate the second page fetch using the generated cursor\n    paginator.fetch_page(limit=2, after_cursor=cursor)",
+    "description": "Test boundary condition with multiple tied scores across page break"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test boundary condition with multiple tied scores across page break)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18612799979746342,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:02:56.854917+00:00"
+}

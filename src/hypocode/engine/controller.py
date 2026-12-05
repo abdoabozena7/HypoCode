@@ -58,7 +58,14 @@ from hypocode.engine.hypotheses import (
 from hypocode.engine.information_gain import rank_experiments, score_experiment
 from hypocode.providers.base import ProviderError
 
-SelectionMode = Literal["information_gain", "llm", "eig_only", "cheapest_first", "random"]
+SelectionMode = Literal[
+    "information_gain",
+    "damped_eig_cost",
+    "llm",
+    "eig_only",
+    "cheapest_first",
+    "random",
+]
 
 _LINE_NUMBER_PREFIX_RE = re.compile(r"^\s*(\d+)\s*(?:\||:|\t) ?(.*)$")
 _DIFF_FILE_RE = re.compile(r"^(?:diff --git a/(.+?) b/(.+?)|\+\+\+ b/(.+?)|--- a/(.+?))$")
@@ -579,11 +586,13 @@ class InvestigationController:
         independent_verifier: IndependentVerifierCallback | None = None,
         initial_snapshot: dict[str, Any] | None = None,
         random_seed: int = 42,
+        diagnostic_only: bool = False,
     ) -> None:
         self.strategy = strategy
         self.selection_mode: SelectionMode = selection_mode
         self._initial_snapshot = initial_snapshot
         self._rng = random.Random(random_seed)
+        self.diagnostic_only = bool(diagnostic_only)
         self.tool_executor = tool_executor
         self.provider = provider
         self.bug_report = bug_report
@@ -911,8 +920,9 @@ class InvestigationController:
             "Propose 2 to 3 concise, low-cost, falsifiable experiments in JSON format that discriminate among ALL active concrete hypotheses.\n"
             "CRITICAL SCIENTIFIC POLARITY & PROBE HYGIENE RULES:\n"
             "1. Probes run against the CURRENT UNPATCHED BUGGY CODEBASE (not the fixed state) with stdin CLOSED.\n"
-            "2. Design each probe to call the real suspected function and branch `print(...)` on its actual return value or caught exception "
-            "(e.g. `print('DIAG_H1_BUG' if <buggy_behavior_under_H1> else 'DIAG_H1_CLEAN')`), NEVER using `assert`, `locals()`, or unconditional prints.\n"
+            "2. Design each probe to compare a WORKING CONTROL input against the FAILING BUG-TRIGGER input on the suspected function, "
+            "printing `'DIAG_H1_BUG'` ONLY when an actual contract violation occurs (`actual != expected_correct_value`), "
+            "NEVER printing `'DIAG_H1_BUG'` when observing normal working behavior, and NEVER using `assert`, `locals()`, or unconditional prints.\n"
             "3. Always use `tempfile.TemporaryDirectory()` for any temporary files/directories (NEVER hardcode non-existent paths like `'/path/to/foo.log'`). "
             "If testing a bug that raises a specific exception (e.g. `NameError`, `ValueError`), catch that specific exception (`try: ... except NameError: print('DIAG_H1_BUG')`) so the probe exits 0. "
             "If mocking interactive prompts (`click.prompt`/`input`), include `from unittest.mock import patch` at the top of `probe_code`.\n"
@@ -990,6 +1000,22 @@ class InvestigationController:
             for scored in ranked:
                 self._replace_experiment(scored)
             selected = ranked[0]
+        elif self.selection_mode == "damped_eig_cost":
+            # Damped cost-aware EIG: Score = EIG / (Cost + 0.50), accounting for fixed orchestration
+            # overhead (~0.50) so noisy 0.30 vs 0.35 estimates do not invert higher-EIG probes while
+            # genuinely expensive full-suite runs (cost 1.50-5.00) are still penalized.
+            scored_cands = [score_experiment(cand, self._hypotheses) for cand in candidates]
+            for sc in scored_cands:
+                self._replace_experiment(sc)
+            scored_cands.sort(
+                key=lambda e: (
+                    -round((e.expected_information_gain or 0.0) / (max(0.05, e.estimated_cost) + 0.50), 9),
+                    -round(e.expected_information_gain or 0.0, 9),
+                    round(e.estimated_cost, 9),
+                    e.id,
+                )
+            )
+            selected = scored_cands[0]
         elif self.selection_mode == "eig_only":
             scored_cands = [score_experiment(cand, self._hypotheses) for cand in candidates]
             for sc in scored_cands:
@@ -1177,12 +1203,15 @@ class InvestigationController:
                     )
             except Exception:
                 pass
+        from hypocode.tools.executor import WorkspaceToolExecutor
+
         matched, outcome_label = evaluate_observable_check(selected.observable_check, check_target)
         exp_validity, validity_reason = assess_experiment_validity(
             selected,
             check_target,
             matched,
             self._hypotheses,
+            require_runtime_trace=isinstance(self.tool_executor, WorkspaceToolExecutor),
         )
         trace_dict = check_target.execution_trace if isinstance(check_target.execution_trace, dict) else {}
         traced_files = [str(f) for f in (trace_dict.get("executed_workspace_files") or []) if str(f)]
@@ -1284,6 +1313,17 @@ class InvestigationController:
     def _handle_decide(self) -> None:
         supported = find_supported_hypothesis(self._hypotheses)
         if supported is not None:
+            if self.diagnostic_only:
+                self._experiments = mark_remaining_candidates_skipped(self._experiments)
+                self._root_cause_explanation = supported.description
+                self._suspected_files = list(supported.suspected_files)
+                self._suspected_functions = list(supported.suspected_functions)
+                self._final_status = FinalStatus.INCONCLUSIVE
+                self._status_reason = (
+                    f"Diagnostic-only investigation supported {supported.id}: {supported.description}"
+                )
+                self._transition(WorkflowPhase.REPORT)
+                return
             if (
                 self._repair_attempts < self.budget.max_repair_attempts
                 and self._model_calls < self.budget.max_model_calls
@@ -1333,7 +1373,7 @@ class InvestigationController:
         # Continue experimenting if budget permits.
         if self._can_run_another_experiment():
             candidates = [e for e in self._experiments if e.status == ExperimentStatus.CANDIDATE]
-            if self.selection_mode in ("information_gain", "eig_only") and candidates:
+            if self.selection_mode in ("information_gain", "damped_eig_cost", "eig_only") and candidates:
                 ranked = rank_experiments(self._experiments, self._hypotheses)
                 if ranked and (ranked[0].expected_information_gain or 0.0) > 0.0:
                     self._transition(WorkflowPhase.SELECT_EXPERIMENT)
@@ -1365,7 +1405,8 @@ class InvestigationController:
             1 for e in self._experiments if e.validity == ExperimentValidity.EXECUTION_FAILED
         )
         if (
-            exec_fail_count >= 2
+            not self.diagnostic_only
+            and exec_fail_count >= 2
             and concrete_active
             and self._repair_attempts == 0
             and self._model_calls < self.budget.max_model_calls
@@ -1376,6 +1417,11 @@ class InvestigationController:
             return
 
         # Investigation budget exhausted without a supported root-cause hypothesis.
+        if self.diagnostic_only and concrete_active:
+            lead = max(concrete_active, key=lambda h: (h.weight, -h.initial_rank))
+            self._root_cause_explanation = lead.description
+            self._suspected_files = list(lead.suspected_files)
+            self._suspected_functions = list(lead.suspected_functions)
         self._experiments = mark_remaining_candidates_skipped(self._experiments)
         self._final_status = FinalStatus.INCONCLUSIVE
         self._status_reason = (

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0021_d5d72a63",
+  "invocation_id": "inv_0021_d5d72a63",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from tqdm import tqdm\nimport tempfile\n\ntry:\n    # Simulate the failing scenario: tqdm initialized with total but no iterable, then len() called.\n    with tempfile.TemporaryDirectory() as tmpdir:\n        # We must mock or simulate the internal state access that causes TypeError on NoneType\n        # Since we cannot easily force the exact internal state corruption without modifying source,\n        # we test the explicit failure mode described: calling len() when iterable is None.\n        t = tqdm(total=10, desc='Test')\n        # Manually simulate the condition that causes TypeError on len()\n        # In a real probe, this would involve mocking __init__ or setting internal state.\n        # Here we rely on calling len() directly if the structure allows it to fail based on H2's premise.\n        try:\n            _ = len(t)\n        except TypeError:\n            print('DIAG_H1_BUG')\nexcept Exception as e:\n    pass",
+    "description": "Test TypeError when calling len() on manually managed tqdm instance"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test TypeError when calling len() on manually managed tqdm instance)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20716549991630018,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T08:00:12.775304+00:00"
+}

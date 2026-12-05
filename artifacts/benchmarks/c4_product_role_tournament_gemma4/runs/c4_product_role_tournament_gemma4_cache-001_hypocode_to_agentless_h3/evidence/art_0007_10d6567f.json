@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0007_10d6567f",
+  "invocation_id": "inv_0007_10d6567f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache import FeatureFlagResolver, CacheBackend\nfrom flagcache.models import FlagDefinition, SegmentRule\nimport tempfile\nimport os\n\n# Setup environment to mimic the failing test case:\nbackend = CacheBackend(ttl_seconds=120.0)\nresolver = FeatureFlagResolver(backend)\n\n# Define a flag that should be enabled for 'pro' and disabled otherwise.\nresolver.register(\n    FlagDefinition(\n        name=\"ai_search\",\n        default_enabled=False,\n        default_variant=\"control\",\n        rules=[\n            SegmentRule(\n                name=\"pro_tier\",\n                required_traits={\"plan_tier\": \"pro\"},\n                enabled=True,\n                variant=\"vector_v2\",\n            ),\n        ]\n    )\n)\n\n# --- Test Sequence ---\nTENANT = \"acme\"\nFLAG = \"ai_search\"\nNOW = 10.0\n\n# 1. First call: 'pro' traits (Expected result: Enabled=True)\ntraits_pro = {\"plan_tier\": \"pro\"}\nres_pro = resolver.evaluate(FLAG, TENANT, traits=traits_pro, now=NOW)\n\n# 2. Second call: 'free' traits (Expected result: Enabled=False, but might read stale cache)\ntraits_free = {\"plan_tier\": \"free\"}\nres_free = resolver.evaluate(FLAG, TENANT, traits=traits_free, now=NOW + 1.0)\n\n# The bug manifests if res_free incorrectly returns the result from res_pro.\n# We check if the final result (res_free) is enabled when it should be disabled.\nif res_free.enabled and not traits_free.get(\"plan_tier\") == \"pro\":\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Test cache key generation with varying trait sets for the same tenant/flag."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test cache key generation with varying trait sets for the same tenant/flag.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.26200069999322295,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:46:14.378487+00:00"
+}

@@ -75,16 +75,19 @@ hypocode tui
 hypocode tui --case cache-001 --strategy hypocode
 ```
 
-### Prepare & Inspect Datasets (15 Seeded + 5 Real-World BugsInPy Cases)
+### Prepare & Inspect Datasets (15 Seeded + 13 Real-World BugsInPy Cases Across 4 Repos = 28 Cases)
 ```powershell
 hypocode datasets prepare
 hypocode datasets list
 hypocode datasets list --split heldout
 ```
 
-### Run a Single Investigation
+### Run a Single Investigation (`escalated` Recommended Default, or `hypocode` / `agentless` / `conventional`)
 ```powershell
-# Run on a prepared dataset case (includes clean-room independent verification)
+# Run triggered scientific escalation (fast direct pass -> automatic EIG/Cost escalation on visible failure)
+hypocode run --case real-013 --strategy escalated --export-pr-report .\triage_brief.md
+
+# Run standalone EIG/Cost investigation on a prepared dataset case
 hypocode run --case cache-001 --strategy hypocode
 
 # Run on any local Python project (original project directory is never modified;

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_05148b93",
+  "invocation_id": "inv_0017_05148b93",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from flagcache import (CacheBackend, FeatureFlagResolver, FlagDefinition, SegmentRule)\n\ndef setup_resolver() -> tuple[FeatureFlagResolver, CacheBackend]:\n    backend = CacheBackend(ttl_seconds=120.0)\n    resolver = FeatureFlagResolver(backend)\n    # Setup flag with a rule that depends on plan_tier\n    resolver.register(\n        FlagDefinition(\n            name=\"ai_search\",\n            default_enabled=False,\n            rules=[\n                SegmentRule(\n                    name=\"pro_tier\",\n                    required_traits={\"plan_tier\": \"pro\"},\n                    enabled=True,\n                    variant=\"vector_v2\",\n                ),\n            ],\n        )\n    )\n    return resolver, backend\n\ndef run_test(resolver: FeatureFlagResolver):\n    # 1. First evaluation (Pro) - Should cache a result based on {'plan_tier': 'pro'}\n    print(\"--- Running first evaluation (Pro) ---\")\n    res_pro = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n    # 2. Second evaluation (Free) - Should use a different key/cache slot\n    print(\"--- Running second evaluation (Free) ---\")\n    res_free = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=10.5)\n    # 3. Third evaluation (Pro, Cache Hit Expected) - Should hit the first cache entry\n    print(\"--- Running third evaluation (Pro, Cache Hit Expected) ---\")\n    res_pro_hit = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=11.0)\n    # 4. Fourth evaluation (Free, Cache Hit Expected - This is the failure case if keys collide/are ignored)\n    print(\"--- Running fourth evaluation (Free, Cache Hit Expected) ---\")\n    res_free_hit = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=11.5)\n\n# Main execution logic to force the comparison:\ntry:\n    resolver, _ = setup_resolver()\n    run_test(resolver)\nexcept Exception as e:\n    print(f\"Error during test run: {e}\")\n",
+    "description": "Test Cache Key Generation with Trait Set Variation (Order/Content)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Test Cache Key Generation with Trait Set Variation (Order/Content))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19523319997824728,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:45:49.484549+00:00"
+}

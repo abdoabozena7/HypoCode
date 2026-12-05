@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0018_86647d8b",
+  "invocation_id": "inv_0018_86647d8b",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from unittest.mock import patch\nfrom cookiecutter.prompt import read_user_choice\ndef mock_prompt(prompt, **kwargs):\n    print('DIAG_H1_BUG')\nwith patch('click.prompt', new=mock_prompt): res = read_user_choice('varname', ['hello', 'world'])",
+    "description": "Check if `read_user_choice` passes `show_choices=False` to `click.prompt`"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Check if `read_user_choice` passes `show_choices=False` to `click.prompt`)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22827870002947748,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:37:24.092588+00:00"
+}

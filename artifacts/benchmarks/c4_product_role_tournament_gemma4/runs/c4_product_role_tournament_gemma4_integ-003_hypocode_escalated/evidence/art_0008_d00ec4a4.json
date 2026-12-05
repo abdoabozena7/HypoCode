@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0008_d00ec4a4",
+  "invocation_id": "inv_0008_d00ec4a4",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..712154a 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -7,7 +7,7 @@ def _to_ms(value: float, unit: str) -> float:\n     if unit == \"ms\":\n         return value\n     if unit == \"s\":\n-        return value * 1_000.0\n+        return value * 1000.0\n     raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n \n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13781849993392825,
+  "affected_files": [
+    "metricpipe/exporter.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..712154a 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -7,7 +7,7 @@ def _to_ms(value: float, unit: str) -> float:\n     if unit == \"ms\":\n         return value\n     if unit == \"s\":\n-        return value * 1_000.0\n+        return value * 1000.0\n     raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n \n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:41:18.932974+00:00"
+}

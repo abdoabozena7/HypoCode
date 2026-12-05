@@ -1,0 +1,19 @@
+diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py
+index ced6421..7f45823 100644
+--- a/metricpipe/exporter.py
++++ b/metricpipe/exporter.py
+@@ -4,10 +4,11 @@ from metricpipe.aggregator import RouteSummary
+ 
+ 
+ def _to_ms(value: float, unit: str) -> float:
+-    if unit == "ms":
+-        return value
++    # If the original unit was seconds ('s'), it means 'summary' calculated values in seconds.
+     if unit == "s":
+-        return value * 1_000.0
++        return value * 1000.0 # Convert to ms for final output format
++    elif unit == "ms":
++        return value
+     raise ValueError(f"Unsupported summary unit: {unit!r}")
+ 
+ 

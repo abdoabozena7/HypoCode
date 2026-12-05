@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0014_bb86a727",
+  "invocation_id": "inv_0014_bb86a727",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "orderflow/checkout.py",
+    "old_text": "    if promo_code:\n        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n    else:\n        discount_cents, net_subtotal = 0, gross_subtotal\n\n    tax_cents = calculate_sales_tax(net_subtotal, tax_rate_bps)\n",
+    "new_text": "    if promo_code:\n        # compute_promo_cents returns (discount_cents, net_subtotal_cents) based on its signature.\n        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)\n    else:\n        discount_cents, net_subtotal = 0, gross_subtotal\n\n    tax_cents = calculate_sales_tax(net_subtotal, tax_rate_bps)\n",
+    "edits": [
+      {
+        "old_text": "    if promo_code:\n        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n    else:\n        discount_cents, net_subtotal = 0, gross_subtotal\n\n    tax_cents = calculate_sales_tax(net_subtotal, tax_rate_bps)\n",
+        "new_text": "    if promo_code:\n        # compute_promo_cents returns (discount_cents, net_subtotal_cents) based on its signature.\n        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)\n    else:\n        discount_cents, net_subtotal = 0, gross_subtotal\n\n    tax_cents = calculate_sales_tax(net_subtotal, tax_rate_bps)\n"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to orderflow/checkout.py\ndiff --git a/orderflow/checkout.py b/orderflow/checkout.py\nindex 6dd6650..ed65bad 100644\n--- a/orderflow/checkout.py\n+++ b/orderflow/checkout.py\n@@ -33,7 +33,8 @@ def finalize_checkout(\n ) -> OrderReceipt:\n     gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)\n     if promo_code:\n-        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n+        # compute_promo_cents returns (discount_cents, net_subtotal_cents) based on its signature.\n+        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)\n     else:\n         discount_cents, net_subtotal = 0, gross_subtotal\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.29106289986521006,
+  "affected_files": [
+    "orderflow/checkout.py"
+  ],
+  "git_diff_after": "diff --git a/orderflow/checkout.py b/orderflow/checkout.py\nindex 6dd6650..ed65bad 100644\n--- a/orderflow/checkout.py\n+++ b/orderflow/checkout.py\n@@ -33,7 +33,8 @@ def finalize_checkout(\n ) -> OrderReceipt:\n     gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)\n     if promo_code:\n-        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n+        # compute_promo_cents returns (discount_cents, net_subtotal_cents) based on its signature.\n+        discount_cents, net_subtotal = compute_promo_cents(gross_subtotal, promo_code)\n     else:\n         discount_cents, net_subtotal = 0, gross_subtotal\n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:56:59.579689+00:00"
+}

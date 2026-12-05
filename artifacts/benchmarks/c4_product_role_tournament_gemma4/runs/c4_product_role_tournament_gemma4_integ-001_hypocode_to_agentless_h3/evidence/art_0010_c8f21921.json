@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0010_c8f21921",
+  "invocation_id": "inv_0010_c8f21921",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from unittest.mock import patch\nfrom orderflow.checkout import finalize_checkout, LineItem\nfrom orderflow.ledger import LedgerBook\n\n# Setup for the failing test case: $10,000 subtotal, SAVE20 promo.\nGROSS = 10000\nITEMS = [LineItem(\"monitor\", GROSS, 1)]\nTAX_RATE = 1000 # 10%\n\n# We are testing the call path that leads to the failure: finalize_checkout(..., promo_code=\"SAVE20\")\ntry:\n    receipt = finalize_checkout(\n        \"ord-3\",\n        ITEMS,\n        tax_rate_bps=TAX_RATE,\n        ledger=LedgerBook(),\n        promo_code=\"SAVE20\"\n    )\n    # The failure is that discount_cents != 2000. We check the actual returned value.\n    print(f\"DIAG_H1_BUG if {receipt.discount_cents} != 2000 else DIAG_H1_CLEAN\")\nexcept Exception as e:\n    # Catching any exception during execution path testing\n    print('DIAG_H1_BUG') # Default to bug marker on unexpected failure",
+    "description": "Test SAVE20 calculation using a controlled environment."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test SAVE20 calculation using a controlled environment.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.175301400013268,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:55:59.000484+00:00"
+}

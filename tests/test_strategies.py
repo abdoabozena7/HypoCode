@@ -295,3 +295,187 @@ def test_conventional_strategy_rejects_test_file_tampering_and_recovers(tmp_path
     assert report.final_status == FinalStatus.VISIBLE_TESTS_PASSED
     assert "tests/test_pricing.py" not in report.final_patch
     assert "price - discount" in report.final_patch
+
+
+def test_agentless_external_baseline_runner_and_skeleton_helpers(tmp_path: Path) -> None:
+    from hypocode.strategies.agentless_baseline import (
+        AgentlessBaselineRunner,
+        extract_exact_function_block,
+        extract_python_skeleton,
+    )
+
+    src_code = (
+        "MAX_RATE = 0.5\n\n"
+        "class Pricer:\n"
+        "    def compute(self, x: int) -> int:\n"
+        "        return x\n\n"
+        "def apply_discount(price: int, discount: int) -> int:\n"
+        "    return price + discount\n"
+    )
+    skel = extract_python_skeleton("pricing.py", src_code)
+    assert "class Pricer:" in skel
+    assert "def apply_discount(" in skel
+    fn_blk = extract_exact_function_block(src_code, "apply_discount")
+    assert fn_blk is not None and "return price + discount" in fn_blk
+
+    initial_files = {
+        "pricing.py": src_code,
+        "tests/test_pricing.py": "def test_discount(): assert False\n",
+    }
+    executor = StrategyTestExecutor(tmp_path / "agentless_env", initial_files)
+    provider = ScriptedProvider(
+        responses=[
+            {"suspicious_files": ["pricing.py"]},
+            {
+                "target_file": "pricing.py",
+                "target_functions": ["apply_discount"],
+                "root_cause_diagnosis": "Operator inverted in apply_discount",
+            },
+            {
+                "file_path": "pricing.py",
+                "target_function": "apply_discount",
+                "replacement_function_code": "def apply_discount(price: int, discount: int) -> int:\n    return price - discount\n",
+                "root_cause_explanation": "Replaced + with - in apply_discount.",
+            },
+        ]
+    )
+    report = AgentlessBaselineRunner(
+        tool_executor=executor,
+        provider=provider,
+        bug_report="apply_discount(100, 20) returns 120 instead of 80",
+        reproduction_command="pytest tests/test_pricing.py",
+        run_artifacts_dir=tmp_path / "agentless_art",
+        independent_verifier=_make_clean_room_verifier(initial_files),
+    ).run()
+    assert report.final_status == FinalStatus.VERIFIED_FIXED
+    assert report.strategy == StrategyName.AGENTLESS
+    assert "price - discount" in report.final_patch
+
+
+def test_escalated_scientific_runner_fast_pass_and_triggered_escalation(tmp_path: Path) -> None:
+    initial_files = {
+        "pricing.py": "def apply_discount(price: int, discount: int) -> int:\n    return price + discount\n",
+        "tests/test_pricing.py": "def test_discount(): assert False\n",
+    }
+    # Case 1: Stage 1 fast pass fails visible reproduction (bad edit) -> triggers Stage 2 HypoCode
+    # scientific investigation -> Stage 3 guided repair succeeds within total budget!
+    executor = StrategyTestExecutor(tmp_path / "esc_env", initial_files)
+    provider = ScriptedProvider(
+        responses=[
+            # Stage 1 Agentless fast pass: proposes wrong edit (`price + discount * 2`) -> fails visible test!
+            {"suspicious_files": ["pricing.py"]},
+            {
+                "target_file": "pricing.py",
+                "target_functions": ["apply_discount"],
+                "root_cause_diagnosis": "Guessing multiplier",
+            },
+            {
+                "file_path": "pricing.py",
+                "old_text": "return price + discount",
+                "new_text": "return price + discount * 2",
+            },
+            # Stage 2 HypoCode escalation: hypotheses + valid probe
+            {
+                "hypotheses": [
+                    {
+                        "id": "H1",
+                        "description": "apply_discount uses + instead of -",
+                        "suspected_files": ["pricing.py"],
+                        "suspected_functions": ["apply_discount"],
+                    },
+                    {
+                        "id": "H2",
+                        "description": "Alternative cause",
+                        "suspected_files": ["pricing.py"],
+                        "suspected_functions": ["other"],
+                    },
+                ]
+            },
+            {
+                "experiments": [
+                    {
+                        "id": "E1",
+                        "title": "Check operator",
+                        "what_is_tested": "Sign check",
+                        "predictions": {"H1": {"pass_likelihood": 0.92}, "H2": {"pass_likelihood": 0.08}},
+                        "tool_name": "run_probe",
+                        "probe_code": "print('PROBE_MATCH')",
+                        "observable_check": {"kind": "stdout_contains", "value": "PROBE_MATCH"},
+                    }
+                ]
+            },
+            # Stage 3 Guided Agentless repair: localized functions + correct patch!
+            {
+                "target_file": "pricing.py",
+                "target_functions": ["apply_discount"],
+                "root_cause_diagnosis": "Confirmed + instead of -",
+            },
+            {
+                "file_path": "pricing.py",
+                "old_text": "return price + discount",
+                "new_text": "return price - discount",
+                "root_cause_explanation": "Confirmed operator inversion via escalated probe.",
+            },
+        ]
+    )
+    budget = InvestigationBudget(max_model_calls=15, max_tool_calls=30)
+    rep = execute_strategy_run(
+        strategy=StrategyName.ESCALATED,
+        tool_executor=executor,
+        provider=provider,
+        bug_report="apply_discount(100, 20) returns 120 instead of 80",
+        reproduction_command="pytest tests/test_pricing.py",
+        budget=budget,
+        run_artifacts_dir=tmp_path / "esc_art",
+        independent_verifier=_make_clean_room_verifier(initial_files),
+    )
+    assert rep.final_status == FinalStatus.VERIFIED_FIXED
+    assert rep.supported_hypothesis_id == "H1"
+    assert rep.metrics.experiments_executed == 1
+    assert rep.metrics.model_calls <= budget.max_model_calls
+    assert rep.metrics.tool_calls <= budget.max_tool_calls
+
+
+def test_escalated_and_agentless_cancellation_and_budget_exhaustion_guards(tmp_path: Path) -> None:
+    from hypocode.contracts import RunControl
+
+    initial_files = {
+        "pricing.py": "def apply_discount(price: int, discount: int) -> int:\n    return price + discount\n",
+        "tests/test_pricing.py": "def test_discount(): assert False\n",
+    }
+    # 1. Pre-cancelled RunControl executes 0 model calls and 0 tool calls.
+    ctrl = RunControl()
+    ctrl.cancel()
+    exec1 = StrategyTestExecutor(tmp_path / "cancel_env", initial_files)
+    prov1 = ScriptedProvider(responses=[{"suspicious_files": ["pricing.py"]}])
+    rep_cancel = execute_strategy_run(
+        strategy=StrategyName.ESCALATED,
+        tool_executor=exec1,
+        provider=prov1,
+        bug_report="Cancelled run",
+        reproduction_command="pytest tests/test_pricing.py",
+        run_artifacts_dir=tmp_path / "cancel_art",
+        run_control=ctrl,
+    )
+    assert rep_cancel.final_status == FinalStatus.CANCELLED
+    assert rep_cancel.metrics.model_calls == 0
+    assert rep_cancel.metrics.tool_calls == 0
+    assert exec1._seq == 0
+
+    # 2. `max_tool_calls=1` executes strictly <= 1 tool call (no unbudgeted reset call!).
+    exec2 = StrategyTestExecutor(tmp_path / "tight_env", initial_files)
+    prov2 = ScriptedProvider(responses=[{"suspicious_files": ["pricing.py"]}])
+    rep_tight = execute_strategy_run(
+        strategy=StrategyName.ESCALATED,
+        tool_executor=exec2,
+        provider=prov2,
+        bug_report="Tight budget",
+        reproduction_command="pytest tests/test_pricing.py",
+        budget=InvestigationBudget(max_model_calls=2, max_tool_calls=1),
+        run_artifacts_dir=tmp_path / "tight_art",
+    )
+    assert exec2._seq <= 1
+    assert rep_tight.metrics.tool_calls <= 1
+
+
+

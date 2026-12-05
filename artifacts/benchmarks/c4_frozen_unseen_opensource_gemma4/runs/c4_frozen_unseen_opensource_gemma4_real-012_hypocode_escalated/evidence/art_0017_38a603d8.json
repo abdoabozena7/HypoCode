@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_38a603d8",
+  "invocation_id": "inv_0017_38a603d8",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm import tqdm\nimport tempfile\n\ntry:\n    # Simulate the failing scenario: tqdm initialized with total but no iterable, then len() called.\n    with tempfile.TemporaryDirectory() as tmpdir:\n        # We must mock or simulate the object state that causes the TypeError on __len__\n        # Since we cannot easily instantiate and manipulate private members without mocking the whole class,\n        # we rely on calling a function/method known to use this path, or directly testing the failure point.\n        # Given the context of tqdm/_tqdm.py, we simulate the call that fails if self.iterable is None.\n        \ntry:\n            # This simulates accessing __len__ when internal state is broken (e.g., self.iterable=None)\n            dummy_tq = tqdm(total=100) # Initialize with total but no iterable context\n            _ = len(dummy_tq)\n        except TypeError:\n            print('DIAG_H1_BUG')\n        except Exception: \n             pass\nexcept Exception:\n    pass",
+    "description": "Test TypeError on len() for manually managed tqdm instance"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test TypeError on len() for manually managed tqdm instance)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20572490012273192,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:59:39.157418+00:00"
+}

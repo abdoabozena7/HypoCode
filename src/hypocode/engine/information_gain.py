@@ -109,6 +109,9 @@ def compute_expected_information_gain(
 
     p_map: dict[str, float] = {}
     for hid in norm_w:
+        if hid == "H_UNK":
+            p_map[hid] = DEFAULT_NEUTRAL_LIKELIHOOD
+            continue
         pred = predictions.get(hid)
         if pred is None:
             p_map[hid] = DEFAULT_NEUTRAL_LIKELIHOOD

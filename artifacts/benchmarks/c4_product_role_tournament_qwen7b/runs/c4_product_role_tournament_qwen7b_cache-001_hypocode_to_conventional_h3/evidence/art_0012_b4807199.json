@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0012_b4807199",
+  "invocation_id": "inv_0012_b4807199",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": "flagcache/__init__.py\nflagcache/backend.py\nflagcache/invalidator.py\nflagcache/models.py\nflagcache/resolver.py\npyproject.toml\ntests/test_reproduce.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.000759500078856945,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T04:53:16.370105+00:00"
+}

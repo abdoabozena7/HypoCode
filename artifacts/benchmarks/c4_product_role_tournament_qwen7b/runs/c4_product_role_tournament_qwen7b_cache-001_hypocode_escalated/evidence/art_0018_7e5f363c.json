@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0018_7e5f363c",
+  "invocation_id": "inv_0018_7e5f363c",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from flagcache import FeatureFlagResolver\nresolver = FeatureFlagResolver()\nflag_def = {\n    'name': 'ai_search',\n    'default_enabled': False,\n    'default_variant': 'control',\n    'rules': [\n        {'name': 'pro_tier', 'required_traits': {'plan_tier': 'pro'}, 'enabled': True, 'variant': 'vector_v2'}\n    ]\n}\nresolver.register(flag_def)\n\n# Evaluate with plan_tier='free' first and then 'pro'\nres1 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'free'}, now=10.0)\nres2 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'pro'}, now=11.0)\n\n# Check if the second evaluation is correct\nassert res2.enabled is True",
+    "description": "Experiment 2: Trait Matching Logic Test"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Experiment 2: Trait Matching Logic Test)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.191908200038597,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:29:48.810239+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0010_3ec5ba06",
+  "invocation_id": "inv_0010_3ec5ba06",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cfgstack/loader.py",
+    "old_text": "if value:",
+    "new_text": "if value is not None and value:",
+    "edits": [
+      {
+        "old_text": "if value:",
+        "new_text": "if value is not None and value:"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cfgstack/loader.py\ndiff --git a/cfgstack/loader.py b/cfgstack/loader.py\nindex 147a86f..bb51ebe 100644\n--- a/cfgstack/loader.py\n+++ b/cfgstack/loader.py\n@@ -10,7 +10,7 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n     merged: dict[str, Any] = {}\n     for layer in layers:\n         for key, value in layer.items():\n-            if value:\n+            if value is not None and value:\n                 merged[key] = value\n             elif key not in merged and value is not None:\n                 merged[key] = value\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23741950001567602,
+  "affected_files": [
+    "cfgstack/loader.py"
+  ],
+  "git_diff_after": "diff --git a/cfgstack/loader.py b/cfgstack/loader.py\nindex 147a86f..bb51ebe 100644\n--- a/cfgstack/loader.py\n+++ b/cfgstack/loader.py\n@@ -10,7 +10,7 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n     merged: dict[str, Any] = {}\n     for layer in layers:\n         for key, value in layer.items():\n-            if value:\n+            if value is not None and value:\n                 merged[key] = value\n             elif key not in merged and value is not None:\n                 merged[key] = value\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:19:31.204617+00:00"
+}

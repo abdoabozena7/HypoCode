@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0006_d5531144",
+  "invocation_id": "inv_0006_d5531144",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "path/a.py",
+    "old_text": "def __bool__(self):\n        if self.disable:\n            raise AttributeError('disable=True')\n        else:\n            return bool(self.n)\n\n    def __len__(self):\n        if self.disable:\n            raise AttributeError('disable=True')\n        else:\n            return len(self.iterable)",
+    "new_text": "def __bool__(self):\n        if self.disable:\n            return False\n        else:\n            return bool(self.n)\n\n    def __len__(self):\n        if self.disable:\n            return 0\n        else:\n            return len(self.iterable)",
+    "edits": [
+      {
+        "old_text": "def __bool__(self):\n        if self.disable:\n            raise AttributeError('disable=True')\n        else:\n            return bool(self.n)\n\n    def __len__(self):\n        if self.disable:\n            raise AttributeError('disable=True')\n        else:\n            return len(self.iterable)",
+        "new_text": "def __bool__(self):\n        if self.disable:\n            return False\n        else:\n            return bool(self.n)\n\n    def __len__(self):\n        if self.disable:\n            return 0\n        else:\n            return len(self.iterable)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Target file for apply_patch does not exist: path/a.py",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2304026000201702,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Target file for apply_patch does not exist: path/a.py",
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:05:04.547727+00:00"
+}

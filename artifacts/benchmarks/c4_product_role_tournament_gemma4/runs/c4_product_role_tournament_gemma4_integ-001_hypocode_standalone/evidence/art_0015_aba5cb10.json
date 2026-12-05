@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_aba5cb10",
+  "invocation_id": "inv_0015_aba5cb10",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from orderflow import LineItem, LedgerBook, finalize_checkout\n\ndef run_test():\n    # Setup: Gross subtotal = 10000 cents ($100.00)\n    items = [LineItem(\"monitor\", 10000, 1)]\n    ledger = LedgerBook()\n    tax_rate_bps = 1000 # 10%\n\n    # Test case: SAVE20 (Expected net subtotal: 8000 cents)\n    try:\n        receipt = finalize_checkout(\n            \"ord-3\",\n            items,\n            tax_rate_bps=tax_rate_bps,\n            ledger=ledger,\n            promo_code=\"SAVE20\",\n        )\n        # Check if the calculated discount matches the expected 2000 cents (H1/H2 prediction) \n        # vs. checking if the net subtotal is 8000 cents (H3 expectation).\n        # We check for a discrepancy in the final total calculation path.\n        if receipt.net_subtotal_cents != 8000:\n             print('DIAG_H1_BUG')\n        else:\n             print('DIAG_H1_CLEAN')\n    except Exception as e:\n        # Catching any exception during execution to ensure probe runs\n        pass\n\nrun_test()",
+    "description": "Test SAVE20 Promo Calculation with Expected Discount (80% Net Subtotal)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test SAVE20 Promo Calculation with Expected Discount (80% Net Subtotal))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1839874000288546,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:55:09.704601+00:00"
+}

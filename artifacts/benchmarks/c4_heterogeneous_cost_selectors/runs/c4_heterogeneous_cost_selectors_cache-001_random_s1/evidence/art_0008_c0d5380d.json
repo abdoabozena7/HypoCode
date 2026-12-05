@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0008_c0d5380d",
+  "invocation_id": "inv_0008_c0d5380d",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "flagcache/models.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass, field\n4: from typing import Any\n5: \n6: \n7: @dataclass(frozen=True)\n8: class SegmentRule:\n9:     name: str\n10:     required_traits: dict[str, Any]\n11:     enabled: bool\n12:     variant: str = \"default\"\n13: \n14:     def matches(self, traits: dict[str, Any]) -> bool:\n15:         for key, expected in self.required_traits.items():\n16:             if traits.get(key) != expected:\n17:                 return False\n18:         return True\n19: \n20: \n21: @dataclass\n22: class FlagDefinition:\n23:     name: str\n24:     default_enabled: bool = False\n25:     default_variant: str = \"control\"\n26:     rules: list[SegmentRule] = field(default_factory=list)\n27:     tenant_overrides: dict[str, bool] = field(default_factory=dict)\n28: \n29: \n30: @dataclass(frozen=True)\n31: class EvaluationResult:\n32:     flag_name: str\n33:     tenant_id: str\n34:     enabled: bool\n35:     variant: str\n36:     matched_rule: str | None = None",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013057999312877655,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:18:42.160616+00:00"
+}

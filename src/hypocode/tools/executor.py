@@ -321,6 +321,16 @@ def _main() -> None:
     executed_funcs: set[str] = set()
     probe_dir_prefix = os.path.normcase(os.path.join(ws_root, ".hypocode_probes"))
 
+    def _is_import_machinery_on_stack(f) -> bool:
+        cur = f.f_back
+        while cur is not None:
+            cf = cur.f_code.co_filename or ""
+            cn = cur.f_code.co_name or ""
+            if "importlib" in cf and "_bootstrap" in cf and cn in ("_find_and_load", "_load_unlocked", "_exec"):
+                return True
+            cur = cur.f_back
+        return False
+
     def _profiler(frame, event, _arg):
         if event != "call":
             return
@@ -344,7 +354,15 @@ def _main() -> None:
             return
         executed_files.add(rel)
         fn_name = code.co_name
-        if fn_name and fn_name != "<module>":
+        # Exclude `<module>` top-level frames, `class Foo:` body frames (`__qualname__` in f_locals),
+        # and any helper called strictly during `import` module initialization (`importlib._bootstrap`).
+        is_class_body = "__qualname__" in frame.f_locals and "__module__" in frame.f_locals
+        if (
+            fn_name
+            and fn_name != "<module>"
+            and not is_class_body
+            and not _is_import_machinery_on_stack(frame)
+        ):
             executed_funcs.add(f"{rel}:{fn_name}")
 
     sys.setprofile(_profiler)

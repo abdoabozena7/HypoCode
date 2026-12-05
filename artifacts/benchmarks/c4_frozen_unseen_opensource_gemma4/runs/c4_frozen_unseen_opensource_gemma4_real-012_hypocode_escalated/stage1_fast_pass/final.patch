@@ -1,0 +1,13 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index da02d13..d16d5be 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -360,6 +360,8 @@ class tqdm(object):
+         self.n = 0
+ 
+     def __len__(self):
++        if self.iterable is None:
++            raise TypeError('object of type ' + repr(self) + ' has no len()')
+         return len(self.iterable)
+ 
+     def __iter__(self):

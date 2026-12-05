@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_9bcc7f61",
+  "invocation_id": "inv_0011_9bcc7f61",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm import trange\nimport io\ntemp_dir = tempfile.TemporaryDirectory()\nwith open(os.path.join(temp_dir.name, 'output'), 'w') as f:\n    # Test bool(t) for range(10), disable=True\n    try:\n        with trange(10, file=f, disable=True) as t:\n            # Attempting to evaluate truthiness/length which might trigger the bug\n            _ = bool(t)\n            _ = len(t)\n        print('DIAG_H1_CLEAN') # Should only print if no error occurs\n    except AttributeError: \n        print('DIAG_H1_BUG') # Expecting this on failure\n    finally:\n        pass\n# Clean up temp directory is handled by context manager",
+    "description": "Test boolean evaluation of disabled trange context manager"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test boolean evaluation of disabled trange context manager)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2100569000467658,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:43:44.870201+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_f58679c4",
+  "invocation_id": "inv_0013_f58679c4",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from cookiecutter.prompt import read_user_choice\nimport click\n\n# Setup mocks to simulate the environment where the bug manifests (Click >= 7.0 behavior)\n# We mock click.prompt to capture its arguments and force a specific return value.\n\nclass MockChoice:\n    def __init__(self, choices):\n        self.choices = choices\n\n    def __call__(self, *args, **kwargs):\n        return self # Simulate the type object being returned\n\n# The failing scenario is when click.prompt receives an improperly formatted prompt string.\n# We mock click.prompt to return a predictable value ('1') and capture the call arguments.\n\nwith patch('click.prompt', side_effect=lambda p, **kwargs: '1'):\n    try:\n        read_user_choice('test_var', ['a', 'b'])\n    except Exception as e:\n        # If an exception occurs during the test setup/run that isn't the expected bug marker,\n        # we treat it as a failure to observe the specific bug.\n        print(f\"Unexpected exception caught: {type(e).__name__}\")\n        exit(1)\n",
+    "description": "Test read_user_choice with known failing input sequence"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test read_user_choice with known failing input sequence)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20100819994695485,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:17:58.738790+00:00"
+}

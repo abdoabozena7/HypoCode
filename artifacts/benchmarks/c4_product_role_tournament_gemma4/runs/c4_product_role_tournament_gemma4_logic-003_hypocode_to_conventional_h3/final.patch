@@ -1,0 +1,26 @@
+diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py
+index 6da8537..8f0340d 100644
+--- a/cursorpage/paginator.py
++++ b/cursorpage/paginator.py
+@@ -40,17 +40,14 @@ class KeysetPaginator:
+             candidates = self._ordered
+         else:
+             c_score, c_id = decode_cursor(after_cursor)
+-            candidates = [
+-                it
+-                for it in self._ordered
+-                if _is_strictly_after(it, c_score, c_id, self._descending)
+-            ]
++            # Filter candidates to only include items strictly after the cursor
++            candidates = [it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)]
+ 
+         slice_items = candidates[:limit]
+-        has_more = len(candidates) > limit
++        has_more = len(candidates) > limit and slice_items
+         next_tok = (
+             encode_cursor(slice_items[-1].score, slice_items[-1].item_id)
+-            if has_more and slice_items
++            if has_more
+             else None
+         )
+         return Page(items=slice_items, next_cursor=next_tok)

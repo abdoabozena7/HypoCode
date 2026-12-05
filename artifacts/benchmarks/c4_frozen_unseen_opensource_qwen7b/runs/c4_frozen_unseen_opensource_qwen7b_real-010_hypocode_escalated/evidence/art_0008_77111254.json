@@ -1,0 +1,40 @@
+{
+  "artifact_id": "art_0008_77111254",
+  "invocation_id": "inv_0008_77111254",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_format_meter"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_format_meter"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "F                                                                        [100%]\n================================== FAILURES ===================================\n______________________________ test_format_meter ______________________________\n\n    def test_format_meter():\n        \"\"\"Test statistics and progress bar formatting\"\"\"\n        try:\n            unich = unichr\n        except NameError:\n            unich = chr\n    \n        format_meter = tqdm.format_meter\n    \n>       assert format_meter(0, 1000, 13) == \\\n            \"  0%|          | 0/1000 [00:13<?, ?it/s]\"\nE       AssertionError: assert None == '  0%|          | 0/1000 [00:13<?, ?it/s]'\nE        +  where None = <function tqdm.format_meter at 0x00000177A0CB2A20>(0, 1000, 13)\n\ntqdm\\tests\\tests_tqdm.py:259: AssertionError\n=========================== short test summary info ===========================\nFAILED tqdm/tests/tests_tqdm.py::test_format_meter - AssertionError: assert N...\n1 failed in 0.49s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.5103035001084208,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:56:58.649546+00:00"
+}

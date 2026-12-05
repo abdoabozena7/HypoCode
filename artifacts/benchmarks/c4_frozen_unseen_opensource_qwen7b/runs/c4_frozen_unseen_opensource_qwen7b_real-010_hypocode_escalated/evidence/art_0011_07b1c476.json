@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0011_07b1c476",
+  "invocation_id": "inv_0011_07b1c476",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "examples/include_no_requirements.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # How to import tqdm without enforcing it as a dependency\n2: try:\n3:     from tqdm import tqdm\n4: except ImportError:\n5: \n6:     def tqdm(*args, **kwargs):\n7:         if args:\n8:             return args[0]\n9:         return kwargs.get('iterable', None)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0016160998493432999,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:56:58.771849+00:00"
+}

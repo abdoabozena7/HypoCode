@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0018_0fc4afd4",
+  "invocation_id": "inv_0018_0fc4afd4",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from orderflow.tax import calculate_sales_tax\nres = calculate_sales_tax(8_000_00, 1_000)\nprint('DIAG_H1_BUG' if res != 800 else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 3: Test `calculate_sales_tax` with net subtotal of $8,000"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Experiment 3: Test `calculate_sales_tax` with net subtotal of $8,000)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1928111999295652,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:32:02.857013+00:00"
+}

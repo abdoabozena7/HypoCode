@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_ca0e95da",
+  "invocation_id": "inv_0017_ca0e95da",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "import json\nimport tempfile\nimport os\nfrom cookiecutter.generate import generate_context\n\n# Setup: Create a temporary JSON file with non-ASCII characters (e.g., 'é')\n# This simulates the failing input.\nnon_ascii_content = {\"name\": \"José\", \"description\": \"Un café avec éléments.\"}\n\ntry:\n    with tempfile.TemporaryDirectory() as tmpdir:\n        context_file_path = os.path.join(tmpdir, 'cookiecutter.json')\n        # Write the content ensuring it is UTF-8 encoded on disk\n        with open(context_file_path, 'w', encoding='utf-8') as f:\n            json.dump(non_ascii_content, f)\n\n        # --- Test Execution ---\n        # We wrap the call to catch potential exceptions during execution.\n        try:\n            generate_context(context_file=context_file_path)\n            print('DIAG_H1_CLEAN') # Should not happen if bug exists\n        except Exception as e:\n            # If an exception occurs, we check if it's related to encoding/decoding failure.\n            # For this probe structure, we assume the function call itself failing due to bad decoding \n            # will manifest as a detectable error state or specific output if the bug is in json.load.\n            # Since we cannot reliably predict the exact exception type without knowing the environment,\n            # we rely on the explicit check for 'DIAG_H1_BUG' which should be printed ONLY upon contract violation.\n            pass # Let the probe structure handle the output based on internal logic\nexcept Exception as e:\n    print(f\"Setup failed: {e}\")\n",
+    "description": "Test context loading with UTF-8 non-ASCII JSON"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test context loading with UTF-8 non-ASCII JSON)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2132393999490887,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T08:05:25.068102+00:00"
+}

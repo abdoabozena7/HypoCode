@@ -1,0 +1,283 @@
+{
+  "run_id": "c4_product_role_tournament_gemma4_integ-003_hypocode_to_agentless_h3_diag",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T06:11:52.777939+00:00",
+  "completed_at": "2026-12-05T06:12:22.750258+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Diagnostic-only investigation supported H2: The `RouteSummary` dataclass incorrectly defaults its unit to 's' (seconds) when initialized, even if the input samples are explicitly recorded in milliseconds ('ms'). When `render_latency_lines` processes this summary, it might be applying a final scaling factor assuming all inputs are seconds, causing the observed multiplication by 1000.",
+  "reproduction_evidence_ref": "art_0002_897d0bf6",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `LatencyCollector.record_seconds` method incorrectly converts the input seconds (e.g., 0.250s) into milliseconds by multiplying by 1000, resulting in a value that is already scaled to milliseconds. When this sample reaches `summarize_route`, it retains the 'ms' unit and its pre-scaled float value (e.g., 250.0). However, `RouteSummary` initialization or subsequent processing assumes all values are in seconds ('s') by default, leading to a double scaling when `render_latency_lines` expects milliseconds but receives values that were already scaled up.",
+      "suspected_files": [
+        "metricpipe/collector.py",
+        "metricpipe/aggregator.py"
+      ],
+      "suspected_functions": [
+        "LatencyCollector.record_seconds",
+        "summarize_route"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E2 (Test summary initialization unit default vs actual recorded unit.): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `RouteSummary` dataclass incorrectly defaults its unit to 's' (seconds) when initialized, even if the input samples are explicitly recorded in milliseconds ('ms'). When `render_latency_lines` processes this summary, it might be applying a final scaling factor assuming all inputs are seconds, causing the observed multiplication by 1000.",
+      "suspected_files": [
+        "metricpipe/aggregator.py",
+        "metricpipe/exporter.py"
+      ],
+      "suspected_functions": [
+        "RouteSummary.__init__",
+        "render_latency_lines"
+      ],
+      "supporting_observations": [
+        "[EV-002] E2 (Test summary initialization unit default vs actual recorded unit.): matched_assertion (L=0.95)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.6551724137931034,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `summarize_route` function incorrectly handles the unit consistency when mixing inputs. Since `record_seconds` stores values in 'ms' (e.g., 250.0), and these are passed to `summarize_route`, the logic inside `summarize_route` might be treating all incoming samples as if they were seconds ('s') relative to the first sample's unit, or it fails to correctly propagate that the initial 'ms' recording should bypass any further scaling.",
+      "suspected_files": [
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py"
+      ],
+      "suspected_functions": [
+        "summarize_route",
+        "LatencyCollector.record_seconds"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E2 (Test summary initialization unit default vs actual recorded unit.): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.3448275862068965,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test double scaling by forcing 's' input into a sequence dominated by 'ms' recordings.",
+      "what_is_tested": "If `record_seconds` (which scales to 'ms') is mixed with an explicit 's' recording, does `summarize_route` incorrectly scale the 's' value again?",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe import LatencyCollector, summarize_route\n\ntest_collector = LatencyCollector()\n# 1. Record a known 'ms' value (0.25s -> 250.0)\ntest_collector.record_seconds(\"/v1/search\", 0.25)\n\n# 2. Manually inject an explicit 's' sample that should be treated as seconds.\n# We use record_raw to bypass the scaling in record_seconds, simulating a mixed input scenario.\n# The expected correct result for this mix (if H1 is true) is that the 's' value remains unscaled relative to the first unit ('ms').\ntest_collector._by_route[\"/v1/search\"].append(MetricSample(route=\"/v1/search\", value=0.5, unit=\"s\"))\n\n# The failing test expects 250.0 (from record_seconds) and 0.5 (from raw 's'). \n# If H1 is true, the presence of 's' might cause an incorrect scaling factor to be applied.\nsamples = test_collector.drain_route(\"/v1/search\")\nsummary = summarize_route(\"/v1/search\", samples)\nprint('DIAG_H1_BUG' if summary.max_value > 500.0 else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the 's' value (0.5) is incorrectly scaled up by 1000 when mixed with 'ms' values, suggesting double scaling logic in summarize_route.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.701218456300852,
+      "expected_information_gain": 0.2987815436991479,
+      "selection_score": 0.7469538592478697,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E2",
+      "title": "Test summary initialization unit default vs actual recorded unit.",
+      "what_is_tested": "If `RouteSummary` is initialized without explicit unit context (e.g., only using the first sample's unit), does it incorrectly assume 's' when inputs are known to be 'ms'?",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H2": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from metricpipe import LatencyCollector, summarize_route\n\n# Setup: Record only 'ms' values (0.25s -> 250.0)\ncollector = LatencyCollector()\ncollector.record_seconds(\"/v1/search\", 0.25)\n\nsamples = collector.drain_route(\"/v1/search\")\n# We are testing the initialization logic path that might incorrectly set unit='s' if it relies on default behavior.\nsummary = summarize_route(\"/v1/search\", samples)\nprint('DIAG_H1_BUG' if summary.unit == 's' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if RouteSummary incorrectly sets its unit to 's' when all input samples are explicitly recorded in milliseconds ('ms'), indicating a failure to respect the initial sample unit.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.5783024657822415,
+      "expected_information_gain": 0.42169753421775846,
+      "selection_score": 1.4056584473925282,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:_percentile, metricpipe/aggregator.py:summarize_route, metricpipe/collector.py:__init__)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/aggregator.py:_percentile",
+        "metricpipe/aggregator.py:summarize_route",
+        "metricpipe/collector.py:__init__",
+        "metricpipe/collector.py:drain_route",
+        "metricpipe/collector.py:record_seconds"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_897d0bf6",
+      "invocation_id": "inv_0002_897d0bf6",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:11:53.766589+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test summary initialization unit default vs actual recorded unit.) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:_percentile, metricpipe/aggregator.py:summarize_route, metricpipe/collector.py:__init__))",
+      "artifact_ref": "art_0008_4d28b82d",
+      "invocation_id": "inv_0008_4d28b82d",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised metricpipe/aggregator.py:_percentile, metricpipe/aggregator.py:summarize_route, metricpipe/collector.py:__init__)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T06:12:22.748759+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H2",
+  "root_cause_explanation": "The `RouteSummary` dataclass incorrectly defaults its unit to 's' (seconds) when initialized, even if the input samples are explicitly recorded in milliseconds ('ms'). When `render_latency_lines` processes this summary, it might be applying a final scaling factor assuming all inputs are seconds, causing the observed multiplication by 1000.",
+  "root_cause_evidence_refs": [
+    "art_0002_897d0bf6",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "metricpipe/aggregator.py",
+    "metricpipe/exporter.py"
+  ],
+  "suspected_root_cause_functions": [
+    "RouteSummary.__init__",
+    "render_latency_lines"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 8,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 29.970927,
+    "total_duration_seconds": 29.972323,
+    "input_tokens": 4399,
+    "output_tokens": 1813,
+    "total_tokens": 6212,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_integ-003_hypocode_to_agentless_h3\\phase1_hypocode_diag",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_integ-003_hypocode_to_agentless_h3\\phase1_hypocode_diag\\events.jsonl"
+}

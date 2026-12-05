@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0014_3eeaf3a2",
+  "invocation_id": "inv_0014_3eeaf3a2",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "orderflow/checkout.py",
+    "old_text": "discount_cents, net_subtotal = 0, gross_subtotal",
+    "new_text": "net_subtotal, discount_cents = gross_subtotal, 0",
+    "edits": [
+      {
+        "old_text": "discount_cents, net_subtotal = 0, gross_subtotal",
+        "new_text": "net_subtotal, discount_cents = gross_subtotal, 0"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to orderflow/checkout.py\ndiff --git a/orderflow/checkout.py b/orderflow/checkout.py\nindex 6dd6650..1ba02c1 100644\n--- a/orderflow/checkout.py\n+++ b/orderflow/checkout.py\n@@ -35,7 +35,7 @@ def finalize_checkout(\n     if promo_code:\n         net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n     else:\n-        discount_cents, net_subtotal = 0, gross_subtotal\n+        net_subtotal, discount_cents = gross_subtotal, 0\n \n     tax_cents = calculate_sales_tax(net_subtotal, tax_rate_bps)\n     total_cents = net_subtotal + tax_cents\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2380969999358058,
+  "affected_files": [
+    "orderflow/checkout.py"
+  ],
+  "git_diff_after": "diff --git a/orderflow/checkout.py b/orderflow/checkout.py\nindex 6dd6650..1ba02c1 100644\n--- a/orderflow/checkout.py\n+++ b/orderflow/checkout.py\n@@ -35,7 +35,7 @@ def finalize_checkout(\n     if promo_code:\n         net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n     else:\n-        discount_cents, net_subtotal = 0, gross_subtotal\n+        net_subtotal, discount_cents = gross_subtotal, 0\n \n     tax_cents = calculate_sales_tax(net_subtotal, tax_rate_bps)\n     total_cents = net_subtotal + tax_cents\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:22:59.796276+00:00"
+}

@@ -1,0 +1,17 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index f0261da..4506139 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -115,7 +115,11 @@ class tqdm(Comparable):
+     like the original iterable, but prints a dynamically updating
+     progressbar every time a value is requested.
+     """
+-
++    def __bool__(self): 
++        return self.total > 0 or hasattr(self, '__iter__') and not isinstance(self, type)
++    
++    def __len__(self): 
++        return getattr(self, 'total', len(self._iterable)) if hasattr(self, 'total') else len(self._iterable)
+     monitor_interval = 10  # set to 0 to disable the thread
+     monitor = None
+     _lock = TqdmDefaultWriteLock()

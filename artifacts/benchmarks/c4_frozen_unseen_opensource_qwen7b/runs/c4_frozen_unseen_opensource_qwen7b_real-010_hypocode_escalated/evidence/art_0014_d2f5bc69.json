@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0014_d2f5bc69",
+  "invocation_id": "inv_0014_d2f5bc69",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm import format_meter\nres = format_meter(0, 1000, 13)\nprint('DIAG_H1_BUG' if res is None else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 1: Test format_meter with default ncols"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment 1: Test format_meter with default ncols)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19354859995655715,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:58:07.478590+00:00"
+}

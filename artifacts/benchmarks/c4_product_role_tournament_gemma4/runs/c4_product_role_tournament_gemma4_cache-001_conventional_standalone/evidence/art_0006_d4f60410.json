@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0006_d4f60410",
+  "invocation_id": "inv_0006_d4f60410",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "flagcache/resolver.py",
+    "old_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"\n\nclass FeatureFlagResolver:",
+    "new_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    # Include a hash or representation of traits in the key to ensure uniqueness\n    trait_hash = hash(frozenset(traits.items())) if traits else 'no_traits'\n    return f\"{normalized_tenant}::{normalized_flag}::{trait_hash}\"\n\nclass FeatureFlagResolver:",
+    "edits": [
+      {
+        "old_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"\n\nclass FeatureFlagResolver:",
+        "new_text": "def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    # Include a hash or representation of traits in the key to ensure uniqueness\n    trait_hash = hash(frozenset(traits.items())) if traits else 'no_traits'\n    return f\"{normalized_tenant}::{normalized_flag}::{trait_hash}\"\n\nclass FeatureFlagResolver:"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in flagcache/resolver.py (Closest verbatim lines 6-14 in flagcache/resolver.py:\nfrom flagcache.models import EvaluationResult, FlagDefinition\n\n\ndef _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"\n\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14359480002894998,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in flagcache/resolver.py (Closest verbatim lines 6-14 in flagcache/resolver.py:\nfrom flagcache.models import EvaluationResult, FlagDefinition\n\n\ndef _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"\n\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:42:42.908074+00:00"
+}

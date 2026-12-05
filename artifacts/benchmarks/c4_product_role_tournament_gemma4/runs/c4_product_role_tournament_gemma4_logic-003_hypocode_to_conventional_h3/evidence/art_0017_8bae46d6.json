@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0017_8bae46d6",
+  "invocation_id": "inv_0017_8bae46d6",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cursorpage/paginator.py",
+    "old_text": "        if after_cursor is None:\n            candidates = self._ordered\n        else:\n            c_score, c_id = decode_cursor(after_cursor)\n            candidates = [\n                it\n                for it in self._ordered\n                if _is_strictly_after(it, c_score, c_id, self._descending)\n            ]\n\n        slice_items = candidates[:limit]\n        has_more = len(candidates) > limit\n        next_tok = (\n            encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n            if has_more and slice_items\n            else None\n        )\n        return Page(items=slice_items, next_cursor=next_tok)",
+    "new_text": "        if after_cursor is None:\n            candidates = self._ordered\n        else:\n            c_score, c_id = decode_cursor(after_cursor)\n            # Filter candidates to only include items strictly after the cursor\n            candidates = [it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)]\n\n        slice_items = candidates[:limit]\n        has_more = len(candidates) > limit and slice_items\n        next_tok = (\n            encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n            if has_more\n            else None\n        )\n        return Page(items=slice_items, next_cursor=next_tok)",
+    "edits": [
+      {
+        "old_text": "        if after_cursor is None:\n            candidates = self._ordered\n        else:\n            c_score, c_id = decode_cursor(after_cursor)\n            candidates = [\n                it\n                for it in self._ordered\n                if _is_strictly_after(it, c_score, c_id, self._descending)\n            ]\n\n        slice_items = candidates[:limit]\n        has_more = len(candidates) > limit\n        next_tok = (\n            encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n            if has_more and slice_items\n            else None\n        )\n        return Page(items=slice_items, next_cursor=next_tok)",
+        "new_text": "        if after_cursor is None:\n            candidates = self._ordered\n        else:\n            c_score, c_id = decode_cursor(after_cursor)\n            # Filter candidates to only include items strictly after the cursor\n            candidates = [it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)]\n\n        slice_items = candidates[:limit]\n        has_more = len(candidates) > limit and slice_items\n        next_tok = (\n            encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n            if has_more\n            else None\n        )\n        return Page(items=slice_items, next_cursor=next_tok)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cursorpage/paginator.py\ndiff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..8f0340d 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -40,17 +40,14 @@ class KeysetPaginator:\n             candidates = self._ordered\n         else:\n             c_score, c_id = decode_cursor(after_cursor)\n-            candidates = [\n-                it\n-                for it in self._ordered\n-                if _is_strictly_after(it, c_score, c_id, self._descending)\n-            ]\n+            # Filter candidates to only include items strictly after the cursor\n+            candidates = [it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)]\n \n         slice_items = candidates[:limit]\n-        has_more = len(candidates) > limit\n+        has_more = len(candidates) > limit and slice_items\n         next_tok = (\n             encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n-            if has_more and slice_items\n+            if has_more\n             else None\n         )\n         return Page(items=slice_items, next_cursor=next_tok)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21716960007324815,
+  "affected_files": [
+    "cursorpage/paginator.py"
+  ],
+  "git_diff_after": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..8f0340d 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -40,17 +40,14 @@ class KeysetPaginator:\n             candidates = self._ordered\n         else:\n             c_score, c_id = decode_cursor(after_cursor)\n-            candidates = [\n-                it\n-                for it in self._ordered\n-                if _is_strictly_after(it, c_score, c_id, self._descending)\n-            ]\n+            # Filter candidates to only include items strictly after the cursor\n+            candidates = [it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)]\n \n         slice_items = candidates[:limit]\n-        has_more = len(candidates) > limit\n+        has_more = len(candidates) > limit and slice_items\n         next_tok = (\n             encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n-            if has_more and slice_items\n+            if has_more\n             else None\n         )\n         return Page(items=slice_items, next_cursor=next_tok)\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:05:30.180855+00:00"
+}

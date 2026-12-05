@@ -1,0 +1,385 @@
+{
+  "run_id": "c4_heterogeneous_cost_selectors_cache-001_random_s2",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T05:18:57.777567+00:00",
+  "completed_at": "2026-12-05T05:19:13.892866+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after applying repair patch.",
+  "reproduction_evidence_ref": "art_0002_6685d16e",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because the `FeatureFlagResolver` is not properly resetting its state between evaluations for different user segments within the same tenant. This could be due to a caching mechanism that incorrectly retains results from previous evaluations.",
+      "suspected_files": [
+        "flagcache/resolver.py",
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "FeatureFlagResolver.evaluate",
+        "CacheBackend.get",
+        "CacheBackend.put"
+      ],
+      "supporting_observations": [
+        "[EV-002] E_HEAVY_SUITE (Run full test suite for cache-001): matched_assertion (L=0.94)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6527777777777778,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem might be related to the `SegmentRule` matching logic. Specifically, there could be an issue with how traits are being compared or stored, leading to incorrect matches for different user segments.",
+      "suspected_files": [
+        "flagcache/models.py"
+      ],
+      "suspected_functions": [
+        "SegmentRule.matches"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E_HEAVY_SUITE (Run full test suite for cache-001): matched_assertion (L=0.06)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The bug could stem from the `FeatureFlagResolver` not correctly handling the evaluation order of rules. If the resolver is evaluating rules in a way that prioritizes certain rules over others, it might incorrectly grant access to users based on their previous evaluations.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "FeatureFlagResolver._evaluate_rules"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E_HEAVY_SUITE (Run full test suite for cache-001): matched_assertion (L=0.06)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.3472222222222222,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E_CHEAP_STATIC",
+      "title": "Quick header check of flagcache/resolver.py",
+      "what_is_tested": "Whether evaluate exists in flagcache/resolver.py",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.62,
+          "expected_observation": "symbol present"
+        },
+        "H2": {
+          "pass_likelihood": 0.48,
+          "expected_observation": "symbol also present"
+        },
+        "H3": {
+          "pass_likelihood": 0.48,
+          "expected_observation": "symbol also present"
+        }
+      },
+      "tool_name": "read_file",
+      "tool_arguments": {
+        "file_path": "flagcache/resolver.py",
+        "start_line": 1,
+        "end_line": 60
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.15,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "def ",
+        "case_sensitive": true
+      },
+      "observable_assertion": "File contains function definitions",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.9900877375589743,
+      "expected_information_gain": 0.009912262441025721,
+      "selection_score": 0.06608174960683814,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E_PROBE_1",
+      "title": "Experiment to Test State Reset Between Evaluations",
+      "what_is_tested": "Whether the `FeatureFlagResolver` is properly resetting its state between evaluations for different user segments within the same tenant.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache import FeatureFlagResolver\nresolver = FeatureFlagResolver()\nres1 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'pro'}, now=10.0)\nres2 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'free'}, now=11.0)\nprint('DIAG_H1_BUG' if res1.enabled != res2.enabled else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E_PROBE_2",
+      "title": "Experiment to Test SegmentRule Matching Logic",
+      "what_is_tested": "Whether the `SegmentRule` matching logic is correctly handling different trait attributes.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache import FeatureFlagResolver\nresolver = FeatureFlagResolver()\nres1 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'pro'}, now=10.0)\nres2 = resolver.evaluate('ai_search', 'acme', traits={'plan_tier': 'free'}, now=11.0)\nprint('DIAG_H1_BUG' if res1.enabled == res2.enabled else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H2 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 0.923009748156769,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E_HEAVY_SUITE",
+      "title": "Run full test suite for cache-001",
+      "what_is_tested": "Full test suite execution failure signature",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.94,
+          "expected_observation": "suite fails on target"
+        },
+        "H2": {
+          "pass_likelihood": 0.06,
+          "expected_observation": "different suite outcome"
+        },
+        "H3": {
+          "pass_likelihood": 0.06,
+          "expected_observation": "different suite outcome"
+        }
+      },
+      "tool_name": "run_tests",
+      "tool_arguments": {
+        "target": "",
+        "extra_args": [
+          "-q"
+        ]
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 4.8,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_nonzero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Suite exits non-zero on unpatched code",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.53078414086077,
+      "expected_information_gain": 0.4692158591392299,
+      "selection_score": 0.09775330398733957,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "matched_assertion (exit=1)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_6685d16e",
+      "invocation_id": "inv_0002_6685d16e",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T05:18:58.561871+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E_HEAVY_SUITE",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E_HEAVY_SUITE (Run full test suite for cache-001) -> matched_assertion (exit=1; valid_evidence: causally exercised target software and discriminated hypotheses)",
+      "artifact_ref": "art_0009_aac36087",
+      "invocation_id": "inv_0009_aac36087",
+      "exit_status": 1,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T05:18:59.370681+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The issue arises because the `FeatureFlagResolver` is not properly resetting its state between evaluations for different user segments within the same tenant. This could be due to a caching mechanism that incorrectly retains results from previous evaluations.",
+  "root_cause_evidence_refs": [
+    "art_0002_6685d16e",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "flagcache/resolver.py"
+  ],
+  "suspected_root_cause_functions": [
+    "FeatureFlagResolver.evaluate"
+  ],
+  "final_patch": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..46e2166 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -31,7 +31,7 @@ class FeatureFlagResolver:\n         effective_traits = dict(traits or {})\n         cache_key = _build_cache_key(tenant_id, flag_name, effective_traits)\n         cached = self._backend.get(cache_key, now=now)\n-        if cached is not None:\n+        if cached is not None and cached.tenant_id == tenant_id:\n             return cached\n \n         definition = self._flags.get(flag_name)\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n___________ test_same_tenant_distinct_user_segments_do_not_collide ____________\n\n    def test_same_tenant_distinct_user_segments_do_not_collide() -> None:\n        resolver, _, _ = _setup_resolver()\n        first = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n        second = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=12.0)\n    \n        assert first.enabled is True\n        assert first.variant == \"vector_v2\"\n>       assert second.enabled is False\nE       AssertionError: assert True is False\nE        +  where True = EvaluationResult(flag_name='ai_search', tenant_id='acme', enabled=True, variant='vector_v2', matched_rule='pro_tier').enabled\n\ntests\\test_reproduce.py:47: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_same_tenant_distinct_user_segments_do_not_collide\n1 failed, 1 passed in 0.09s\n",
+    "stderr": "",
+    "duration_seconds": 0.9167354002129287,
+    "artifact_ref": "art_0016_f1fe34cc",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 16,
+    "model_calls": 2,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": 1.593213,
+    "total_duration_seconds": 16.115304,
+    "input_tokens": 5414,
+    "output_tokens": 276,
+    "total_tokens": 5690,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_heterogeneous_cost_selectors\\runs\\c4_heterogeneous_cost_selectors_cache-001_random_s2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_heterogeneous_cost_selectors\\runs\\c4_heterogeneous_cost_selectors_cache-001_random_s2\\events.jsonl"
+}

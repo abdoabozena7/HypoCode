@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0024_f99ce540",
+  "invocation_id": "inv_0024_f99ce540",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cookiecutter/generate.py",
+    "old_text": "    try:\n        with open(context_file) as file_handle:\n            obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n    except ValueError as e:",
+    "new_text": "    try:\n        with open(context_file, 'r', encoding='utf-8') as file_handle:\n            obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n    except ValueError as e:",
+    "edits": [
+      {
+        "old_text": "    try:\n        with open(context_file) as file_handle:\n            obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n    except ValueError as e:",
+        "new_text": "    try:\n        with open(context_file, 'r', encoding='utf-8') as file_handle:\n            obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n    except ValueError as e:"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cookiecutter/generate.py\ndiff --git a/cookiecutter/generate.py b/cookiecutter/generate.py\nindex 37365a4..85634e3 100644\n--- a/cookiecutter/generate.py\n+++ b/cookiecutter/generate.py\n@@ -82,7 +82,7 @@ def generate_context(\n     context = OrderedDict([])\n \n     try:\n-        with open(context_file) as file_handle:\n+        with open(context_file, 'r', encoding='utf-8') as file_handle:\n             obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n     except ValueError as e:\n         # JSON decoding error.  Let's throw a new exception that is more\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5696576000191271,
+  "affected_files": [
+    "cookiecutter/generate.py"
+  ],
+  "git_diff_after": "diff --git a/cookiecutter/generate.py b/cookiecutter/generate.py\nindex 37365a4..85634e3 100644\n--- a/cookiecutter/generate.py\n+++ b/cookiecutter/generate.py\n@@ -82,7 +82,7 @@ def generate_context(\n     context = OrderedDict([])\n \n     try:\n-        with open(context_file) as file_handle:\n+        with open(context_file, 'r', encoding='utf-8') as file_handle:\n             obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n     except ValueError as e:\n         # JSON decoding error.  Let's throw a new exception that is more\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T08:11:02.391771+00:00"
+}

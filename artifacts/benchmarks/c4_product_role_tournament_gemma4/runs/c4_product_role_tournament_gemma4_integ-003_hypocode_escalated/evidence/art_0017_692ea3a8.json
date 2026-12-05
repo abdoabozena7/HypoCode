@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_692ea3a8",
+  "invocation_id": "inv_0017_692ea3a8",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from metricpipe import LatencyCollector, summarize_route, render_latency_lines\n\ntry:\n    collector = LatencyCollector()\n    # Record 0.25s explicitly using record_raw to ensure 's' unit is used.\n    collector.record_raw(\"/v1/search\", 0.25, unit=\"s\")\n\n    samples = collector.drain_route(\"/v1/search\")\n    summary = summarize_route(\"/v1/search\", samples)\n    lines = render_latency_lines([summary])\n    # If H2 is true, the summary calculation might incorrectly treat this 's' value as if it were already scaled or fail to normalize correctly.\n    expected_buggy_output = 'http_latency_ms{route=\"/v1/search\"\" count=1 p50=250.0 p95=250.0 max=250.0' # Expected correct output\n    if expected_buggy_output not in lines[0] and 'p50=' in lines[0]: \n        # This is a heuristic check: if the value is wrong, it implies H2 failure.\n        print('DIAG_H1_BUG')\n    else:\n        print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    print('DIAG_H1_OTHER_ERROR')\n",
+    "description": "Test explicit unit mixing to isolate aggregation logic"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test explicit unit mixing to isolate aggregation logic)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1895906999707222,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:41:51.645657+00:00"
+}

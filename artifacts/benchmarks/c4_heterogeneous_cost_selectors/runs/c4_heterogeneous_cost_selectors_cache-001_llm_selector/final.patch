@@ -1,0 +1,13 @@
+diff --git a/flagcache/resolver.py b/flagcache/resolver.py
+index 55a7486..46e2166 100644
+--- a/flagcache/resolver.py
++++ b/flagcache/resolver.py
+@@ -31,7 +31,7 @@ class FeatureFlagResolver:
+         effective_traits = dict(traits or {})
+         cache_key = _build_cache_key(tenant_id, flag_name, effective_traits)
+         cached = self._backend.get(cache_key, now=now)
+-        if cached is not None:
++        if cached is not None and cached.tenant_id == tenant_id:
+             return cached
+ 
+         definition = self._flags.get(flag_name)

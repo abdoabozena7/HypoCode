@@ -1,0 +1,57 @@
+{
+  "artifact_id": "art_0016_db34c141",
+  "invocation_id": "inv_0016_db34c141",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_frozen_unseen_opensource_gemma4\\w_22b95c3e00",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_frozen_unseen_opensource_gemma4\\w_22b95c3e00\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\nDIAG_H1_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.5320125999860466,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "tqdm/__init__.py",
+      "tqdm/_main.py",
+      "tqdm/_monitor.py",
+      "tqdm/_tqdm.py",
+      "tqdm/_tqdm_gui.py",
+      "tqdm/_tqdm_pandas.py",
+      "tqdm/_utils.py",
+      "tqdm/_version.py"
+    ],
+    "executed_workspace_functions": [
+      "tqdm/_monitor.py:__init__",
+      "tqdm/_monitor.py:report",
+      "tqdm/_tqdm.py:<genexpr>",
+      "tqdm/_tqdm.py:__del__",
+      "tqdm/_tqdm.py:__enter__",
+      "tqdm/_tqdm.py:__exit__",
+      "tqdm/_tqdm.py:__hash__",
+      "tqdm/_tqdm.py:__init__",
+      "tqdm/_tqdm.py:__len__",
+      "tqdm/_tqdm.py:__new__",
+      "tqdm/_tqdm.py:_comparable",
+      "tqdm/_tqdm.py:_get_free_pos",
+      "tqdm/_tqdm.py:acquire",
+      "tqdm/_tqdm.py:close",
+      "tqdm/_tqdm.py:release",
+      "tqdm/_utils.py:__eq__"
+    ]
+  },
+  "created_at": "2026-12-05T07:49:12.183296+00:00"
+}

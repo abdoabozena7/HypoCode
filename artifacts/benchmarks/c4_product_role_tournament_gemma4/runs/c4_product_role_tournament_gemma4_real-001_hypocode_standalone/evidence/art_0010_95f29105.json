@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0010_95f29105",
+  "invocation_id": "inv_0010_95f29105",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from pysnooper.pysnooper import get_write_function\nfrom tempfile import TemporaryDirectory\nimport os\n\ntemp_dir = TemporaryDirectory()\npath_str = str(temp_dir.name) + '/test_output.log'\n\n# 1. Setup the failing call: output is a path-like object (string)\n# We must mock/simulate the environment where get_write_function is called.\n# Since we cannot easily trigger the internal logic flow, we test the function directly.\ntry:\n    # Call with a string path\n    write_func = get_write_function(path_str)\n    \n    # 2. Execute the write function (simulating what happens inside the closure)\n    # We expect this to fail if output_path is used instead of 'output' or 'path_str'\n    write_func('Test content\\n')\nexcept NameError:\n    print('DIAG_H1_BUG') # Catching the expected failure mode for H1\nexcept Exception as e:\n    # If it fails for a different reason, we treat it as not matching the specific bug marker\n    pass\nfinally:\n    temp_dir.cleanup()",
+    "description": "Test file output path handling in get_write_function"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test file output path handling in get_write_function)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19164100009948015,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:15:19.847168+00:00"
+}

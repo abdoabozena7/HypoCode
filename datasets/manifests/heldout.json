@@ -452,5 +452,130 @@
       "execution_backend": "subprocess_sandbox",
       "cycle_added": "cycle3_unseen"
     }
+  },
+  {
+    "case_id": "real-010",
+    "title": "tqdm #2: format_meter returns None without ncols and duplicates ANSI reset sequences when trimming",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "Calling tqdm.format_meter(...) without specifying ncols (including with a custom bar_format whether total is provided or omitted) returns None instead of the rendered progress string, and trimming ANSI-styled progress bars to a fixed ncols width produces redundant trailing ANSI reset codes.",
+    "repo_relpath": "heldout/real-010/repo",
+    "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_format_meter",
+    "visible_test_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_format_meter",
+    "python_requirement": "==3.6.9",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "tqdm",
+      "bugsinpy_bug_id": 2,
+      "clone_url": "https://github.com/tqdm/tqdm.git",
+      "buggy_commit": "bef86db56654d271838b145ad77f7040a73a7b4d",
+      "fixed_commit": "127af5caf19e7d29c346f5ca8a9c7ef3004b664b",
+      "test_files": [
+        "tqdm/tests/tests_tqdm.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle4_unseen"
+    }
+  },
+  {
+    "case_id": "real-011",
+    "title": "tqdm #5: disabled progress bars raise AttributeError when evaluated in boolean or length contexts",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "Constructing a disabled tqdm or trange instance (for example with disable=True or non-TTY output) and evaluating bool(bar) or len(bar) crashes with AttributeError instead of matching the truthiness and length behavior of an enabled progress bar.",
+    "repo_relpath": "heldout/real-011/repo",
+    "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool",
+    "visible_test_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool",
+    "python_requirement": "==3.6.9",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "tqdm",
+      "bugsinpy_bug_id": 5,
+      "clone_url": "https://github.com/tqdm/tqdm.git",
+      "buggy_commit": "19b08ab34fdbfa0275bc5cb2430436c724c7e759",
+      "fixed_commit": "4f340697af69b71850aad496387c9c5aa1904136",
+      "test_files": [
+        "tqdm/tests/tests_tqdm.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle4_unseen"
+    }
+  },
+  {
+    "case_id": "real-012",
+    "title": "tqdm #9: SI unit scaling misformats values near power-of-1000 rounding boundaries and len() fails on manual-total bars",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+    "repo_relpath": "heldout/real-012/repo",
+    "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+    "visible_test_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+    "python_requirement": "==3.6.9",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "tqdm",
+      "bugsinpy_bug_id": 9,
+      "clone_url": "https://github.com/tqdm/tqdm.git",
+      "buggy_commit": "9da1d5d116aec7a23d8f6dc22d5e23ecb1c40a7c",
+      "fixed_commit": "d877c1dfb4739852105f7b967a8fceb869ac5042",
+      "test_files": [
+        "tqdm/tests/tests_tqdm.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle4_unseen"
+    }
+  },
+  {
+    "case_id": "real-013",
+    "title": "cookiecutter #1: generate_context fails to preserve non-ASCII UTF-8 characters from template JSON files",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "Loading a template context JSON file containing non-ASCII UTF-8 characters (such as accented names) via cookiecutter.generate.generate_context corrupts the decoded string values or fails on hosts whose default locale is not UTF-8.",
+    "repo_relpath": "heldout/real-013/repo",
+    "reproduction_command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+    "visible_test_command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+    "python_requirement": "==3.6.9",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "cookiecutter",
+      "bugsinpy_bug_id": 1,
+      "clone_url": "https://github.com/cookiecutter/cookiecutter.git",
+      "buggy_commit": "c15633745df6abdb24e02746b82aadb20b8cdf8c",
+      "fixed_commit": "7f6804c4953a18386809f11faf4d86898570debc",
+      "test_files": [
+        "tests/test_generate_context.py",
+        "tests/test-generate-context/non_ascii.json"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle4_unseen"
+    }
   }
 ]

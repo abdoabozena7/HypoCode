@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0007_bab07353",
+  "invocation_id": "inv_0007_bab07353",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from pysnooper.pysnooper import get_write_function\noutput_path = '/path/to/foo.log'\nwrite_func = get_write_function(output_path)\ntry:\n    write_func('test')\nexcept NameError:\n    print('DIAG_H1_BUG')",
+    "description": "Experiment 1: Check if `get_write_function` uses `output_path` instead of `output`"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment 1: Check if `get_write_function` uses `output_path` instead of `output`)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20577719993889332,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:15:26.021030+00:00"
+}

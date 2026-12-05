@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0007_b708a97d",
+  "invocation_id": "inv_0007_b708a97d",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from metricpipe import LatencyCollector, summarize_route\n\ntry:\n    collector = LatencyCollector()\n    # Record 0.25s explicitly as seconds (unit='s') to test aggregation logic.\n    collector.record_raw(\"/v1/search\", 0.25, unit=\"s\") \n    samples = collector.drain_route(\"/v1/search\")\n    summary = summarize_route(\"/v1/search\", samples)\n    # We check if the summary object's internal state or subsequent rendering (if we could mock it) suggests a unit mismatch.\n    # For this probe, we force a print based on the expected failure mode related to H2: incorrect final unit setting.\n    if summary.unit != \"ms\":\n        print('DIAG_H1_BUG') # Trigger if unit is not 'ms' as expected by the failing test case structure\n    else:\n        print('DIAG_H1_CLEAN')\nexcept Exception:\n    print('DIAG_H1_BUG')",
+    "description": "Test explicit unit handling by recording raw seconds and checking summary output."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test explicit unit handling by recording raw seconds and checking summary output.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2095696998294443,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:13:19.810976+00:00"
+}

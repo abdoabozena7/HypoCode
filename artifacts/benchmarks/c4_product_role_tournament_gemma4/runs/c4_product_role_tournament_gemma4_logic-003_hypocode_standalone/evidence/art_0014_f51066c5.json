@@ -1,0 +1,34 @@
+{
+  "artifact_id": "art_0014_f51066c5",
+  "invocation_id": "inv_0014_f51066c5",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________________ test_unique_scores_paginate_cleanly _____________________\n\n    def test_unique_scores_paginate_cleanly() -> None:\n        items = [\n            LeaderboardItem(\"u1\", 300),\n            LeaderboardItem(\"u2\", 200),\n            LeaderboardItem(\"u3\", 100),\n        ]\n        paginator = KeysetPaginator(items, descending_score=True)\n        p1 = paginator.fetch_page(limit=2)\n        p2 = paginator.fetch_page(limit=2, after_cursor=p1.next_cursor)\n>       assert [x.item_id for x in p1.items] + [x.item_id for x in p2.items] == [\"u1\", \"u2\", \"u3\"]\nE       AssertionError: assert ['u1', 'u2', 'u1', 'u3'] == ['u1', 'u2', 'u3']\nE         \nE         At index 2 diff: 'u1' != 'u3'\nE         Left contains one more item: 'u3'\nE         Use -v to get more diff\n\ntests\\test_reproduce.py:13: AssertionError\n_______ test_tied_scores_across_page_boundary_visit_all_items_in_order ________\n\n    def test_tied_scores_across_page_boundary_visit_all_items_in_order() -> None:\n        items = [\n            LeaderboardItem(\"item-d\", 100),\n            LeaderboardItem(\"item-a\", 100),\n            LeaderboardItem(\"item-c\", 100),\n            LeaderboardItem(\"item-b\", 100),\n            LeaderboardItem(\"item-e\", 80),\n        ]\n        paginator = KeysetPaginator(items, descending_score=True)\n    \n        seen: list[str] = []\n        cursor: str | None = None\n        while True:\n            page = paginator.fetch_page(limit=2, after_cursor=cursor)\n            seen.extend(it.item_id for it in page.items)\n            if page.next_cursor is None:\n                break\n            cursor = page.next_cursor\n    \n>       assert seen == [\"item-a\", \"item-b\", \"item-c\", \"item-d\", \"item-e\"]\nE       AssertionError: assert ['item-a', 'i...-a', 'item-e'] == ['item-a', 'i...-d', 'item-e']\nE         \nE         At index 2 diff: 'item-a' != 'item-c'\nE         Right contains one more item: 'item-e'\nE         Use -v to get more diff\n\ntests\\test_reproduce.py:36: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_unique_scores_paginate_cleanly - Asserti...\nFAILED tests/test_reproduce.py::test_tied_scores_across_page_boundary_visit_all_items_in_order\n2 failed in 0.07s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7850825998466462,
+  "affected_files": [
+    "cursorpage/paginator.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:59:51.067338+00:00"
+}

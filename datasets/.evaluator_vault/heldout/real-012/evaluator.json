@@ -1,0 +1,22 @@
+{
+  "case_id": "real-012",
+  "known_root_cause": "VAULT_TRUTH_REAL_012: tqdm/_tqdm.py::format_sizeof compares abs(num) against unrounded 1000.0, 100.0, and 10.0 instead of rounding thresholds 999.95, 99.95, and 9.995, and tqdm/_tqdm.py::tqdm.__len__ calls len(self.iterable) unconditionally instead of returning self.total when self.iterable is falsy/None.",
+  "root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "root_cause_functions": [
+    "format_sizeof",
+    "__len__"
+  ],
+  "root_cause_keywords": [
+    "format_sizeof",
+    "999.95",
+    "99.95",
+    "9.995",
+    "__len__",
+    "self.iterable"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_012.py",
+  "independent_test_command": "pytest -q -c setup.cfg hidden_tests/test_independent_real_012.py"
+}

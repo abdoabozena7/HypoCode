@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_9ccc6ecb",
+  "invocation_id": "inv_0016_9ccc6ecb",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from orderflow import finalize_checkout\nfrom orderflow.ledger import LedgerBook\nfrom orderflow.tax import calculate_sales_tax\nfrom orderflow.discounts import compute_promo_cents\nfrom dataclasses import dataclass\ndataclass(frozen=True)\nclass LineItem:\n    sku: str\ndef test_finalize_checkout_with_save20_promo():\n    ledger = LedgerBook()\n    receipt = finalize_checkout(\n        'ord-3',\n        [LineItem('monitor', 10_000, 1)],\n        tax_rate_bps=1_000,\n        ledger=ledger,\n        promo_code='SAVE20'\n    )\n    assert receipt.discount_cents == 2_000\n    assert receipt.net_subtotal_cents == 8_000\n    assert receipt.tax_cents == 800\n    assert receipt.total_cents == 8_800\n    print('DIAG_H1_BUG' if receipt.total_cents != 8_800 else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 2: Test `finalize_checkout` with 'SAVE20' promo code"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Experiment 2: Test `finalize_checkout` with 'SAVE20' promo code)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21051950007677078,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:32:01.857421+00:00"
+}

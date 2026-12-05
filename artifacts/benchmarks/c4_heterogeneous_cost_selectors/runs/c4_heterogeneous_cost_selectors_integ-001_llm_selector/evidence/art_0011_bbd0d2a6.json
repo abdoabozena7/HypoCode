@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_bbd0d2a6",
+  "invocation_id": "inv_0011_bbd0d2a6",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from orderflow import LedgerBook, LineItem, finalize_checkout\nledger = LedgerBook()\nreceipt = finalize_checkout('ord-3', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, ledger=ledger, promo_code='SAVE20')\nprint('DIAG_H1_BUG' if receipt.net_subtotal_cents != 8_000 else 'DIAG_H1_CLEAN')",
+    "description": "Test finalize_checkout with SAVE20 promo"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test finalize_checkout with SAVE20 promo)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19286839989945292,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:22:23.327486+00:00"
+}

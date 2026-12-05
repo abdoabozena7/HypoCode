@@ -1,0 +1,39 @@
+{
+  "artifact_id": "art_0017_b7a42388",
+  "invocation_id": "inv_0017_b7a42388",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\w_64e33b79c3",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\w_64e33b79c3\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Select varname:\n1 - hello\n2 - world\nChoose from 1, 2 (1, 2) [1]: DIAG_H1_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 3.327045400161296,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cookiecutter/__init__.py",
+      "cookiecutter/environment.py",
+      "cookiecutter/exceptions.py",
+      "cookiecutter/prompt.py"
+    ],
+    "executed_workspace_functions": [
+      "cookiecutter/prompt.py:<genexpr>",
+      "cookiecutter/prompt.py:read_user_choice"
+    ]
+  },
+  "created_at": "2026-12-05T06:36:50.844249+00:00"
+}

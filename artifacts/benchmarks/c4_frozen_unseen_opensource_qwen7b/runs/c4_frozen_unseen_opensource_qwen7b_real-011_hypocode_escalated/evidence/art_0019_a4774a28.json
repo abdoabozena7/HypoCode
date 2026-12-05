@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0019_a4774a28",
+  "invocation_id": "inv_0019_a4774a28",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm import tqdm\nbar = tqdm(total=10, disable=True)\nprint('DIAG_H1_BUG' if len(bar) != 0 else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 2: Check length behavior"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Experiment 2: Check length behavior)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17894629994407296,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:11:01.047684+00:00"
+}

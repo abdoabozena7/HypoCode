@@ -1,0 +1,39 @@
+{
+  "artifact_id": "art_0017_469de1dc",
+  "invocation_id": "inv_0017_469de1dc",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\c4_product_role_tournament_qwen7b_real-001_hypocode_standalone",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_qwen7b\\c4_product_role_tournament_qwen7b_real-001_hypocode_standalone\\.hypocode_probes\\probe_e4.trace.json",
+      ".hypocode_probes/probe_e4.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.2033298001624644,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "pysnooper/__init__.py",
+      "pysnooper/pycompat.py",
+      "pysnooper/pysnooper.py",
+      "pysnooper/tracer.py",
+      "pysnooper/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "pysnooper/pysnooper.py:get_write_function"
+    ]
+  },
+  "created_at": "2026-12-05T05:13:50.877323+00:00"
+}

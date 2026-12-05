@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0006_4878cf19",
+  "invocation_id": "inv_0006_4878cf19",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "flagcache/backend.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: from typing import Any\n5: \n6: \n7: @dataclass\n8: class _CacheEntry:\n9:     value: Any\n10:     expires_at: float\n11:     tags: frozenset[str]\n12: \n13: \n14: class CacheBackend:\n15:     def __init__(self, ttl_seconds: float = 60.0) -> None:\n16:         self._ttl_seconds = ttl_seconds\n17:         self._entries: dict[str, _CacheEntry] = {}\n18: \n19:     def get(self, key: str, now: float = 0.0) -> Any | None:\n20:         entry = self._entries.get(key)\n21:         if entry is None:\n22:             return None\n23:         if now >= entry.expires_at:\n24:             del self._entries[key]\n25:             return None\n26:         return entry.value\n27: \n28:     def put(self, key: str, value: Any, tags: set[str], now: float = 0.0) -> None:\n29:         self._entries[key] = _CacheEntry(\n30:             value=value,\n31:             expires_at=now + self._ttl_seconds,\n32:             tags=frozenset(tags),\n33:         )\n34: \n35:     def delete_by_tag(self, tag: str) -> int:\n36:         to_remove = [k for k, entry in self._entries.items() if tag in entry.tags]\n37:         for key in to_remove:\n38:             del self._entries[key]\n39:         return len(to_remove)\n40: \n41:     def size(self) -> int:\n42:         return len(self._entries)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013846999499946833,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:44:13.258582+00:00"
+}

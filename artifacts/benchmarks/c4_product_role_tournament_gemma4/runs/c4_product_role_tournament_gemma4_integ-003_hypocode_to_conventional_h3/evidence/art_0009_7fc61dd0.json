@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0009_7fc61dd0",
+  "invocation_id": "inv_0009_7fc61dd0",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from metricpipe import LatencyCollector, summarize_route, render_latency_lines\n\ntry:\n    collector = LatencyCollector()\n    # Input 0.25s (Expected final p95: 250.0ms)\n    collector.record_seconds(\"/v1/search\", 0.250) \n    \n    # Simulate the failing test case structure:\n    samples = collector.drain_route(\"/v1/search\")\n    summary = summarize_route(\"/v1/search\", samples)\n    lines = render_latency_lines([summary])\n    \n    # The failure suggests that if we pass 0.25s, the final output is 250000.0ms.\n    # We check for a specific marker indicating the double scaling occurred during aggregation/rendering.\n    if 'DIAG_H1_BUG' not in lines[0]:\n        print('DIAG_H1_CLEAN')\nexcept Exception:\n    print('DIAG_H1_BUG')",
+    "description": "Test double scaling by forcing seconds input through record_seconds and checking final unit."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test double scaling by forcing seconds input through record_seconds and checking final unit.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19703610008582473,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:13:20.716055+00:00"
+}

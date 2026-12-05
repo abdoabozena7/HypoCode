@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_1e2277c0",
+  "invocation_id": "inv_0007_1e2277c0",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..3674d04 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -12,19 +12,14 @@ class Page:\n     next_cursor: str | None\n \n \n-def _is_strictly_after(\n-    item: LeaderboardItem,\n-    cursor_score: int,\n-    cursor_id: str,\n-    descending_score: bool,\n-) -> bool:\n+def _is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n     if descending_score:\n         if item.score != cursor_score:\n             return item.score < cursor_score\n-        return item.item_id < cursor_id\n+        return item.item_id <= cursor_id  # Changed '<' to '<='\n     if item.score != cursor_score:\n         return item.score > cursor_score\n-    return item.item_id > cursor_id\n+    return item.item_id >= cursor_id  # Changed '>' to '>='\n \n \n class KeysetPaginator:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1728350999765098,
+  "affected_files": [
+    "cursorpage/paginator.py"
+  ],
+  "git_diff_after": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..3674d04 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -12,19 +12,14 @@ class Page:\n     next_cursor: str | None\n \n \n-def _is_strictly_after(\n-    item: LeaderboardItem,\n-    cursor_score: int,\n-    cursor_id: str,\n-    descending_score: bool,\n-) -> bool:\n+def _is_strictly_after(item: LeaderboardItem, cursor_score: int, cursor_id: str, descending_score: bool) -> bool:\n     if descending_score:\n         if item.score != cursor_score:\n             return item.score < cursor_score\n-        return item.item_id < cursor_id\n+        return item.item_id <= cursor_id  # Changed '<' to '<='\n     if item.score != cursor_score:\n         return item.score > cursor_score\n-    return item.item_id > cursor_id\n+    return item.item_id >= cursor_id  # Changed '>' to '>='\n \n \n class KeysetPaginator:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:00:37.229198+00:00"
+}

@@ -1,0 +1,62 @@
+{
+  "artifact_id": "art_0017_0acf3034",
+  "invocation_id": "inv_0017_0acf3034",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_frozen_unseen_opensource_qwen7b\\w_484f3fa356",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_frozen_unseen_opensource_qwen7b\\w_484f3fa356\\.hypocode_probes\\probe_e3.trace.json",
+      ".hypocode_probes/probe_e3.py"
+    ]
+  },
+  "exit_status": 124,
+  "raw_stdout": "DIAG_H1_CLEAN\n",
+  "raw_stderr": "\n  0%|          | 0/10 [00:00<?, ?it/s]",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 30.16211500018835,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Command timed out after 30.00s",
+  "execution_trace": {
+    "executed_workspace_files": [
+      "tqdm/__init__.py",
+      "tqdm/_main.py",
+      "tqdm/_monitor.py",
+      "tqdm/_tqdm.py",
+      "tqdm/_tqdm_gui.py",
+      "tqdm/_tqdm_pandas.py",
+      "tqdm/_utils.py",
+      "tqdm/_version.py"
+    ],
+    "executed_workspace_functions": [
+      "tqdm/_monitor.py:__init__",
+      "tqdm/_tqdm.py:<genexpr>",
+      "tqdm/_tqdm.py:__enter__",
+      "tqdm/_tqdm.py:__exit__",
+      "tqdm/_tqdm.py:__hash__",
+      "tqdm/_tqdm.py:__init__",
+      "tqdm/_tqdm.py:__len__",
+      "tqdm/_tqdm.py:__new__",
+      "tqdm/_tqdm.py:__repr__",
+      "tqdm/_tqdm.py:_get_free_pos",
+      "tqdm/_tqdm.py:acquire",
+      "tqdm/_tqdm.py:format_interval",
+      "tqdm/_tqdm.py:format_meter",
+      "tqdm/_tqdm.py:fp_write",
+      "tqdm/_tqdm.py:print_status",
+      "tqdm/_tqdm.py:release",
+      "tqdm/_tqdm.py:status_printer",
+      "tqdm/_utils.py:_environ_cols_windows",
+      "tqdm/_utils.py:_environ_cols_wrapper",
+      "tqdm/_utils.py:_is_utf",
+      "tqdm/_utils.py:_supports_unicode"
+    ]
+  },
+  "created_at": "2026-12-05T07:07:34.805116+00:00"
+}

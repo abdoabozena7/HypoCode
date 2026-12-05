@@ -1,15 +1,16 @@
 {
-  "generated_at": "2026-12-04T20:01:32.970003+00:00",
+  "generated_at": "2026-12-05T05:28:39.871829+00:00",
   "host_python": "3.13.7",
   "platform": "win32",
   "seeded_total": 15,
   "seeded_prepared": 15,
-  "real_world_total": 9,
-  "real_world_prepared": 9,
+  "real_world_total": 13,
+  "real_world_prepared": 13,
   "real_world_blocked": 0,
   "distinct_real_world_repositories": [
     "https://github.com/cookiecutter/cookiecutter.git",
     "https://github.com/cool-RR/PySnooper.git",
+    "https://github.com/tqdm/tqdm.git",
     "https://github.com/ytdl-org/youtube-dl.git"
   ],
   "tried_and_replaced_legacy_cases": [
@@ -284,6 +285,50 @@
     },
     {
       "case_id": "real-009",
+      "split": "heldout",
+      "source_type": "real_world",
+      "is_prepared": true,
+      "checkout_ok": true,
+      "reproduction_exit_status": 1,
+      "reference_patch_verified": true,
+      "setup_status": "ready_local_sandbox",
+      "blocker_reason": null
+    },
+    {
+      "case_id": "real-010",
+      "split": "heldout",
+      "source_type": "real_world",
+      "is_prepared": true,
+      "checkout_ok": true,
+      "reproduction_exit_status": 1,
+      "reference_patch_verified": true,
+      "setup_status": "ready_local_sandbox",
+      "blocker_reason": null
+    },
+    {
+      "case_id": "real-011",
+      "split": "heldout",
+      "source_type": "real_world",
+      "is_prepared": true,
+      "checkout_ok": true,
+      "reproduction_exit_status": 1,
+      "reference_patch_verified": true,
+      "setup_status": "ready_local_sandbox",
+      "blocker_reason": null
+    },
+    {
+      "case_id": "real-012",
+      "split": "heldout",
+      "source_type": "real_world",
+      "is_prepared": true,
+      "checkout_ok": true,
+      "reproduction_exit_status": 1,
+      "reference_patch_verified": true,
+      "setup_status": "ready_local_sandbox",
+      "blocker_reason": null
+    },
+    {
+      "case_id": "real-013",
       "split": "heldout",
       "source_type": "real_world",
       "is_prepared": true,

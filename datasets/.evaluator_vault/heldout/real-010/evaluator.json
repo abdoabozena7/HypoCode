@@ -1,0 +1,22 @@
+{
+  "case_id": "real-010",
+  "known_root_cause": "VAULT_TRUTH_REAL_010: tqdm/std.py::tqdm.format_meter omits the else fallback when ncols is falsy in both the total-present and custom-bar_format-without-total branches (returning None instead of res), and tqdm/utils.py::disp_trim unconditionally appends '\\033[0m' whenever RE_ANSI matches without checking whether ANSI codes existed prior to trimming, still remain after trimming, or already end with '\\033[0m'.",
+  "root_cause_files": [
+    "tqdm/std.py",
+    "tqdm/utils.py"
+  ],
+  "root_cause_functions": [
+    "format_meter",
+    "disp_trim"
+  ],
+  "root_cause_keywords": [
+    "format_meter",
+    "disp_trim",
+    "ncols",
+    "RE_ANSI",
+    "ansi_present"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_010.py",
+  "independent_test_command": "pytest -q -c setup.cfg hidden_tests/test_independent_real_010.py"
+}

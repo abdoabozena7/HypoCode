@@ -1,7 +1,7 @@
 # HypoCode Hackathon Audit & Optimization TODO Tracker
 
-- **Current Phase**: Cycle 3 Engineering, Unseen Evaluation, Public GitHub Pages Deployment, and Independent Re-Audit **COMPLETED**
-- **Audited Score Progression**: `Cycle 0: 55.0` -> `Cycle 0.5: 56.0` -> `Cycle 1: 67.5` -> `Cycle 2: 69.0` -> **`Cycle 3: 73.0 / 100.0`** ([READINESS_HISTORY.md](./READINESS_HISTORY.md))
+- **Current Phase**: Cycle 4 Product-Role Discovery, Blind `tqdm`/`cookiecutter` Generalization, Post-Audit Closures, and Independent Re-Audit **COMPLETED**
+- **Audited Score Progression**: `Cycle 0: 55.0` -> `Cycle 0.5: 56.0` -> `Cycle 1: 67.5` -> `Cycle 2: 69.0` -> `Cycle 3: 73.0` -> **`Cycle 4: 73.5 / 100.0`** *(strict outcome-only ledger: `72.0 -> 72.5`; see [READINESS_HISTORY.md](./READINESS_HISTORY.md))*
 - **Public Demo Link (`SUB-02`)**: **LIVE (`HTTP 200`)** at <https://abdoabozena7.github.io/HypoCode/> (`◉ STATIC HISTORICAL REPLAY — NOT A LIVE SERVER AGENT`)
 - **Remaining Dec 10 Submission Blockers**: Human team must record & upload $\le 5$-min working video (`SUB-01`), complete Google Form proposal (`SUB-03`), and obtain Dean-signed Faculty Endorsement Letter + confirm roster (`SUB-04` / `ADM-01..05`)
 - **Application Deadline**: **10 December 2026** | **Final Competition**: **28–29 December 2026**
@@ -49,7 +49,14 @@
 - [x] **Cycle 3 Goal 6 & 7 (Docker Isolation Gate & Public Demo Link)**: Built & verified `hypocode-sandbox:py312` `--network none` container + non-loopback `DOCKER_NONE_NET` gate + live `HTTP 200` GitHub Pages deployment.
 - [x] **Cycle 3 Independent Re-Audit**: Audited by `cycle3-independent-reaudit` (**`73.0 / 100.0`**) and closed post-audit `provenance.json`, `docker rm -f`, AST self-comparison, and triage wording items.
 
-### Open Cycle 4 Priorities (Pre-Finals Dec 28–29)
-- [ ] **`GOAL-C4-02`**: Add authorized cloud/mid-scale `OpenAICompatibleProvider` model + fresh `real-010..014` repositories to achieve $\ge 4$ distinct unseen open-source repairs at `repeats >= 3`.
-- [ ] **`GOAL-C4-03`**: Implement differential control-vs-trigger counterfactual probe checks (`B3` full semantic closure).
-- [ ] **`GOAL-C4-04`**: Run heterogeneous-cost multi-tool selector study + external open-source agent baseline comparison.
+### Completed Cycle 4 Goals (`2026-12-05`)
+- [x] **Cycle 4 Goals 1–3 (Product-Role Tournament Across `H1–H4`)**: Executed `72` 6-arm budget-matched runs (`qwen2.5-coder:7b` & `gemma4:e4b`) with raw `power_samples.csv` GPU Watt logs; rejected monolithic `H1` (`1/6` on Gemma4) and proved `H3 -> Agentless-style` on 7B (`2/6` vs `1/6`, `-10%` GPU J/fix) + `hypocode_escalated` (`StrategyName.ESCALATED`, `3/6` vs `1/6` monolithic, `-43.1%` GPU J/fix vs `conventional`).
+- [x] **Cycle 4 Goal 4 (`B3` Causal Probe Gate & Post-Audit `B1–B4, B6` Closures)**: Achieved `0/30` FSR and `0/7` FRR on bounded adversarial regression suite + central `H_UNK = 0.50` likelihood neutrality + `96/96` passing repository tests.
+- [x] **Cycle 4 Goal 5 (Heterogeneous-Cost Study & Local `Agentless-Style` Control)**: Executed `28` heterogeneous-cost runs (`c4_heterogeneous_cost_selectors`) and implemented `StrategyName.AGENTLESS` (`agentless_baseline.py`).
+- [x] **Cycle 4 Goal 6 (Blind Fresh Open-Source `BugsInPy` `real-010..013`)**: Prepared 4 unseen defects (`tqdm #2, #5, #9`, `cookiecutter #1`; `28/28` ready, `0` vault leaks), executed `32` frozen runs, and verified **3rd distinct real-world `BugsInPy` repair (`real-013`)** (`R2: 3.5 -> 4.0`).
+- [x] **Cycle 4 Independent Re-Audit**: Audited by `cycle4-independent-reaudit` + `verify-c4-audit-fixes` (**`73.5 / 100.0`** recorded ledger; **`72.5 / 100.0`** strict outcome-only ledger).
+
+### Open Cycle 5 Priorities (Pre-Finals Dec 28–29)
+- [ ] **`GOAL-C5-02`**: Run `repeats >= 3` paired held-out tournaments + authorized cloud `OpenAICompatibleProvider` endpoint.
+- [ ] **`GOAL-C5-03`**: Execute pinned upstream external `Agentless` / `mini-swe-agent` + empirical-cost model-generated selector snapshots.
+- [ ] **`GOAL-C5-04`**: Execute counterbalanced 4–6 human developer debugging study (`docs/HUMAN_EVALUATION_PROTOCOL.md`) + multi-hunk `tqdm`/`youtube-dl` patch synthesis.

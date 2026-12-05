@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0004_5635a501",
+  "invocation_id": "inv_0004_5635a501",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "(?:def|class)\\s+(?:format_meter|tqdm)\\b",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "examples/include_no_requirements.py:6:     def tqdm(*args, **kwargs):\ntqdm/std.py:187: class tqdm(Comparable):\ntqdm/std.py:311:     def format_meter(n, total, elapsed, ncols=None, prefix='', ascii=False,",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.05394929996691644,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:51:04.177832+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0001_c023eff2",
+  "invocation_id": "inv_0001_c023eff2",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": ".coveragerc\n.gitattributes\n.github/CODEOWNERS\n.github/FUNDING.yml\n.github/ISSUE_TEMPLATE.md\n.github/PULL_REQUEST_TEMPLATE.md\n.gitignore\n.hypocode_bugsinpy_commit\n.mailmap\n.meta/.readme.rst\n.meta/.snapcraft.yml\n.meta/.tqdm.1.md\n.meta/.tqdm.gpg.enc\n.meta/mkdocs.py\n.style.yapf\n.travis.yml\n.zenodo.json\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nDEMO.ipynb\nDockerfile\nLICENCE\nMANIFEST.in\nMakefile\nREADME.rst\nasv.conf.json\nbenchmarks/__init__.py\nbenchmarks/benchmarks.py\ncodecov.yml\ndemo.yml\nexamples/7zx.py\nexamples/include_no_requirements.py\nexamples/pandas_progress_apply.py\nexamples/paper.bib\nexamples/paper.md\nexamples/parallel_bars.py\nexamples/redirect_print.py\nexamples/simple_examples.py\nexamples/tqdm_wget.py\nimages/logo.gif\nimages/slides.jpg\nimages/tqdm-jupyter-1.gif\nimages/tqdm-jupyter-2.gif\nimages/tqdm-jupyter-3.gif\nimages/tqdm.gif\nimages/video.jpg\nlogo.png\nrequirements-dev.txt\nsetup.cfg\nsetup.py\ntox.ini\ntqdm/__init__.py\ntqdm/__main__.py\ntqdm/_main.py\ntqdm/_monitor.py\ntqdm/_tqdm.py\ntqdm/_tqdm_gui.py\ntqdm/_tqdm_notebook.py\ntqdm/_tqdm_pandas.py\ntqdm/_utils.py\ntqdm/_version.py\ntqdm/auto.py\ntqdm/autonotebook.py\ntqdm/cli.py\ntqdm/contrib/__init__.py\ntqdm/gui.py\ntqdm/notebook.py\ntqdm/std.py\ntqdm/tests/tests_main.py\ntqdm/tests/tests_pandas.py\ntqdm/tests/tests_perf.py\ntqdm/tests/tests_synchronisation.py\ntqdm/tests/tests_tqdm.py\ntqdm/tests/tests_version.py\ntqdm/tqdm.1\ntqdm/utils.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.006929700030013919,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:55:25.036956+00:00"
+}

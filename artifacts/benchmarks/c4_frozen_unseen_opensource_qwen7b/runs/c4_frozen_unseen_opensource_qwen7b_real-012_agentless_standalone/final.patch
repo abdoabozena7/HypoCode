@@ -1,0 +1,13 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index da02d13..2420970 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -45,7 +45,7 @@ def format_sizeof(num, suffix=''):
+                 return '{0:2.1f}'.format(num) + unit + suffix
+             return '{0:3.0f}'.format(num) + unit + suffix
+         num /= 1000.0
+-    return '{0:3.1f}Y'.format(num) + suffix
++    return '{0:2.1f}Y'.format(num) + suffix
+ 
+ 
+ def format_interval(t):

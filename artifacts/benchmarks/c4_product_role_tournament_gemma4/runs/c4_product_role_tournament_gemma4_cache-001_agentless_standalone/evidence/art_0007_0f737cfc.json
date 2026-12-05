@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_0f737cfc",
+  "invocation_id": "inv_0007_0f737cfc",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..eef00d2 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,12 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    trait_signature = \"\" # Use a stable representation of traits\n+    if traits:\n+        # Sort items to ensure consistent key generation regardless of trait dictionary order\n+        sorted_traits = sorted(traits.items(), key=lambda item: str(item[0]))\n+        trait_signature = \"|\".join([f\"{k}:{v}\" for k, v in sorted_traits])\n+    return f\"{normalized_tenant}::{normalized_flag}::{trait_signature}\"\n \n \n class FeatureFlagResolver:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.139887300087139,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..eef00d2 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,12 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    trait_signature = \"\" # Use a stable representation of traits\n+    if traits:\n+        # Sort items to ensure consistent key generation regardless of trait dictionary order\n+        sorted_traits = sorted(traits.items(), key=lambda item: str(item[0]))\n+        trait_signature = \"|\".join([f\"{k}:{v}\" for k, v in sorted_traits])\n+    return f\"{normalized_tenant}::{normalized_flag}::{trait_signature}\"\n \n \n class FeatureFlagResolver:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:44:08.406733+00:00"
+}

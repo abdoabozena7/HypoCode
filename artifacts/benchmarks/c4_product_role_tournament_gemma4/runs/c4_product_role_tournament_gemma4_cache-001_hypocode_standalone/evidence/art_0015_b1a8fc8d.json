@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_b1a8fc8d",
+  "invocation_id": "inv_0015_b1a8fc8d",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from flagcache import FeatureFlagResolver, CacheBackend, FlagDefinition, SegmentRule\nfrom unittest.mock import patch\n\ndef setup_resolver() -> tuple[FeatureFlagResolver, CacheBackend]:\n    backend = CacheBackend(ttl_seconds=120.0)\n    resolver = FeatureFlagResolver(backend)\n    # Setup flag with a rule that depends on traits\n    resolver.register(\n        FlagDefinition(\n            name=\"ai_search\",\n            default_enabled=False,\n            rules=[\n                SegmentRule(\n                    name=\"pro_tier\",\n                    required_traits={\"plan_tier\": \"pro\"},\n                    enabled=True,\n                    variant=\"vector_v2\",\n                ),\n            ],\n        )\n    )\n    return resolver, backend\n\ndef run_test(resolver: FeatureFlagResolver, backend: CacheBackend):\n    # 1. First call (Pro traits) - Should cache result for Pro\n    print(\"--- Running first evaluation (Pro) ---\")\n    res_pro = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n    # 2. Second call (Free traits) - Should NOT use Pro's cache if key is correct\n    print(\"--- Running second evaluation (Free) ---\")\n    res_free = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=10.5)\n    # 3. Third call (Pro traits again) - Should hit cache if key is correct\n    print(\"--- Running third evaluation (Pro, Cache Hit Expected) ---\")\n    res_pro_2 = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=11.0)\n\n    # The bug manifests if the second call incorrectly reads/overwrites the cache key from the first call.\n    # We check for a specific failure pattern that indicates stale data retrieval or incorrect key generation.\n    if res_free.enabled is True and res_pro.enabled is False:\n        print('DIAG_H1_BUG') # Indicates 'free' request got 'pro' access due to cache collision/stale read\n    elif res_pro_2.enabled is False: \n         # This branch handles the case where the second call corrupted the state for the third call.\n         print('DIAG_H1_BUG') # Indicates corruption affecting subsequent reads\n    else:\n        print('DIAG_H1_CLEAN')\n\nresolver, backend = setup_resolver()\nrun_test(resolver, backend)",
+    "description": "Test Cache Key Generation with Trait Set Variation (Order/Content)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test Cache Key Generation with Trait Set Variation (Order/Content))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18258559983223677,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:45:22.895039+00:00"
+}

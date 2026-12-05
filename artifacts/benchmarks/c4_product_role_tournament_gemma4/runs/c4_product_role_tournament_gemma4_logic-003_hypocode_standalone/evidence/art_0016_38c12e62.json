@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0016_38c12e62",
+  "invocation_id": "inv_0016_38c12e62",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cursorpage/paginator.py",
+    "edits": [
+      {
+        "old_text": "        if item.score != cursor_score:",
+        "new_text": "        if item.score < cursor_score:"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cursorpage/paginator.py\ndiff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..d9f5672 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -19,7 +19,7 @@ def _is_strictly_after(\n     descending_score: bool,\n ) -> bool:\n     if descending_score:\n-        if item.score != cursor_score:\n+        if item.score < cursor_score:\n             return item.score < cursor_score\n         return item.item_id < cursor_id\n     if item.score != cursor_score:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21033710008487105,
+  "affected_files": [
+    "cursorpage/paginator.py"
+  ],
+  "git_diff_after": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..d9f5672 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -19,7 +19,7 @@ def _is_strictly_after(\n     descending_score: bool,\n ) -> bool:\n     if descending_score:\n-        if item.score != cursor_score:\n+        if item.score < cursor_score:\n             return item.score < cursor_score\n         return item.item_id < cursor_id\n     if item.score != cursor_score:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T05:59:57.276423+00:00"
+}

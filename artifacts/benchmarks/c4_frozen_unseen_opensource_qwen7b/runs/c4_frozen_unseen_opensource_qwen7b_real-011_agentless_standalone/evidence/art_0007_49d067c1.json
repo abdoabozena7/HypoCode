@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0007_49d067c1",
+  "invocation_id": "inv_0007_49d067c1",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "path/a.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "File does not exist: path/a.py",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0007718999404460192,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "File does not exist: path/a.py",
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:05:04.549699+00:00"
+}

@@ -1,0 +1,133 @@
+{
+  "run_id": "c4_product_role_tournament_gemma4_integ-003_hypocode_standalone",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T06:07:46.499281+00:00",
+  "completed_at": "2026-12-05T06:11:52.298568+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 240.0s exceeded (245.80s).",
+  "reproduction_evidence_ref": "art_0002_7b17dab7",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `LatencyCollector.record_seconds` method incorrectly converts the input seconds (e.g., 0.250s) to milliseconds by multiplying by 1000, storing it as a float value in MetricSample. However, when this sample is processed later through `summarize_route`, if subsequent logic assumes all values are already scaled or handles scaling inconsistently across different paths (especially regarding the final unit used for summary statistics), an unintended double-scaling might occur during aggregation.",
+      "suspected_files": [
+        "metricpipe/collector.py",
+        "metricpipe/aggregator.py"
+      ],
+      "suspected_functions": [
+        "LatencyCollector.record_seconds",
+        "summarize_route"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `RouteSummary` dataclass is initialized with a default unit of 's' in its definition, but the test case expects millisecond output. While `record_seconds` correctly stores values as milliseconds (by multiplying by 1000), if `summarize_route` or subsequent logic incorrectly assumes that all input samples are already scaled to seconds when calculating percentiles/max, it might apply a scaling factor twice: once in the collector and potentially again during aggregation.",
+      "suspected_files": [
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py"
+      ],
+      "suspected_functions": [
+        "summarize_route",
+        "_percentile"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `render_latency_lines` function relies on the unit stored in `RouteSummary.unit`. Since `record_seconds` forces all recorded values to be scaled and marked as 'ms' (by setting sample value = duration * 1000.0), the resulting summary object should consistently use 'ms'. The observed failure suggests that when calculating p50, p95, or max in `render_latency_lines`, if the unit is incorrectly interpreted or defaulted to seconds ('s') despite being populated with millisecond values (or vice versa due to an incorrect assumption about what `summary.unit` represents), it causes a scaling error.",
+      "suspected_files": [
+        "metricpipe/exporter.py",
+        "metricpipe/aggregator.py"
+      ],
+      "suspected_functions": [
+        "_to_ms",
+        "render_latency_lines"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_7b17dab7",
+      "invocation_id": "inv_0002_7b17dab7",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:07:47.393276+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 11,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 245.799288,
+    "input_tokens": 29729,
+    "output_tokens": 15949,
+    "total_tokens": 45678,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_integ-003_hypocode_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_integ-003_hypocode_standalone\\events.jsonl"
+}

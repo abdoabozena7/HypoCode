@@ -1,0 +1,12 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+index 474b1c8..65ed367 100644
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -184,6 +184,7 @@ class ObjectWrapper(object):
+         """
+         Thin wrapper around a given object
+         """
++        super().__init__()
+         self.wrapper_setattr('_wrapped', wrapped)
+ 
+ 

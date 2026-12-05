@@ -1,0 +1,60 @@
+{
+  "run_id": "c4_product_role_tournament_gemma4_cache-001_hypocode_escalated_s1",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T06:37:47.228670+00:00",
+  "completed_at": "2026-12-05T06:38:08.596242+00:00",
+  "final_status": "visible_tests_passed",
+  "status_reason": "Visible tests passed.",
+  "reproduction_evidence_ref": "art_0002_e28aae9a",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original cache key generation function `_build_cache_key` only used `tenant_id` and `flag_name`, ignoring the `traits` dictionary. When traits change (e.g., from {'plan_tier': 'pro'} to {'plan_tier': 'free'}), subsequent calls for the same tenant/flag combination would incorrectly retrieve a cached result based on the first set of traits, leading to stale or incorrect evaluations. The fix updates `_build_cache_key` to incorporate a deterministic signature derived from all provided traits (by sorting keys) into the cache key, ensuring that each unique combination of inputs results in a unique cache entry.",
+  "root_cause_evidence_refs": [
+    "art_0002_e28aae9a"
+  ],
+  "suspected_root_cause_files": [
+    "flagcache/resolver.py"
+  ],
+  "suspected_root_cause_functions": [
+    "evaluate"
+  ],
+  "final_patch": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..af3e2db 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -9,7 +9,9 @@ from flagcache.models import EvaluationResult, FlagDefinition\n def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n     normalized_tenant = tenant_id.strip().lower()\n     normalized_flag = flag_name.strip()\n-    return f\"{normalized_tenant}::{normalized_flag}\"\n+    # Sort traits keys to ensure consistent key generation regardless of trait dictionary order\n+    trait_signature = \"|\".join(f\"{k}:{v}\" for k, v in sorted(traits.items())) if traits else \"\"\n+    return f\"{normalized_tenant}::{normalized_flag}::{trait_signature}\"\n \n \n class FeatureFlagResolver:\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "",
+    "duration_seconds": 0.6615867998916656,
+    "artifact_ref": null,
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 9,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 21.367366,
+    "input_tokens": 3962,
+    "output_tokens": 620,
+    "total_tokens": 4582,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_cache-001_hypocode_escalated\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_cache-001_hypocode_escalated\\stage1_fast_pass\\events.jsonl"
+}

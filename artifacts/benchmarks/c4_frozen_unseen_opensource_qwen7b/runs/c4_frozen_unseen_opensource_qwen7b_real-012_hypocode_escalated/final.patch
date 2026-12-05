@@ -1,0 +1,16 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index da02d13..6dac4cf 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -360,7 +360,10 @@ class tqdm(object):
+         self.n = 0
+ 
+     def __len__(self):
+-        return len(self.iterable)
++        if self.iterable is not None:
++            return len(self.iterable)
++        else:
++            return 0
+ 
+     def __iter__(self):
+         ''' Backward-compatibility to use: for x in tqdm(iterable) '''

@@ -1,0 +1,133 @@
+{
+  "run_id": "c4_product_role_tournament_gemma4_cache-001_hypocode_to_conventional_h3_diag",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T05:46:45.124671+00:00",
+  "completed_at": "2026-12-05T05:48:49.083894+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget of 108.0s exceeded (123.96s).",
+  "reproduction_evidence_ref": "art_0002_e498a4b6",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The cache key generation in `FeatureFlagResolver._build_cache_key` does not account for the order or presence of traits. When calling `evaluate` sequentially with different trait sets (e.g., first with 'pro', then with 'free'), if the underlying caching mechanism relies on a simple combination of inputs, subsequent calls might incorrectly retrieve or overwrite cached results intended for a different state/trait set, leading to stale data being returned.",
+      "suspected_files": [
+        "flagcache/resolver.py",
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `FeatureFlagResolver.evaluate` method uses the cache key derived from `effective_traits`. If the traits dictionary changes between calls for the same tenant/flag (as implied by the test sequence), but the caching mechanism treats the combination of (tenant, flag) as sufficient context, a result cached using one trait set might be incorrectly served when a different trait set is used later, especially if the cache key generation ignores trait differences or normalizes them too aggressively.",
+      "suspected_files": [
+        "flagcache/resolver.py",
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "_build_cache_key",
+        "FeatureFlagResolver.evaluate"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `CacheBackend`'s `get` method might be returning a cached value that was set using an older, more permissive trait context (e.g., the 'pro' evaluation), and this stale result is being returned to the second call ('free') because the cache key generation (`_build_cache_key`) fails to distinguish between the two distinct trait contexts when retrieving the value.",
+      "suspected_files": [
+        "flagcache/backend.py",
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "CacheBackend.get",
+        "_build_cache_key"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_e498a4b6",
+      "invocation_id": "inv_0002_e498a4b6",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T05:46:46.194098+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 6,
+    "model_calls": 6,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 123.959223,
+    "input_tokens": 16371,
+    "output_tokens": 8201,
+    "total_tokens": 24572,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_cache-001_hypocode_to_conventional_h3\\phase1_hypocode_diag",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_cache-001_hypocode_to_conventional_h3\\phase1_hypocode_diag\\events.jsonl"
+}

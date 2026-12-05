@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_5ef5c510",
+  "invocation_id": "inv_0017_5ef5c510",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from orderflow.checkout import finalize_checkout, LineItem\nfrom orderflow.ledger import LedgerBook\n\n# Setup for the failing test case: $10k item, 1% tax rate (1000 bps)\nledger = LedgerBook()\nitems = [LineItem(\"monitor\", 10000, 1)]\ntry:\n    receipt = finalize_checkout(\"ord-3\", items, 1000, ledger, promo_code=\"SAVE20\")\n    # The failure implies that one of the calculated values (discount, net_subtotal) is wrong.\n    # We check if the final total matches the expected $8,800 (8800 cents).\n    print('DIAG_H1_BUG' if receipt.total_cents != 8800 else 'DIAG_H1_CLEAN')\nexcept Exception:\n    # Catching any exception during execution path testing\n    print('DIAG_H1_BUG')",
+    "description": "Test full checkout flow with asymmetric promo code."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test full checkout flow with asymmetric promo code.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18132159998640418,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:39:02.787960+00:00"
+}

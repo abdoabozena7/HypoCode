@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0026_217d4250",
+  "invocation_id": "inv_0026_217d4250",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py\nindex a67522d..412624f 100644\n--- a/metricpipe/aggregator.py\n+++ b/metricpipe/aggregator.py\n@@ -27,17 +27,20 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n     if not samples:\n         return RouteSummary(route=route, count=0, p50=0.0, p95=0.0, max_value=0.0, unit=\"ms\")\n \n+    # Determine the expected base unit from the first sample, assuming it dictates normalization.\n     first_unit = samples[0].unit\n     normalized: list[float] = []\n     for sample in samples:\n         if sample.unit == first_unit:\n             normalized.append(sample.value)\n         elif sample.unit == \"s\" and first_unit == \"ms\":\n+            # Sample is seconds, base unit is milliseconds -> scale up\n             normalized.append(sample.value * 1_000.0)\n         elif sample.unit == \"ms\" and first_unit == \"s\":\n+            # Sample is milliseconds, base unit is seconds -> scale down\n             normalized.append(sample.value / 1_000.0)\n         else:\n-            raise ValueError(f\"Unsupported unit: {sample.unit!r}\")\n+            raise ValueError(f\"Unsupported unit combination: {sample.unit!r} vs expected base {first_unit!r}\")\n \n     ordered = sorted(normalized)\n     return RouteSummary(\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14712119987234473,
+  "affected_files": [
+    "metricpipe/aggregator.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/aggregator.py b/metricpipe/aggregator.py\nindex a67522d..412624f 100644\n--- a/metricpipe/aggregator.py\n+++ b/metricpipe/aggregator.py\n@@ -27,17 +27,20 @@ def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n     if not samples:\n         return RouteSummary(route=route, count=0, p50=0.0, p95=0.0, max_value=0.0, unit=\"ms\")\n \n+    # Determine the expected base unit from the first sample, assuming it dictates normalization.\n     first_unit = samples[0].unit\n     normalized: list[float] = []\n     for sample in samples:\n         if sample.unit == first_unit:\n             normalized.append(sample.value)\n         elif sample.unit == \"s\" and first_unit == \"ms\":\n+            # Sample is seconds, base unit is milliseconds -> scale up\n             normalized.append(sample.value * 1_000.0)\n         elif sample.unit == \"ms\" and first_unit == \"s\":\n+            # Sample is milliseconds, base unit is seconds -> scale down\n             normalized.append(sample.value / 1_000.0)\n         else:\n-            raise ValueError(f\"Unsupported unit: {sample.unit!r}\")\n+            raise ValueError(f\"Unsupported unit combination: {sample.unit!r} vs expected base {first_unit!r}\")\n \n     ordered = sorted(normalized)\n     return RouteSummary(\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T06:42:07.016717+00:00"
+}

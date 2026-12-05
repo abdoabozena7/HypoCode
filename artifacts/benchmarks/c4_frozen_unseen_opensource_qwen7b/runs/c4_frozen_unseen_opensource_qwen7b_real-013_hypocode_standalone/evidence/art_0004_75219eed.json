@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0004_75219eed",
+  "invocation_id": "inv_0004_75219eed",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "(?:def|class)\\s+(?:generate_context)\\b",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "cookiecutter/generate.py:70: def generate_context(",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19003989989869297,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:21:35.025758+00:00"
+}

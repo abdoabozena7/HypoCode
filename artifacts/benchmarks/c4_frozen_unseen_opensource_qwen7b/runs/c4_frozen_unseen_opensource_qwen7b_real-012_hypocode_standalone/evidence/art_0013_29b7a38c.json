@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0013_29b7a38c",
+  "invocation_id": "inv_0013_29b7a38c",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "tqdm/_tqdm.py",
+    "old_text": "return '{0:3.0f}'.format(num) + unit + suffix\n        num /= 1000.0\n    return '{0:3.1f}Y'.format(num) + suffix",
+    "new_text": "if abs(num) < 10:\n            return '{0:2.1f}'.format(num) + unit + suffix\n        elif abs(num) < 100:\n            return '{0:3.0f}'.format(num) + unit + suffix\n        else:\n            return '{0:3.1f}Y'.format(num) + suffix",
+    "edits": [
+      {
+        "old_text": "return '{0:3.0f}'.format(num) + unit + suffix\n        num /= 1000.0\n    return '{0:3.1f}Y'.format(num) + suffix",
+        "new_text": "if abs(num) < 10:\n            return '{0:2.1f}'.format(num) + unit + suffix\n        elif abs(num) < 100:\n            return '{0:3.0f}'.format(num) + unit + suffix\n        else:\n            return '{0:3.1f}Y'.format(num) + suffix"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in tqdm/_tqdm.py at line 47: expected an indented block after 'if' statement on line 46 (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14907129993662238,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in tqdm/_tqdm.py at line 47: expected an indented block after 'if' statement on line 46 (check indentation and JSON backslash escaping)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:13:32.225325+00:00"
+}

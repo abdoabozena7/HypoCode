@@ -1,0 +1,15 @@
+diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py
+index 6da8537..8ef65cf 100644
+--- a/cursorpage/paginator.py
++++ b/cursorpage/paginator.py
+@@ -41,9 +41,7 @@ class KeysetPaginator:
+         else:
+             c_score, c_id = decode_cursor(after_cursor)
+             candidates = [
+-                it
+-                for it in self._ordered
+-                if _is_strictly_after(it, c_score, c_id, self._descending)
++                it for it in self._ordered if _is_strictly_after(it, c_score, c_id, self._descending)
+             ]
+ 
+         slice_items = candidates[:limit]

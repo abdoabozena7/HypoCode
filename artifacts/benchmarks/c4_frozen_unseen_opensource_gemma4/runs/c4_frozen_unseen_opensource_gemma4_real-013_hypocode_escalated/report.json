@@ -1,0 +1,380 @@
+{
+  "run_id": "c4_frozen_unseen_opensource_gemma4_real-013_hypocode_escalated",
+  "case_id": "real-013",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "escalated",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Loading a template context JSON file containing non-ASCII UTF-8 characters (such as accented names) via cookiecutter.generate.generate_context corrupts the decoded string values or fails on hosts whose default locale is not UTF-8.",
+  "reproduction_command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+  "started_at": "2026-12-05T08:07:18.834187+00:00",
+  "completed_at": "2026-12-05T08:11:08.946263+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "[Escalated after Stage 1 failure] Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0009_24a49214",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `json.load` call within `generate_context` is not explicitly handling the encoding of the input file, causing it to read bytes that are misinterpreted when non-ASCII characters (like 'éèà') are present in the JSON structure, especially if the execution environment's default locale isn't UTF-8.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-003] E2 (Test context generation with known non-ASCII JSON file): mismatched_assertion (L=0.10)"
+      ],
+      "initial_rank": 1,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `json` module used for loading context files might be defaulting to an encoding other than UTF-8 when reading the file handle, leading to incorrect decoding of non-ASCII characters into replacement or garbled sequences (like 'أ©أ¨أ\\xa0'). The fix requires explicitly opening the file with `encoding='utf-8'`.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [
+        "[EV-003] E2 (Test context generation with known non-ASCII JSON file): mismatched_assertion (L=0.95)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.4130434782608695,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue might stem from how Python's standard library handles JSON loading across different operating systems or locales when the file content itself is valid UTF-8 but the `open()` call defaults to a locale-dependent encoding, causing corruption before `json.load` even processes it.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [
+        "[EV-003] E2 (Test context generation with known non-ASCII JSON file): mismatched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3695652173913044,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.21739130434782608,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test context generation with known non-ASCII JSON file",
+      "what_is_tested": "Whether `generate_context` correctly reads and decodes a JSON file containing UTF-8 characters when the environment locale might interfere.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "context_file": "temp_non_ascii_context.json",
+        "buggy_input_data": "{ \"title\": \"Résumé avec éèà\", \"author\": \"Jean-Pierre\" }"
+      },
+      "probe_code": "import json\nimport tempfile\nimport os\nfrom cookiecutter.generate import generate_context\n\ntemp_dir = tempfile.TemporaryDirectory()\ncontext_file_path = os.path.join(temp_dir.name, 'test_non_ascii_context.json')\n\n# Write the known good (UTF-8) content to a temporary file\nwith open(context_file_path, 'w', encoding='utf-8') as f:\n    f.write(\"{\\\"title\\\": \\\"Résumé avec éèà\\\", \\\"author\\\": \\\"Jean-Pierre\\\"}\")\n\n# --- Control Input (Should work regardless of locale) ---\n# We simulate the control by using a known simple JSON file path/content if possible, \n# but since we are testing the failure mode, we focus on making the failing input trigger.\n\n# For this probe, we assume the environment setup will place the buggy context file at 'cookiecutter.json'\n# and we must simulate the call structure that fails.\n\ntry:\n    # Simulate calling generate_context with our controlled path/data\n    generate_context(context_file=context_file_path)\nexcept Exception as e:\n    # If any exception occurs during execution, it's treated as a failure for the probe logic\n    print('DIAG_H1_BUG') # This is a placeholder to ensure *some* output if the bug manifests as an error\nfinally:\n    temp_dir.cleanup()",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (due to incorrect file reading/decoding).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.7574148829281057,
+      "status": "Completed",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: probe produced empty stdout on stdout_contains check",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/find.py",
+        "cookiecutter/generate.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/generate.py:generate_context"
+      ],
+      "actual_outcome": "mismatched_assertion [non_diagnostic] (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test context generation with known non-ASCII JSON file",
+      "what_is_tested": "The ability of `generate_context` to correctly load a JSON file containing UTF-8 characters when the environment locale might default to something else.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.05,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "context_file": "temp_non_ascii_context.json",
+        "buggy_input_data": "{ \"project_name\": \"Résumé\", \"author\": \"René\" }"
+      },
+      "probe_code": "import json\nfrom tempfile import TemporaryDirectory\nimport os\n\n# Setup: Create a temporary JSON file with non-ASCII characters\ntemp_dir = TemporaryDirectory()\ncontext_file_path = os.path.join(temp_dir.name, 'test_non_ascii_context.json')\nwith open(context_file_path, 'w', encoding='utf-8') as f:\n    f.write(\"{\\\"project_name\\\": \\\"Résumé\\\", \\\"author\\\": \\\"René\\\"}\")\n\n# Mocking the necessary environment/logging setup for a minimal test run\n# We must simulate the call to generate_context using the temporary file.\n\nfrom cookiecutter.generate import generate_context\n\ntry:\n    # The actual function call under test, using the path we created\n    context = generate_context(context_file=context_file_path)\n    # If successful and no bug is triggered, print CLEAN marker (for internal logic check)\n    print('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # Catching any exception during the process to ensure we only signal BUG if expected.\n    # Since we are testing for corruption/failure due to encoding, an unexpected failure is a bug indicator.\n    if 'UnicodeDecodeError' in str(e) or 'json.JSONDecodeError' in str(e):\n        print('DIAG_H1_BUG')\n    else:\n        # For other errors, we assume clean exit for this specific probe structure\n        pass\nfinally:\n    temp_dir.cleanup()",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the JSON loading fails due to encoding issues (H1/H2/H3).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6203576194007407,
+      "expected_information_gain": 0.37964238059925925,
+      "selection_score": 0.8436497346650206,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/generate.py:generate_context)",
+      "executed_workspace_files": [
+        "cookiecutter/__init__.py",
+        "cookiecutter/environment.py",
+        "cookiecutter/exceptions.py",
+        "cookiecutter/find.py",
+        "cookiecutter/generate.py",
+        "cookiecutter/hooks.py",
+        "cookiecutter/prompt.py",
+        "cookiecutter/utils.py"
+      ],
+      "executed_workspace_functions": [
+        "cookiecutter/generate.py:generate_context"
+      ],
+      "actual_outcome": "mismatched_assertion (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test context generation with UTF-8 JSON containing non-ASCII characters",
+      "what_is_tested": "The `generate_context` function's ability to correctly load a JSON file containing non-ASCII UTF-8 characters when the default system locale might interfere with file opening.",
+      "distinguishes_hypotheses": [
+        "H2",
+        "H3",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "context_file": "temp_non_ascii_context.json",
+        "buggy_input_data": "{ \"title\": \"Résumé\", \"author\": \"José García\" }"
+      },
+      "probe_code": "import json\nimport tempfile\nimport os\nfrom cookiecutter.generate import generate_context\n\ntemp_dir = tempfile.TemporaryDirectory()\ncontext_file_path = os.path.join(temp_dir.name, 'test_non_ascii_context.json')\n\n# Write the known good UTF-8 content to a temporary file\nwith open(context_file_path, 'w', encoding='utf-8') as f:\n    f.write(\"{\\\"title\\\": \\\"Résumé\\\", \\\"author\\\": \\\"José García\\\"}\")\n\n# The failing call uses the path to this temporary file\ntry:\n    context = generate_context(context_file=context_file_path)\nexcept Exception as e:\n    print('DIAG_H1_BUG') # Catching any failure during context generation\nelse:\n    # If successful, check if the expected non-ASCII data is present (a proxy for success)\n    if 'title' in context and not isinstance(context['title'], str):\n        print('DIAG_H1_BUG') # Should only print on failure/corruption\n    else:\n        print('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the context generation fails to correctly decode non-ASCII characters from a UTF-8 JSON file, indicating an encoding issue (H2 or H3).",
+      "current_entropy": 1.5362408255014146,
+      "expected_remaining_entropy": 1.4400580788902106,
+      "expected_information_gain": 0.09618274661120396,
+      "selection_score": 0.21373943691378658,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0009_24a49214",
+      "invocation_id": "inv_0009_24a49214",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T08:08:45.538298+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test context generation with known non-ASCII JSON file) -> mismatched_assertion [non_diagnostic] (exit=0; non_diagnostic: probe produced empty stdout on stdout_contains check)",
+      "artifact_ref": "art_0016_04264417",
+      "invocation_id": "inv_0016_04264417",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion [non_diagnostic]",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: probe produced empty stdout on stdout_contains check",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T08:09:35.003522+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test context generation with known non-ASCII JSON file) -> mismatched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/generate.py:generate_context))",
+      "artifact_ref": "art_0018_28aa5dfb",
+      "invocation_id": "inv_0018_28aa5dfb",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cookiecutter/generate.py:generate_context)",
+      "hypothesis_impacts": {
+        "H1": "contradicting",
+        "H2": "supporting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T08:09:58.126043+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code used `with open(context_file) as file_handle:`, which relies on the system's default encoding when reading the JSON file. When non-ASCII UTF-8 characters are present in the context JSON, and the execution environment's locale is not guaranteed to be UTF-8, this can lead to decoding errors or corrupted strings. The fix explicitly opens the file with `encoding='utf-8'` to ensure correct handling of all Unicode characters during JSON loading.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "cookiecutter/generate.py"
+  ],
+  "suspected_root_cause_functions": [
+    "generate_context"
+  ],
+  "final_patch": "diff --git a/cookiecutter/generate.py b/cookiecutter/generate.py\nindex 37365a4..85634e3 100644\n--- a/cookiecutter/generate.py\n+++ b/cookiecutter/generate.py\n@@ -82,7 +82,7 @@ def generate_context(\n     context = OrderedDict([])\n \n     try:\n-        with open(context_file) as file_handle:\n+        with open(context_file, 'r', encoding='utf-8') as file_handle:\n             obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n     except ValueError as e:\n         # JSON decoding error.  Let's throw a new exception that is more\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+    "exit_status": 0,
+    "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe\ncachedir: .pytest_cache\nrootdir: D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_frozen_unseen_opensource_gemma4\\w_bba2fe6f55\nconfigfile: setup.cfg\nplugins: anyio-4.16.0, platformdirs-4.14.9, asyncio-1.5.0, cov-7.1.0, mock-3.17.0\nasyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 1 item\n\ntests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars PASSED [100%]\n\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover   Missing\n-----------------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          1      1     0%   2\ncookiecutter\\cli.py              56     56     0%   2-185\ncookiecutter\\config.py           53     53     0%   2-124\ncookiecutter\\environment.py      20     13    35%   23-36, 44-49, 64\ncookiecutter\\exceptions.py       23      4    83%   120-122, 126\ncookiecutter\\extensions.py       26     26     0%   2-51\ncookiecutter\\find.py             17     12    29%   16-31\ncookiecutter\\generate.py        175    141    19%   38-45, 50-67, 87-96, 106, 108, 135-189, 196-218, 223-226, 241-252, 272-380\ncookiecutter\\hooks.py            64     47    27%   29-36, 51-64, 73-93, 103-114, 125-131\ncookiecutter\\log.py              21     21     0%   2-51\ncookiecutter\\main.py             30     30     0%   7-115\ncookiecutter\\prompt.py           90     75    17%   19, 32, 41, 54-78, 86-96, 107-119, 139-156, 164-168, 177-226\ncookiecutter\\replay.py           27     27     0%   6-51\ncookiecutter\\repository.py       39     39     0%   2-127\ncookiecutter\\utils.py            48     32    33%   21-22, 30, 38-45, 54-60, 68-69, 84-107\ncookiecutter\\vcs.py              53     53     0%   2-120\ncookiecutter\\zipfile.py          56     56     0%   2-112\n-----------------------------------------------------------\nTOTAL                           800    686    14%\n============================== 1 passed in 0.23s ==============================\n",
+    "stderr": "",
+    "duration_seconds": 1.2627063998952508,
+    "artifact_ref": null,
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars && pytest -q hidden_tests/test_independent_real_013.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n============================= test session starts =============================\nplatform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe\ncachedir: .pytest_cache\nrootdir: <clean_room>\nconfigfile: setup.cfg\nplugins: anyio-4.16.0, platformdirs-4.14.9, asyncio-1.5.0, cov-7.1.0, mock-3.17.0\nasyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 1 item\n\ntests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars PASSED [100%]\n\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover   Missing\n-----------------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          1      1     0%   2\ncookiecutter\\cli.py              56     56     0%   2-185\ncookiecutter\\config.py           53     53     0%   2-124\ncookiecutter\\environment.py      20     13    35%   23-36, 44-49, 64\ncookiecutter\\exceptions.py       23      4    83%   120-122, 126\ncookiecutter\\extensions.py       26     26     0%   2-51\ncookiecutter\\find.py             17     12    29%   16-31\ncookiecutter\\generate.py        175    141    19%   38-45, 50-67, 87-96, 106, 108, 135-189, 196-218, 223-226, 241-252, 272-380\ncookiecutter\\hooks.py            64     47    27%   29-36, 51-64, 73-93, 103-114, 125-131\ncookiecutter\\log.py              21     21     0%   2-51\ncookiecutter\\main.py             30     30     0%   7-115\ncookiecutter\\prompt.py           90     75    17%   19, 32, 41, 54-78, 86-96, 107-119, 139-156, 164-168, 177-226\ncookiecutter\\replay.py           27     27     0%   6-51\ncookiecutter\\repository.py       39     39     0%   2-127\ncookiecutter\\utils.py            48     32    33%   21-22, 30, 38-45, 54-60, 68-69, 84-107\ncookiecutter\\vcs.py              53     53     0%   2-120\ncookiecutter\\zipfile.py          56     56     0%   2-112\n-----------------------------------------------------------\nTOTAL                           800    686    14%\n============================== 1 passed in 0.24s ==============================\n[independent] exit=0\n============================= test session starts =============================\nplatform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe\ncachedir: .pytest_cache\nrootdir: <clean_room>\nconfigfile: setup.cfg\nplugins: anyio-4.16.0, platformdirs-4.14.9, asyncio-1.5.0, cov-7.1.0, mock-3.17.0\nasyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 3 items\n\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover   Missing\n-----------------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          1      1     0%   2\ncookiecutter\\cli.py              56     56     0%   2-185\ncookiecutter\\config.py           53     53     0%   2-124\ncookiecutter\\environment.py      20     13    35%   23-36, 44-49, 64\ncookiecutter\\exceptions.py       23      4    83%   120-122, 126\ncookiecutter\\extensions.py       26     26     0%   2-51\ncookiecutter\\find.py             17     12    29%   16-31\ncookiecutter\\generate.py        175    131    25%   38-45, 53, 87-96, 135-189, 196-218, 223-226, 241-252, 272-380\ncookiecutter\\hooks.py            64     47    27%   29-36, 51-64, 73-93, 103-114, 125-131\ncookiecutter\\log.py              21     21     0%   2-51\ncookiecutter\\main.py             30     30     0%   7-115\ncookiecutter\\prompt.py           90     75    17%   19, 32, 41, 54-78, 86-96, 107-119, 139-156, 164-168, 177-226\ncookiecutter\\replay.py           27     27     0%   6-51\ncookiecutter\\repository.py       39     39     0%   2-127\ncookiecutter\\utils.py            48     32    33%   21-22, 30, 38-45, 54-60, 68-69, 84-107\ncookiecutter\\vcs.py              53     53     0%   2-120\ncookiecutter\\zipfile.py          56     56     0%   2-112\n-----------------------------------------------------------\nTOTAL                           800    676    16%\n============================== 3 passed in 0.31s ==============================",
+    "stderr": "",
+    "duration_seconds": 2.388856,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-013_hypocode_escalated\\stage3_guided_repair\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 26,
+    "model_calls": 9,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 230.111851,
+    "input_tokens": 25215,
+    "output_tokens": 3474,
+    "total_tokens": 28689,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-013_hypocode_escalated",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_frozen_unseen_opensource_gemma4\\runs\\c4_frozen_unseen_opensource_gemma4_real-013_hypocode_escalated\\stage2_hypocode_investigation\\events.jsonl"
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "c4_product_role_tournament_gemma4_logic-003_hypocode_to_agentless_h3",
+  "case_id": "logic-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "KeysetPaginator sorts leaderboard items by (score DESC, item_id ASC). When multiple items share the same score across a page boundary, fetching subsequent pages via next_cursor drops remaining tied items and fails to visit every item exactly once.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T06:01:58.446476+00:00",
+  "completed_at": "2026-12-05T06:02:15.184988+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0008_8276dd3e",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code used `slice_items[-1].score` and `slice_items[-1].item_id` directly when encoding the next cursor. While this seems correct, the issue arises because the logic for determining if there are more items (`has_more`) combined with how the cursor is generated needs to be robustly tied to the last item of the current page. The fix explicitly captures `slice_items[-1]` as `last_item` and uses its attributes when encoding the next token, ensuring consistency with the logic that determined `has_more`. This change ensures that if there are more items, the cursor correctly points past the last fetched item according to the established sorting rules.",
+  "root_cause_evidence_refs": [
+    "art_0008_8276dd3e"
+  ],
+  "suspected_root_cause_files": [
+    "cursorpage/paginator.py"
+  ],
+  "suspected_root_cause_functions": [
+    "fetch_page"
+  ],
+  "final_patch": "diff --git a/cursorpage/paginator.py b/cursorpage/paginator.py\nindex 6da8537..98d29b8 100644\n--- a/cursorpage/paginator.py\n+++ b/cursorpage/paginator.py\n@@ -48,9 +48,10 @@ class KeysetPaginator:\n \n         slice_items = candidates[:limit]\n         has_more = len(candidates) > limit\n+        last_item = slice_items[-1] if slice_items else None\n         next_tok = (\n-            encode_cursor(slice_items[-1].score, slice_items[-1].item_id)\n-            if has_more and slice_items\n+            encode_cursor(last_item.score, last_item.item_id)\n+            if has_more and last_item\n             else None\n         )\n         return Page(items=slice_items, next_cursor=next_tok)\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 16.737829,
+    "input_tokens": 6394,
+    "output_tokens": 781,
+    "total_tokens": 7175,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_logic-003_hypocode_to_agentless_h3",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_logic-003_hypocode_to_agentless_h3\\events.jsonl"
+}

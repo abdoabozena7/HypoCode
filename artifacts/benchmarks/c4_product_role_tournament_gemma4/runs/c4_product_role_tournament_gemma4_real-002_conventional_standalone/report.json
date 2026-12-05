@@ -1,0 +1,114 @@
+{
+  "run_id": "c4_product_role_tournament_gemma4_real-002_conventional_standalone",
+  "case_id": "real-002",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "In cookiecutter.prompt.read_user_choice, click.prompt is invoked with click.Choice(choices) after the numbered options and 'Choose from ...' prompt string have already been formatted, without disabling Click's built-in choice suffix in Click >= 7.0.",
+  "reproduction_command": "pytest -q tests/test_read_user_choice.py::test_click_invocation",
+  "started_at": "2026-12-05T06:16:42.973340+00:00",
+  "completed_at": "2026-12-05T06:17:10.119168+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_7845c508",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_7845c508",
+      "invocation_id": "inv_0002_7845c508",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:16:44.370336+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 1.",
+      "artifact_ref": "art_0003_43260f9e",
+      "invocation_id": "inv_0003_43260f9e",
+      "exit_status": 1,
+      "observed_outcome": "non_zero_or_error",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:16:47.207480+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_a8ef9b2e",
+      "invocation_id": "inv_0004_a8ef9b2e",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:16:48.916476+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The test failure indicates that `click.prompt` is being called with `show_choices=True` by default in newer versions of Click (>= 7.0), but the expected call explicitly sets it to `False`. To fix this discrepancy and match the behavior expected by the tests, I need to explicitly pass `show_choices=False` when calling `click.prompt` inside `read_user_choice`.",
+  "root_cause_evidence_refs": [
+    "art_0002_7845c508"
+  ],
+  "suspected_root_cause_files": [
+    "cookiecutter/prompt.py"
+  ],
+  "suspected_root_cause_functions": [
+    "read_user_choice"
+  ],
+  "final_patch": "diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py\nindex 45a065b..da4ada2 100644\n--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -88,7 +88,7 @@ def read_user_choice(var_name, options):\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(choices), default=default, show_choices=False\n     )\n     return choice_map[user_choice]\n \n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests/test_read_user_choice.py::test_click_invocation",
+    "exit_status": 0,
+    "stdout": "....                                                                     [100%]\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover\n-------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          2      2     0%\ncookiecutter\\cli.py              50     50     0%\ncookiecutter\\config.py           51     51     0%\ncookiecutter\\environment.py      20     13    35%\ncookiecutter\\exceptions.py       23      4    83%\ncookiecutter\\extensions.py        8      8     0%\ncookiecutter\\find.py             17     17     0%\ncookiecutter\\generate.py        165    165     0%\ncookiecutter\\hooks.py            60     60     0%\ncookiecutter\\log.py              21     21     0%\ncookiecutter\\main.py             30     30     0%\ncookiecutter\\prompt.py           89     63    29%\ncookiecutter\\replay.py           29     29     0%\ncookiecutter\\repository.py       38     38     0%\ncookiecutter\\utils.py            49     32    35%\ncookiecutter\\vcs.py              53     53     0%\ncookiecutter\\zipfile.py          61     61     0%\n-------------------------------------------------\nTOTAL                           767    697     9%\n4 passed in 0.18s\n",
+    "stderr": "",
+    "duration_seconds": 1.1108901998959482,
+    "artifact_ref": "art_0012_9527670b",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests/test_read_user_choice.py::test_click_invocation && pytest -q hidden_tests/test_independent_real_002.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n....                                                                     [100%]\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover\n-------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          2      2     0%\ncookiecutter\\cli.py              50     50     0%\ncookiecutter\\config.py           51     51     0%\ncookiecutter\\environment.py      20     13    35%\ncookiecutter\\exceptions.py       23      4    83%\ncookiecutter\\extensions.py        8      8     0%\ncookiecutter\\find.py             17     17     0%\ncookiecutter\\generate.py        165    165     0%\ncookiecutter\\hooks.py            60     60     0%\ncookiecutter\\log.py              21     21     0%\ncookiecutter\\main.py             30     30     0%\ncookiecutter\\prompt.py           89     63    29%\ncookiecutter\\replay.py           29     29     0%\ncookiecutter\\repository.py       38     38     0%\ncookiecutter\\utils.py            49     32    35%\ncookiecutter\\vcs.py              53     53     0%\ncookiecutter\\zipfile.py          61     61     0%\n-------------------------------------------------\nTOTAL                           767    697     9%\n4 passed in 0.21s\n[independent] exit=0\n..                                                                       [100%]\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover\n-------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          2      2     0%\ncookiecutter\\cli.py              50     50     0%\ncookiecutter\\config.py           51     51     0%\ncookiecutter\\environment.py      20     13    35%\ncookiecutter\\exceptions.py       23      4    83%\ncookiecutter\\extensions.py        8      8     0%\ncookiecutter\\find.py             17     17     0%\ncookiecutter\\generate.py        165    165     0%\ncookiecutter\\hooks.py            60     60     0%\ncookiecutter\\log.py              21     21     0%\ncookiecutter\\main.py             30     30     0%\ncookiecutter\\prompt.py           89     63    29%\ncookiecutter\\replay.py           29     29     0%\ncookiecutter\\repository.py       38     38     0%\ncookiecutter\\utils.py            49     49     0%\ncookiecutter\\vcs.py              53     53     0%\ncookiecutter\\zipfile.py          61     61     0%\n-------------------------------------------------\nTOTAL                           767    714     7%\n2 passed in 0.26s",
+    "stderr": "",
+    "duration_seconds": 2.172141,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_real-002_conventional_standalone\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 27.145831,
+    "input_tokens": 11956,
+    "output_tokens": 991,
+    "total_tokens": 12947,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_real-002_conventional_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_real-002_conventional_standalone\\events.jsonl"
+}

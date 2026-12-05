@@ -221,7 +221,19 @@ Executed on a consumer laptop (`NVIDIA GeForce RTX 3060 Laptop GPU 6 GB VRAM`, `
    - `qwen2.5-coder:7b` (`4,251 MiB` VRAM): `1/3` (`33%`) fixes for both; `hypocode` used **`60.3%` fewer total tokens** (`41,642` vs `104,783`), **but `+56.9%` more discrete GPU energy** (`18,907 J` vs `12,048 J`) because autoregressive output generation draws higher GPU watts per token than prompt prefill.
    - `gemma4:e4b` (`4,365 MiB` hybrid VRAM): `3/3` (`100%`) fixes for both (`15,830 J` vs `9,944 J` discrete GPU energy; CPU/DRAM watts excluded).
 
-### 6.5 Reproducible Command for Full Held-Out Evaluation (University Team)
+### 6.5 Cycle 4 Product-Role Discovery, Local `Agentless-Style` Control & Blind Unseen `tqdm`/`cookiecutter` Evaluation (`132` Additional Live Runs)
+
+1. **6-Arm Budget-Matched Product-Role Tournament (`72` runs across `qwen2.5-coder:7b` & `gemma4:e4b`, raw `power_samples.csv` persisted)**:
+   - **Monolithic `H1` (`hypocode_standalone`) Rejected as Universal Default**: On `gemma4:e4b`, `hypocode_standalone` solved `1/6` (`16.7%`, `64,452 J/fix`) vs `3/6` (`50.0%`) for `conventional`, local `Agentless-style`, and `hypocode_escalated`.
+   - **`H3` Diagnostic Intelligence Layer (`hypocode_to_agentless_h3`) Wins on 7B Local Models**: Within the identical `16`-call / `32`-tool / `240s` cap on `qwen2.5-coder:7b`, prepending a bounded 2-probe HypoCode pass doubled local `Agentless-style` verified fixes (`2/6 = 33.3%` vs `1/6 = 16.7%`) with the lowest Tokens/Fix (`29,233`) and **`-10.0%` lower GPU Joules/Fix (`15,076 J` vs `16,753 J`)**.
+   - **Triggered Scientific Escalation (`hypocode_escalated`) Wins Precision & Localization on `gemma4:e4b`**: Runs a 1-attempt fast pass first and escalates to HypoCode scientific investigation only when Stage 1 fails to produce a visible-test-passing patch—achieving `3/6` (`50.0%`) fixes, `75%` patch precision (vs `60%`), `83.3%` exact file/function hit (vs `66.7%`), and **`-43.1%` lower GPU Joules/Fix than `conventional` (`12,865 J` vs `22,614 J`)**, while candidly disclosing that standalone `Agentless-style` remains lowest-energy (`4,226 J/fix` on Gemma4 main; `14,558 J/fix` vs `35,980 J/fix` across the 20-run 4-arm intersection) when probe-backed diagnosis is not needed.
+2. **Blind Unseen Open-Source Generalization (`28`-Case Catalog: `real-010..013` across `tqdm #2, #5, #9` & `cookiecutter #1`, `32` runs)**:
+   - On `qwen2.5-coder:7b`, all 4 arms scored `0/4` repairs, **but `hypocode_escalated` achieved `100%` (`4/4`) exact function localization vs `25%` (`1/4`) for `conventional` & `hypocode_standalone` at `-31.6%` lower GPU Joules than `conventional` (`37.5 kJ` vs `54.8 kJ`)**.
+   - On `gemma4:e4b`, **`hypocode_escalated` repaired blind unseen `real-013` (`cookiecutter #1` UTF-8 context decoding)** after Stage 1 failed visible tests (`1/4` vs `0/4` `hypocode_standalone`, tying `1/4` `conventional` & `Agentless-style`, with `100%` [`4/4`] exact function hit and `2x` patch precision [`50%` vs `25%`] over `Agentless-style`) — establishing **3 distinct verified open-source `BugsInPy` repairs (`PySnooper #3`, `cookiecutter #3`, `cookiecutter #1`)**.
+3. **Heterogeneous-Cost Selection (`c4_heterogeneous_cost_selectors`, `28` runs across `4` cases)**:
+   - `linear_eig_cost` (`2/4`, `6.55` cost units/fix, `8,903` tok/fix) avoided `eig_only`'s expensive-suite trap (`1/4`, `19.20` cost units/fix, `24,663` tok/fix); `damped_eig_cost` (`8,910` tok/fix) offered zero improvement over simple `EIG / Cost`, while `cheapest_first` scored `3/4` (`7,139` tok/fix) on the pre-curated snapshot.
+
+### 6.6 Reproducible Command for Full Held-Out Evaluation (University Team)
 ```powershell
 # Using local Ollama:
 $env:HYPOCODE_MODEL_TIMEOUT = "240"

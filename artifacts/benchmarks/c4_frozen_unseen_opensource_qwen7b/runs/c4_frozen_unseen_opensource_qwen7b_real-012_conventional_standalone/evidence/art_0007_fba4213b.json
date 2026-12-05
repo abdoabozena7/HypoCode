@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_fba4213b",
+  "invocation_id": "inv_0007_fba4213b",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "format_meter",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "tqdm/__init__.py:4: from ._tqdm import format_meter\ntqdm/__init__.py:6: __all__ = ['tqdm', 'trange', 'format_interval', 'format_meter']\ntqdm/_tqdm.py:21: __all__ = ['tqdm', 'trange', 'format_interval', 'format_meter']\ntqdm/_tqdm.py:72: def format_meter(n, total, elapsed, ncols=None, prefix='', ascii=False,\ntqdm/_tqdm.py:354:                 self.sp(format_meter(\ntqdm/_tqdm.py:459:                             ax.set_title(format_meter(\ntqdm/_tqdm.py:466:                             sp(format_meter(\ntqdm/_tqdm.py:562:                     ax.set_title(format_meter(\ntqdm/_tqdm.py:569:                     self.sp(format_meter(\ntqdm/_tqdm.py:596:                     self.sp(format_meter(\ntqdm/tests/tests_tqdm.py:11: from tqdm import format_meter\ntqdm/tests/tests_tqdm.py:22: def test_format_meter():\ntqdm/tests/tests_tqdm.py:28:     assert format_meter(0, 1000, 13) == \\\ntqdm/tests/tests_tqdm.py:30:     assert format_meter(0, 1000, 13, ncols=68, prefix='desc: ') == \\\ntqdm/tests/tests_tqdm.py:32:     assert format_meter(231, 1000, 392) == \\\ntqdm/tests/tests_tqdm.py:35:     assert format_meter(10000, 1000, 13) == \\\ntqdm/tests/tests_tqdm.py:37:     assert format_meter(231, 1000, 392, ncols=56, ascii=True) == \\\ntqdm/tests/tests_tqdm.py:40:     assert format_meter(100000, 1000, 13, unit_scale=True, unit='iB') == \\\ntqdm/tests/tests_tqdm.py:42:     assert format_meter(100, 1000, 12, ncols=0) == \\\ntqdm/tests/tests_tqdm.py:48:     assert '9.00 ' in format_meter(1, 9, 1, unit_scale=True, unit='B')\ntqdm/tests/tests_tqdm.py:49:     assert '99.0 ' in format_meter(1, 99, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:50:     assert '999 ' in format_meter(1, 999, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:51:     assert '9.99K ' in format_meter(1, 9994, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:52:     assert '10.0K ' in format_meter(1, 9999, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:53:     assert '99.5K ' in format_meter(1, 99499, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:54:     assert '100K ' in format_meter(1, 99999, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:55:     assert '1.00M ' in format_meter(1, 999999, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:56:     assert '1.00G ' in format_meter(1, 999999999, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:57:     assert '1.00T ' in format_meter(1, 999999999999, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:58:     assert '1.00P ' in format_meter(1, 999999999999999, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:59:     assert '1.00E ' in format_meter(1, 999999999999999999, 1, unit_scale=True)\ntqdm/tests/tests_tqdm.py:60:     assert '1.00Z ' in format_meter(1, 999999999999999999999, 1,\ntqdm/tests/tests_tqdm.py:62:     assert '1.0Y ' in format_meter(1, 999999999999999999999999, 1,\ntqdm/tests/tests_tqdm.py:64:     assert '10.0Y ' in format_meter(1, 9999999999999999999999999, 1,\ntqdm/tests/tests_tqdm.py:66:     assert '100.0Y ' in format_meter(1, 99999999999999999999999999, 1,\ntqdm/tests/tests_tqdm.py:68:     assert '1000.0Y ' in format_meter(1, 999999999999999999999999999, 1,",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.002659599995240569,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:11:40.256908+00:00"
+}

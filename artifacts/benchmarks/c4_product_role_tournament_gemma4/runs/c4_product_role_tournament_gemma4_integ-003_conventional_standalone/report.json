@@ -1,0 +1,131 @@
+{
+  "run_id": "c4_product_role_tournament_gemma4_integ-003_conventional_standalone",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "conventional",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T06:05:31.478606+00:00",
+  "completed_at": "2026-12-05T06:07:27.243592+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after conventional patch.",
+  "reproduction_evidence_ref": "art_0002_c5262fe5",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_c5262fe5",
+      "invocation_id": "inv_0002_c5262fe5",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:05:32.234978+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 1.",
+      "artifact_ref": "art_0003_01f2f5a6",
+      "invocation_id": "inv_0003_01f2f5a6",
+      "exit_status": 1,
+      "observed_outcome": "non_zero_or_error",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:05:34.653355+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0004_c2d202bc",
+      "invocation_id": "inv_0004_c2d202bc",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:05:36.790584+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0005_9fdd17d1",
+      "invocation_id": "inv_0005_9fdd17d1",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:05:39.394904+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": null,
+      "stage": "EXECUTE",
+      "summary": "Tool read_file exited with status 0.",
+      "artifact_ref": "art_0006_35b71fc1",
+      "invocation_id": "inv_0006_35b71fc1",
+      "exit_status": 0,
+      "observed_outcome": "succeeded",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T06:05:41.925313+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The issue stems from `summarize_route` returning a `RouteSummary` where the values (p50, p95, max_value) are stored in units that might not be 'ms' if seconds were involved during aggregation. Specifically, when recording durations as seconds and then summarizing them, the resulting summary unit is set to \"s\" by default or based on how `summarize_route` calculates it (it seems to use \"s\" for its internal representation before passing it). However, in `render_latency_lines`, we assume that if the final output must be milliseconds ('ms'), any value derived from seconds needs conversion. \n\nThe original implementation of `_to_ms` only handled 'ms' and 's'. When `summarize_route` calculates percentiles/max using values normalized to a common unit (which seems to result in floats that need scaling), if the summary object retains \"s\" as its unit, we must convert it. \n\nThe test case records seconds (`0.250`) which are converted to milliseconds *inside* `record_seconds` ($\text{value} = 0.250 \times 1000.0$). However, the aggregation logic in `summarize_route` seems flawed regarding unit tracking or scaling when mixing units.\n\nThe fix here addresses how `render_latency_lines` interprets the summary's unit: if it sees 's', it assumes the value needs to be scaled by 1000. If it already is 'ms', it uses it directly, fixing the double-scaling issue that occurred when values were already in milliseconds but treated as seconds during rendering.",
+  "root_cause_evidence_refs": [
+    "art_0002_c5262fe5"
+  ],
+  "suspected_root_cause_files": [
+    "metricpipe/exporter.py"
+  ],
+  "suspected_root_cause_functions": [
+    "render_latency_lines"
+  ],
+  "final_patch": "diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..7f45823 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -4,10 +4,11 @@ from metricpipe.aggregator import RouteSummary\n \n \n def _to_ms(value: float, unit: str) -> float:\n-    if unit == \"ms\":\n-        return value\n+    # If the original unit was seconds ('s'), it means 'summary' calculated values in seconds.\n     if unit == \"s\":\n-        return value * 1_000.0\n+        return value * 1000.0 # Convert to ms for final output format\n+    elif unit == \"ms\":\n+        return value\n     raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n \n \n",
+  "visible_verification": {
+    "passed": false,
+    "command": "pytest -q tests/test_reproduce.py",
+    "exit_status": 1,
+    "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_ test_recorded_second_durations_export_true_milliseconds_without_double_scaling _\n\n    def test_recorded_second_durations_export_true_milliseconds_without_double_scaling() -> None:\n        collector = LatencyCollector()\n        for sec in (0.100, 0.150, 0.200, 0.250):\n            collector.record_seconds(\"/v1/search\", sec)\n    \n        summary = summarize_route(\"/v1/search\", collector.drain_route(\"/v1/search\"))\n        lines = render_latency_lines([summary])\n>       assert lines == [\n            'http_latency_ms{route=\"/v1/search\"} count=4 p50=150.0 p95=250.0 max=250.0'\n        ]\nE       assert ['http_latenc...max=250000.0'] == ['http_latenc....0 max=250.0']\nE         \nE         At index 0 diff: 'http_latency_ms{route=\"/v1/search\"} count=4 p50=150000.0 p95=250000.0 max=250000.0' != 'http_latency_ms{route=\"/v1/search\"} count=4 p50=150.0 p95=250.0 max=250.0'\nE         Use -v to get more diff\n\ntests\\test_reproduce.py:17: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_recorded_second_durations_export_true_milliseconds_without_double_scaling\n1 failed, 1 passed in 0.08s\n",
+    "stderr": "",
+    "duration_seconds": 0.8531794999726117,
+    "artifact_ref": "art_0014_a3b96ecf",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 14,
+    "model_calls": 9,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 115.76499,
+    "input_tokens": 17942,
+    "output_tokens": 7088,
+    "total_tokens": 25030,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_integ-003_conventional_standalone",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c4_product_role_tournament_gemma4\\runs\\c4_product_role_tournament_gemma4_integ-003_conventional_standalone\\events.jsonl"
+}

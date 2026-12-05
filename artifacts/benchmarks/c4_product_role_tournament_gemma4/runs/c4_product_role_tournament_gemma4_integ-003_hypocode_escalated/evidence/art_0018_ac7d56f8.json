@@ -1,0 +1,44 @@
+{
+  "artifact_id": "art_0018_ac7d56f8",
+  "invocation_id": "inv_0018_ac7d56f8",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_gemma4\\w_13af1551cd",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c4_product_role_tournament_gemma4\\w_13af1551cd\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6275068998802453,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "metricpipe/__init__.py",
+      "metricpipe/aggregator.py",
+      "metricpipe/collector.py",
+      "metricpipe/exporter.py"
+    ],
+    "executed_workspace_functions": [
+      "metricpipe/aggregator.py:_percentile",
+      "metricpipe/aggregator.py:summarize_route",
+      "metricpipe/collector.py:__init__",
+      "metricpipe/collector.py:drain_route",
+      "metricpipe/collector.py:record_raw",
+      "metricpipe/exporter.py:_to_ms",
+      "metricpipe/exporter.py:render_latency_lines"
+    ]
+  },
+  "created_at": "2026-12-05T06:41:52.274433+00:00"
+}

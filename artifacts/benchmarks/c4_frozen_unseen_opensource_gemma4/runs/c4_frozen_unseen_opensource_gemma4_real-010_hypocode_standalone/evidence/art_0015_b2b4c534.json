@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_b2b4c534",
+  "invocation_id": "inv_0015_b2b4c534",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from tqdm.std import format_meter\n# Test case simulating the failure: calling without ncols\ntry:\n    result = format_meter(0, 1000, 13)\n    print('DIAG_H1_BUG' if result is None else 'DIAG_H1_CLEAN')\nexcept Exception as e:\n    # Catching any exception during execution for robustness in the probe environment\n    print('DIAG_H1_BUG') # Treat unexpected failure as evidence of bug",
+    "description": "Test format_meter with no ncols (H1/H3)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test format_meter with no ncols (H1/H3))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1902183999773115,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T07:31:56.883152+00:00"
+}

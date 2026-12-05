@@ -219,3 +219,20 @@
    - Include mixed-cost diagnostic actions (`read_file` `0.25`, `run_probe` `0.35`, targeted single-test `run_tests` `1.50`, full-suite `run_tests` `4.00`) in identical-snapshot ablations at `repeats >= 3` to test true `EIG / Cost` ranking crossovers against `eig_only`, and execute an external open-source baseline (e.g., `Agentless` / `mini-swe-agent`) on the same cases.
 5. **`GOAL-C4-05` (Developer Debugging User Study & Persist Raw Power Traces — `R1 +0.5, R3 +0.5, U3 +0.5` -> `+1.5` pts)**:
    - Conduct a small, honest timed debugging task with 4–6 university developers comparing bug diagnosis with vs. without HypoCode's PR Triage Brief, and persist raw timestamped `nvidia-smi` CSV power samples in `run_accessibility_power_study.py`.
+
+---
+
+## 5. Cycle 4 Realized Outcomes (`73.0 -> 73.5` / Strict `72.0 -> 72.5`) & Cycle 5 Finals Backlog (`2026-12-05`)
+
+### 5.1 Cycle 4 Realized Outcomes (`+0.5` Net Audited Score Gain, `132` New Live Runs, `96/96` Tests)
+
+- **Product-Role Discovery (`Goals 1–3`)**: Rejected monolithic `H1` (`hypocode_standalone`: `1/6` on Gemma4, `0/4` on unseen OSS) and empirically established a regime-aware hybrid role: **`H3` Diagnostic Intelligence Layer** for 7B local models (`2/6` vs `1/6` fixes, `-10.0%` GPU J/fix vs local `Agentless-style`) and **Triggered Scientific Escalation (`hypocode_escalated`)** for 9B+ models (`3/6` vs `1/6` monolithic `hypocode`, `-43.1%` GPU J/fix vs `conventional`, `100%` [`8/8`] exact function localization on unseen `tqdm` + `cookiecutter`).
+- **3rd Distinct Real-World Open-Source `BugsInPy` Repair (`R2: 3.5 -> 4.0`)**: Prepared 4 blind unseen defects (`real-010..013`: `tqdm #2, #5, #9`, `cookiecutter #1`; `28/28` verified, `0` vault leaks) and verified blind unseen repair of `real-013` (`cookiecutter #1`) via Stage 1 failure $\to$ Stage 2 escalation $\to$ Stage 3 repair.
+- **Trustworthy Reasoning & Budget Hardening (`Goal 4 & B1–B4, B6`)**: Closed `os._exit(0)`, `python -uc`, `run_tests` tool-label mismatch, comment-only sentinels, nested discarded calls, independent constant-variable marker prints, module-metadata dunders, `real-013` `E2` uninspected `try` returns, central `H_UNK = 0.50` likelihood neutrality, `Agentless` distinct provenance + single post-selection verifier, and pre-start cancellation / `max_tool_calls` clamps (`0/30` FSR, `0/7` FRR, `96/96` tests passing).
+
+### 5.2 Prioritized Cycle 5 Outcome Backlog (Pre-Dec 10 Submission & Dec 28–29 Cairo Finals)
+
+1. **`GOAL-C5-01` (Mandatory Pre-Dec 10 Human Deliverables — `P1 +1.0, P3 +0.5` -> `+1.5` pts)**: Record & upload the `4:30` working demo video (`SUB-01`), submit the official Google Form proposal (`SUB-03`), and secure the Dean-signed endorsement letter (`SUB-04` / `ADM-01..05`).
+2. **`GOAL-C5-02` (Multi-Repeat `repeats >= 3` Paired Statistical Evaluation & Frontier Cloud API — `I3 +0.5, T4 +0.5, M4 +0.5, S2 +1.0` -> `+2.5` pts)**: Run `repeats >= 3` paired tournaments with cryptographic config/prompt provenance manifests and evaluate at least one cloud `OpenAICompatibleProvider` model alongside local `gemma4:e4b` and `qwen2.5-coder:7b`.
+3. **`GOAL-C5-03` (Pinned External Upstream Baseline & Naturalistic Empirical-Cost Selector Study — `I2 +0.5, M2 +0.5, M4 +0.5` -> `+1.5` pts)**: Execute pinned upstream `Agentless` / `mini-swe-agent` directly on the held-out suite, and evaluate `EIG / Cost` on model-generated (non-authored) mixed-tool candidate snapshots using measured empirical tool durations.
+4. **`GOAL-C5-04` (Execute Human Developer Debugging Protocol & Large-Repo `tqdm`/`youtube-dl` Repairs — `R1 +0.5, R2 +0.5, S1 +1.0` -> `+2.0` pts)**: Run the counterbalanced 4–6 developer study in [HUMAN_EVALUATION_PROTOCOL.md](../docs/HUMAN_EVALUATION_PROTOCOL.md) and add multi-hunk patch synthesis to convert `100%` `tqdm` function localization into verified multi-location `tqdm` / `youtube-dl` repairs.
