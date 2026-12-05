@@ -1,0 +1,73 @@
+{
+  "artifact_id": "art_0007_a852ab72",
+  "invocation_id": "inv_0007_a852ab72",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_ff91e2eb0a",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_ff91e2eb0a\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_ff91e2eb0a\\.hypocode_probes\\_hypocode_trace_runner.py\", line 248, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_ff91e2eb0a\\.hypocode_probes\\_hypocode_trace_runner.py\", line 222, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e2.py\", line 6, in <module>\n    with tqdm(total=2, file=open(dir.name + '/test_output.log')) as p:\n                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\projects\\\\Ai\\\\HypoCode\\\\artifacts\\\\benchmarks\\\\c5_pilot_goal1_goal2_gemma4\\\\runs\\\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_to_minisweagent_h3_r1\\\\_netguard\\\\_tmp\\\\tmptv5sisxx/test_output.log'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5852268999442458,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "tqdm/__init__.py",
+      "tqdm/_tqdm.py",
+      "tqdm/_utils.py"
+    ],
+    "executed_workspace_functions": [],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\projects\\\\Ai\\\\HypoCode\\\\artifacts\\\\benchmarks\\\\c5_pilot_goal1_goal2_gemma4\\\\runs\\\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_to_minisweagent_h3_r1\\\\_netguard\\\\_tmp\\\\tmpls32fc_7/test_output.log'\n"
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\projects\\\\Ai\\\\HypoCode\\\\artifacts\\\\benchmarks\\\\c5_pilot_goal1_goal2_gemma4\\\\runs\\\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_to_minisweagent_h3_r1\\\\_netguard\\\\_tmp\\\\tmpu0dhmthu/test_output.log'\n"
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\projects\\\\Ai\\\\HypoCode\\\\artifacts\\\\benchmarks\\\\c5_pilot_goal1_goal2_gemma4\\\\runs\\\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_to_minisweagent_h3_r1\\\\_netguard\\\\_tmp\\\\tmpukw7rwkp/test_output.log'\n"
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\projects\\\\Ai\\\\HypoCode\\\\artifacts\\\\benchmarks\\\\c5_pilot_goal1_goal2_gemma4\\\\runs\\\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_to_minisweagent_h3_r1\\\\_netguard\\\\_tmp\\\\tmp213puajc/test_output.log'\n"
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\projects\\\\Ai\\\\HypoCode\\\\artifacts\\\\benchmarks\\\\c5_pilot_goal1_goal2_gemma4\\\\runs\\\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_to_minisweagent_h3_r1\\\\_netguard\\\\_tmp\\\\tmpzeqgg2lp/test_output.log'\n"
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\projects\\\\Ai\\\\HypoCode\\\\artifacts\\\\benchmarks\\\\c5_pilot_goal1_goal2_gemma4\\\\runs\\\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_to_minisweagent_h3_r1\\\\_netguard\\\\_tmp\\\\tmpev4zdqvo/test_output.log'\n"
+      }
+    ]
+  },
+  "created_at": "2026-12-05T13:55:20.424115+00:00"
+}

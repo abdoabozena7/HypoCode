@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0006_e5d5da10",
+  "invocation_id": "inv_0006_e5d5da10",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm import tqdm\nimport sys\ntemp_dir = tempfile.TemporaryDirectory()\n\n# --- Control Case (Working) ---\ntry:\n    with tqdm(total=3, desc='Control', disable=False) as bar:\n        for i in range(3):\n            bar.update(1)\nexcept Exception as e:\n    print(f'Control failed unexpectedly: {e}')\n\n# --- Failing Case (Test H1) ---\ntry:\n    with tqdm(total=3, desc='Buggy', disable=True) as bar:\n        # Test bool() check\n        _ = bool(bar)\n        # Test len() check\n        _ = len(bar)\nexcept AttributeError: \n    print('DIAG_H1_BUG')\nexcept Exception as e:\n    print(f'Caught unexpected exception in failing case: {e}')",
+    "description": "Test truthiness and length check on disabled tqdm instance"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test truthiness and length check on disabled tqdm instance)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23351710010319948,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:46:15.471974+00:00"
+}

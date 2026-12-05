@@ -233,7 +233,18 @@ Executed on a consumer laptop (`NVIDIA GeForce RTX 3060 Laptop GPU 6 GB VRAM`, `
 3. **Heterogeneous-Cost Selection (`c4_heterogeneous_cost_selectors`, `28` runs across `4` cases)**:
    - `linear_eig_cost` (`2/4`, `6.55` cost units/fix, `8,903` tok/fix) avoided `eig_only`'s expensive-suite trap (`1/4`, `19.20` cost units/fix, `24,663` tok/fix); `damped_eig_cost` (`8,910` tok/fix) offered zero improvement over simple `EIG / Cost`, while `cheapest_first` scored `3/4` (`7,139` tok/fix) on the pre-curated snapshot.
 
-### 6.6 Reproducible Command for Full Held-Out Evaluation (University Team)
+### 6.6 Cycle 5 Consolidation: Counterfactual Probe Sweeps, Pinned External `mini-swe-agent` (`04d809ce`), `32`-Case `5`-Repo Catalog & Multi-Trial `repeats=3` (`177` Additional Live Runs)
+
+1. **Dynamic Counterfactual Probe Validation (`EXP-C5-ADV-R1..R3`, `79` Unseen Red-Team Probes)**:
+   - Blind red-team rounds proved static AST rules alone had `14/20` (`70%`) and `12/15` (`80%`) unseen FSR. Adding in-memory `_run_counterfactual_sweeps` reduced exposed R1+R2 recheck to **`0/35` (`0%`) FSR / `0/22` (`0%`) FRR** and achieved **`1/12` (`8.3%`) FSR / `2/10` (`20%`) FRR** on a frozen blind Round-3 holdout.
+2. **Post-Snapshot LLM-Generated Candidate & Validity-Pruning Study (`c5_natural_selector_study_qwen7b`, `25` runs)**:
+   - Pre-execution static validity pruning + `EIG/Cost` (`validity_gated_eig_cost`) achieved **`4/5` (`80.0%`) verified fixes at `8,038` post-fork tok/fix and `2,875 J/fix`**, doubling unpruned `eig_per_empirical_sec`, `eig_only`, and `cheapest_first` (`2/5 = 40.0%`) and quadrupling `llm_selector` (`1/5 = 20.0%`, `18,993 J/fix`) *(conditional post-snapshot `N=5` comparison; shared capture overhead excluded)*.
+3. **Fresh Blind Open-Source `BugsInPy` (`real-014..017` across `psf/black`, `youtube-dl`, `tqdm`; `60` runs) & Multi-Trial `repeats=3` (`c5_frozen_multitrial_qwen7b_r3`, `60` runs)**:
+   - **4th Distinct Verified `BugsInPy` Repair (`real-017` `tqdm #4` across 3rd repaired OSS repo)** on Qwen7B (`1/4` for `hypocode_escalated`, `hypocode_to_agentless_h3`, and `agentless_direct_retry` vs `0/4` external `mini-swe-agent`).
+   - On Gemma4 (`repeats=2`), `hypocode_to_minisweagent_h3` increased pinned upstream `mini-swe-agent`'s symmetric downstream patched-file accuracy **4.0x (`12.5%` [`1/8`] -> `50.0%` [`4/8`])**.
+   - On 3-repeat Qwen7B (`60` runs, `0` overruns `>5s`), `hypocode_escalated` achieved **`8/12` (`66.7% ± 14.4%`, `2,515 J/fix`)** vs **`0/12` (`0.0%`, `61,846 J`)** for external `mini-swe-agent` and **`4/12` (`33.3% ± 14.4%`, `13,639 J/fix`)** for always-on `H3`, while zero-probe `agentless_direct_retry` achieved **`9/12` (`75.0% ± 0.0%`, `2,193 J/fix`)** on directly localizable stack traces.
+
+### 6.7 Reproducible Command for Full Held-Out Evaluation (University Team)
 ```powershell
 # Using local Ollama:
 $env:HYPOCODE_MODEL_TIMEOUT = "240"

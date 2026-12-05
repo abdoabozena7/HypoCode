@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0009_d1e73925",
+  "invocation_id": "inv_0009_d1e73925",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from flagcache.backend import CacheBackend\n\ncache = CacheBackend()\nkey1 = 'acme::ai_search'\nkey2 = 'acme::ai_search'\n\n# Simulate evaluations with different traits\ntraits1 = {'plan_tier': 'pro'}\ntraits2 = {'plan_tier': 'free'}\n\n# Evaluate first time\nresult1 = cache.get(key1, now=10.0)\nif result1 is None:\n    print('E1_PASS')\nelse:\n    print('E1_FAIL')\n\n# Invalidate cache for tenant\ninvalidator = TagInvalidator(cache)\ninvalidator.invalidate_tenant('acme')\n\n# Evaluate second time with different traits\nresult2 = cache.get(key2, now=12.0)\nif result2 is None:\n    print('E1_PASS')\nelse:\n    print('E1_FAIL')",
+    "description": "Check Cache Backend Invalidation Logic"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Check Cache Backend Invalidation Logic)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17661570012569427,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:18:54.549006+00:00"
+}

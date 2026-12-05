@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0012_491913de",
+  "invocation_id": "inv_0012_491913de",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "_cal_probe",
+    "python_code": "print('cal_ok')\n",
+    "description": ""
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/_cal_probe.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20439680013805628,
+  "affected_files": [
+    ".hypocode_probes/_cal_probe.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:22:36.841117+00:00"
+}

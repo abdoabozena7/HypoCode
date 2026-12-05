@@ -58,7 +58,7 @@ class OllamaProvider(ModelProvider):
         task_tag: str,
         context_metadata: dict[str, Any] | None = None,
     ) -> ModelResponse:
-        del task_tag, context_metadata
+        del task_tag
         url = f"{self._base_url}/api/chat"
         cache_key = (self._base_url, self._model_name)
         use_option_cache = self._http_client is None and self._transport is None
@@ -84,12 +84,25 @@ class OllamaProvider(ModelProvider):
             "options": dict(base_opts),
         }
 
+        req_timeout = self._timeout_seconds
+        if isinstance(context_metadata, dict) and context_metadata.get("timeout_seconds") is not None:
+            try:
+                cand_to = float(context_metadata["timeout_seconds"])
+                if cand_to <= 0.0:
+                    raise ProviderError(
+                        "Ollama request skipped: remaining wall-clock budget <= 0s.",
+                        provider_kind=self.provider_kind,
+                    )
+                req_timeout = min(self._timeout_seconds, cand_to)
+            except (TypeError, ValueError):
+                req_timeout = self._timeout_seconds
+
         start_time = time.perf_counter()
 
         def _post_chat(req_payload: dict[str, Any]) -> httpx.Response:
             if self._http_client is not None:
-                return self._http_client.post(url, json=req_payload, timeout=self._timeout_seconds)
-            with httpx.Client(timeout=self._timeout_seconds, transport=self._transport) as client:
+                return self._http_client.post(url, json=req_payload, timeout=req_timeout)
+            with httpx.Client(timeout=req_timeout, transport=self._transport) as client:
                 return client.post(url, json=payload if req_payload is payload else req_payload)
 
         def _is_oom_500(resp: httpx.Response) -> bool:
@@ -145,7 +158,7 @@ class OllamaProvider(ModelProvider):
                 response = _post_chat(retry_payload)
         except httpx.TimeoutException as exc:
             raise ProviderError(
-                f"Ollama request timed out after {self._timeout_seconds}s: {exc}",
+                f"Ollama request timed out after {req_timeout:.1f}s: {exc}",
                 provider_kind=self.provider_kind,
                 cause=exc,
             ) from exc

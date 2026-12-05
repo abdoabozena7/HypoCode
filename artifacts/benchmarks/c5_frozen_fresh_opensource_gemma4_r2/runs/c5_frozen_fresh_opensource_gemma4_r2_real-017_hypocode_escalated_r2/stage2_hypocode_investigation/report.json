@@ -1,0 +1,295 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r2_s2_diag",
+  "case_id": "real-017",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Iterating over an unsized generator or formatting progress without a known total (or when the current count exceeds total) while specifying a custom numeric unit_scale multiplier (such as unit_scale=10 or unit_scale=0.5) crashes with TypeError instead of scaling the displayed progress count and rate.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+  "started_at": "2026-12-05T15:59:38.794639+00:00",
+  "completed_at": "2026-12-05T16:00:21.236683+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0009_9d4b235c",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `format_meter` function incorrectly handles the type checking or casting of `unit_scale`. When `total` is `None` (unsized generator), and a numeric `unit_scale` is provided, the logic intended to scale 'n' and 'total' fails because it assumes both are convertible to numbers for scaling calculations, leading to a TypeError when one or both are None.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `__repr__` method calls `self.format_meter(**self.format_dict)` which passes all collected state variables, including the potentially problematic `unit_scale`. If `total` is None, and `unit_scale` is set to a non-boolean value (like 10), the internal logic within `format_meter` might attempt arithmetic operations on `None` values derived from the iteration context when calculating scaled progress metrics.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "__repr__"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue stems from how `unit_scale` is interpreted in `format_meter`. When `total` is None, the function should bypass scaling logic entirely or handle it gracefully. The current implementation likely attempts to use `unit_scale` as a multiplier for both 'n' and 'total', causing a TypeError when one of these values is missing (None) but the other is present and the scale factor is non-default.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test format_meter with None total and numeric unit_scale",
+      "what_is_tested": "The behavior of `format_meter` when `total` is `None` (unsized generator context) but a non-default, numeric `unit_scale` is provided. This specifically targets arithmetic operations involving potentially mixed types (None vs float/int).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function_call": "tqdm._tqdm__init__.format_meter(n=5, total=None, elapsed=0.1, unit_scale=10)"
+      },
+      "probe_code": "from tqdm._tqdm import format_meter\ntry:\n    # Simulate the failing call: n=5 (some count), total=None (unsized), unit_scale=10 (numeric)\n    format_meter(n=5, total=None, elapsed=0.1, unit_scale=10)\nexcept TypeError as e:\n    print('DIAG_H1_BUG')\nexcept Exception: # Catch other potential errors if the bug is not strictly TypeError\n    pass",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 or H3 holds (as both predict failure due to type mismatch in scaling).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6737906278818575,
+      "expected_information_gain": 0.3262093721181425,
+      "selection_score": 0.9320267774804072,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_main.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_gui.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_utils.py",
+        "tqdm/_version.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test format_meter with None total and numeric unit_scale",
+      "what_is_tested": "The behavior of `format_meter` when `total` is `None` (unsized generator context) but a non-default, numeric `unit_scale` is provided. This specifically targets arithmetic operations involving potentially mixed types (None vs float/int).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\n# Simulate the failing scenario: total=None, unit_scale=10.0 (numeric)\n# We use a known working control case for comparison.\n# Control Case: Total is provided and scale is default/False.\ncontrol_result = format_meter(5, 100, 0.1, unit_scale=False)\n\n# Failing Case Simulation: total=None, unit_scale=10.0 (numeric). This should trigger the bug if H1 or H3 is true.\ntry:\n    format_meter(5, None, 0.1, unit_scale=10.0)\nexcept TypeError as e:\n    # If a TypeError occurs due to None/type mismatch during scaling calculation, we flag it.\n    print('DIAG_H1_BUG')\n",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 or H3 holds (TypeError expected).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6737906278818575,
+      "expected_information_gain": 0.3262093721181425,
+      "selection_score": 0.9320267774804072,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_main.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_gui.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_utils.py",
+        "tqdm/_version.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0009_9d4b235c",
+      "invocation_id": "inv_0009_9d4b235c",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T15:59:39.823547+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test format_meter with None total and numeric unit_scale) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0013_9dcd20c8",
+      "invocation_id": "inv_0013_9dcd20c8",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T16:00:04.792848+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test format_meter with None total and numeric unit_scale) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0015_14affbf7",
+      "invocation_id": "inv_0015_14affbf7",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T16:00:21.235283+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `format_meter` function incorrectly handles the type checking or casting of `unit_scale`. When `total` is `None` (unsized generator), and a numeric `unit_scale` is provided, the logic intended to scale 'n' and 'total' fails because it assumes both are convertible to numbers for scaling calculations, leading to a TypeError when one or both are None.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 8,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 42.442046,
+    "input_tokens": 10422,
+    "output_tokens": 1511,
+    "total_tokens": 11933,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r2\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r2\\stage2_hypocode_investigation\\events.jsonl"
+}

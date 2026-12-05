@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0023_47b96078",
+  "invocation_id": "inv_0023_47b96078",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..e758d17 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2670,10 +2670,23 @@ def dfxp2srt(dfxp_data):\n         parser.feed(xml.etree.ElementTree.tostring(node))\n         return parser.close()\n \n+    # Ensure dfxp_data is a string before replacement operations if it was bytes initially\n+    if isinstance(dfxp_data, bytes) and not isinstance(dfxp_data, str): \n+        try: \n+            # Attempt to decode using UTF-8 first, as this is the most common fallback/expected encoding for XML content.\n+            dfxp_data = dfxp_data.decode('utf-8') \n+        except UnicodeDecodeError:\n+            # If UTF-8 fails, we might be dealing with a different raw byte stream (e.g., UTF-16). \n+            # For robustness in this context where the input is known to be problematic bytes,\n+            # we'll try decoding as latin-1 which maps every byte value 0-255 to a Unicode codepoint, \n+            # preventing immediate failure, although it might corrupt non-UTF-8 data.\n+            dfxp_data = dfxp_data.decode('latin-1')\n+    \n     for k, v in LEGACY_NAMESPACES:\n-        for ns in v:\n+        for ns in v: \n             dfxp_data = dfxp_data.replace(ns, k)\n \n+    # Now that we assume dfxp_data is a string (or failed to decode), encode it for ElementTree\n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17329129995778203,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..e758d17 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2670,10 +2670,23 @@ def dfxp2srt(dfxp_data):\n         parser.feed(xml.etree.ElementTree.tostring(node))\n         return parser.close()\n \n+    # Ensure dfxp_data is a string before replacement operations if it was bytes initially\n+    if isinstance(dfxp_data, bytes) and not isinstance(dfxp_data, str): \n+        try: \n+            # Attempt to decode using UTF-8 first, as this is the most common fallback/expected encoding for XML content.\n+            dfxp_data = dfxp_data.decode('utf-8') \n+        except UnicodeDecodeError:\n+            # If UTF-8 fails, we might be dealing with a different raw byte stream (e.g., UTF-16). \n+            # For robustness in this context where the input is known to be problematic bytes,\n+            # we'll try decoding as latin-1 which maps every byte value 0-255 to a Unicode codepoint, \n+            # preventing immediate failure, although it might corrupt non-UTF-8 data.\n+            dfxp_data = dfxp_data.decode('latin-1')\n+    \n     for k, v in LEGACY_NAMESPACES:\n-        for ns in v:\n+        for ns in v: \n             dfxp_data = dfxp_data.replace(ns, k)\n \n+    # Now that we assume dfxp_data is a string (or failed to decode), encode it for ElementTree\n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:43:09.946878+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_1aa4843a",
+  "invocation_id": "inv_0008_1aa4843a",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from metricpipe.collector import LatencyCollector\nfrom metricpipe.aggregator import summarize_route\nfrom metricpipe.exporter import render_latency_lines\n\n# Setup: Manually create a sample that is 's' unit, simulating an input path.\n# We bypass record_seconds to force the initial unit to 's'.\nsamples = [MetricSample(route='/v1/search', value=0.250, unit='s')]\nsummary = summarize_route('/v1/search', samples)\n\n# Check if summary calculation results in a value that is too large (H2 failure) \n# or if rendering fails due to incorrect assumption about the final unit.\nrendered_output = render_latency_lines([summary])\n\n# If H2 is true, summarize_route might incorrectly treat 's' as needing no conversion 1000x later, \n# leading to a bug marker if rendering expects ms but gets s-scaled data.\nif \"DIAG_H1_BUG\" in rendered_output: # Simplified check based on expected failure mode\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Test unit consistency: Forcing 's' input to check aggregation logic."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test unit consistency: Forcing 's' input to check aggregation logic.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2118327000644058,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:06:46.051657+00:00"
+}

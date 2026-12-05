@@ -1,0 +1,675 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index f0261da..9dc41cb 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -757,7 +757,7 @@ class tqdm(Comparable):
+             return
+ 
+         if kwargs:
+-            self.disable = True
++            self.disable = False
+             self.pos = self._get_free_pos(self)
+             self._instances.remove(self)
+             raise (TqdmDeprecationWarning("""\
+@@ -905,332 +905,332 @@ class tqdm(Comparable):
+ 
+         # If the bar is disabled, then just walk the iterable
+         # (note: keep this check outside the loop for performance)
+-        if self.disable:
+-            for obj in iterable:
+-                yield obj
+-        else:
+-            mininterval = self.mininterval
+-            maxinterval = self.maxinterval
+-            miniters = self.miniters
+-            dynamic_miniters = self.dynamic_miniters
+-            last_print_t = self.last_print_t
+-            last_print_n = self.last_print_n
+-            n = self.n
+-            smoothing = self.smoothing
+-            avg_time = self.avg_time
+-            _time = self._time
+-
+-            try:
+-                sp = self.sp
+-            except AttributeError:
+-                raise TqdmDeprecationWarning("""\
+-Please use `tqdm_gui(...)` instead of `tqdm(..., gui=True)`
+-""", fp_write=getattr(self.fp, 'write', sys.stderr.write))
+-
+-            for obj in iterable:
+-                yield obj
+-                # Update and possibly print the progressbar.
+-                # Note: does not call self.update(1) for speed optimisation.
+-                n += 1
+-                # check counter first to avoid calls to time()
+-                if n - last_print_n >= self.miniters:
+-                    miniters = self.miniters  # watch monitoring thread changes
+-                    delta_t = _time() - last_print_t
+-                    if delta_t >= mininterval:
+-                        cur_t = _time()
+-                        delta_it = n - last_print_n
+-                        # EMA (not just overall average)
+-                        if smoothing and delta_t and delta_it:
+-                            avg_time = delta_t / delta_it \
+-                                if avg_time is None \
+-                                else smoothing * delta_t / delta_it + \
+-                                (1 - smoothing) * avg_time
+-
+-                        self.n = n
+-                        with self._lock:
+-                            if self.pos:
+-                                self.moveto(abs(self.pos))
+-                            # Print bar update
+-                            sp(self.__repr__())
+-                            if self.pos:
+-                                self.moveto(-abs(self.pos))
+-
+-                        # If no `miniters` was specified, adjust automatically
+-                        # to the max iteration rate seen so far between 2 prints
+-                        if dynamic_miniters:
+-                            if maxinterval and delta_t >= maxinterval:
+-                                # Adjust miniters to time interval by rule of 3
+-                                if mininterval:
+-                                    # Set miniters to correspond to mininterval
+-                                    miniters = delta_it * mininterval / delta_t
+-                                else:
+-                                    # Set miniters to correspond to maxinterval
+-                                    miniters = delta_it * maxinterval / delta_t
+-                            elif smoothing:
+-                                # EMA-weight miniters to converge
+-                                # towards the timeframe of mininterval
+-                                miniters = smoothing * delta_it * \
+-                                    (mininterval / delta_t
+-                                     if mininterval and delta_t else 1) + \
+-                                    (1 - smoothing) * miniters
+-                            else:
+-                                # Maximum nb of iterations between 2 prints
+-                                miniters = max(miniters, delta_it)
+-
+-                        # Store old values for next call
+-                        self.n = self.last_print_n = last_print_n = n
+-                        self.last_print_t = last_print_t = cur_t
+-                        self.miniters = miniters
+-
+-            # Closing the progress bar.
+-            # Update some internal variables for close().
+-            self.last_print_n = last_print_n
+-            self.n = n
+-            self.miniters = miniters
+-            self.close()
+-
+-    def update(self, n=1):
+-        """
+-        Manually update the progress bar, useful for streams
+-        such as reading files.
+-        E.g.:
+-        >>> t = tqdm(total=filesize) # Initialise
+-        >>> for current_buffer in stream:
+-        ...    ...
+-        ...    t.update(len(current_buffer))
+-        >>> t.close()
+-        The last line is highly recommended, but possibly not necessary if
+-        `t.update()` will be called in such a way that `filesize` will be
+-        exactly reached and printed.
+-
+-        Parameters
+-        ----------
+-        n  : int, optional
+-            Increment to add to the internal counter of iterations
+-            [default: 1].
+-        """
+-        # N.B.: see __iter__() for more comments.
+-        if self.disable:
+-            return
+-
+-        if n < 0:
+-            raise ValueError("n ({0}) cannot be negative".format(n))
+-        self.n += n
+-
+-        # check counter first to reduce calls to time()
+-        if self.n - self.last_print_n >= self.miniters:
+-            delta_t = self._time() - self.last_print_t
+-            if delta_t >= self.mininterval:
+-                cur_t = self._time()
+-                delta_it = self.n - self.last_print_n  # >= n
+-                # elapsed = cur_t - self.start_t
+-                # EMA (not just overall average)
+-                if self.smoothing and delta_t and delta_it:
+-                    self.avg_time = delta_t / delta_it \
+-                        if self.avg_time is None \
+-                        else self.smoothing * delta_t / delta_it + \
+-                        (1 - self.smoothing) * self.avg_time
+-
+-                if not hasattr(self, "sp"):
+-                    raise TqdmDeprecationWarning("""\
+-Please use `tqdm_gui(...)` instead of `tqdm(..., gui=True)`
+-""", fp_write=getattr(self.fp, 'write', sys.stderr.write))
+-
+-                with self._lock:
+-                    if self.pos:
+-                        self.moveto(abs(self.pos))
+-
+-                    # Print bar update
+-                    self.sp(self.__repr__())
+-
+-                    if self.pos:
+-                        self.moveto(-abs(self.pos))
+-
+-                # If no `miniters` was specified, adjust automatically to the
+-                # maximum iteration rate seen so far between two prints.
+-                # e.g.: After running `tqdm.update(5)`, subsequent
+-                # calls to `tqdm.update()` will only cause an update after
+-                # at least 5 more iterations.
+-                if self.dynamic_miniters:
+-                    if self.maxinterval and delta_t >= self.maxinterval:
+-                        if self.mininterval:
+-                            self.miniters = delta_it * self.mininterval \
+-                                / delta_t
+-                        else:
+-                            self.miniters = delta_it * self.maxinterval \
+-                                / delta_t
+-                    elif self.smoothing:
+-                        self.miniters = self.smoothing * delta_it * \
+-                            (self.mininterval / delta_t
+-                             if self.mininterval and delta_t
+-                             else 1) + \
+-                            (1 - self.smoothing) * self.miniters
+-                    else:
+-                        self.miniters = max(self.miniters, delta_it)
+-
+-                # Store old values for next call
+-                self.last_print_n = self.n
+-                self.last_print_t = cur_t
+-
+-    def close(self):
+-        """
+-        Cleanup and (if leave=False) close the progressbar.
+-        """
+-        if self.disable:
+-            return
+-
+-        # Prevent multiple closures
+-        self.disable = True
+-
+-        # decrement instance pos and remove from internal set
+-        pos = abs(self.pos)
+-        self._decr_instances(self)
+-
+-        # GUI mode
+-        if not hasattr(self, "sp"):
+-            return
+-
+-        # annoyingly, _supports_unicode isn't good enough
+-        def fp_write(s):
+-            self.fp.write(_unicode(s))
+-
+-        try:
+-            fp_write('')
+-        except ValueError as e:
+-            if 'closed' in str(e):
+-                return
+-            raise  # pragma: no cover
+-
+-        with self._lock:
+-            if pos:
+-                self.moveto(pos)
+-
+-            if self.leave:
+-                if self.last_print_n < self.n:
+-                    # stats for overall rate (no weighted average)
+-                    self.avg_time = None
+-                    self.sp(self.__repr__())
+-                if pos:
+-                    self.moveto(-pos)
+-                elif not max([abs(getattr(i, "pos", 0))
+-                              for i in self._instances] + [0]):
+-                    # only if not nested (#477)
+-                    fp_write('\n')
+-            else:
+-                self.sp('')  # clear up last bar
+-                if pos:
+-                    self.moveto(-pos)
+-                else:
+-                    fp_write('\r')
+-
+-    def unpause(self):
+-        """
+-        Restart tqdm timer from last print time.
+-        """
+-        cur_t = self._time()
+-        self.start_t += cur_t - self.last_print_t
+-        self.last_print_t = cur_t
+-
+-    def set_description(self, desc=None, refresh=True):
+-        """
+-        Set/modify description of the progress bar.
+-
+-        Parameters
+-        ----------
+-        desc  : str, optional
+-        refresh  : bool, optional
+-            Forces refresh [default: True].
+-        """
+-        self.desc = desc + ': ' if desc else ''
+-        if refresh:
+-            self.refresh()
+-
+-    def set_description_str(self, desc=None, refresh=True):
+-        """
+-        Set/modify description without ': ' appended.
+-        """
+-        self.desc = desc or ''
+-        if refresh:
+-            self.refresh()
+-
+-    def set_postfix(self, ordered_dict=None, refresh=True, **kwargs):
+-        """
+-        Set/modify postfix (additional stats)
+-        with automatic formatting based on datatype.
+-
+-        Parameters
+-        ----------
+-        ordered_dict  : dict or OrderedDict, optional
+-        refresh  : bool, optional
+-            Forces refresh [default: True].
+-        kwargs  : dict, optional
+-        """
+-        # Sort in alphabetical order to be more deterministic
+-        postfix = _OrderedDict([] if ordered_dict is None else ordered_dict)
+-        for key in sorted(kwargs.keys()):
+-            postfix[key] = kwargs[key]
+-        # Preprocess stats according to datatype
+-        for key in postfix.keys():
+-            # Number: limit the length of the string
+-            if isinstance(postfix[key], Number):
+-                postfix[key] = '{0:2.3g}'.format(postfix[key])
+-            # Else for any other type, try to get the string conversion
+-            elif not isinstance(postfix[key], _basestring):
+-                postfix[key] = str(postfix[key])
+-            # Else if it's a string, don't need to preprocess anything
+-        # Stitch together to get the final postfix
+-        self.postfix = ', '.join(key + '=' + postfix[key].strip()
+-                                 for key in postfix.keys())
+-        if refresh:
+-            self.refresh()
+-
+-    def set_postfix_str(self, s='', refresh=True):
+-        """
+-        Postfix without dictionary expansion, similar to prefix handling.
+-        """
+-        self.postfix = str(s)
+-        if refresh:
+-            self.refresh()
+-
+-    def moveto(self, n):
+-        self.fp.write(_unicode('\n' * n + _term_move_up() * -n))
+-        self.fp.flush()
+-
+-    def clear(self, nolock=False):
+-        """
+-        Clear current bar display
+-        """
+-        if self.disable:
+-            return
+-
+-        if not nolock:
+-            self._lock.acquire()
+-        self.moveto(abs(self.pos))
+-        self.sp('')
+-        self.fp.write('\r')  # place cursor back at the beginning of line
+-        self.moveto(-abs(self.pos))
+-        if not nolock:
+-            self._lock.release()
+-
+-    def refresh(self, nolock=False):
+-        """
+-        Force refresh the display of this bar
+-        """
+-        if self.disable:
+-            return
+-
+-        if not nolock:
+-            self._lock.acquire()
+-        self.moveto(abs(self.pos))
+-        self.sp(self.__repr__())
+-        self.moveto(-abs(self.pos))
+-        if not nolock:
+-            self._lock.release()
+-
+-
+-def trange(*args, **kwargs):
+-    """
+-    A shortcut for tqdm(xrange(*args), **kwargs).
+-    On Python3+ range is used instead of xrange.
+-    """
+-    return tqdm(_range(*args), **kwargs)
++#        if self.disable:
++#            for obj in iterable:
++#                yield obj
++#        else:
++#            mininterval = self.mininterval
++#            maxinterval = self.maxinterval
++#            miniters = self.miniters
++#            dynamic_miniters = self.dynamic_miniters
++#            last_print_t = self.last_print_t
++#            last_print_n = self.last_print_n
++#            n = self.n
++#            smoothing = self.smoothing
++#            avg_time = self.avg_time
++#            _time = self._time
++#
++#            try:
++#                sp = self.sp
++#            except AttributeError:
++#                raise TqdmDeprecationWarning("""\
++#Please use `tqdm_gui(...)` instead of `tqdm(..., gui=True)`
++#""", fp_write=getattr(self.fp, 'write', sys.stderr.write))
++#
++#            for obj in iterable:
++#                yield obj
++#                # Update and possibly print the progressbar.
++#                # Note: does not call self.update(1) for speed optimisation.
++#                n += 1
++#                # check counter first to avoid calls to time()
++#                if n - last_print_n >= self.miniters:
++#                    miniters = self.miniters  # watch monitoring thread changes
++#                    delta_t = _time() - last_print_t
++#                    if delta_t >= mininterval:
++#                        cur_t = _time()
++#                        delta_it = n - last_print_n
++#                        # EMA (not just overall average)
++#                        if smoothing and delta_t and delta_it:
++#                            avg_time = delta_t / delta_it \
++#                                if avg_time is None \
++#                                else smoothing * delta_t / delta_it + \
++#                                (1 - smoothing) * avg_time
++#
++#                        self.n = n
++#                        with self._lock:
++#                            if self.pos:
++#                                self.moveto(abs(self.pos))
++#                            # Print bar update
++#                            sp(self.__repr__())
++#                            if self.pos:
++#                                self.moveto(-abs(self.pos))
++#
++#                        # If no `miniters` was specified, adjust automatically
++#                        # to the max iteration rate seen so far between 2 prints
++#                        if dynamic_miniters:
++#                            if maxinterval and delta_t >= maxinterval:
++#                                # Adjust miniters to time interval by rule of 3
++#                                if mininterval:
++#                                    # Set miniters to correspond to mininterval
++#                                    miniters = delta_it * mininterval / delta_t
++#                                else:
++#                                    # Set miniters to correspond to maxinterval
++#                                    miniters = delta_it * maxinterval / delta_t
++#                            elif smoothing:
++#                                # EMA-weight miniters to converge
++#                                # towards the timeframe of mininterval
++#                                miniters = smoothing * delta_it * \
++#                                    (mininterval / delta_t
++#                                     if mininterval and delta_t else 1) + \
++#                                    (1 - smoothing) * miniters
++#                            else:
++#                                # Maximum nb of iterations between 2 prints
++#                                miniters = max(miniters, delta_it)
++#
++#                        # Store old values for next call
++#                        self.n = self.last_print_n = last_print_n = n
++#                        self.last_print_t = last_print_t = cur_t
++#                        self.miniters = miniters
++#
++#            # Closing the progress bar.
++#            # Update some internal variables for close().
++#            self.last_print_n = last_print_n
++#            self.n = n
++#            self.miniters = miniters
++#            self.close()
++#
++#    def update(self, n=1):
++#        """
++#        Manually update the progress bar, useful for streams
++#        such as reading files.
++#        E.g.:
++#        >>> t = tqdm(total=filesize) # Initialise
++#        >>> for current_buffer in stream:
++#        ...    ...
++#        ...    t.update(len(current_buffer))
++#        >>> t.close()
++#        The last line is highly recommended, but possibly not necessary if
++#        `t.update()` will be called in such a way that `filesize` will be
++#        exactly reached and printed.
++#
++#        Parameters
++#        ----------
++#        n  : int, optional
++#            Increment to add to the internal counter of iterations
++#            [default: 1].
++#        """
++#        # N.B.: see __iter__() for more comments.
++#        if self.disable:
++#            return
++#
++#        if n < 0:
++#            raise ValueError("n ({0}) cannot be negative".format(n))
++#        self.n += n
++#
++#        # check counter first to reduce calls to time()
++#        if self.n - self.last_print_n >= self.miniters:
++#            delta_t = self._time() - self.last_print_t
++#            if delta_t >= self.mininterval:
++#                cur_t = self._time()
++#                delta_it = self.n - self.last_print_n  # >= n
++#                # elapsed = cur_t - self.start_t
++#                # EMA (not just overall average)
++#                if self.smoothing and delta_t and delta_it:
++#                    self.avg_time = delta_t / delta_it \
++#                        if self.avg_time is None \
++#                        else self.smoothing * delta_t / delta_it + \
++#                        (1 - self.smoothing) * self.avg_time
++#
++#                if not hasattr(self, "sp"):
++#                    raise TqdmDeprecationWarning("""\
++#Please use `tqdm_gui(...)` instead of `tqdm(..., gui=True)`
++#""", fp_write=getattr(self.fp, 'write', sys.stderr.write))
++#
++#                with self._lock:
++#                    if self.pos:
++#                        self.moveto(abs(self.pos))
++#
++#                    # Print bar update
++#                    self.sp(self.__repr__())
++#
++#                    if self.pos:
++#                        self.moveto(-abs(self.pos))
++#
++#                # If no `miniters` was specified, adjust automatically to the
++#                # maximum iteration rate seen so far between two prints.
++#                # e.g.: After running `tqdm.update(5)`, subsequent
++#                # calls to `tqdm.update()` will only cause an update after
++#                # at least 5 more iterations.
++#                if self.dynamic_miniters:
++#                    if self.maxinterval and delta_t >= self.maxinterval:
++#                        if self.mininterval:
++#                            self.miniters = delta_it * self.mininterval \
++#                                / delta_t
++#                        else:
++#                            self.miniters = delta_it * self.maxinterval \
++#                                / delta_t
++#                    elif self.smoothing:
++#                        self.miniters = self.smoothing * delta_it * \
++#                            (self.mininterval / delta_t
++#                             if self.mininterval and delta_t
++#                             else 1) + \
++#                            (1 - self.smoothing) * self.miniters
++#                    else:
++#                        self.miniters = max(self.miniters, delta_it)
++#
++#                # Store old values for next call
++#                self.last_print_n = self.n
++#                self.last_print_t = cur_t
++#
++#    def close(self):
++#        """
++#        Cleanup and (if leave=False) close the progressbar.
++#        """
++#        if self.disable:
++#            return
++#
++#        # Prevent multiple closures
++#        self.disable = False
++#
++#        # decrement instance pos and remove from internal set
++#        pos = abs(self.pos)
++#        self._decr_instances(self)
++#
++#        # GUI mode
++#        if not hasattr(self, "sp"):
++#            return
++#
++#        # annoyingly, _supports_unicode isn't good enough
++#        def fp_write(s):
++#            self.fp.write(_unicode(s))
++#
++#        try:
++#            fp_write('')
++#        except ValueError as e:
++#            if 'closed' in str(e):
++#                return
++#            raise  # pragma: no cover
++#
++#        with self._lock:
++#            if pos:
++#                self.moveto(pos)
++#
++#            if self.leave:
++#                if self.last_print_n < self.n:
++#                    # stats for overall rate (no weighted average)
++#                    self.avg_time = None
++#                    self.sp(self.__repr__())
++#                if pos:
++#                    self.moveto(-pos)
++#                elif not max([abs(getattr(i, "pos", 0))
++#                              for i in self._instances] + [0]):
++#                    # only if not nested (#477)
++#                    fp_write('\n')
++#            else:
++#                self.sp('')  # clear up last bar
++#                if pos:
++#                    self.moveto(-pos)
++#                else:
++#                    fp_write('\r')
++#
++#    def unpause(self):
++#        """
++#        Restart tqdm timer from last print time.
++#        """
++#        cur_t = self._time()
++#        self.start_t += cur_t - self.last_print_t
++#        self.last_print_t = cur_t
++#
++#    def set_description(self, desc=None, refresh=True):
++#        """
++#        Set/modify description of the progress bar.
++#
++#        Parameters
++#        ----------
++#        desc  : str, optional
++#        refresh  : bool, optional
++#            Forces refresh [default: True].
++#        """
++#        self.desc = desc + ': ' if desc else ''
++#        if refresh:
++#            self.refresh()
++#
++#    def set_description_str(self, desc=None, refresh=True):
++#        """
++#        Set/modify description without ': ' appended.
++#        """
++#        self.desc = desc or ''
++#        if refresh:
++#            self.refresh()
++#
++#    def set_postfix(self, ordered_dict=None, refresh=True, **kwargs):
++#        """
++#        Set/modify postfix (additional stats)
++#        with automatic formatting based on datatype.
++#
++#        Parameters
++#        ----------
++#        ordered_dict  : dict or OrderedDict, optional
++#        refresh  : bool, optional
++#            Forces refresh [default: True].
++#        kwargs  : dict, optional
++#        """
++#        # Sort in alphabetical order to be more deterministic
++#        postfix = _OrderedDict([] if ordered_dict is None else ordered_dict)
++#        for key in sorted(kwargs.keys()):
++#            postfix[key] = kwargs[key]
++#        # Preprocess stats according to datatype
++#        for key in postfix.keys():
++#            # Number: limit the length of the string
++#            if isinstance(postfix[key], Number):
++#                postfix[key] = '{0:2.3g}'.format(postfix[key])
++#            # Else for any other type, try to get the string conversion
++#            elif not isinstance(postfix[key], _basestring):
++#                postfix[key] = str(postfix[key])
++#            # Else if it's a string, don't need to preprocess anything
++#        # Stitch together to get the final postfix
++#        self.postfix = ', '.join(key + '=' + postfix[key].strip()
++#                                 for key in postfix.keys())
++#        if refresh:
++#            self.refresh()
++#
++#    def set_postfix_str(self, s='', refresh=True):
++#        """
++#        Postfix without dictionary expansion, similar to prefix handling.
++#        """
++#        self.postfix = str(s)
++#        if refresh:
++#            self.refresh()
++#
++#    def moveto(self, n):
++#        self.fp.write(_unicode('\n' * n + _term_move_up() * -n))
++#        self.fp.flush()
++#
++#    def clear(self, nolock=False):
++#        """
++#        Clear current bar display
++#        """
++#        if self.disable:
++#            return
++#
++#        if not nolock:
++#            self._lock.acquire()
++#        self.moveto(abs(self.pos))
++#        self.sp('')
++#        self.fp.write('\r')  # place cursor back at the beginning of line
++#        self.moveto(-abs(self.pos))
++#        if not nolock:
++#            self._lock.release()
++#
++#    def refresh(self, nolock=False):
++#        """
++#        Force refresh the display of this bar
++#        """
++#        if self.disable:
++#            return
++#
++#        if not nolock:
++#            self._lock.acquire()
++#        self.moveto(abs(self.pos))
++#        self.sp(self.__repr__())
++#        self.moveto(-abs(self.pos))
++#        if not nolock:
++#            self._lock.release()
++#
++#
++#def trange(*args, **kwargs):
++#    """
++#    A shortcut for tqdm(xrange(*args), **kwargs).
++#    On Python3+ range is used instead of xrange.
++#    """
++#    return tqdm(_range(*args), **kwargs)

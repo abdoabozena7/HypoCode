@@ -1,0 +1,81 @@
+{
+  "artifact_id": "art_0012_37425c8c",
+  "invocation_id": "inv_0012_37425c8c",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_3c4b4e6165",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_3c4b4e6165\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_3c4b4e6165\\.hypocode_probes\\_hypocode_trace_runner.py\", line 248, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_3c4b4e6165\\.hypocode_probes\\_hypocode_trace_runner.py\", line 222, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e2.py\", line 11, in <module>\n    result1 = resolver.evaluate('ai_search', 'acme', traits=traits1, now=10.0)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_3c4b4e6165\\flagcache\\resolver.py\", line 39, in evaluate\n    raise KeyError(f\"Unknown feature flag: {flag_name}\")\nKeyError: 'Unknown feature flag: ai_search'\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6488145000766963,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "flagcache/__init__.py",
+      "flagcache/backend.py",
+      "flagcache/invalidator.py",
+      "flagcache/models.py",
+      "flagcache/resolver.py"
+    ],
+    "executed_workspace_functions": [
+      "flagcache/backend.py:__init__",
+      "flagcache/backend.py:get",
+      "flagcache/resolver.py:__init__",
+      "flagcache/resolver.py:_build_cache_key",
+      "flagcache/resolver.py:evaluate"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nAttributeError: 'int' object has no attribute 'enabled'\n"
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nAttributeError: 'int' object has no attribute 'enabled'\n"
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nAttributeError: 'bool' object has no attribute 'enabled'\n"
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nAttributeError: 'str' object has no attribute 'enabled'\n"
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nAttributeError: 'NoneType' object has no attribute 'enabled'\n"
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nAttributeError: 'function' object has no attribute 'enabled'\n"
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:18:56.033103+00:00"
+}

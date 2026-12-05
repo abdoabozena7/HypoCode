@@ -1,0 +1,127 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_to_minisweagent_h3_r2_diag",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T15:21:26.050815+00:00",
+  "completed_at": "2026-12-05T15:23:00.769730+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0002_ddf554b5",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The function `lib2to3_parse` incorrectly assumes that the input string, even if empty or containing only whitespace/newlines (which might result from reading an empty file), will end with a newline character (`\\n`). When processing truly empty content, accessing `src_txt[-1]` causes an `IndexError`. The check should be modified to handle zero-length strings explicitly.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The call site in `format_str` passes the raw content read from an empty file (which results in an empty string or bytes that decode to one) directly into `lib2to3_parse`. If this function is called with an empty source, it fails because of boundary checks within `lib2to3_parse`, suggesting a missing guard clause for zero-length input at the entry point.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "format_str"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The error occurs deep inside `lib2to3_parse` when checking if the last character is a newline (`if src_txt[-1] != \"\\n\":`). This check should be guarded by an explicit length check (e.g., `if len(src_txt) > 0 and src_txt[-1] != \"\\n\"`) to prevent indexing errors when `src_txt` is empty.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_ddf554b5",
+      "invocation_id": "inv_0002_ddf554b5",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T15:21:27.325983+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 5,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 94.718921,
+    "input_tokens": 3533,
+    "output_tokens": 363,
+    "total_tokens": 3896,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_to_minisweagent_h3_r2\\phase1_hypocode_diag",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_to_minisweagent_h3_r2\\phase1_hypocode_diag\\events.jsonl"
+}

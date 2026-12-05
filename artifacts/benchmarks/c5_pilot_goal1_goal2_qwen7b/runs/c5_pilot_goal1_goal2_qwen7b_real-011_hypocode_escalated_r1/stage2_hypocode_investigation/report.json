@@ -1,0 +1,127 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_escalated_r1_s2_diag",
+  "case_id": "real-011",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Constructing a disabled tqdm or trange instance (for example with disable=True or non-TTY output) and evaluating bool(bar) or len(bar) crashes with AttributeError instead of matching the truthiness and length behavior of an enabled progress bar.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool",
+  "started_at": "2026-12-05T12:44:24.315402+00:00",
+  "completed_at": "2026-12-05T12:45:34.842528+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0008_8f6e4a81",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `__bool__` method is not properly defined in the `tqdm` class, leading to an AttributeError when evaluating `bool(bar)` on a disabled tqdm instance.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "__bool__"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `__len__` method is not properly defined in the `tqdm` class, leading to an AttributeError when evaluating `len(bar)` on a disabled tqdm instance.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "__len__"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `disable` parameter is not being handled correctly in the `tqdm` class, causing it to raise an AttributeError when accessed on a disabled instance.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "__init__"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0008_8f6e4a81",
+      "invocation_id": "inv_0008_8f6e4a81",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T12:44:26.434147+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 4,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 70.527131,
+    "input_tokens": 2904,
+    "output_tokens": 248,
+    "total_tokens": 3152,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_escalated_r1\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

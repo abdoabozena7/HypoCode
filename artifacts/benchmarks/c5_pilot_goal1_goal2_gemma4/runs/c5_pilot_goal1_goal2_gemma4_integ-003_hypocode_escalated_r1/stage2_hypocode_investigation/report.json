@@ -1,0 +1,314 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_gemma4_integ-003_hypocode_escalated_r1_s2_diag",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T14:10:20.880679+00:00",
+  "completed_at": "2026-12-05T14:11:17.735862+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0012_d60e9e86",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `record_seconds` method in `LatencyCollector` incorrectly converts seconds to milliseconds by multiplying by 1000.0, but the subsequent aggregation or rendering logic (specifically within `summarize_route` or `render_latency_lines`) assumes the input values are already scaled appropriately for the final output unit (milliseconds), leading to a double scaling factor when calculating statistics like p50, p95, and max.",
+      "suspected_files": [
+        "metricpipe/collector.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/exporter.py"
+      ],
+      "suspected_functions": [
+        "LatencyCollector.record_seconds",
+        "summarize_route",
+        "render_latency_lines"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `MetricSample` dataclass or the logic consuming it (e.g., in `summarize_route`) is incorrectly interpreting the stored `value`. Since `record_seconds` stores values already scaled to milliseconds (`duration_seconds * 1_000.0`), if any downstream function treats this value as raw seconds again, it will multiply by an extra factor of 1000.",
+      "suspected_files": [
+        "metricpipe/collector.py",
+        "metricpipe/aggregator.py"
+      ],
+      "suspected_functions": [
+        "MetricSample.__init__ (implicit)",
+        "summarize_route"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `render_latency_lines` function is designed to handle inputs where the underlying values are in seconds, but because `LatencyCollector.record_seconds` forces storage in milliseconds, `render_latency_lines` applies an unnecessary final scaling factor (e.g., multiplying by 1000 again) when formatting the output string.",
+      "suspected_files": [
+        "metricpipe/exporter.py"
+      ],
+      "suspected_functions": [
+        "render_latency_lines"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test double scaling by comparing direct seconds input vs. expected millisecond output.",
+      "what_is_tested": "Whether the value recorded in `MetricSample` (which is scaled to ms) is incorrectly re-scaled by a factor of 1000 during aggregation or rendering, causing an extra multiplication.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "input_data": {
+          "route": "/v1/search",
+          "seconds": 0.25,
+          "expected_output_ms": 250.0
+        }
+      },
+      "probe_code": "from tempfile import TemporaryDirectory\nimport os\nfrom metricpipe.collector import LatencyCollector\nfrom metricpipe.aggregator import summarize_route\nfrom metricpipe.exporter import render_latency_lines\n\n# Setup: Simulate the buggy flow using a temporary context/mocking if necessary, \n# but for simplicity and low cost, we focus on calling the functions sequentially.\n\ncollector = LatencyCollector()\n# 1. Record seconds (This step is assumed correct based on H1's premise)\ncollector.record_seconds('/v1/search', 0.250) \n\ndata = collector.drain_route('/v1/search')\nsummary = summarize_route(data)\n# The final output comparison happens here, simulating the rendering step.\nresult = render_latency_lines(summary)\n\n# We check if the result contains a value that is 250000.0 (indicating double scaling).\n# Since we cannot easily mock the entire system state, we will probe the function \n# most likely responsible for the final incorrect formatting: render_latency_lines.\nprint('DIAG_H1_BUG' if '250000.0' in str(result) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the final rendered output shows 250000.0ms when it should be 250.0ms.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.701218456300852,
+      "expected_information_gain": 0.2987815436991479,
+      "selection_score": 0.7469538592478697,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/collector.py:__init__",
+        "metricpipe/collector.py:drain_route",
+        "metricpipe/collector.py:record_seconds"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E2",
+      "title": "Test direct value manipulation to isolate scaling point.",
+      "what_is_tested": "If we bypass `record_seconds` and manually inject a known millisecond value (e.g., 250.0) into the system, does the final output still incorrectly scale it up?",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.25,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "input_data": {
+          "route": "/v1/search",
+          "value_ms": 250.0,
+          "expected_output_ms": 250.0
+        }
+      },
+      "probe_code": "from tempfile import TemporaryDirectory\nimport os\nfrom metricpipe.collector import LatencyCollector\nfrom metricpipe.aggregator import summarize_route\nfrom metricpipe.exporter import render_latency_lines\n\n# Manually inject a known millisecond value (250.0) to test downstream scaling.\ncollector = LatencyCollector()\n# We use record_raw here to bypass the initial seconds * 1000.0 step in record_seconds\ncollector.record_raw('/v1/search', 250.0, unit='ms') \n\ndata = collector.drain_route('/v1/search')\nsummary = summarize_route(data)\n# Check the final rendering output.\nresult = render_latency_lines(summary)\nprint('DIAG_H1_BUG' if '250000.0' in str(result) else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the final rendered output shows 250000.0ms when it should be 250.0ms, even when input is correctly scaled.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.768094502766239,
+      "expected_information_gain": 0.23190549723376108,
+      "selection_score": 0.773018324112537,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "executed_workspace_files": [
+        "metricpipe/__init__.py",
+        "metricpipe/aggregator.py",
+        "metricpipe/collector.py",
+        "metricpipe/exporter.py"
+      ],
+      "executed_workspace_functions": [
+        "metricpipe/collector.py:__init__",
+        "metricpipe/collector.py:drain_route",
+        "metricpipe/collector.py:record_raw"
+      ],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0012_d60e9e86",
+      "invocation_id": "inv_0012_d60e9e86",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:10:21.708760+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test direct value manipulation to isolate scaling point.) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (TypeError))",
+      "artifact_ref": "art_0016_1981d32d",
+      "invocation_id": "inv_0016_1981d32d",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:11:16.868724+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test double scaling by comparing direct seconds input vs. expected millisecond output.) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: wrong callable signature or attribute (TypeError))",
+      "artifact_ref": "art_0018_070ff190",
+      "invocation_id": "inv_0018_070ff190",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: wrong callable signature or attribute (TypeError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:11:17.734318+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `record_seconds` method in `LatencyCollector` incorrectly converts seconds to milliseconds by multiplying by 1000.0, but the subsequent aggregation or rendering logic (specifically within `summarize_route` or `render_latency_lines`) assumes the input values are already scaled appropriately for the final output unit (milliseconds), leading to a double scaling factor when calculating statistics like p50, p95, and max.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "metricpipe/collector.py",
+    "metricpipe/aggregator.py",
+    "metricpipe/exporter.py"
+  ],
+  "suspected_root_cause_functions": [
+    "LatencyCollector.record_seconds",
+    "summarize_route",
+    "render_latency_lines"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 8,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 56.855185,
+    "input_tokens": 2823,
+    "output_tokens": 1779,
+    "total_tokens": 4602,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_integ-003_hypocode_escalated_r1\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_integ-003_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

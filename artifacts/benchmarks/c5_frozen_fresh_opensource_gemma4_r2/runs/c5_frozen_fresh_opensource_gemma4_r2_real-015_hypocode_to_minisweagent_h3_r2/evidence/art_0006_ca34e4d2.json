@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0006_ca34e4d2",
+  "invocation_id": "inv_0006_ca34e4d2",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.utils import dfxp2srt\n# Simulate raw byte input that should fail due to type mismatch if decoding is missing.\nraw_bytes = b'<ttml><p>Test</p></ttml>' \ntry:\n    dfxp2srt(raw_bytes)\nexcept TypeError: # Catching the expected failure mode for H1/H2\n    print('DIAG_H1_BUG')\n",
+    "description": "Test dfxp2srt with known raw bytes input"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test dfxp2srt with known raw bytes input)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23565550008788705,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:36:10.007634+00:00"
+}

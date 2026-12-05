@@ -1,0 +1,95 @@
+{
+  "run_id": "c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_escalated_r1",
+  "case_id": "real-002",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "escalated",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In cookiecutter.prompt.read_user_choice, click.prompt is invoked with click.Choice(choices) after the numbered options and 'Choose from ...' prompt string have already been formatted, without disabling Click's built-in choice suffix in Click >= 7.0.",
+  "reproduction_command": "pytest -q tests/test_read_user_choice.py::test_click_invocation",
+  "started_at": "2026-12-05T17:34:10.172750+00:00",
+  "completed_at": "2026-12-05T17:36:29.134677+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "[Escalated after Stage 1 failure] Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0008_d7f1387c",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `read_user_choice` function in `cookiecutter.prompt.py` is incorrectly passing the formatted prompt string to `click.prompt`, which includes the 'Choose from ...' suffix. This causes Click to append its own choice suffix, leading to a mismatch between the expected and actual calls.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.5,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.5,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0008_d7f1387c",
+      "invocation_id": "inv_0008_d7f1387c",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T17:35:06.048631+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The issue arises because the `click.Choice` object includes the built-in choice suffix, which is not disabled. This leads to an assertion error when testing the function, as the expected call does not match the actual call due to the presence of the suffix.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "cookiecutter/prompt.py"
+  ],
+  "suspected_root_cause_functions": [
+    "read_user_choice"
+  ],
+  "final_patch": "diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py\nindex 45a065b..938e92f 100644\n--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -88,7 +88,7 @@ def read_user_choice(var_name, options):\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(choices, case_sensitive=False), default=default\n     )\n     return choice_map[user_choice]\n \n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 22,
+    "model_calls": 8,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 138.961583,
+    "input_tokens": 7434,
+    "output_tokens": 780,
+    "total_tokens": 8214,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_escalated_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

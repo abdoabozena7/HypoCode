@@ -1,0 +1,36 @@
+{
+  "artifact_id": "art_0002_c3accb56",
+  "invocation_id": "inv_0002_c3accb56",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "-q",
+      "tests.test_black.BlackTestCase.test_empty",
+      "tests.test_black.BlackTestCase.test_empty_ff"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "-q",
+      "tests.test_black.BlackTestCase.test_empty",
+      "tests.test_black.BlackTestCase.test_empty_ff"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "======================================================================\nERROR: test_empty (tests.test_black.BlackTestCase.test_empty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Python313\\Lib\\unittest\\mock.py\", line 1426, in patched\n    return func(*newargs, **newkeywargs)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_dbcfae8009\\tests\\test_black.py\", line 106, in test_empty\n    actual = fs(source)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_dbcfae8009\\black.py\", line 577, in format_str\n    src_node = lib2to3_parse(src_contents)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_dbcfae8009\\black.py\", line 626, in lib2to3_parse\n    if src_txt[-1] != \"\\n\":\n       ~~~~~~~^^^^\nIndexError: string index out of range\n\n======================================================================\nERROR: test_empty_ff (tests.test_black.BlackTestCase.test_empty_ff)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_dbcfae8009\\tests\\test_black.py\", line 115, in test_empty_ff\n    self.assertFalse(ff(tmp_file, write_back=black.WriteBack.YES))\n                     ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_dbcfae8009\\black.py\", line 475, in format_file_in_place\n    src_contents, encoding, newline = decode_bytes(buf.read())\n                                      ~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_dbcfae8009\\black.py\", line 610, in decode_bytes\n    newline = \"\\r\\n\" if b\"\\r\\n\" == lines[0][-2:] else \"\\n\"\n                                   ~~~~~^^^\nIndexError: list index out of range\n\n----------------------------------------------------------------------\nRan 2 tests in 0.009s\n\nFAILED (errors=2)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.909654599847272,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:31:07.140148+00:00"
+}

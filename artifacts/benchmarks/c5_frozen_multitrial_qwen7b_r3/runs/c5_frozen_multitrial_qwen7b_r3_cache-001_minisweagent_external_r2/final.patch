@@ -1,0 +1,13 @@
+diff --git a/flagcache/resolver.py b/flagcache/resolver.py
+index 55a7486..be3ea42 100644
+--- a/flagcache/resolver.py
++++ b/flagcache/resolver.py
+@@ -59,6 +59,8 @@ class FeatureFlagResolver:
+         return result
+ 
+     @staticmethod
++        if logger is not None:
++            logger.info(f"Evaluating rules for flag {definition.name} with traits {traits}")
+     def _evaluate_rules(
+         definition: FlagDefinition,
+         tenant_id: str,

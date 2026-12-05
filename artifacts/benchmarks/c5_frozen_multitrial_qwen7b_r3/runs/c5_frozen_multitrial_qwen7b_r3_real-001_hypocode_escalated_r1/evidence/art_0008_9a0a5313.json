@@ -1,0 +1,36 @@
+{
+  "artifact_id": "art_0008_9a0a5313",
+  "invocation_id": "inv_0008_9a0a5313",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "-s",
+      "tests/test_pysnooper.py::test_file_output"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-s",
+      "tests/test_pysnooper.py::test_file_output"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 0,
+  "raw_stdout": ".\n============================== warnings summary ===============================\n..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  D:\\projects\\Ai\\HypoCode\\.venv\\Lib\\site-packages\\_pytest\\cacheprovider.py:487: PytestCacheWarning: cache could not write path D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids: Filesystem write outside workspace blocked by HypoCode sandbox: D:\\projects\\Ai\\HypoCode\\.pytest_cache\\v\\cache\\nodeids\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.9026003000326455,
+  "affected_files": [
+    "pysnooper/pysnooper.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T17:24:15.525342+00:00"
+}

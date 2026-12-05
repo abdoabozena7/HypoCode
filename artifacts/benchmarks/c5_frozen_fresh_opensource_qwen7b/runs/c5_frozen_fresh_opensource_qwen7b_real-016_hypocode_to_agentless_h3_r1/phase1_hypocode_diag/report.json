@@ -1,0 +1,129 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-016_hypocode_to_agentless_h3_r1_diag",
+  "case_id": "real-016",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "When one or more standalone comment lines appear between stacked function or method decorators, formatting the code inserts extra blank lines before the decorator following the comment instead of keeping the decorator stack contiguous.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_comment_in_decorator",
+  "started_at": "2026-12-05T16:35:00.496542+00:00",
+  "completed_at": "2026-12-05T16:36:35.196568+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0002_83914731",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises from the way the `visit_comment` method in `black.py` handles standalone comments. Specifically, it may be incorrectly inserting extra blank lines when a comment is followed by another decorator.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "visit_comment"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem might stem from the `formatting.py` module, which could be incorrectly handling the formatting of decorators when standalone comments are present.",
+      "suspected_files": [
+        "black.py",
+        "formatting.py"
+      ],
+      "suspected_functions": [
+        "format_decorators"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The bug could be related to how the `pytree.py` module processes nodes, particularly when dealing with decorators and standalone comments. This might involve an issue in the way it handles node traversal or formatting.",
+      "suspected_files": [
+        "black.py",
+        "pytree.py"
+      ],
+      "suspected_functions": [
+        "visit_node"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_83914731",
+      "invocation_id": "inv_0002_83914731",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T16:35:01.008435+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 5,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 94.700034,
+    "input_tokens": 1948,
+    "output_tokens": 243,
+    "total_tokens": 2191,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-016_hypocode_to_agentless_h3_r1\\phase1_hypocode_diag",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-016_hypocode_to_agentless_h3_r1\\phase1_hypocode_diag\\events.jsonl"
+}

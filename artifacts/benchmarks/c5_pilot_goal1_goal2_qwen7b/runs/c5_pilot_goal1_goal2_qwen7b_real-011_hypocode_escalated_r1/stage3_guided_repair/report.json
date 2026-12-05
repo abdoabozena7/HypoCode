@@ -1,0 +1,50 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_escalated_r1_s3_repair",
+  "case_id": "real-011",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Constructing a disabled tqdm or trange instance (for example with disable=True or non-TTY output) and evaluating bool(bar) or len(bar) crashes with AttributeError instead of matching the truthiness and length behavior of an enabled progress bar.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool",
+  "started_at": "2026-12-05T12:45:35.144393+00:00",
+  "completed_at": "2026-12-05T12:46:51.079709+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded",
+  "reproduction_evidence_ref": "art_0013_f0e47a74",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug arises because the `__len__` and `__bool__` methods in the `tqdm` class are not properly handling disabled instances. When a tqdm instance is disabled, it should return `0` for length and `False` for truthiness, but instead, it raises an AttributeError.",
+  "root_cause_evidence_refs": [
+    "art_0013_f0e47a74"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "__len__",
+    "__bool__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 5,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 75.934759,
+    "input_tokens": 2856,
+    "output_tokens": 137,
+    "total_tokens": 2993,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_escalated_r1\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_escalated_r1\\stage3_guided_repair\\events.jsonl"
+}

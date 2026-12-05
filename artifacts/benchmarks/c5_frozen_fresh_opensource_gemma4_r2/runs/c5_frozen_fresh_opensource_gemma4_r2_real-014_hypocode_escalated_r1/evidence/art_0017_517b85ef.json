@@ -1,0 +1,25 @@
+{
+  "artifact_id": "art_0017_517b85ef",
+  "invocation_id": "inv_0017_517b85ef",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "args": [
+      "",
+      100,
+      {}
+    ],
+    "timeout_seconds": 30.0
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "args must be list[str] or None",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.00001659989356994629,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "args must be list[str] or None",
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:40:54.373951+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0012_4ce7e439",
+  "invocation_id": "inv_0012_4ce7e439",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "def ",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "orderflow/checkout.py:27: def finalize_checkout(\norderflow/discounts.py:11: def compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[int, int]:\norderflow/ledger.py:21:     def __init__(self) -> None:\norderflow/ledger.py:24:     def post_order(\norderflow/ledger.py:49:     def get_entry(self, order_id: str) -> LedgerEntry:\norderflow/tax.py:4: def calculate_sales_tax(taxable_cents: int, rate_bps: int) -> int:\ntests/test_reproduce.py:4: def test_half50_promo_and_no_promo_orders_succeed() -> None:\ntests/test_reproduce.py:26: def test_twenty_percent_promo_charges_eighty_percent_plus_tax() -> None:",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.00126069993712008,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:24:56.119487+00:00"
+}

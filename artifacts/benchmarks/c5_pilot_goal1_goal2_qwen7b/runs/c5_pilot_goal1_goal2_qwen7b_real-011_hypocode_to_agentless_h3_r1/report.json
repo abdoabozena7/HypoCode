@@ -1,0 +1,50 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_to_agentless_h3_r1",
+  "case_id": "real-011",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Constructing a disabled tqdm or trange instance (for example with disable=True or non-TTY output) and evaluating bool(bar) or len(bar) crashes with AttributeError instead of matching the truthiness and length behavior of an enabled progress bar.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool",
+  "started_at": "2026-12-05T12:41:41.206563+00:00",
+  "completed_at": "2026-12-05T12:43:19.981176+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0008_8f59386e",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug arises because the `tqdm` and `trange` classes do not properly handle the `__len__` method when they are disabled. When `disable=True`, these methods should return `False` and `0` respectively, but instead, they raise an AttributeError due to missing attributes like 'total'. This is likely a oversight in the implementation of these special methods for disabled instances.",
+  "root_cause_evidence_refs": [
+    "art_0008_8f59386e"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "__bool__",
+    "__len__"
+  ],
+  "final_patch": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex f0261da..abc3cb0 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -866,10 +866,7 @@ class tqdm(Comparable):\n         self.start_t = self.last_print_t\n \n     def __len__(self):\n-        return self.total if self.iterable is None else \\\n-            (self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n-             else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n-             else getattr(self, \"total\", None))\n+        return self.total if self.iterable is not None and not self.disable else 0\n \n     def __enter__(self):\n         return self\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 10,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 98.774351,
+    "input_tokens": 8484,
+    "output_tokens": 882,
+    "total_tokens": 9366,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_to_agentless_h3_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-011_hypocode_to_agentless_h3_r1\\events.jsonl"
+}

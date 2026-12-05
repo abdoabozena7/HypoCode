@@ -1,0 +1,13 @@
+diff --git a/flagcache/models.py b/flagcache/models.py
+index 2c5fb5f..bd24c77 100644
+--- a/flagcache/models.py
++++ b/flagcache/models.py
+@@ -11,7 +11,7 @@ class SegmentRule:
+     enabled: bool
+     variant: str = "default"
+ 
+-    def matches(self, traits: dict[str, Any]) -> bool:
++    def matches(self, traits: dict[str, Any], now: float = 0.0) -> bool:
+         for key, expected in self.required_traits.items():
+             if traits.get(key) != expected:
+                 return False

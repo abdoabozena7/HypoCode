@@ -1,0 +1,201 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_qwen7b_real-013_hypocode_escalated_r1_s2_diag",
+  "case_id": "real-013",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Loading a template context JSON file containing non-ASCII UTF-8 characters (such as accented names) via cookiecutter.generate.generate_context corrupts the decoded string values or fails on hosts whose default locale is not UTF-8.",
+  "reproduction_command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+  "started_at": "2026-12-05T13:30:07.711279+00:00",
+  "completed_at": "2026-12-05T13:31:34.875092+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0011_a9a52a65",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises from the `json.load` function not correctly handling UTF-8 encoded strings when the default locale is not set to UTF-8.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem might be due to an incorrect encoding assumption in the `json.load` function, leading to misinterpretation of non-ASCII characters.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue could be related to the environment's locale settings not being properly configured, causing the JSON decoder to fail or misinterpret characters.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Experiment 1: Test JSON file with non-ASCII characters",
+      "what_is_tested": "The ability of the `generate_context` function to correctly handle a JSON file containing non-ASCII UTF-8 characters.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tempfile import TemporaryDirectory\nimport os\nfrom cookiecutter.generate import generate_context\ntmp_dir = TemporaryDirectory()\njson_file_path = os.path.join(tmp_dir.name, 'non_ascii.json')\nwith open(json_file_path, 'w', encoding='utf-8') as f:\nf.write('{\"name\": \"José\", \"age\": 30}')\ncontext = generate_context(context_file=json_file_path)\ntmp_dir.cleanup()\nprint('DIAG_H1_BUG' if context['non_ascii']['name'] != 'José' else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.054868283607736,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0011_a9a52a65",
+      "invocation_id": "inv_0011_a9a52a65",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T13:30:08.937860+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Experiment 1: Test JSON file with non-ASCII characters) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (IndentationError))",
+      "artifact_ref": "art_0015_157c9da8",
+      "invocation_id": "inv_0015_157c9da8",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T13:31:00.654390+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 6,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 87.16382,
+    "input_tokens": 4310,
+    "output_tokens": 1424,
+    "total_tokens": 5734,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-013_hypocode_escalated_r1\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-013_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

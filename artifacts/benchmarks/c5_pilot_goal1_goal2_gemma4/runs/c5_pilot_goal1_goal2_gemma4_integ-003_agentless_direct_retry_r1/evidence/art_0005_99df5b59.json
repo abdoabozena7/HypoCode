@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_99df5b59",
+  "invocation_id": "inv_0005_99df5b59",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "metricpipe/aggregator.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: import math\n4: from dataclasses import dataclass\n5: \n6: from metricpipe.collector import MetricSample\n7: \n8: \n9: @dataclass(frozen=True)\n10: class RouteSummary:\n11:     route: str\n12:     count: int\n13:     p50: float\n14:     p95: float\n15:     max_value: float\n16:     unit: str = \"s\"\n17: \n18: \n19: def _percentile(sorted_vals: list[float], q: float) -> float:\n20:     if not sorted_vals:\n21:         return 0.0\n22:     idx = max(0, min(len(sorted_vals) - 1, math.ceil((q / 100.0) * len(sorted_vals)) - 1))\n23:     return sorted_vals[idx]\n24: \n25: \n26: def summarize_route(route: str, samples: list[MetricSample]) -> RouteSummary:\n27:     if not samples:\n28:         return RouteSummary(route=route, count=0, p50=0.0, p95=0.0, max_value=0.0, unit=\"ms\")\n29: \n30:     first_unit = samples[0].unit\n31:     normalized: list[float] = []\n32:     for sample in samples:\n33:         if sample.unit == first_unit:\n34:             normalized.append(sample.value)\n35:         elif sample.unit == \"s\" and first_unit == \"ms\":\n36:             normalized.append(sample.value * 1_000.0)\n37:         elif sample.unit == \"ms\" and first_unit == \"s\":\n38:             normalized.append(sample.value / 1_000.0)\n39:         else:\n40:             raise ValueError(f\"Unsupported unit: {sample.unit!r}\")\n41: \n42:     ordered = sorted(normalized)\n43:     return RouteSummary(\n44:         route=route,\n45:         count=len(ordered),\n46:         p50=_percentile(ordered, 50.0),\n47:         p95=_percentile(ordered, 95.0),\n48:         max_value=ordered[-1],\n49:     )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0017291000112891197,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:08:55.886656+00:00"
+}

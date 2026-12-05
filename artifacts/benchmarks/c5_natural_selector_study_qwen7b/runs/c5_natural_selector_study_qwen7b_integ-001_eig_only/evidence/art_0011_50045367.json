@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_50045367",
+  "invocation_id": "inv_0011_50045367",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from orderflow.discounts import compute_promo_cents\nprint('H1_pass') if compute_promo_cents(10_000, 'SAVE20')[0] == 2_000 else print('H1_fail')",
+    "description": "Check if `compute_promo_cents` correctly calculates the discount for 'SAVE20'"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Check if `compute_promo_cents` correctly calculates the discount for 'SAVE20')",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17113099992275238,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:27:08.133334+00:00"
+}

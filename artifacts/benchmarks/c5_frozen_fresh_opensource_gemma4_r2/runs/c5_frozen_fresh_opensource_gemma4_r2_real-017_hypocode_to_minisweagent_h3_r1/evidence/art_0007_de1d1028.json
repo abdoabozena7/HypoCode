@@ -1,0 +1,78 @@
+{
+  "artifact_id": "art_0007_de1d1028",
+  "invocation_id": "inv_0007_de1d1028",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\.hypocode_probes\\_hypocode_trace_runner.py\", line 248, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\.hypocode_probes\\_hypocode_trace_runner.py\", line 222, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e1.py\", line 1, in <module>\n    from tqdm._tqdm import format_meter\nImportError: cannot import name 'format_meter' from 'tqdm._tqdm' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\tqdm\\_tqdm.py)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.3630421999841928,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "tqdm/__init__.py",
+      "tqdm/_main.py",
+      "tqdm/_monitor.py",
+      "tqdm/_tqdm.py",
+      "tqdm/_tqdm_gui.py",
+      "tqdm/_tqdm_pandas.py",
+      "tqdm/_utils.py",
+      "tqdm/_version.py"
+    ],
+    "executed_workspace_functions": [],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_meter' from 'tqdm._tqdm' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\tqdm\\_tqdm.py)\n"
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_meter' from 'tqdm._tqdm' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\tqdm\\_tqdm.py)\n"
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_meter' from 'tqdm._tqdm' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\tqdm\\_tqdm.py)\n"
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_meter' from 'tqdm._tqdm' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\tqdm\\_tqdm.py)\n"
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_meter' from 'tqdm._tqdm' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\tqdm\\_tqdm.py)\n"
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_meter' from 'tqdm._tqdm' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_5761d1dc0c\\tqdm\\_tqdm.py)\n"
+      }
+    ]
+  },
+  "created_at": "2026-12-05T15:07:09.781635+00:00"
+}

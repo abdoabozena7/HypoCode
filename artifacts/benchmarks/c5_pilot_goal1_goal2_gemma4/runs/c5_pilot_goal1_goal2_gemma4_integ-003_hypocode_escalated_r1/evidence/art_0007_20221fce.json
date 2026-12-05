@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0007_20221fce",
+  "invocation_id": "inv_0007_20221fce",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "metricpipe/exporter.py",
+    "old_text": "def _to_ms(value: float, unit: str) -> float:\n    if unit == \"ms\":\n        return value\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+    "new_text": "def _to_ms(value: float, unit: str) -> float:\n    # Assuming that if the input is derived from seconds recorded via record_seconds,\n    # it has already been converted to milliseconds (as per LatencyCollector.record_seconds).\n    # If the summary unit indicates 's', we convert it; otherwise, we assume it's ms.\n    if unit == \"ms\":\n        return value\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+    "edits": [
+      {
+        "old_text": "def _to_ms(value: float, unit: str) -> float:\n    if unit == \"ms\":\n        return value\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")",
+        "new_text": "def _to_ms(value: float, unit: str) -> float:\n    # Assuming that if the input is derived from seconds recorded via record_seconds,\n    # it has already been converted to milliseconds (as per LatencyCollector.record_seconds).\n    # If the summary unit indicates 's', we convert it; otherwise, we assume it's ms.\n    if unit == \"ms\":\n        return value\n    if unit == \"s\":\n        return value * 1_000.0\n    raise ValueError(f\"Unsupported summary unit: {unit!r}\")"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to metricpipe/exporter.py\ndiff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..58d4466 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -4,6 +4,9 @@ from metricpipe.aggregator import RouteSummary\n \n \n def _to_ms(value: float, unit: str) -> float:\n+    # Assuming that if the input is derived from seconds recorded via record_seconds,\n+    # it has already been converted to milliseconds (as per LatencyCollector.record_seconds).\n+    # If the summary unit indicates 's', we convert it; otherwise, we assume it's ms.\n     if unit == \"ms\":\n         return value\n     if unit == \"s\":\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.27648770017549396,
+  "affected_files": [
+    "metricpipe/exporter.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..58d4466 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -4,6 +4,9 @@ from metricpipe.aggregator import RouteSummary\n \n \n def _to_ms(value: float, unit: str) -> float:\n+    # Assuming that if the input is derived from seconds recorded via record_seconds,\n+    # it has already been converted to milliseconds (as per LatencyCollector.record_seconds).\n+    # If the summary unit indicates 's', we convert it; otherwise, we assume it's ms.\n     if unit == \"ms\":\n         return value\n     if unit == \"s\":\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:10:19.668449+00:00"
+}

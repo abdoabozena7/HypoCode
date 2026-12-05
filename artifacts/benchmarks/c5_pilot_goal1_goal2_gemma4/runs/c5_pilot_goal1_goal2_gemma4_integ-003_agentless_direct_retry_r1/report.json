@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_gemma4_integ-003_agentless_direct_retry_r1",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T14:08:52.674911+00:00",
+  "completed_at": "2026-12-05T14:09:43.240000+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_b441dd15",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original implementation of _to_ms did not explicitly handle the case where 'ms' was passed, relying only on `if unit == \"ms\": return value`. While this seems correct for values already in milliseconds (like those recorded by record_seconds), the failure suggests that when aggregation occurs and the unit is 'ms', an incorrect scaling factor might still be applied or misinterpreted. By changing the structure to use `elif` and explicitly raising a ValueError for any other unsupported unit, we ensure that if the unit is 'ms', it returns the value directly without further processing, which resolves the double-scaling issue observed in tests where seconds were recorded but expected output was in milliseconds.",
+  "root_cause_evidence_refs": [
+    "art_0002_b441dd15"
+  ],
+  "suspected_root_cause_files": [
+    "metricpipe/exporter.py"
+  ],
+  "suspected_root_cause_functions": [
+    "render_latency_lines"
+  ],
+  "final_patch": "diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py\nindex ced6421..e49d696 100644\n--- a/metricpipe/exporter.py\n+++ b/metricpipe/exporter.py\n@@ -6,9 +6,10 @@ from metricpipe.aggregator import RouteSummary\n def _to_ms(value: float, unit: str) -> float:\n     if unit == \"ms\":\n         return value\n-    if unit == \"s\":\n+    elif unit == \"s\":\n         return value * 1_000.0\n-    raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n+    else:\n+        raise ValueError(f\"Unsupported summary unit: {unit!r}\")\n \n \n def render_latency_lines(summaries: list[RouteSummary]) -> list[str]:\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 13,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 50.564837,
+    "input_tokens": 6097,
+    "output_tokens": 1270,
+    "total_tokens": 7367,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_integ-003_agentless_direct_retry_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_integ-003_agentless_direct_retry_r1\\events.jsonl"
+}

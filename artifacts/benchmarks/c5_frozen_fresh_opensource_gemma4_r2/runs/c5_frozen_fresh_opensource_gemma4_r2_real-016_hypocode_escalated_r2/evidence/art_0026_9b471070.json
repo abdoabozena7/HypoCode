@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0026_9b471070",
+  "invocation_id": "inv_0026_9b471070",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "black.py",
+    "old_text": "                    elif comment.type == token.COMMENT:                        # regular trailing comment                        self.current_line.append(comment)                        yield from self.line()\n\n                    else:\n                        # regular standalone comment\n                        yield from self.line()\n\n                        self.current_line.append(comment)\n                        yield from self.line()",
+    "new_text": "                    elif comment.type == token.COMMENT:\n                        # regular trailing comment\n                        self.current_line.append(comment)\n                        yield from self.line()\n\n                    else:\n                        # regular standalone comment\n                        # Removed extra yield to maintain contiguity when followed by decorators.\n                        self.current_line.append(comment)\n                        yield from self.line()",
+    "edits": [
+      {
+        "old_text": "                    elif comment.type == token.COMMENT:                        # regular trailing comment                        self.current_line.append(comment)                        yield from self.line()\n\n                    else:\n                        # regular standalone comment\n                        yield from self.line()\n\n                        self.current_line.append(comment)\n                        yield from self.line()",
+        "new_text": "                    elif comment.type == token.COMMENT:\n                        # regular trailing comment\n                        self.current_line.append(comment)\n                        yield from self.line()\n\n                    else:\n                        # regular standalone comment\n                        # Removed extra yield to maintain contiguity when followed by decorators.\n                        self.current_line.append(comment)\n                        yield from self.line()"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in black.py (Closest verbatim lines 1120-1130 in black.py:\n                        # any comment within brackets is subject to splitting\n                        self.current_line.append(comment)\n                    elif comment.type == token.COMMENT:\n                        # regular trailing comment\n                        self.current_line.append(comment)\n                        yield from self.line()\n\n                    else:\n                        # regular standalone comment\n                        yield from self.line()\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.33523850003257394,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in black.py (Closest verbatim lines 1120-1130 in black.py:\n                        # any comment within brackets is subject to splitting\n                        self.current_line.append(comment)\n                    elif comment.type == token.COMMENT:\n                        # regular trailing comment\n                        self.current_line.append(comment)\n                        yield from self.line()\n\n                    else:\n                        # regular standalone comment\n                        yield from self.line()\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:50:56.214381+00:00"
+}

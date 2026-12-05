@@ -1,0 +1,50 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-014_hypocode_escalated_r1_s1",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T16:11:15.563548+00:00",
+  "completed_at": "2026-12-05T16:11:54.508778+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_f555d513",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug arises because the code attempts to access the last character of an empty string, which results in an IndexError. By checking if the length of `src_txt` is greater than 0 before accessing the last character, we can prevent this error and handle empty input gracefully.",
+  "root_cause_evidence_refs": [
+    "art_0002_f555d513"
+  ],
+  "suspected_root_cause_files": [
+    "black.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_str",
+    "lib2to3_parse"
+  ],
+  "final_patch": "diff --git a/black.py b/black.py\nindex 46c0907..ab85b06 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,7 +623,7 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n-    if src_txt[-1] != \"\\n\":\n+    if len(src_txt) > 0 and src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n         drv = driver.Driver(grammar, pytree.convert)\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 8,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 38.944973,
+    "input_tokens": 6591,
+    "output_tokens": 296,
+    "total_tokens": 6887,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-014_hypocode_escalated_r1\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-014_hypocode_escalated_r1\\stage1_fast_pass\\events.jsonl"
+}

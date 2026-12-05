@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_escalated_r1_s3_repair",
+  "case_id": "real-015",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Converting raw DFXP/TTML subtitle byte streams (including documents declared with non-UTF-8 XML encodings such as UTF-16 as well as UTF-8 and legacy TTML namespace documents) into SRT text via youtube_dl.utils.dfxp2srt and FFmpegSubtitlesConvertorPP fails instead of parsing raw subtitle bytes and writing valid UTF-8 .srt output.",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+  "started_at": "2026-12-05T14:50:40.323724+00:00",
+  "completed_at": "2026-12-05T14:51:28.481261+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0020_932ee04f",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code incorrectly assumes `dfxp_data` is always a string (`str`) when performing namespace replacements using `.replace()`. However, the bug report indicates that raw subtitle bytes might be passed, leading to `TypeError: a bytes-like object is required, not 'str'` when byte operations are expected. The fix checks the type of `dfxp_data` during namespace replacement. If it's bytes, replacements should use encoded versions of namespaces/keys. Furthermore, after all string replacements, we ensure that `dfxp_data` is treated as a string before encoding it to UTF-8 bytes for `compat_etree_fromstring`, which expects bytes input.",
+  "root_cause_evidence_refs": [
+    "art_0020_932ee04f"
+  ],
+  "suspected_root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "dfxp2srt"
+  ],
+  "final_patch": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..f1e7266 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2670,11 +2670,18 @@ def dfxp2srt(dfxp_data):\n         parser.feed(xml.etree.ElementTree.tostring(node))\n         return parser.close()\n \n-    for k, v in LEGACY_NAMESPACES:\n-        for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n-\n-    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n+    if isinstance(dfxp_data, bytes): \n+        # If input is bytes, we must encode replacements to bytes too.\n+        for k, v in LEGACY_NAMESPACES:\n+            for ns in v:\n+                dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))\n+    else: \n+        # Assume string input if not bytes\n+        for k, v in LEGACY_NAMESPACES:\n+            for ns in v:\n+                dfxp_data = dfxp_data.replace(ns, k)\n+\n+    dfxp = compat_etree_fromstring(str(dfxp_data).encode('utf-8'))\n     out = []\n     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')\n \n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 11,
+    "model_calls": 3,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 48.157266,
+    "input_tokens": 9871,
+    "output_tokens": 1224,
+    "total_tokens": 11095,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_escalated_r1\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_escalated_r1\\stage3_guided_repair\\events.jsonl"
+}

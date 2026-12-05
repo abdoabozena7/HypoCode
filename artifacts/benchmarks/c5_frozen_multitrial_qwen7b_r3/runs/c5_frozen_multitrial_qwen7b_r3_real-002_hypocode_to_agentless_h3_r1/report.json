@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_to_agentless_h3_r1",
+  "case_id": "real-002",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In cookiecutter.prompt.read_user_choice, click.prompt is invoked with click.Choice(choices) after the numbered options and 'Choose from ...' prompt string have already been formatted, without disabling Click's built-in choice suffix in Click >= 7.0.",
+  "reproduction_command": "pytest -q tests/test_read_user_choice.py::test_click_invocation",
+  "started_at": "2026-12-05T17:32:30.061683+00:00",
+  "completed_at": "2026-12-05T17:34:07.119188+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded",
+  "reproduction_evidence_ref": "art_0012_c324b9d0",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug is caused by the `read_user_choice` function in `cookiecutter/prompt.py`. The issue arises because the `click.prompt` function is invoked with a `click.Choice` object that includes the built-in choice suffix, which is not disabled. This leads to an assertion error in the test case where the expected call does not match the actual call due to the presence of the choice suffix.",
+  "root_cause_evidence_refs": [
+    "art_0012_c324b9d0"
+  ],
+  "suspected_root_cause_files": [
+    "cookiecutter/prompt.py"
+  ],
+  "suspected_root_cause_functions": [
+    "read_user_choice"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 4,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 97.05711,
+    "input_tokens": 1914,
+    "output_tokens": 148,
+    "total_tokens": 2062,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_to_agentless_h3_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_to_agentless_h3_r1\\events.jsonl"
+}

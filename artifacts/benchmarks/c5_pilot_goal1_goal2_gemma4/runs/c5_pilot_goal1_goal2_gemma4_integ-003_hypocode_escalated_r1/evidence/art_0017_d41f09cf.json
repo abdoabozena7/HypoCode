@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_d41f09cf",
+  "invocation_id": "inv_0017_d41f09cf",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tempfile import TemporaryDirectory\nimport os\nfrom metricpipe.collector import LatencyCollector\nfrom metricpipe.aggregator import summarize_route\nfrom metricpipe.exporter import render_latency_lines\n\n# Setup: Simulate the buggy flow using a temporary context/mocking if necessary, \n# but for simplicity and low cost, we focus on calling the functions sequentially.\n\ncollector = LatencyCollector()\n# 1. Record seconds (This step is assumed correct based on H1's premise)\ncollector.record_seconds('/v1/search', 0.250) \n\ndata = collector.drain_route('/v1/search')\nsummary = summarize_route(data)\n# The final output comparison happens here, simulating the rendering step.\nresult = render_latency_lines(summary)\n\n# We check if the result contains a value that is 250000.0 (indicating double scaling).\n# Since we cannot easily mock the entire system state, we will probe the function \n# most likely responsible for the final incorrect formatting: render_latency_lines.\nprint('DIAG_H1_BUG' if '250000.0' in str(result) else 'DIAG_H1_CLEAN')",
+    "description": "Test double scaling by comparing direct seconds input vs. expected millisecond output."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test double scaling by comparing direct seconds input vs. expected millisecond output.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19096239982172847,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:11:17.061495+00:00"
+}

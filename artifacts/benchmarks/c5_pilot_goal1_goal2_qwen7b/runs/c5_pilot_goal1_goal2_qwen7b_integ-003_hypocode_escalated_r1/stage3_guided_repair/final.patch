@@ -1,0 +1,13 @@
+diff --git a/metricpipe/collector.py b/metricpipe/collector.py
+index fe88ad7..b85dc66 100644
+--- a/metricpipe/collector.py
++++ b/metricpipe/collector.py
+@@ -17,7 +17,7 @@ class LatencyCollector:
+     def record_seconds(self, route: str, duration_seconds: float) -> None:
+         if duration_seconds < 0:
+             raise ValueError("duration_seconds must be non-negative")
+-        sample = MetricSample(route=route, value=duration_seconds * 1_000.0, unit="ms")
++        sample = MetricSample(route=route, value=duration_seconds, unit="s")
+         self._by_route.setdefault(route, []).append(sample)
+ 
+     def record_raw(self, route: str, value: float, unit: str = "ms") -> None:

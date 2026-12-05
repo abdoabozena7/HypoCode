@@ -1,0 +1,146 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "escalated",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T13:59:12.520125+00:00",
+  "completed_at": "2026-12-05T14:02:42.711790+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "[Escalated after Stage 1 failure] Wall-clock budget exceeded",
+  "reproduction_evidence_ref": "art_0010_3e207e02",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `format_sizeof` function (used for SI scaling in `unit_scale=True`) incorrectly handles the boundary case where $N$ is exactly $10^k - 1$ or $10^k$. Specifically, when $N=9999$, it seems to format it as '10.00K' instead of correctly rounding down or formatting it such that the next threshold (e.g., $10^4$) is not prematurely triggered by floating-point arithmetic during scaling.",
+      "suspected_files": [
+        "tqdm/_utils.py"
+      ],
+      "suspected_functions": [
+        "format_sizeof"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.5,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.5,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test boundary formatting of format_sizeof for N=9999",
+      "what_is_tested": "The `format_sizeof` function when called with an input value like 9999, specifically checking if it incorrectly formats the output as '10.00K' instead of a more accurate representation.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._utils import format_sizeof\n# Test case for N=9999, which is expected to fail formatting boundary logic.\ntry:\n    result = format_sizeof(9999)\nexcept Exception as e:\n    print('DIAG_H1_BUG') # Catch any unexpected failure during execution path testing\nelse: \n    # Check if the output matches the known buggy pattern '10.00K' when it shouldn't.\n    if result == '10.00K':\n        print('DIAG_H1_BUG') # Trigger bug marker for expected failure case\n    else:\n        # If it prints something else, we assume the test passes (no trigger)\n        pass",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (i.e., format_sizeof(9999) returns '10.00K').",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.853206897563948,
+      "expected_information_gain": 0.14679310243605204,
+      "selection_score": 0.4893103414535068,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0010_3e207e02",
+      "invocation_id": "inv_0010_3e207e02",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:00:11.718894+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug report highlights two distinct issues, both pointing to `tqdm/_tqdm.py`. \n\n1. **SI Prefix Formatting (`test_si_format` failure):** The assertion failure for 9999 suggests that the logic within `format_meter` (lines 72-170) incorrectly handles rounding boundaries when `unit_scale=True`, causing '10.0K' to be rendered as '10.00K'. This indicates a flaw in how floating-point numbers are formatted or scaled up at powers of ten.\n\n2. **`len()` on Manual Update (`test_update` failure):** The `TypeError: object of type 'NoneType' has no len()` when calling `len(progressbar)` after manual updates (when `iterable=None`) points directly to the implementation of `__len__` (lines 362-363). In this scenario, `self.iterable` is likely being set or accessed incorrectly, resulting in `None` instead of a countable object when the progress bar is initialized without an iterable but updated manually.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter",
+    "__len__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 19,
+    "model_calls": 8,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 210.191407,
+    "input_tokens": 14405,
+    "output_tokens": 1854,
+    "total_tokens": 16259,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

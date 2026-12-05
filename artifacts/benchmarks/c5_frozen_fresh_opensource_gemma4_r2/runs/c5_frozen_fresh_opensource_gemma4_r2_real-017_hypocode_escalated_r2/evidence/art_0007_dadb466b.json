@@ -1,0 +1,19 @@
+{
+  "artifact_id": "art_0007_dadb466b",
+  "invocation_id": "inv_0007_dadb466b",
+  "tool_name": "reset_workspace",
+  "validated_arguments": {
+    "clean_probes": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "Workspace reset to baseline commit 8b61810d811256877cab59287444b5b76404ee08 (clean_probes=True)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.15285949991084635,
+  "affected_files": [],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:59:38.793455+00:00"
+}

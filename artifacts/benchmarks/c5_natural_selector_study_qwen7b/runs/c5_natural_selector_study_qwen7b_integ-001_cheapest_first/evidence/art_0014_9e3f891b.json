@@ -1,0 +1,83 @@
+{
+  "artifact_id": "art_0014_9e3f891b",
+  "invocation_id": "inv_0014_9e3f891b",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_dae1b17f3e",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_dae1b17f3e\\.hypocode_probes\\probe_e3.trace.json",
+      ".hypocode_probes/probe_e3.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "H3_fail\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5979646001942456,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "orderflow/__init__.py",
+      "orderflow/checkout.py",
+      "orderflow/discounts.py",
+      "orderflow/ledger.py",
+      "orderflow/tax.py"
+    ],
+    "executed_workspace_functions": [
+      "orderflow/tax.py:calculate_sales_tax"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 0,
+        "stdout": "H3_fail\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 0,
+        "stdout": "H3_fail\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 0,
+        "stdout": "H3_fail\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 0,
+        "stdout": "H3_fail\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 0,
+        "stdout": "H3_fail\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 0,
+        "stdout": "H3_fail\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_ast_0",
+        "exit_status": 0,
+        "stdout": "H3_pass\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:27:42.371435+00:00"
+}

@@ -1,0 +1,109 @@
+{
+  "run_id": "c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_to_minisweagent_h3_r1_diag",
+  "case_id": "real-002",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "In cookiecutter.prompt.read_user_choice, click.prompt is invoked with click.Choice(choices) after the numbered options and 'Choose from ...' prompt string have already been formatted, without disabling Click's built-in choice suffix in Click >= 7.0.",
+  "reproduction_command": "pytest -q tests/test_read_user_choice.py::test_click_invocation",
+  "started_at": "2026-12-05T17:27:21.810425+00:00",
+  "completed_at": "2026-12-05T17:28:43.039823+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0002_06a6c0fa",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `read_user_choice` function is incorrectly formatting the prompt string, which leads to a mismatch between the expected and actual calls to `click.prompt`. The issue might be in how the `choice_lines` are being formatted or concatenated.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "There is a discrepancy between the expected and actual calls to `click.prompt` due to differences in how `click.Choice` is being used or configured. The issue might be related to how the `type` parameter is being passed to `click.prompt`.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_06a6c0fa",
+      "invocation_id": "inv_0002_06a6c0fa",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T17:27:23.121504+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 5,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 81.229407,
+    "input_tokens": 1989,
+    "output_tokens": 288,
+    "total_tokens": 2277,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_to_minisweagent_h3_r1\\phase1_hypocode_diag",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_real-002_hypocode_to_minisweagent_h3_r1\\phase1_hypocode_diag\\events.jsonl"
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-015_agentless_direct_retry_r1",
+  "case_id": "real-015",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Converting raw DFXP/TTML subtitle byte streams (including documents declared with non-UTF-8 XML encodings such as UTF-16 as well as UTF-8 and legacy TTML namespace documents) into SRT text via youtube_dl.utils.dfxp2srt and FFmpegSubtitlesConvertorPP fails instead of parsing raw subtitle bytes and writing valid UTF-8 .srt output.",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+  "started_at": "2026-12-05T16:21:12.379201+00:00",
+  "completed_at": "2026-12-05T16:22:29.106797+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_595005cd",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code was attempting to replace a namespace string (`ns`) with another string (`k`) on the input `dfxp_data`, which is expected to be a bytes-like object. However, since `dfxp_data` was being treated as a string (likely due to it being decoded from bytes), the `replace` method failed because it expects a bytes-like object. By decoding the bytes to a string, performing the replacement, and then encoding it back to bytes, we ensure that the operation is performed on a bytes-like object.",
+  "root_cause_evidence_refs": [
+    "art_0002_595005cd"
+  ],
+  "suspected_root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "dfxp2srt"
+  ],
+  "final_patch": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..3cb3500 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2672,7 +2672,7 @@ def dfxp2srt(dfxp_data):\n \n     for k, v in LEGACY_NAMESPACES:\n         for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n+            dfxp_data = dfxp_data.decode('utf-8').replace(ns, k).encode('utf-8')\n \n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 11,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 76.727376,
+    "input_tokens": 8885,
+    "output_tokens": 570,
+    "total_tokens": 9455,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-015_agentless_direct_retry_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-015_agentless_direct_retry_r1\\events.jsonl"
+}

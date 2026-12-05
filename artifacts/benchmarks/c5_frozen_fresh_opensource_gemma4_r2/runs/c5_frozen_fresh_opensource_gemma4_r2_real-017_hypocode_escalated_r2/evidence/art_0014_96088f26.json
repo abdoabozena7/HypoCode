@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0014_96088f26",
+  "invocation_id": "inv_0014_96088f26",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm._tqdm import format_meter\n# Simulate the failing scenario: total=None, unit_scale=10.0 (numeric)\n# We use a known working control case for comparison.\n# Control Case: Total is provided and scale is default/False.\ncontrol_result = format_meter(5, 100, 0.1, unit_scale=False)\n\n# Failing Case Simulation: total=None, unit_scale=10.0 (numeric). This should trigger the bug if H1 or H3 is true.\ntry:\n    format_meter(5, None, 0.1, unit_scale=10.0)\nexcept TypeError as e:\n    # If a TypeError occurs due to None/type mismatch during scaling calculation, we flag it.\n    print('DIAG_H1_BUG')\n",
+    "description": "Test format_meter with None total and numeric unit_scale"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test format_meter with None total and numeric unit_scale)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22500850004144013,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:00:19.873919+00:00"
+}

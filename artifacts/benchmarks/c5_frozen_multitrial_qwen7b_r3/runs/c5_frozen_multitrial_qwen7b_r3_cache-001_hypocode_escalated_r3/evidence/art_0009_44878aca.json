@@ -1,0 +1,34 @@
+{
+  "artifact_id": "art_0009_44878aca",
+  "invocation_id": "inv_0009_44878aca",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests"
+    ],
+    "timeout_seconds": 12.486843300051987,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 0,
+  "raw_stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6668122000992298,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T18:21:32.963953+00:00"
+}

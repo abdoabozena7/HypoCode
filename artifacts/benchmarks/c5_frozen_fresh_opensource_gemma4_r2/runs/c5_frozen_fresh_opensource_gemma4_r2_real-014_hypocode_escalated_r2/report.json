@@ -1,0 +1,62 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r2",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "escalated",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T15:31:06.207019+00:00",
+  "completed_at": "2026-12-05T15:32:34.753526+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "[Escalated Triage] Provider error in HYPOTHESIZE: Ollama returned HTTP 500: {\"error\":\"prediction aborted, token repeat limit reached\"}",
+  "reproduction_evidence_ref": "art_0011_c1695421",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0011_c1695421",
+      "invocation_id": "inv_0011_c1695421",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T15:31:55.126932+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The IndexError occurs in `lib2to3_parse` when an empty string is passed as `src_txt`, causing the check `src_txt[-1]` to fail. If the input is empty, it should be treated as valid (though empty) source code and should not crash. I added a check at the beginning of the function to handle this case explicitly by returning a minimal representation of an empty file's AST node.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "black.py"
+  ],
+  "suspected_root_cause_functions": [
+    "lib2to3_parse"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 14,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 88.545826,
+    "input_tokens": 7759,
+    "output_tokens": 504,
+    "total_tokens": 8263,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r2\\stage2_hypocode_investigation\\events.jsonl"
+}

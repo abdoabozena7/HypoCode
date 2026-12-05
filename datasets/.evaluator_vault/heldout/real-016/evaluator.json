@@ -1,0 +1,20 @@
+{
+  "case_id": "real-016",
+  "known_root_cause": "VAULT_TRUTH_REAL_016: black.py::EmptyLineTracker._maybe_empty_lines suppresses empty lines when previous_line.is_decorator is True, but fails to return (0, 0) when current_line is a decorator and self.previous_line.is_comment is True, causing 1-2 blank lines to be inserted after comments inside a decorator stack.",
+  "root_cause_files": [
+    "black.py"
+  ],
+  "root_cause_functions": [
+    "_maybe_empty_lines"
+  ],
+  "root_cause_keywords": [
+    "EmptyLineTracker",
+    "_maybe_empty_lines",
+    "is_decorator",
+    "is_comment",
+    "previous_line"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_016.py",
+  "independent_test_command": "pytest -q -p no:cacheprovider hidden_tests/test_independent_real_016.py"
+}

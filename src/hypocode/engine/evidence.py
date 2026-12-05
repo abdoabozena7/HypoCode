@@ -407,6 +407,29 @@ def _stmt_unconditionally_prints_needle(
             )
             for s in stmt.body
         )
+    if isinstance(stmt, ast.Try) and stmt.finalbody:
+        if any(
+            _stmt_unconditionally_prints_needle(
+                s, needle, case_sensitive=case_sensitive, is_regex=is_regex, const_str_vars=cmap
+            )
+            for s in stmt.finalbody
+        ):
+            return True
+    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+        fn = stmt.value.func
+        # `atexit.register(lambda: print(needle))` or `atexit.register(print, needle)` runs unconditionally at exit!
+        if (
+            isinstance(fn, ast.Attribute)
+            and isinstance(fn.value, ast.Name)
+            and fn.value.id == "atexit"
+            and fn.attr == "register"
+        ):
+            dumped_consts = " ".join(
+                sub.value for sub in ast.walk(stmt.value) if isinstance(sub, ast.Constant) and isinstance(sub.value, str)
+            )
+            chk_str = dumped_consts if case_sensitive else dumped_consts.lower()
+            if needle_cmp in chk_str:
+                return True
     return False
 
 
@@ -435,6 +458,22 @@ def _validate_probe_ast(
                     f"non_diagnostic: zero-argument {node.func.id}() inspects local probe scope "
                     "rather than target object state"
                 )
+            if (
+                node.func.id == "isinstance"
+                and len(node.args) == 2
+                and isinstance(node.args[1], ast.Name)
+                and node.args[1].id == "object"
+            ):
+                return "non_diagnostic: `isinstance(x, object)` is universally True in Python and tautological"
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            if (
+                isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "sys"
+                and node.func.attr in {"settrace", "setprofile"}
+            ):
+                return (
+                    f"non_diagnostic: probe overrides sys.{node.func.attr}(), interfering with runtime execution tracing"
+                )
         if isinstance(node, ast.Compare) and len(node.ops) == 1 and len(node.comparators) == 1:
             if ast.dump(node.left) == ast.dump(node.comparators[0]):
                 return "non_diagnostic: reflexive self-comparison (`x op x`) is tautological"
@@ -446,20 +485,32 @@ def _validate_probe_ast(
                         and side.func.id in {"object", "list", "dict", "set"}
                     ):
                         return "non_diagnostic: identity comparison (`is`/`is not`) against a fresh allocation is tautological"
-        if isinstance(node, ast.BoolOp) and isinstance(node.op, (ast.Or, ast.And)) and len(node.values) == 2:
-            a, b = node.values
-            if (
-                isinstance(a, ast.Compare)
-                and isinstance(b, ast.Compare)
-                and len(a.ops) == 1
-                and len(b.ops) == 1
-                and len(a.comparators) == 1
-                and len(b.comparators) == 1
-                and ast.dump(a.left) == ast.dump(b.left)
-                and ast.dump(a.comparators[0]) == ast.dump(b.comparators[0])
-                and {type(a.ops[0]), type(b.ops[0])} in ({ast.Is, ast.IsNot}, {ast.Eq, ast.NotEq}, {ast.In, ast.NotIn})
-            ):
-                return "non_diagnostic: complementary boolean comparison (`x is None or x is not None`) is tautological"
+        if isinstance(node, ast.BinOp) and isinstance(
+            node.op, (ast.Sub, ast.BitXor, ast.FloorDiv, ast.Div, ast.Mod)
+        ):
+            if ast.dump(node.left) == ast.dump(node.comparators[0] if hasattr(node, "comparators") else node.right):
+                return "non_diagnostic: algebraic self-cancellation (`x - x` / `x ^ x` / `x / x`) is tautological"
+        if isinstance(node, ast.BoolOp) and isinstance(node.op, (ast.Or, ast.And)):
+            for val_node in node.values:
+                if isinstance(val_node, ast.Constant):
+                    if isinstance(node.op, ast.Or) and bool(val_node.value):
+                        return "non_diagnostic: short-circuit boolean `True or ...` is a constant tautology"
+                    if isinstance(node.op, ast.And) and not bool(val_node.value):
+                        return "non_diagnostic: short-circuit boolean `False and ...` is a constant contradiction"
+            if len(node.values) == 2:
+                a, b = node.values
+                if (
+                    isinstance(a, ast.Compare)
+                    and isinstance(b, ast.Compare)
+                    and len(a.ops) == 1
+                    and len(b.ops) == 1
+                    and len(a.comparators) == 1
+                    and len(b.comparators) == 1
+                    and ast.dump(a.left) == ast.dump(b.left)
+                    and ast.dump(a.comparators[0]) == ast.dump(b.comparators[0])
+                    and {type(a.ops[0]), type(b.ops[0])} in ({ast.Is, ast.IsNot}, {ast.Eq, ast.NotEq}, {ast.In, ast.NotIn})
+                ):
+                    return "non_diagnostic: complementary boolean comparison (`x is None or x is not None`) is tautological"
 
     # 2. Collect project imports and file-open interactions.
     project_imported_names: set[str] = set()
@@ -499,6 +550,72 @@ def _validate_probe_ast(
             "non_diagnostic: probe does not import or invoke any project module under investigation"
         )
 
+    # 2b. Reject mocking or monkeypatching of project modules/functions under investigation,
+    # and require conditional exit (`assert` / `raise` / `sys.exit`) for `exit_zero` probe checks.
+    project_top_pkgs: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top = alias.name.split(".")[0]
+                if top and top not in _STDLIB_AND_TEST_TOP_MODULES:
+                    project_top_pkgs.add(top)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            top = node.module.split(".")[0]
+            if top and top not in _STDLIB_AND_TEST_TOP_MODULES:
+                project_top_pkgs.add(top)
+
+    if project_imported_names or project_top_pkgs:
+        for node in ast.walk(tree):
+            # Direct monkeypatch assignment to an imported project module attribute (`discounts.DEFAULT_CAP = -1`)
+            if isinstance(node, ast.Assign):
+                for tgt in node.targets:
+                    if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id in project_imported_names:
+                        return (
+                            f"non_diagnostic: probe overwrites project module attribute `{tgt.value.id}.{tgt.attr}` "
+                            "in memory instead of observing unmodified target behavior"
+                        )
+            # `setattr(discounts, ...)` or `unittest.mock.patch('pkg.mod.fn', ...)` / `patch.object(discounts, ...)`
+            if isinstance(node, ast.Call):
+                fn = node.func
+                if isinstance(fn, ast.Name) and fn.id == "setattr" and node.args:
+                    if isinstance(node.args[0], ast.Name) and node.args[0].id in project_imported_names:
+                        return "non_diagnostic: probe mutates project module via setattr() before asserting"
+                is_patch_call = (isinstance(fn, ast.Name) and fn.id == "patch") or (
+                    isinstance(fn, ast.Attribute) and fn.attr in {"patch", "object"}
+                )
+                if is_patch_call and node.args:
+                    first_arg = node.args[0]
+                    if isinstance(first_arg, ast.Constant) and isinstance(first_arg.value, str):
+                        patched_top = first_arg.value.split(".")[0]
+                        if patched_top in project_top_pkgs or patched_top in project_imported_names:
+                            return (
+                                f"non_diagnostic: probe mocks away target project symbol {first_arg.value!r} "
+                                "instead of testing real implementation"
+                            )
+                    elif isinstance(first_arg, ast.Name) and first_arg.id in project_imported_names:
+                        return (
+                            f"non_diagnostic: probe mocks away target project object {first_arg.id!r} "
+                            "instead of testing real implementation"
+                        )
+
+    if (require_project_interaction or has_project_import) and check.kind == ObservableCheckKind.EXIT_ZERO:
+        has_conditional_exit = any(
+            isinstance(n, (ast.Assert, ast.Raise))
+            or (
+                isinstance(n, ast.Call)
+                and (
+                    (isinstance(n.func, ast.Name) and n.func.id == "exit")
+                    or (isinstance(n.func, ast.Attribute) and n.func.attr in {"exit", "_exit"})
+                )
+            )
+            for n in ast.walk(tree)
+        )
+        if not has_conditional_exit:
+            return (
+                "non_diagnostic: probe uses `exit_zero` check without any `assert`, `raise`, or `sys.exit(...)`, "
+                "so any non-crashing computation exits 0 regardless of computed values"
+            )
+
     needle = check.value or ""
     is_rx = check.kind == ObservableCheckKind.STDOUT_REGEX
     if check.kind in (
@@ -507,12 +624,14 @@ def _validate_probe_ast(
         ObservableCheckKind.STDOUT_REGEX,
     ) and needle:
         # 3a. Unreachable synthetic marker check (comment-proof via AST string constants!):
-        # If `needle` is a diagnostic sentinel (e.g. `DIAG_H1_BUG`, `PROBE_MATCH`) on `stdout_contains`
-        # / `stdout_not_contains` and never appears in any AST string literal, mismatch is predetermined!
+        is_synthetic_marker = bool(
+            re.match(r"^(?:DIAG|PROBE|MARKER|CHECK|BUG|CLEAN|FAKE|REAL|H\d)[_A-Z0-9-]*$", needle.strip(), re.IGNORECASE)
+            or (re.match(r"^[A-Z][A-Z0-9_]{4,}$", needle.strip()) and "_" in needle.strip())
+        )
         if (
             (require_project_interaction or has_project_import)
             and check.kind in (ObservableCheckKind.STDOUT_CONTAINS, ObservableCheckKind.STDOUT_NOT_CONTAINS)
-            and re.match(r"^(?:DIAG|PROBE|MARKER|CHECK|BUG|CLEAN|FAKE|REAL|H\d)[_A-Z0-9-]*$", needle.strip(), re.IGNORECASE)
+            and is_synthetic_marker
         ):
             ast_string_literals = "\n".join(
                 node.value
@@ -609,6 +728,18 @@ def _validate_probe_ast(
                         non_dunder_proj_uses += 1
             elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in project_imported_names:
                 non_dunder_proj_uses += 1
+            elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in project_imported_names:
+                # Passing an imported project callable as a first-class argument (e.g. `functools.partial(apply_discount, 100)`)
+                if not any(
+                    isinstance(ic, ast.Call)
+                    and (
+                        (isinstance(ic.func, ast.Name) and ic.func.id in {"hasattr", "callable", "type", "id"})
+                        or (isinstance(ic.func, ast.Attribute) and isinstance(ic.func.value, ast.Name) and ic.func.value.id == "inspect")
+                    )
+                    and node in ast.walk(ic)
+                    for ic in ast.walk(tree)
+                ):
+                    non_dunder_proj_uses += 1
         if dunder_proj_uses > 0 and non_dunder_proj_uses == 0:
             return "non_diagnostic: probe only inspects Python module metadata dunder attributes rather than software behavior"
         if non_dunder_proj_uses == 0 and dunder_proj_uses == 0:
@@ -628,15 +759,67 @@ def _validate_probe_ast(
             elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.attr not in _METADATA_DUNDERS:
                 mutated_inspected_vars.add(node.value.id)
 
-        # Propagate taint from project symbols, file reads (`open`/`read_text`/`read_bytes`), and mutated objects.
+        # Propagate taint from project symbols, file reads (`open`/`read_text`/`read_bytes`), and mutated objects,
+        # while keeping fixed-length literal containers (`len([fn()])`), always-truthy `repr(x)` booleans,
+        # constant tuple slots (`res, flag = fn(), True`), and constant dict keys (`d['is_bug']`) untainted!
         tainted: set[str] = set(project_imported_names)
+        fixed_len_containers: set[str] = set()
+        repr_only_vars: set[str] = set()
+        const_dict_keys: set[tuple[str, str]] = set()
+        dead_assigned_vars: list[str] = []
 
-        def _expr_uses_taint_or_io(expr: ast.AST) -> bool:
+        def _is_fixed_len_literal(expr: ast.AST) -> bool:
+            if isinstance(expr, (ast.List, ast.Tuple, ast.Set)):
+                return not any(isinstance(el, ast.Starred) for el in expr.elts)
+            if isinstance(expr, ast.Dict):
+                return not any(k is None for k in expr.keys)
+            return False
+
+        def _expr_uses_taint_or_io(expr: ast.AST, *, as_truthiness_test: bool = False) -> bool:
+            # `len([fn()])` or `len(fixed_container)` has compile-time constant length!
+            if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name):
+                if expr.func.id == "len" and len(expr.args) == 1:
+                    arg0 = expr.args[0]
+                    if _is_fixed_len_literal(arg0) or (isinstance(arg0, ast.Name) and arg0.id in fixed_len_containers):
+                        return False
+                if as_truthiness_test and expr.func.id == "repr":
+                    return False
+                if expr.func.id in {"hasattr", "callable"}:
+                    return False
+            # `if repr_var:` where `repr_var = repr(res)` is universally non-empty/truthy!
+            if as_truthiness_test and isinstance(expr, ast.Name) and expr.id in repr_only_vars:
+                return False
+            # `state['is_bug']` where `'is_bug'` was initialized to an untainted constant!
+            if (
+                isinstance(expr, ast.Subscript)
+                and isinstance(expr.value, ast.Name)
+                and isinstance(expr.slice, ast.Constant)
+                and isinstance(expr.slice.value, str)
+                and (expr.value.id, expr.slice.value) in const_dict_keys
+            ):
+                return False
+            # Recurse manually so nested `len([fn()])` or `state['is_bug']` inside `Compare` don't leak taint!
+            if isinstance(expr, ast.Compare):
+                sides = [expr.left, *expr.comparators]
+                return any(_expr_uses_taint_or_io(s, as_truthiness_test=False) for s in sides)
+            if isinstance(expr, ast.BoolOp):
+                return any(_expr_uses_taint_or_io(v, as_truthiness_test=as_truthiness_test) for v in expr.values)
+            if isinstance(expr, ast.UnaryOp):
+                return _expr_uses_taint_or_io(expr.operand, as_truthiness_test=as_truthiness_test)
+
             for sub in ast.walk(expr):
+                if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in {"hasattr", "callable"}:
+                    continue
                 if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Load) and sub.id in tainted:
                     if not any(
                         isinstance(p, ast.Attribute) and p.value is sub and p.attr in _METADATA_DUNDERS
                         for p in ast.walk(expr)
+                    ) and not any(
+                        isinstance(c, ast.Call)
+                        and isinstance(c.func, ast.Name)
+                        and c.func.id in {"hasattr", "callable"}
+                        and sub in ast.walk(c)
+                        for c in ast.walk(expr)
                     ):
                         return True
                 if isinstance(sub, ast.Call):
@@ -646,7 +829,7 @@ def _validate_probe_ast(
                         return True
             return False
 
-        def _walk_stmt_block(stmts: list[ast.stmt]) -> str | None:
+        def _walk_stmt_block(stmts: list[ast.stmt]) -> None:
             for idx, st in enumerate(stmts):
                 if (
                     isinstance(st, ast.Assign)
@@ -655,8 +838,16 @@ def _validate_probe_ast(
                     and isinstance(st.value, ast.Call)
                 ):
                     lhs = st.targets[0].id
-                    call_names = {n.id for n in ast.walk(st.value) if isinstance(n, ast.Name)}
-                    if call_names & tainted:
+                    fixed_len_containers.discard(lhs)
+                    if (
+                        isinstance(st.value.func, ast.Name)
+                        and st.value.func.id == "repr"
+                        and len(st.value.args) == 1
+                    ):
+                        repr_only_vars.add(lhs)
+                    else:
+                        repr_only_vars.discard(lhs)
+                    if _expr_uses_taint_or_io(st.value):
                         # Check if immediately overwritten by an untainted constant before any Load!
                         overwritten = False
                         seen_load = False
@@ -683,43 +874,121 @@ def _validate_probe_ast(
                             if lhs in later_loads:
                                 seen_load = True
                         if overwritten or (lhs != "_" and lhs not in all_loaded_names):
-                            return (
-                                "non_diagnostic: probe discarded the return value of project call "
-                                f"assigned to {lhs!r} without inspecting, printing, or asserting on it"
-                            )
-                        tainted.add(lhs)
+                            tainted.discard(lhs)
+                            if lhs not in dead_assigned_vars:
+                                dead_assigned_vars.append(lhs)
+                        else:
+                            tainted.add(lhs)
+                    else:
+                        tainted.discard(lhs)
                 elif isinstance(st, ast.Assign):
+                    # Element-wise tuple/list unpacking (`res, flag = fn(), True`)
+                    if (
+                        len(st.targets) == 1
+                        and isinstance(st.targets[0], (ast.Tuple, ast.List))
+                        and isinstance(st.value, (ast.Tuple, ast.List))
+                        and len(st.targets[0].elts) == len(st.value.elts)
+                    ):
+                        for t_el, v_el in zip(st.targets[0].elts, st.value.elts):
+                            if isinstance(t_el, ast.Name):
+                                if _is_fixed_len_literal(v_el):
+                                    fixed_len_containers.add(t_el.id)
+                                else:
+                                    fixed_len_containers.discard(t_el.id)
+                                if _expr_uses_taint_or_io(v_el):
+                                    tainted.add(t_el.id)
+                                else:
+                                    tainted.discard(t_el.id)
+                    else:
+                        if len(st.targets) == 1 and isinstance(st.targets[0], ast.Name):
+                            lhs_n = st.targets[0].id
+                            repr_only_vars.discard(lhs_n)
+                            if _is_fixed_len_literal(st.value):
+                                fixed_len_containers.add(lhs_n)
+                            else:
+                                fixed_len_containers.discard(lhs_n)
+                            if isinstance(st.value, ast.Dict):
+                                for dk, dv in zip(st.value.keys, st.value.values):
+                                    if isinstance(dk, ast.Constant) and isinstance(dk.value, str) and dv is not None:
+                                        if not _expr_uses_taint_or_io(dv):
+                                            const_dict_keys.add((lhs_n, dk.value))
+                                        else:
+                                            const_dict_keys.discard((lhs_n, dk.value))
+                        if _expr_uses_taint_or_io(st.value):
+                            for tgt in st.targets:
+                                for nm in ast.walk(tgt):
+                                    if isinstance(nm, ast.Name):
+                                        tainted.add(nm.id)
+                        else:
+                            for tgt in st.targets:
+                                if isinstance(tgt, ast.Name):
+                                    tainted.discard(tgt.id)
+                elif isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name):
+                    if st.value is not None and _expr_uses_taint_or_io(st.value):
+                        tainted.add(st.target.id)
+                    elif st.value is not None:
+                        tainted.discard(st.target.id)
+                elif isinstance(st, ast.AugAssign) and isinstance(st.target, ast.Name):
                     if _expr_uses_taint_or_io(st.value):
-                        for tgt in st.targets:
-                            for nm in ast.walk(tgt):
+                        tainted.add(st.target.id)
+                elif isinstance(st, ast.For):
+                    if _expr_uses_taint_or_io(st.iter):
+                        for nm in ast.walk(st.target):
+                            if isinstance(nm, ast.Name):
+                                tainted.add(nm.id)
+                elif isinstance(st, ast.With):
+                    for item in st.items:
+                        if item.optional_vars is not None and _expr_uses_taint_or_io(item.context_expr):
+                            for nm in ast.walk(item.optional_vars):
                                 if isinstance(nm, ast.Name):
                                     tainted.add(nm.id)
-                    else:
-                        # Untainted assignment overwrites taint on LHS!
-                        for tgt in st.targets:
-                            if isinstance(tgt, ast.Name):
-                                tainted.discard(tgt.id)
+                elif isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    _walk_stmt_block(st.body)
+                    if any(
+                        isinstance(rn, ast.Return) and rn.value is not None and _expr_uses_taint_or_io(rn.value)
+                        for rn in ast.walk(st)
+                    ):
+                        tainted.add(st.name)
+                elif hasattr(ast, "Match") and isinstance(st, ast.Match):
+                    subj_tainted = _expr_uses_taint_or_io(st.subject)
+                    for mcase in st.cases:
+                        if subj_tainted:
+                            for nm in ast.walk(mcase.pattern):
+                                if isinstance(nm, ast.MatchAs) and nm.name:
+                                    tainted.add(nm.name)
+                        _walk_stmt_block(mcase.body)
                 elif isinstance(st, ast.Expr) and isinstance(st.value, ast.Call):
                     fn = st.value.func
                     is_print = isinstance(fn, ast.Name) and fn.id == "print"
-                    if not is_print and _expr_uses_taint_or_io(st.value):
-                        arg_names = {
-                            n.id
-                            for a in [*st.value.args, *(kw.value for kw in st.value.keywords)]
-                            for n in ast.walk(a)
-                            if isinstance(n, ast.Name)
-                        }
-                        mutated_args = arg_names & mutated_inspected_vars
-                        if mutated_args:
-                            tainted.update(mutated_args)
+                    if not is_print:
+                        # Container mutation via method call (`seen.extend(tainted)` or `groups[k].append(tainted)`)
+                        if isinstance(fn, ast.Attribute):
+                            recv: ast.AST = fn.value
+                            while isinstance(recv, (ast.Subscript, ast.Attribute)):
+                                recv = recv.value
+                            if isinstance(recv, ast.Name):
+                                fixed_len_containers.discard(recv.id)
+                                if any(
+                                    _expr_uses_taint_or_io(a)
+                                    for a in [*st.value.args, *(kw.value for kw in st.value.keywords)]
+                                ):
+                                    tainted.add(recv.id)
+                        if _expr_uses_taint_or_io(st.value):
+                            arg_names = {
+                                n.id
+                                for a in [*st.value.args, *(kw.value for kw in st.value.keywords)]
+                                for n in ast.walk(a)
+                                if isinstance(n, ast.Name)
+                            }
+                            mutated_args = arg_names & mutated_inspected_vars
+                            if mutated_args:
+                                tainted.update(mutated_args)
 
                 # Recurse into nested statement blocks (`if`, `for`, `while`, `with`, `try`).
                 for child_attr in ("body", "orelse", "finalbody"):
                     sub_stmts = getattr(st, child_attr, None)
                     if isinstance(sub_stmts, list):
-                        err = _walk_stmt_block([x for x in sub_stmts if isinstance(x, ast.stmt)])
-                        if err:
-                            return err
+                        _walk_stmt_block([x for x in sub_stmts if isinstance(x, ast.stmt)])
                 if isinstance(st, ast.Try):
                     try_has_proj_call = any(
                         isinstance(sub, ast.Call) and _expr_uses_taint_or_io(sub)
@@ -728,15 +997,10 @@ def _validate_probe_ast(
                     for hnd in st.handlers:
                         if try_has_proj_call and hnd.name:
                             tainted.add(hnd.name)
-                        err = _walk_stmt_block(hnd.body)
-                        if err:
-                            return err
-            return None
+                        _walk_stmt_block(hnd.body)
 
-        # Run two passes for fixed-point taint propagation, validating discarded returns on pass 1.
-        first_err = _walk_stmt_block(tree.body)
-        if first_err is not None:
-            return first_err
+        # Run two passes for fixed-point taint propagation across loops and blocks.
+        _walk_stmt_block(tree.body)
         _walk_stmt_block(tree.body)
 
         # For stdout-based checks, verify at least one `print(...)` statement causally depends on
@@ -755,12 +1019,12 @@ def _validate_probe_ast(
                                 return True
                             for arg in [*st.value.args, *(kw.value for kw in st.value.keywords)]:
                                 if isinstance(arg, ast.IfExp):
-                                    if not isinstance(arg.test, ast.Constant) and _expr_uses_taint_or_io(arg.test):
+                                    if not isinstance(arg.test, ast.Constant) and _expr_uses_taint_or_io(arg.test, as_truthiness_test=True):
                                         return True
                                 elif _expr_uses_taint_or_io(arg):
                                     return True
                     elif isinstance(st, ast.If):
-                        cond_tainted = not isinstance(st.test, ast.Constant) and _expr_uses_taint_or_io(st.test)
+                        cond_tainted = not isinstance(st.test, ast.Constant) and _expr_uses_taint_or_io(st.test, as_truthiness_test=True)
                         next_guard = under_tainted_guard or cond_tainted
                         if _has_tainted_print(st.body, under_tainted_guard=next_guard):
                             return True
@@ -788,6 +1052,11 @@ def _validate_probe_ast(
                             return True
                         if _has_tainted_print(st.finalbody, under_tainted_guard=under_tainted_guard):
                             return True
+                    elif hasattr(ast, "Match") and isinstance(st, ast.Match):
+                        subj_t = not isinstance(st.subject, ast.Constant) and _expr_uses_taint_or_io(st.subject)
+                        next_g = under_tainted_guard or subj_t
+                        if any(_has_tainted_print(mc.body, under_tainted_guard=next_g) for mc in st.cases):
+                            return True
                     else:
                         for child_attr in ("body", "orelse"):
                             sub_s = getattr(st, child_attr, None)
@@ -803,6 +1072,23 @@ def _validate_probe_ast(
                     "non_diagnostic: probe called project code without inspecting/using its output "
                     "(discarded the return value and printed an independent predetermined string)"
                 )
+
+            for st in tree.body:
+                if isinstance(st, ast.Try):
+                    try_dead_lhs = [
+                        sub.targets[0].id
+                        for sub in st.body
+                        if isinstance(sub, ast.Assign)
+                        and len(sub.targets) == 1
+                        and isinstance(sub.targets[0], ast.Name)
+                        and isinstance(sub.value, ast.Call)
+                        and sub.targets[0].id in dead_assigned_vars
+                    ]
+                    if try_dead_lhs and not _has_tainted_print(st.body, under_tainted_guard=False):
+                        return (
+                            f"non_diagnostic: try-block assigned project return value to {try_dead_lhs[0]!r} "
+                            "without inspecting it, so non-exception outcome cannot rule out silent data corruption"
+                        )
 
     return None
 
@@ -855,6 +1141,15 @@ def assess_experiment_validity(
                 return (
                     ExperimentValidity.NON_DIAGNOSTIC,
                     f"non_diagnostic: regex {needle!r} matches empty string tautologically",
+                )
+            # Reject catch-all wildcard regexes (`r'.+'`, `r'[\s\S]+'`, `r'^.+$'`) that match arbitrary unrelated tokens!
+            if all(
+                re.search(needle, probe_tok, flags) is not None
+                for probe_tok in ("alpha_probe_token", "98765", "___")
+            ):
+                return (
+                    ExperimentValidity.NON_DIAGNOSTIC,
+                    f"non_diagnostic: regex {needle!r} matches arbitrary unrelated strings tautologically",
                 )
         except re.error:
             return (ExperimentValidity.EXECUTION_FAILED, "execution_failed: invalid regex pattern")
@@ -1019,10 +1314,25 @@ def assess_experiment_validity(
                     attr_parents = {
                         n.value for n in ast.walk(ptree) if isinstance(n, ast.Attribute)
                     }
+                    introspection_calls = {
+                        c
+                        for c in ast.walk(ptree)
+                        if isinstance(c, ast.Call)
+                        and (
+                            (isinstance(c.func, ast.Name) and c.func.id in {"hasattr", "callable", "type", "id"})
+                            or (
+                                isinstance(c.func, ast.Attribute)
+                                and isinstance(c.func.value, ast.Name)
+                                and c.func.value.id == "inspect"
+                            )
+                        )
+                    }
                     def _is_real_proj_attr(node: ast.AST) -> bool:
                         if not isinstance(node, ast.Attribute) or node in attr_parents:
                             return False
                         if node.attr in _META_DUNDERS:
+                            return False
+                        if any(node in ast.walk(ic) for ic in introspection_calls):
                             return False
                         cur: ast.AST = node
                         while isinstance(cur, ast.Attribute):
@@ -1038,6 +1348,36 @@ def assess_experiment_validity(
                 return (
                     ExperimentValidity.NON_DIAGNOSTIC,
                     f"non_diagnostic: decoy import of {exec_files} invoked zero functions or attributes inside workspace",
+                )
+
+        # Dynamic Counterfactual Sensitivity Check:
+        # If `_hypocode_trace_runner.py` executed counterfactual stubs replacing target workspace
+        # functions/constants and EVERY valid counterfactual evaluation yielded the exact same boolean
+        # `cf_matched == assertion_matched`, the observable outcome is invariant to target behavior!
+        cf_runs = trace.get("counterfactual_runs")
+        if isinstance(cf_runs, list) and len(cf_runs) >= 2:
+            cf_outcomes: list[bool] = []
+            for cf in cf_runs:
+                if not isinstance(cf, dict):
+                    continue
+                cf_res = ToolResult(
+                    invocation_id="cf",
+                    tool_name=ToolName.RUN_PROBE,
+                    validated_arguments={},
+                    exit_status=int(cf.get("exit_status", 0)),
+                    stdout=str(cf.get("stdout", "")),
+                    stderr=str(cf.get("stderr", "")),
+                    duration_seconds=0.0,
+                    evidence_artifact_ref="cf",
+                )
+                cf_m, _ = evaluate_observable_check(check, cf_res)
+                if cf_m is not None:
+                    cf_outcomes.append(cf_m)
+            if len(cf_outcomes) >= 2 and all(m == assertion_matched for m in cf_outcomes):
+                return (
+                    ExperimentValidity.NON_DIAGNOSTIC,
+                    "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant "
+                    f"({assertion_matched}) across {len(cf_outcomes)} perturbed target implementations",
                 )
 
         # Target alignment check: if all tested active concrete hypotheses specify suspected_files,
@@ -1075,6 +1415,47 @@ def assess_experiment_validity(
                     f"non_diagnostic: probe executed {sorted(exec_file_set)}, which is disjoint from "
                     f"suspected target module(s) {sorted(all_suspected_files)}",
                 )
+
+            # Check 4 first: Discrimination sufficiency check (runs BEFORE per-hypothesis attribution so
+            # non-discriminating `0.88 vs 0.85` probes are classified `INSUFFICIENT_EVIDENCE`!).
+            is_joint_falsification_early = bool(active_concrete) and all(
+                r <= CONTRADICTING_LIKELIHOOD_THRESHOLD + _FLOAT_TOL for r in realized
+            )
+            if not has_strong_signal or (
+                len(active_concrete) >= 2 and spread < 0.15 - _FLOAT_TOL and not is_joint_falsification_early
+            ):
+                return (
+                    ExperimentValidity.INSUFFICIENT_EVIDENCE,
+                    f"insufficient_evidence: outcome likelihoods do not meaningfully separate active hypotheses (spread={spread:.2f})",
+                )
+
+            # Per-hypothesis attribution check (`B1` strict closure): EVERY active hypothesis with explicit
+            # `suspected_files` that receives positive `SUPPORTING` credit (`r >= 0.65`) MUST have had its
+            # own `suspected_files` executed!
+            supporting_hyps = [
+                h
+                for h, r_val in zip(active_concrete, realized)
+                if r_val >= SUPPORTING_LIKELIHOOD_THRESHOLD - _FLOAT_TOL and h.suspected_files
+            ]
+            if supporting_hyps:
+                non_init_exec = {ef for ef in exec_file_set if not ef.endswith("/__init__.py") and ef != "__init__.py"}
+                eff_exec = non_init_exec or exec_file_set
+                unexecuted_supp: list[str] = []
+                for sh in supporting_hyps:
+                    sh_files = {sf.replace("\\", "/").lstrip("./") for sf in sh.suspected_files if sf.strip()}
+                    f_hit = any(
+                        ef == sf or ef.endswith("/" + sf) or sf.endswith("/" + ef)
+                        for ef in eff_exec
+                        for sf in sh_files
+                    )
+                    if not f_hit:
+                        unexecuted_supp.extend(sorted(sh_files))
+                if unexecuted_supp:
+                    return (
+                        ExperimentValidity.NON_DIAGNOSTIC,
+                        f"non_diagnostic: probe claims positive support for unexecuted module(s) "
+                        f"{sorted(set(unexecuted_supp))} (executed={sorted(exec_file_set)})",
+                    )
 
     is_joint_falsification = bool(active_concrete) and all(
         r <= CONTRADICTING_LIKELIHOOD_THRESHOLD + _FLOAT_TOL for r in realized

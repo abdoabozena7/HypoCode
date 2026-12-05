@@ -1,0 +1,37 @@
+{
+  "artifact_id": "art_0002_3d84f612",
+  "invocation_id": "inv_0002_3d84f612",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "-q",
+      "tests.test_black.BlackTestCase.test_comment_in_decorator"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "-q",
+      "tests.test_black.BlackTestCase.test_comment_in_decorator"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Expected tree:\nfile_input\n  decorated\n    decorators\n      decorator\n        AT '@'\n        NAME 'property'\n        NEWLINE '\\n'\n      /decorator\n      decorator\n        AT '# TODO: X\\n' '@'\n        NAME 'property'\n        NEWLINE '\\n'\n      /decorator\n      decorator\n        AT '# TODO: Y\\n# TODO: Z\\n' '@'\n        NAME 'property'\n        NEWLINE '\\n'\n      /decorator\n    /decorators\n    funcdef\n      NAME 'def'\n      NAME ' ' 'foo'\n      parameters\n        LPAR '('\n        RPAR ')'\n      /parameters\n      COLON ':'\n      suite\n        NEWLINE '\\n'\n        INDENT '    '\n        simple_stmt\n          NAME 'pass'\n          NEWLINE '\\n'\n        /simple_stmt\n        DEDENT ''\n      /suite\n    /funcdef\n  /decorated\n  ENDMARKER ''\n/file_input\nActual tree:\nfile_input\n  decorated\n    decorators\n      decorator\n        AT '@'\n        NAME 'property'\n        NEWLINE '\\n'\n      /decorator\n      decorator\n        AT '# TODO: X\\n\\n\\n' '@'\n        NAME 'property'\n        NEWLINE '\\n'\n      /decorator\n      decorator\n        AT '# TODO: Y\\n# TODO: Z\\n\\n\\n' '@'\n        NAME 'property'\n        NEWLINE '\\n'\n      /decorator\n    /decorators\n    funcdef\n      NAME 'def'\n      NAME ' ' 'foo'\n      parameters\n        LPAR '('\n        RPAR ')'\n      /parameters\n      COLON ':'\n      suite\n        NEWLINE '\\n'\n        INDENT '    '\n        simple_stmt\n          NAME 'pass'\n          NEWLINE '\\n'\n        /simple_stmt\n        DEDENT ''\n      /suite\n    /funcdef\n  /decorated\n  ENDMARKER ''\n/file_input\n======================================================================\nFAIL: test_comment_in_decorator (tests.test_black.BlackTestCase.test_comment_in_decorator)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Python313\\Lib\\unittest\\mock.py\", line 1426, in patched\n    return func(*newargs, **newkeywargs)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_7731df8652\\tests\\test_black.py\", line 633, in test_comment_in_decorator\n    self.assertFormatEqual(expected, actual)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_7731df8652\\tests\\test_black.py\", line 100, in assertFormatEqual\n    self.assertEqual(expected, actual)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: '@pro[13 chars]: X\\n@property\\n# TODO: Y\\n# TODO: Z\\n@propert[21 chars]ss\\n' != '@pro[13 chars]: X\\n\\n\\n@property\\n# TODO: Y\\n# TODO: Z\\n\\n\\n[29 chars]ss\\n'\n  @property\n  # TODO: X\n+ \n+ \n  @property\n  # TODO: Y\n  # TODO: Z\n+ \n+ \n  @property\n  def foo():\n      pass\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nFAILED (failures=1)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5716894001234323,
+  "affected_files": [
+    "blib2to3/Grammar3.13.7.final.0.pickle",
+    "blib2to3/PatternGrammar3.13.7.final.0.pickle"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:44:54.242466+00:00"
+}

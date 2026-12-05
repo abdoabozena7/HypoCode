@@ -1,0 +1,127 @@
+{
+  "run_id": "cap_integ-001",
+  "case_id": "integ-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Orders without promo codes or with a 50% promo ('HALF50') charge the expected total, but orders using asymmetric percentage promos such as 'SAVE20' (20% off $100.00) charge $20.00 + tax instead of $80.00 + tax.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T14:24:43.343478+00:00",
+  "completed_at": "2026-12-05T14:24:56.110839+00:00",
+  "final_status": "cancelled",
+  "status_reason": "Investigation cancelled via RunControl.",
+  "reproduction_evidence_ref": "art_0002_24994404",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `compute_promo_cents` function in `orderflow/discounts.py` is incorrectly calculating the discount for asymmetric percentage promos like 'SAVE20'. The function should apply the promo rate directly to the subtotal, but it might be applying it to a different amount.",
+      "suspected_files": [
+        "orderflow/discounts.py"
+      ],
+      "suspected_functions": [
+        "compute_promo_cents"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `finalize_checkout` function in `orderflow/checkout.py` is incorrectly calculating the net subtotal and discount for asymmetric percentage promos. It might be using the gross subtotal instead of the net subtotal when applying the promo rate.",
+      "suspected_files": [
+        "orderflow/checkout.py"
+      ],
+      "suspected_functions": [
+        "finalize_checkout"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `calculate_sales_tax` function in `orderflow/tax.py` is incorrectly calculating the tax for the net subtotal. It might be using the gross subtotal instead of the net subtotal when applying the tax rate.",
+      "suspected_files": [
+        "orderflow/tax.py"
+      ],
+      "suspected_functions": [
+        "calculate_sales_tax"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_24994404",
+      "invocation_id": "inv_0002_24994404",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:24:44.149409+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 8,
+    "model_calls": 1,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 12.767365,
+    "input_tokens": 2264,
+    "output_tokens": 281,
+    "total_tokens": 2545,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_natural_selector_study_qwen7b\\snapshots\\_cap_integ-001",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_natural_selector_study_qwen7b\\snapshots\\_cap_integ-001\\events.jsonl"
+}

@@ -1,0 +1,84 @@
+{
+  "artifact_id": "art_0018_117b3839",
+  "invocation_id": "inv_0018_117b3839",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\.hypocode_probes\\probe_e4.trace.json",
+      ".hypocode_probes/probe_e4.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\.hypocode_probes\\_hypocode_trace_runner.py\", line 248, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\.hypocode_probes\\_hypocode_trace_runner.py\", line 222, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e4.py\", line 1, in <module>\n    from black import format_module\nImportError: cannot import name 'format_module' from 'black' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\black.py)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 4.344010100001469,
+  "affected_files": [
+    "blib2to3/Grammar3.13.7.final.0.pickle",
+    "blib2to3/PatternGrammar3.13.7.final.0.pickle"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "black.py",
+      "blib2to3/__init__.py",
+      "blib2to3/pgen2/__init__.py",
+      "blib2to3/pgen2/driver.py",
+      "blib2to3/pgen2/grammar.py",
+      "blib2to3/pgen2/parse.py",
+      "blib2to3/pgen2/pgen.py",
+      "blib2to3/pgen2/token.py",
+      "blib2to3/pgen2/tokenize.py",
+      "blib2to3/pygram.py",
+      "blib2to3/pytree.py"
+    ],
+    "executed_workspace_functions": [],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_module' from 'black' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\black.py)\n"
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_module' from 'black' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\black.py)\n"
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_module' from 'black' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\black.py)\n"
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_module' from 'black' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\black.py)\n"
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_module' from 'black' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\black.py)\n"
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nImportError: cannot import name 'format_module' from 'black' (D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c8374208b3\\black.py)\n"
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:59:08.354253+00:00"
+}

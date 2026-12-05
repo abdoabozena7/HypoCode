@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0010_2cd0d4cf",
+  "invocation_id": "inv_0010_2cd0d4cf",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "black.py",
+    "old_text": "if src_txt[-1] != \"\\n\":\n    src_txt += \"\\n\"",
+    "new_text": "if src_txt and src_txt[-1] != \"\\n\":\n    src_txt += \"\\n\"",
+    "edits": [
+      {
+        "old_text": "if src_txt[-1] != \"\\n\":\n    src_txt += \"\\n\"",
+        "new_text": "if src_txt and src_txt[-1] != \"\\n\":\n    src_txt += \"\\n\""
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to black.py\ndiff --git a/black.py b/black.py\nindex 46c0907..2e6b064 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,7 +623,7 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n-    if src_txt[-1] != \"\\n\":\n+    if src_txt and src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n         drv = driver.Driver(grammar, pytree.convert)\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3401768000330776,
+  "affected_files": [
+    "black.py"
+  ],
+  "git_diff_after": "diff --git a/black.py b/black.py\nindex 46c0907..2e6b064 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,7 +623,7 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n-    if src_txt[-1] != \"\\n\":\n+    if src_txt and src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n         drv = driver.Driver(grammar, pytree.convert)\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:08:40.939484+00:00"
+}

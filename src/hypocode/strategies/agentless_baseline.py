@@ -24,6 +24,7 @@ verified diagnostic handoff.
 from __future__ import annotations
 
 import ast
+import textwrap
 import time
 import uuid
 from datetime import datetime, timezone
@@ -95,14 +96,31 @@ def extract_python_skeleton(file_path: str, source: str, max_chars: int = 3500) 
 
 
 def extract_exact_function_block(source: str, func_name: str) -> str | None:
-    """Extract the exact verbatim lines of `def func_name` or `Method` from `source` if unique."""
-    short_name = func_name.split(".")[-1].split("::")[-1].strip()
-    if not short_name:
+    """Extract the exact verbatim lines of `def func_name` or `ClassName.method_name` from `source` if unique."""
+    cleaned = func_name.replace("::", ".").strip()
+    parts = [p.strip() for p in cleaned.split(".") if p.strip()]
+    if not parts:
         return None
+    short_name = parts[-1]
+    class_hint = parts[-2] if len(parts) >= 2 else None
     try:
         tree = ast.parse(source)
     except SyntaxError:
         return None
+
+    lines = source.splitlines(keepends=True)
+    if class_hint:
+        cls_matches: list[tuple[int, int]] = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef) and node.name == class_hint:
+                for sub in node.body:
+                    if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) and sub.name == short_name:
+                        end_ln = getattr(sub, "end_lineno", None)
+                        if end_ln is not None:
+                            cls_matches.append((sub.lineno, end_ln))
+        if len(cls_matches) == 1:
+            s_ln, e_ln = cls_matches[0]
+            return "".join(lines[s_ln - 1 : e_ln])
 
     matches: list[tuple[int, int]] = []
     for node in ast.walk(tree):
@@ -113,7 +131,6 @@ def extract_exact_function_block(source: str, func_name: str) -> str | None:
     if len(matches) != 1:
         return None
     start_ln, end_ln = matches[0]
-    lines = source.splitlines(keepends=True)
     return "".join(lines[start_ln - 1 : end_ln])
 
 
@@ -183,6 +200,7 @@ class AgentlessBaselineRunner:
         self._root_cause_explanation = ""
         self._suspected_files: list[str] = []
         self._suspected_functions: list[str] = []
+        self.competing_files: list[str] = []
         self._visible_verification: VerificationSummary | None = None
         self._independent_verification: VerificationSummary | None = None
         self._reproduction_evidence_ref: str | None = None
@@ -203,17 +221,23 @@ class AgentlessBaselineRunner:
     def _invoke_tool(self, tool_name: ToolName, args: dict[str, Any]) -> ToolResult:
         if self.run_control.is_cancelled:
             raise InterruptedError("Run cancelled by caller")
-        if (time.perf_counter() - self._start_perf) > self.budget.max_wall_clock_seconds:
+        rem_wall = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
+        if rem_wall <= 0.0:
             raise TimeoutError("Wall-clock budget exceeded")
         if self._tool_calls >= self.budget.max_tool_calls:
             raise TimeoutError("Tool budget exceeded")
+        eff_args = dict(args)
+        if tool_name in (ToolName.RUN_COMMAND, ToolName.RUN_TESTS, ToolName.RUN_PROBE) or eff_args.get("timeout_seconds") is not None:
+            cur_to = float(eff_args.get("timeout_seconds") or self.budget.command_timeout_seconds)
+            eff_args["timeout_seconds"] = min(cur_to, rem_wall)
         self._tool_calls += 1
-        return self.tool_executor.execute(tool_name, args)
+        return self.tool_executor.execute(tool_name, eff_args)
 
     def _invoke_model(self, system_prompt: str, user_prompt: str, tag: str) -> ModelResponse:
         if self.run_control.is_cancelled:
             raise InterruptedError("Run cancelled by caller")
-        if (time.perf_counter() - self._start_perf) > self.budget.max_wall_clock_seconds:
+        rem_wall = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
+        if rem_wall <= 0.0:
             raise TimeoutError("Wall-clock budget exceeded")
         if self._model_calls >= self.budget.max_model_calls:
             raise TimeoutError("Model call budget exceeded")
@@ -228,14 +252,17 @@ class AgentlessBaselineRunner:
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
                 task_tag=tag,
-                context_metadata={"case_id": self.case_id},
+                context_metadata={"case_id": self.case_id, "timeout_seconds": rem_wall},
             )
         except ProviderError as exc:
             self._accumulate_usage(getattr(exc, "usage", None))
+            if "timed out" in str(exc).lower() and (time.perf_counter() - self._start_perf) >= self.budget.max_wall_clock_seconds - 1.5:
+                raise TimeoutError("Wall-clock budget exceeded") from exc
+            rem_after = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
             can_retry = (
                 not self.run_control.is_cancelled
                 and self._model_calls < self.budget.max_model_calls
-                and (time.perf_counter() - self._start_perf) <= self.budget.max_wall_clock_seconds
+                and rem_after > 2.0
                 and (
                     self.budget.max_total_tokens is None
                     or (self._total_tokens or 0) < self.budget.max_total_tokens
@@ -244,12 +271,18 @@ class AgentlessBaselineRunner:
             if can_retry:
                 self._model_calls += 1
                 raw_tail = (exc.raw_content or "")[-1200:]
-                resp = self.provider.complete_json(
-                    system_prompt=system_prompt + "\nReturn ONLY one valid JSON object.",
-                    user_prompt=f"{user_prompt}\n\nFix malformed JSON:\n{raw_tail}",
-                    task_tag=tag,
-                    context_metadata={"case_id": self.case_id, "json_retry": True},
-                )
+                try:
+                    resp = self.provider.complete_json(
+                        system_prompt=system_prompt + "\nReturn ONLY one valid JSON object.",
+                        user_prompt=f"{user_prompt}\n\nFix malformed JSON:\n{raw_tail}",
+                        task_tag=tag,
+                        context_metadata={"case_id": self.case_id, "json_retry": True, "timeout_seconds": rem_after},
+                    )
+                except ProviderError as r_exc:
+                    self._accumulate_usage(getattr(r_exc, "usage", None))
+                    if "timed out" in str(r_exc).lower() and (time.perf_counter() - self._start_perf) >= self.budget.max_wall_clock_seconds - 1.5:
+                        raise TimeoutError("Wall-clock budget exceeded") from r_exc
+                    raise
             else:
                 raise
         self._accumulate_usage(resp.usage)
@@ -355,11 +388,14 @@ class AgentlessBaselineRunner:
             skeletons = "\n\n".join(
                 extract_python_skeleton(fp, src) for fp, src in loaded_sources.items()
             )
+            default_loc_file = next(iter(loaded_sources.keys()), "module.py")
             loc_resp = self._invoke_model(
                 system_prompt=(
                     "You are Stage 1b (Function Localization & Root-Cause Diagnosis). "
                     "Identify the exact production file and function(s) responsible for the bug and explain the root cause. "
-                    'Return JSON: {"target_file": "path/a.py", "target_functions": ["func_name"], "root_cause_diagnosis": "..."}.'
+                    "If another loaded file in the same call pipeline could plausibly cause the symptom via an intermediate contract mismatch, list it in `competing_files` (else `[]`). "
+                    f'Return JSON: {{"target_file": "{default_loc_file}", "target_functions": ["func_name"], '
+                    '"competing_files": [], "root_cause_diagnosis": "..."}.'
                 ),
                 user_prompt=(
                     f"Bug Report:\n{self.bug_report}\n\n"
@@ -377,7 +413,25 @@ class AgentlessBaselineRunner:
                     if txt:
                         loaded_sources[t_file] = txt
                 else:
-                    t_file = next(iter(loaded_sources.keys()), "")
+                    # Resolve by unique basename match before falling back to first loaded file
+                    bname = Path(t_file).name if t_file else ""
+                    basename_hits = [s for s in src_files if bname and Path(s).name == bname]
+                    if len(basename_hits) == 1:
+                        t_file = basename_hits[0]
+                        txt = self._read_full_text(t_file)
+                        if txt:
+                            loaded_sources[t_file] = txt
+                    else:
+                        t_file = next(iter(loaded_sources.keys()), "")
+
+            raw_competing = loc_json.get("competing_files") or []
+            if isinstance(raw_competing, list):
+                self.competing_files = [
+                    str(cf).replace("\\", "/").lstrip("./").strip()
+                    for cf in raw_competing
+                    if str(cf).replace("\\", "/").lstrip("./").strip() in src_files
+                    and str(cf).replace("\\", "/").lstrip("./").strip() != t_file
+                ]
 
             raw_fns = loc_json.get("target_functions") or self._pre_funcs
             t_funcs = [str(x).strip() for x in raw_fns if str(x).strip()] if isinstance(raw_fns, list) else list(self._pre_funcs)
@@ -399,22 +453,24 @@ class AgentlessBaselineRunner:
                 focused_code = extract_focused_file_snippet(
                     t_file, target_src, max_chars=7000, focus_symbols=focus_syms, reproduction_output=clean_repro
                 )
-                # Also provide one secondary file window if multi-file contract bug
+                # Provide up to 2 secondary file windows so 3-module pipelines (e.g. collector -> aggregator -> exporter) are visible
                 sec_blocks: list[str] = [f"--- {t_file} ---\n{focused_code}"]
                 for other_fp, other_src in loaded_sources.items():
-                    if other_fp != t_file and len(sec_blocks) < 2:
+                    if other_fp != t_file and len(sec_blocks) < 3:
                         sec_blocks.append(
                             f"--- {other_fp} ---\n"
-                            + extract_focused_file_snippet(other_fp, other_src, max_chars=3000, focus_symbols=focus_syms)
+                            + extract_focused_file_snippet(other_fp, other_src, max_chars=2600, focus_symbols=focus_syms)
                         )
 
                 patch_resp = self._invoke_model(
                     system_prompt=(
                         "You are Stage 2 (Minimal Patch Generator). "
                         "Produce a minimal, general fix in production source code (NEVER modify test files). "
-                        "Copy `old_text` verbatim from the shown file, or provide `target_function` + full `replacement_function_code` if replacing an entire function cleanly.\n"
-                        'Return JSON: {"file_path": "path/a.py", "old_text": "...", "new_text": "...", '
-                        '"target_function": "optional_func_name", "replacement_function_code": "optional_full_def", '
+                        f"Target existing repository paths ONLY (shown in Source Windows, e.g. `{t_file}`). "
+                        "Check cross-file unit/type contracts across all shown Source Windows before editing. "
+                        "Copy `old_text` verbatim from the shown file(s). For multi-hunk edits in one file, you may return `\"edits\": [{\"old_text\": \"...\", \"new_text\": \"...\"}]`, or provide `target_function` (e.g. `ClassName.method_name`) + full `replacement_function_code`.\n"
+                        f'Return JSON: {{"file_path": "{t_file}", "old_text": "...", "new_text": "...", '
+                        '"edits": [], "target_function": "optional_func_name", "replacement_function_code": "optional_full_def", '
                         '"root_cause_explanation": "..."}.'
                     ),
                     user_prompt=(
@@ -436,13 +492,52 @@ class AgentlessBaselineRunner:
                 if is_test_file_path(fp_edit):
                     last_feedback = f"Rejected edit to protected test file {fp_edit}."
                     continue
+                if fp_edit not in src_files:
+                    bname = Path(fp_edit).name if fp_edit else ""
+                    bhits = [s for s in src_files if bname and Path(s).name == bname]
+                    fp_edit = bhits[0] if len(bhits) == 1 else t_file
 
                 old_txt = str(p_json.get("old_text") or "")
                 new_txt = str(p_json.get("new_text") or "")
                 apply_ok = False
                 err_detail = ""
 
-                if old_txt and old_txt != new_txt:
+                # Support multi-file `patches` or multi-hunk `edits` arrays in addition to single `old_text`/`new_text`!
+                raw_patches = p_json.get("patches")
+                raw_edits = p_json.get("edits")
+                if isinstance(raw_patches, list) and raw_patches:
+                    all_ok = True
+                    for p_item in raw_patches:
+                        if not isinstance(p_item, dict):
+                            continue
+                        sub_fp = str(p_item.get("file_path") or fp_edit).replace("\\", "/").lstrip("./").strip()
+                        if is_test_file_path(sub_fp):
+                            all_ok = False
+                            err_detail = f"Rejected edit to protected test file {sub_fp}"
+                            break
+                        if sub_fp not in src_files:
+                            bh = [s for s in src_files if Path(s).name == Path(sub_fp).name]
+                            sub_fp = bh[0] if len(bh) == 1 else fp_edit
+                        sub_old = str(p_item.get("old_text") or "")
+                        sub_new = str(p_item.get("new_text") or "")
+                        if sub_old and sub_old != sub_new:
+                            r_sub = self._invoke_tool(ToolName.APPLY_PATCH, {"file_path": sub_fp, "old_text": sub_old, "new_text": sub_new})
+                            if not r_sub.succeeded:
+                                all_ok = False
+                                err_detail = r_sub.error_info or r_sub.stderr
+                                break
+                    apply_ok = all_ok and bool(self.tool_executor.snapshot_diff().strip())
+                elif isinstance(raw_edits, list) and raw_edits:
+                    valid_hunks = [
+                        {"old_text": str(ed.get("old_text") or ""), "new_text": str(ed.get("new_text") or "")}
+                        for ed in raw_edits
+                        if isinstance(ed, dict) and str(ed.get("old_text") or "") and str(ed.get("old_text") or "") != str(ed.get("new_text") or "")
+                    ]
+                    if valid_hunks:
+                        ap_res = self._invoke_tool(ToolName.APPLY_PATCH, {"file_path": fp_edit, "edits": valid_hunks})
+                        apply_ok = ap_res.succeeded
+                        err_detail = ap_res.error_info or ap_res.stderr
+                elif old_txt and old_txt != new_txt:
                     ap_res = self._invoke_tool(
                         ToolName.APPLY_PATCH,
                         {"file_path": fp_edit, "old_text": old_txt, "new_text": new_txt},
@@ -456,14 +551,20 @@ class AgentlessBaselineRunner:
                     exact_fn_blk = extract_exact_function_block(cur_src, str(p_json["target_function"]))
                     repl_fn_blk = str(p_json["replacement_function_code"])
                     if exact_fn_blk and repl_fn_blk.strip() and exact_fn_blk.strip() != repl_fn_blk.strip():
-                        if not repl_fn_blk.endswith("\n"):
-                            repl_fn_blk += "\n"
-                        ap_res = self._invoke_tool(
-                            ToolName.APPLY_PATCH,
-                            {"file_path": fp_edit, "old_text": exact_fn_blk, "new_text": repl_fn_blk},
-                        )
-                        apply_ok = ap_res.succeeded
-                        err_detail = ap_res.error_info or ap_res.stderr
+                        # Align leading indentation of replacement method with original method inside class!
+                        orig_first = exact_fn_blk.splitlines()[0]
+                        orig_indent = orig_first[: len(orig_first) - len(orig_first.lstrip())]
+                        dedented_repl = textwrap.dedent(repl_fn_blk)
+                        aligned_repl = textwrap.indent(dedented_repl, orig_indent) if orig_indent else dedented_repl
+                        if not aligned_repl.endswith("\n"):
+                            aligned_repl += "\n"
+                        if exact_fn_blk != aligned_repl:
+                            ap_res = self._invoke_tool(
+                                ToolName.APPLY_PATCH,
+                                {"file_path": fp_edit, "old_text": exact_fn_blk, "new_text": aligned_repl},
+                            )
+                            apply_ok = ap_res.succeeded
+                            err_detail = ap_res.error_info or ap_res.stderr
 
                 if not apply_ok:
                     last_feedback = f"Patch failed to apply: {err_detail or 'missing/no-op old_text'}"

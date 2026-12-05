@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0010_7fe7997b",
+  "invocation_id": "inv_0010_7fe7997b",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "file_pattern": "pysnooper/pysnooper.py",
+    "pattern": "with open(output_path, 'a') as output_file:",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0021486999467015266,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:30:27.223918+00:00"
+}

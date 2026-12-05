@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0013_eadce4bd",
+  "invocation_id": "inv_0013_eadce4bd",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "def ",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "pysnooper/pycompat.py:26:         def __fspath__(self):\npysnooper/pycompat.py:31:         def __subclasshook__(cls, subclass):\npysnooper/pysnooper.py:19: def get_write_function(output):\npysnooper/pysnooper.py:21:         def write(s):\npysnooper/pysnooper.py:25:         def write(s):\npysnooper/pysnooper.py:30:         def write(s):\npysnooper/pysnooper.py:37: def snoop(output=None, variables=(), depth=1, prefix=''):\npysnooper/pysnooper.py:67:     def decorate(function, *args, **kwargs):\npysnooper/tracer.py:12: def get_shortish_repr(item):\npysnooper/tracer.py:18: def get_local_reprs(frame, variables=()):\npysnooper/tracer.py:44: def get_source_from_frame(frame):\npysnooper/tracer.py:99:     def __init__(self, target_code_object, write, variables=(), depth=1,\npysnooper/tracer.py:110:     def write(self, s):\npysnooper/tracer.py:116:     def __enter__(self):\npysnooper/tracer.py:120:     def __exit__(self, exc_type, exc_value, exc_traceback):\npysnooper/tracer.py:124:     def trace(self, frame, event, arg):\npysnooper/utils.py:9: def _check_methods(C, *methods):\npysnooper/utils.py:24:     def write(self, s):\npysnooper/utils.py:28:     def __subclasshook__(cls, C):\ntests/test_pysnooper.py:18: def test_string_io():\ntests/test_pysnooper.py:21:     def my_function(foo):\ntests/test_pysnooper.py:42: def test_variables():\ntests/test_pysnooper.py:45:         def __init__(self):\ntests/test_pysnooper.py:48:         def square(self):\ntests/test_pysnooper.py:52:     def my_function():\ntests/test_pysnooper.py:84: def test_depth():\ntests/test_pysnooper.py:87:     def f4(x4):\ntests/test_pysnooper.py:91:     def f3(x3):\ntests/test_pysnooper.py:95:     def f2(x2):\ntests/test_pysnooper.py:100:     def f1(x1):\ntests/test_pysnooper.py:140: def test_method_and_prefix():\ntests/test_pysnooper.py:143:         def __init__(self):\ntests/test_pysnooper.py:147:         def square(self):\ntests/test_pysnooper.py:174: def test_file_output():\ntests/test_pysnooper.py:179:         def my_function(foo):\ntests/utils.py:14:     def check(self, s):\ntests/utils.py:23:     def __init__(self, name=None, value=None, stage=None,\ntests/utils.py:39:     def _check_name(self, name):\ntests/utils.py:47:     def _check_value(self, value):\ntests/utils.py:55:     def _check_stage(self, stage):\ntests/utils.py:62:     def check(self, s):\ntests/utils.py:72:     def __init__(self, source=None, source_regex=None):\ntests/utils.py:89:     def event_name(self):\ntests/utils.py:92:     def _check_source(self, source):\ntests/utils.py:100:     def check(self, s):\ntests/utils.py:129: def assert_output(output, expected_entries, prefix=None):",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0023903001565486193,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:29:11.573234+00:00"
+}

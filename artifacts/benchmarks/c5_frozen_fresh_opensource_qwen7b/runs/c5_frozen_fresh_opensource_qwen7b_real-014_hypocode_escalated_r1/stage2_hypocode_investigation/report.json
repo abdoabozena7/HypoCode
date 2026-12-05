@@ -1,0 +1,128 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-014_hypocode_escalated_r1_s2_diag",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T16:11:54.657692+00:00",
+  "completed_at": "2026-12-05T16:13:16.876812+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0011_ca811164",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `lib2to3_parse` function is incorrectly handling empty input strings. It attempts to access the last character of an empty string, which leads to an IndexError.",
+      "suspected_files": [
+        "black.py",
+        "blib2to3/pgen2/parse.py"
+      ],
+      "suspected_functions": [
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `format_str` function is not properly checking for empty input before passing it to `lib2to3_parse`. This leads to an IndexError when `lib2to3_parse` attempts to access the last character of an empty string.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "format_str"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `decode_bytes` function is not correctly handling empty input. It may be returning an empty bytes object, which leads to an IndexError when `lib2to3_parse` attempts to access the last character of the decoded string.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "decode_bytes"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0011_ca811164",
+      "invocation_id": "inv_0011_ca811164",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T16:11:55.118701+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 4,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 82.219125,
+    "input_tokens": 3046,
+    "output_tokens": 267,
+    "total_tokens": 3313,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-014_hypocode_escalated_r1\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-014_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

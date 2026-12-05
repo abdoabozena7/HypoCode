@@ -60,7 +60,19 @@ class OpenAICompatibleProvider(ModelProvider):
         task_tag: str,
         context_metadata: dict[str, Any] | None = None,
     ) -> ModelResponse:
-        del task_tag, context_metadata
+        del task_tag
+        req_timeout = self._timeout_seconds
+        if isinstance(context_metadata, dict) and context_metadata.get("timeout_seconds") is not None:
+            try:
+                cand_to = float(context_metadata["timeout_seconds"])
+                if cand_to <= 0.0:
+                    raise ProviderError(
+                        "OpenAI-compatible request skipped: remaining wall-clock budget <= 0s.",
+                        provider_kind=self.provider_kind,
+                    )
+                req_timeout = min(self._timeout_seconds, cand_to)
+            except (TypeError, ValueError):
+                req_timeout = self._timeout_seconds
         url = f"{self._base_url}/chat/completions"
         headers: dict[str, str] = {"Content-Type": "application/json"}
         if self._api_key:
@@ -83,14 +95,14 @@ class OpenAICompatibleProvider(ModelProvider):
                     url,
                     headers=headers,
                     json=payload,
-                    timeout=self._timeout_seconds,
+                    timeout=req_timeout,
                 )
             else:
-                with httpx.Client(timeout=self._timeout_seconds, transport=self._transport) as client:
+                with httpx.Client(timeout=req_timeout, transport=self._transport) as client:
                     response = client.post(url, headers=headers, json=payload)
         except httpx.TimeoutException as exc:
             raise ProviderError(
-                f"OpenAI-compatible request timed out after {self._timeout_seconds}s: {exc}",
+                f"OpenAI-compatible request timed out after {req_timeout:.1f}s: {exc}",
                 provider_kind=self.provider_kind,
                 cause=exc,
             ) from exc

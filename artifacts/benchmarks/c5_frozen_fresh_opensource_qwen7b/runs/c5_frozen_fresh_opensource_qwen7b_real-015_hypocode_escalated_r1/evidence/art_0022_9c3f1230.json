@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0022_9c3f1230",
+  "invocation_id": "inv_0022_9c3f1230",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/utils.py",
+    "old_text": "dfxp_data = dfxp_data.replace(ns, k)",
+    "new_text": "if isinstance(dfxp_data, str):\n    dfxp_data = dfxp_data.encode('utf-8')\ndfxp_data = dfxp_data.replace(ns, k)",
+    "edits": [
+      {
+        "old_text": "dfxp_data = dfxp_data.replace(ns, k)",
+        "new_text": "if isinstance(dfxp_data, str):\n    dfxp_data = dfxp_data.encode('utf-8')\ndfxp_data = dfxp_data.replace(ns, k)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in youtube_dl/utils.py at line 2676: expected an indented block after 'if' statement on line 2675 (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.5015304000116885,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in youtube_dl/utils.py at line 2676: expected an indented block after 'if' statement on line 2675 (check indentation and JSON backslash escaping)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:28:24.177089+00:00"
+}

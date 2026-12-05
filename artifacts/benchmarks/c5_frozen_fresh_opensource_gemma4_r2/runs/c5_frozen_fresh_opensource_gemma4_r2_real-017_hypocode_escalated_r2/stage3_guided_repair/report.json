@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r2_s3_repair",
+  "case_id": "real-017",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Iterating over an unsized generator or formatting progress without a known total (or when the current count exceeds total) while specifying a custom numeric unit_scale multiplier (such as unit_scale=10 or unit_scale=0.5) crashes with TypeError instead of scaling the displayed progress count and rate.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+  "started_at": "2026-12-05T16:00:21.391112+00:00",
+  "completed_at": "2026-12-05T16:01:18.845491+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0018_490290c8",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code block calculating progress statistics (`if total:`) assumed that if `total` was truthy, then both `n` and `total` were safe for arithmetic operations like division. When iterating over an unsized generator, `total` might be `None`, but the logic flow could still reach this section or subsequent calculations involving `n` and `total` when `unit_scale` is active. The crash occurs because arithmetic operations are attempted with `None` where they should not be. I updated the condition to explicitly check `if total and n is not None and total is not None:` to ensure that all variables involved in division (`n`, `total`) are non-None before proceeding with progress calculation, thus preventing TypeErrors when dealing with unsized generators.",
+  "root_cause_evidence_refs": [
+    "art_0018_490290c8"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..ddb6316 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -357,7 +357,7 @@ class tqdm(Comparable):\n             pass\n \n         # total is known: we can predict some stats\n-        if total:\n+        if total and n is not None and total is not None:\n             # fractional and percentage progress\n             frac = n / total\n             percentage = frac * 100\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 11,
+    "model_calls": 3,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 57.454149,
+    "input_tokens": 9306,
+    "output_tokens": 2123,
+    "total_tokens": 11429,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r2\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r2\\stage3_guided_repair\\events.jsonl"
+}

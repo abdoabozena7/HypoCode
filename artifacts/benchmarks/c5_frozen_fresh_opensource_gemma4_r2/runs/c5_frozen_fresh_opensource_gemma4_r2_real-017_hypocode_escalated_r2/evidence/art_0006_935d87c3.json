@@ -1,0 +1,25 @@
+{
+  "artifact_id": "art_0006_935d87c3",
+  "invocation_id": "inv_0006_935d87c3",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "tqdm/_tqdm.py",
+    "edits": [
+      {
+        "old_text": "        # total is known: we can predict some stats\n        if total:\n            # fractional and percentage progress\n            frac = n / total\n            percentage = frac * 100\n\n            remaining = (total - n) / rate if rate else 0\n            remaining_str = format_interval(remaining) if rate else '?'\n\n            # format the stats displayed to the left and right sides of the bar\n            if prefix:\n                # old prefix setup work around\n                bool_prefix_colon_already = (prefix[-2:] == \": \")\n                l_bar = prefix if bool_prefix_colon_already else prefix + \": \"\n            else:\n                l_bar = ''\n            l_bar += '{0:3.0f}%|'\n",
+        "new_text": "        # total is known: we can predict some stats\n        if total is not None and rate is not None and elapsed > 0:\n            # fractional and percentage progress\n            frac = n / total\n            percentage = frac * 100\n\n            remaining = (total - n) / rate\n            remaining_str = format_interval(remaining)\n        elif total is not None and rate is not None and elapsed == 0:\n             # If elapsed is zero, we can't calculate remaining time accurately, use '?' or handle based on context.\n             # For simplicity matching original logic structure when rate is available but elapsed=0\n            remaining = (total - n) / rate if rate else 0\n            remaining_str = format_interval(remaining) if rate else '?'\n        else:\n            remaining_str = '?'\n\n            # format the stats displayed to the left and right sides of the bar\n            if prefix:\n                # old prefix setup work around\n                bool_prefix_colon_already = (prefix[-2:] == \": \")\n                l_bar = prefix if bool_prefix_colon_already else prefix + \": \"\n            else:\n                l_bar = ''\n            l_bar += '{0:3.0f}%|'\n"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 360-380 in tqdm/_tqdm.py:\n        if total:\n            # fractional and percentage progress\n            frac = n / total\n            percentage = frac * 100\n\n            remaining = (total - n) / rate if rate else 0\n            remaining_str = format_interval(remaining) if rate else '?'\n\n            # format the stats displayed to the left and right sides of the bar\n            if prefix:\n                # old prefix setup work around\n                bool_prefix_colon_already = (prefix[-2:] == \": \")\n                l_bar = prefix if bool_prefix_colon_already else prefix + \": \"\n            else:\n                l_bar = ''\n            l_bar += '{0:3.0f}%|'.format(percentage)\n            r_bar = '| {0}/{1} [{2}<{3}, {4}{5}]'.format(\n                n_fmt, total_fmt, elapsed_str, remaining_str, rate_fmt, postfix)\n\n            if ncols == 0:\n                return l_bar[:-1] + r_bar[1:]\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.38217919995076954,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 360-380 in tqdm/_tqdm.py:\n        if total:\n            # fractional and percentage progress\n            frac = n / total\n            percentage = frac * 100\n\n            remaining = (total - n) / rate if rate else 0\n            remaining_str = format_interval(remaining) if rate else '?'\n\n            # format the stats displayed to the left and right sides of the bar\n            if prefix:\n                # old prefix setup work around\n                bool_prefix_colon_already = (prefix[-2:] == \": \")\n                l_bar = prefix if bool_prefix_colon_already else prefix + \": \"\n            else:\n                l_bar = ''\n            l_bar += '{0:3.0f}%|'.format(percentage)\n            r_bar = '| {0}/{1} [{2}<{3}, {4}{5}]'.format(\n                n_fmt, total_fmt, elapsed_str, remaining_str, rate_fmt, postfix)\n\n            if ncols == 0:\n                return l_bar[:-1] + r_bar[1:]\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:59:38.638919+00:00"
+}

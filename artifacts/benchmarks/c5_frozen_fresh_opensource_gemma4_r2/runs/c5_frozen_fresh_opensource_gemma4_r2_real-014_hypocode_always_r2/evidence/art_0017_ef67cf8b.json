@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0017_ef67cf8b",
+  "invocation_id": "inv_0017_ef67cf8b",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from pkg.mod import format_file_in_place\nimport tempfile\nfrom pathlib import Path\n\ntemp_dir = tempfile.TemporaryDirectory()\nempty_path = Path(temp_dir.name) / \"test_empty.py\"\nempty_path.write_text(\"\") # Create an empty file\n\ntry:\n    # Test case: Empty file content via format_file_in_place\n    format_file_in_place(empty_path, 80, False)\nexcept IndexError:\n    print('DIAG_H1_BUG') # H1 predicts an IndexError when reading/parsing empty file contents.\nexcept Exception as e:\n    # Catch other exceptions that might occur during file handling\n    pass\n",
+    "description": "Test empty file content via format_file_in_place"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Test empty file content via format_file_in_place)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2602172000333667,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:30:44.746524+00:00"
+}

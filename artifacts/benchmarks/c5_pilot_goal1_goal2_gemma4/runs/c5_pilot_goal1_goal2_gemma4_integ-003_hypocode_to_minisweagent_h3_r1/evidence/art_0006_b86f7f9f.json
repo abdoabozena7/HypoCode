@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0006_b86f7f9f",
+  "invocation_id": "inv_0006_b86f7f9f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from metricpipe.collector import LatencyCollector\nfrom metricpipe.aggregator import summarize_route\nfrom metricpipe.exporter import render_latency_lines\n\n# Setup: Simulate recording 0.250s, which should result in 250ms internally.\ncollector = LatencyCollector()\ncollector.record_seconds('/v1/search', 0.250)\n\n# Step 1: Get samples (should contain value=250.0 and unit='ms')\nsamples = collector.drain_route('/v1/search')\n\n# Step 2: Summarize (assuming summarize_route correctly handles ms input)\nsummary = summarize_route('/v1/search', samples)\n\n# Step 3: Render (This is where the bug manifests if H3 is true, causing *another* scaling)\nrendered_output = render_latency_lines(summary)\n\n# Check for the expected failure pattern: If H1 is true, the final output will be scaled incorrectly.\n# We check if the rendered output contains a value significantly larger than 250.0 (e.g., > 1000.0).\nif '250000.0' in str(rendered_output): \n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Test scaling factor consistency across collection, aggregation, and rendering."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test scaling factor consistency across collection, aggregation, and rendering.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2253038000781089,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:06:09.610071+00:00"
+}

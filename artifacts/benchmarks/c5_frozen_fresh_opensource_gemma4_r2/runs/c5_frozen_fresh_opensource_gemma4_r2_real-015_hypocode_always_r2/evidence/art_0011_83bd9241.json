@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_83bd9241",
+  "invocation_id": "inv_0011_83bd9241",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from youtube_dl.utils import dfxp2srt\n\n# Use the known good UTF-8 example from the test snippet, ensuring it's passed as a standard Python string type.\ndfxp_data = '''<?xml version=\"1.0\" encoding=\"UTF-8\"?><tt xmlns=\"http://www.w3.org/ns/ttml\"><body/></body></tt>''' # Minimal valid structure for testing parsing path\n\ntry:\n    dfxp2srt(dfxp_data)\nexcept Exception: \n    # If the bug is H1 (TypeError), it might fail here too, but we are targeting H2/H3's internal logic failure.\n    pass",
+    "description": "Test dfxp2srt with mixed encoding content (UTF-8 string input)"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test dfxp2srt with mixed encoding content (UTF-8 string input))",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23312620003707707,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:40:49.071991+00:00"
+}

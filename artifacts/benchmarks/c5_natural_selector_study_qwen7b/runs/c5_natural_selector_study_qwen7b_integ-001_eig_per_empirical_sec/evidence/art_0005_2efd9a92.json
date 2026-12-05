@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_2efd9a92",
+  "invocation_id": "inv_0005_2efd9a92",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "orderflow/checkout.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from __future__ import annotations\n2: \n3: from dataclasses import dataclass\n4: \n5: from orderflow.discounts import compute_promo_cents\n6: from orderflow.ledger import LedgerBook\n7: from orderflow.tax import calculate_sales_tax\n8: \n9: \n10: @dataclass(frozen=True)\n11: class LineItem:\n12:     sku: str\n13:     unit_price_cents: int\n14:     quantity: int\n15: \n16: \n17: @dataclass(frozen=True)\n18: class OrderReceipt:\n19:     order_id: str\n20:     gross_subtotal_cents: int\n21:     discount_cents: int\n22:     net_subtotal_cents: int\n23:     tax_cents: int\n24:     total_cents: int\n25: \n26: \n27: def finalize_checkout(\n28:     order_id: str,\n29:     items: list[LineItem],\n30:     tax_rate_bps: int,\n31:     ledger: LedgerBook,\n32:     promo_code: str | None = None,\n33: ) -> OrderReceipt:\n34:     gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)\n35:     if promo_code:\n36:         net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n37:     else:\n38:         discount_cents, net_subtotal = 0, gross_subtotal\n39: \n40:     tax_cents = calculate_sales_tax(net_subtotal, tax_rate_bps)\n41:     total_cents = net_subtotal + tax_cents\n42: \n43:     ledger.post_order(\n44:         order_id=order_id,\n45:         gross_subtotal_cents=gross_subtotal,\n46:         discount_cents=discount_cents,\n47:         net_subtotal_cents=net_subtotal,\n48:         tax_cents=tax_cents,\n49:         charged_total_cents=total_cents,\n50:     )\n51:     return OrderReceipt(\n52:         order_id=order_id,\n53:         gross_subtotal_cents=gross_subtotal,\n54:         discount_cents=discount_cents,\n55:         net_subtotal_cents=net_subtotal,\n56:         tax_cents=tax_cents,\n57:         total_cents=total_cents,\n58:     )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.001090100035071373,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:26:33.786803+00:00"
+}

@@ -1,0 +1,32 @@
+{
+  "artifact_id": "art_0016_892c0314",
+  "invocation_id": "inv_0016_892c0314",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "timeout_seconds": 25.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_reproduce.py"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n___________ test_same_tenant_distinct_user_segments_do_not_collide ____________\n\n    def test_same_tenant_distinct_user_segments_do_not_collide() -> None:\n        resolver, _, _ = _setup_resolver()\n        first = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n        second = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=12.0)\n    \n        assert first.enabled is True\n        assert first.variant == \"vector_v2\"\n>       assert second.enabled is False\nE       AssertionError: assert True is False\nE        +  where True = EvaluationResult(flag_name='ai_search', tenant_id='acme', enabled=True, variant='vector_v2', matched_rule='pro_tier').enabled\n\ntests\\test_reproduce.py:47: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_same_tenant_distinct_user_segments_do_not_collide\n1 failed, 1 passed in 0.09s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.8401323999278247,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:12:29.168496+00:00"
+}

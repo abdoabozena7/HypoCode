@@ -1,0 +1,32 @@
+{
+  "study_id": "c5_pilot_goal1_goal2_qwen7b",
+  "generated_at": "2026-12-05T13:01:05.034171+00:00",
+  "model": "qwen2.5-coder:7b",
+  "repeats": 1,
+  "cases": [
+    "real-011",
+    "real-012",
+    "real-013",
+    "integ-003"
+  ],
+  "arms": [
+    "minisweagent_external",
+    "hypocode_to_minisweagent_h3",
+    "agentless_direct_retry",
+    "hypocode_to_agentless_h3",
+    "hypocode_escalated"
+  ],
+  "budget": {
+    "max_model_calls": 16,
+    "max_tool_calls": 32,
+    "max_experiments": 5,
+    "max_repair_attempts": 2,
+    "max_revision_rounds": 1,
+    "max_wall_clock_seconds": 210.0,
+    "max_total_tokens": null,
+    "command_timeout_seconds": 30.0
+  },
+  "git_head": "133b942235b7c80556f2b822b04bdb2c38ac700b",
+  "engine_sha256": "a29fa650bcf669aba173e2f567cf42eaba6feaa563bfc5db34dd3dcc2e2324a7",
+  "external_minisweagent_sha": "04d809ceab9df28f9adaed044884180159172930"
+}

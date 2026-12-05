@@ -796,3 +796,104 @@ def test_cycle4_independent_audit_counterexamples_b1_b2_b3_b4(tmp_path: Path) ->
     assert unk_after.contradicting_observations == []
 
 
+def test_cycle5_dynamic_counterfactual_sensitivity_and_attribution_gates(tmp_path: Path) -> None:
+    """Verify Cycle 5 dynamic counterfactual runner blocks algebraic/container tautologies and cross-file attribution."""
+    executor = _build_real_executor(tmp_path)
+    hyps = _sample_hypotheses()
+    h1_preds = {
+        "H1": OutcomePrediction(pass_likelihood=0.92),
+        "H2": OutcomePrediction(pass_likelihood=0.08),
+    }
+    reverse_h2_preds = {
+        "H2": OutcomePrediction(pass_likelihood=0.92),
+        "H1": OutcomePrediction(pass_likelihood=0.08),
+    }
+    chk_bug = ObservableCheck(kind=ObservableCheckKind.STDOUT_CONTAINS, value="DIAG_BUG")
+
+    # 1. Algebraic bitwise tautology (`(res | ~res) == -1`) caught by dynamic counterfactual runner!
+    v_alg, r_alg, _ = _run_probe_and_assess(
+        executor,
+        "c5_bitwise_tautology",
+        "from billing.discounts import apply_discount\n"
+        "res = apply_discount(100, 15)\n"
+        "print('DIAG_BUG' if (res | ~res) == -1 else 'CLEAN')\n",
+        chk_bug,
+        h1_preds,
+        hyps,
+    )
+    assert v_alg == ExperimentValidity.NON_DIAGNOSTIC and "counterfactual" in r_alg
+
+    # 2. Cross-file reverse attribution AND co-support attribution (`B1`): probe executes `billing/discounts.py` (`H1`)
+    # but claims positive support (`>= 0.65`) for unexecuted `H2` (`billing/tax.py`) -> rejected as NON_DIAGNOSTIC!
+    v_rev, r_rev, _ = _run_probe_and_assess(
+        executor,
+        "c5_cross_file_false_support",
+        "from billing.discounts import apply_discount\n"
+        "res = apply_discount(100, 15)\n"
+        "print('DIAG_BUG' if res == 115 else 'CLEAN')\n",
+        chk_bug,
+        reverse_h2_preds,
+        hyps,
+    )
+    assert v_rev == ExperimentValidity.NON_DIAGNOSTIC and "unexecuted module" in r_rev
+
+    hyps_3 = initialize_uniform_weights(
+        [
+            Hypothesis(id="H1", description="d", suspected_files=["billing/discounts.py"], suspected_functions=["apply_discount"], initial_rank=1),
+            Hypothesis(id="H2", description="t", suspected_files=["billing/tax.py"], suspected_functions=["add_tax"], initial_rank=2),
+            Hypothesis(id="H3", description="f", suspected_files=["auditlog/formatter.py"], suspected_functions=["format_entry"], initial_rank=3),
+            Hypothesis(id="H_UNK", description="u", initial_rank=4, is_unknown_placeholder=True),
+        ]
+    )
+    co_support_preds = {
+        "H1": OutcomePrediction(pass_likelihood=0.95),
+        "H2": OutcomePrediction(pass_likelihood=0.70),
+        "H3": OutcomePrediction(pass_likelihood=0.05),
+    }
+    v_co, r_co, _ = _run_probe_and_assess(
+        executor,
+        "c5_co_support_unexecuted_h2",
+        "from billing.discounts import apply_discount\n"
+        "res = apply_discount(100, 15)\n"
+        "print('DIAG_BUG' if res == 115 else 'CLEAN')\n",
+        chk_bug,
+        co_support_preds,
+        hyps_3,
+    )
+    assert v_co == ExperimentValidity.NON_DIAGNOSTIC and "unexecuted module" in r_co
+
+    # 3. Duplicate-call identity tautology (`apply_discount(100, 15) == apply_discount(100, 15)`) (`B2`)
+    v_dup, r_dup, _ = _run_probe_and_assess(
+        executor,
+        "c5_duplicate_call_tautology",
+        "from billing.discounts import apply_discount\n"
+        "a = apply_discount(100, 15)\n"
+        "b = apply_discount(100, 15)\n"
+        "print('DIAG_BUG' if a == b else 'CLEAN')\n",
+        chk_bug,
+        h1_preds,
+        hyps,
+    )
+    assert v_dup == ExperimentValidity.NON_DIAGNOSTIC and "counterfactual" in r_dup
+
+    # 4. Valid `match/case` and local helper `def` wrapper (`N2` FRR closures)
+    v_match, _, _ = _run_probe_and_assess(
+        executor,
+        "c5_valid_match_case",
+        "from billing.discounts import apply_discount\n"
+        "def run_check(p: int, d: int) -> int:\n"
+        "    return apply_discount(p, d)\n"
+        "match run_check(100, 15):\n"
+        "    case 115:\n"
+        "        print('DIAG_BUG')\n"
+        "    case _:\n"
+        "        print('CLEAN')\n",
+        chk_bug,
+        h1_preds,
+        hyps,
+    )
+    assert v_match == ExperimentValidity.VALID_EVIDENCE
+
+
+
+

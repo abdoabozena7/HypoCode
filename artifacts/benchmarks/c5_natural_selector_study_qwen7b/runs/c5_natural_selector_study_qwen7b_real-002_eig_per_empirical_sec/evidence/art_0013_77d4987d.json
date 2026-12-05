@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0013_77d4987d",
+  "invocation_id": "inv_0013_77d4987d",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "cookiecutter/prompt.py",
+    "old_text": "user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default\n    )\n    return choice_map[user_choice]",
+    "new_text": "user_choice = click.prompt(\n        prompt, type=click.Choice(list(choice_map.keys())), default=default\n    )\n    return choice_map[user_choice]",
+    "edits": [
+      {
+        "old_text": "user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default\n    )\n    return choice_map[user_choice]",
+        "new_text": "user_choice = click.prompt(\n        prompt, type=click.Choice(list(choice_map.keys())), default=default\n    )\n    return choice_map[user_choice]"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to cookiecutter/prompt.py\ndiff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py\nindex 45a065b..0fa99b5 100644\n--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -88,7 +88,7 @@ def read_user_choice(var_name, options):\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(list(choice_map.keys())), default=default\n     )\n     return choice_map[user_choice]\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2866630998905748,
+  "affected_files": [
+    "cookiecutter/prompt.py"
+  ],
+  "git_diff_after": "diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py\nindex 45a065b..0fa99b5 100644\n--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -88,7 +88,7 @@ def read_user_choice(var_name, options):\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(list(choice_map.keys())), default=default\n     )\n     return choice_map[user_choice]\n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:32:50.716260+00:00"
+}

@@ -1,0 +1,71 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_to_agentless_h3_r1",
+  "case_id": "real-017",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Iterating over an unsized generator or formatting progress without a known total (or when the current count exceeds total) while specifying a custom numeric unit_scale multiplier (such as unit_scale=10 or unit_scale=0.5) crashes with TypeError instead of scaling the displayed progress count and rate.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+  "started_at": "2026-12-05T16:51:07.369288+00:00",
+  "completed_at": "2026-12-05T16:52:30.344062+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0008_8236e2ca",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug arises because the `format_meter` function in `tqdm/_tqdm.py` does not handle cases where `total` is `None` and `unit_scale` is provided. When `total` is `None`, the function attempts to scale the progress count using `unit_scale`, but it fails to account for this scenario, leading to a TypeError.",
+  "root_cause_evidence_refs": [
+    "art_0008_8236e2ca"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..212df03 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -320,7 +320,8 @@ class tqdm(Comparable):\n \n         # apply custom scale if necessary\n         if unit_scale and unit_scale not in (True, 1):\n-            total *= unit_scale\n+            if total is not None:\n+                total *= unit_scale\n             n *= unit_scale\n             if rate:\n                 rate *= unit_scale  # by default rate = 1 / self.avg_time\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+    "exit_status": 0,
+    "stdout": ".                                                                        [100%]\n1 passed in 0.20s\n",
+    "stderr": "",
+    "duration_seconds": 0.8345170000102371,
+    "artifact_ref": null,
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal && pytest -q -c setup.cfg hidden_tests/test_independent_real_017.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n.                                                                        [100%]\n1 passed in 0.27s\n[independent] exit=0\n...                                                                      [100%]\n3 passed in 0.07s",
+    "stderr": "",
+    "duration_seconds": 1.431223,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_to_agentless_h3_r1\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 82.974506,
+    "input_tokens": 9793,
+    "output_tokens": 655,
+    "total_tokens": 10448,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_to_agentless_h3_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_to_agentless_h3_r1\\events.jsonl"
+}

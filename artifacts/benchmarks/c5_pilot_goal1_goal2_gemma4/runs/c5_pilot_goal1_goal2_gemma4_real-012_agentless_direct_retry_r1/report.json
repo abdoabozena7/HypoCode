@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_gemma4_real-012_agentless_direct_retry_r1",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T13:57:34.416927+00:00",
+  "completed_at": "2026-12-05T13:59:11.889705+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Patch failed to apply: missing/no-op old_text",
+  "reproduction_evidence_ref": "art_0002_bdb11af2",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `test_si_format` failure indicates that the logic within `format_meter` for handling SI unit prefixes, specifically when rounding up to a power of 10 (e.g., 9999 -> 10.0K), is flawed. When the input value approaches the next magnitude boundary, the formatting logic incorrectly rounds or truncates, leading to '10.00K' instead of the expected cleaner representation like '10.0K'.\n\nThe `test_update` failure indicates that when a `tqdm` instance is initialized with `total=N` but no iterable (or an empty one), and then manually updated, calling `len()` relies on `self.iterable`. If the initialization path for manual updates sets `self.iterable` to `None` (which happens if only `total` is provided without an explicit iterable), accessing `len(self.iterable)` raises a `TypeError: object of type 'NoneType' has no len()`. The fix requires ensuring that `__len__` handles the case where `self.iterable` might be `None` or correctly reflects the intended count based on `total` if an iterable is absent.",
+  "root_cause_evidence_refs": [
+    "art_0002_bdb11af2"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 4,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 97.472437,
+    "input_tokens": 10111,
+    "output_tokens": 3395,
+    "total_tokens": 13506,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-012_agentless_direct_retry_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-012_agentless_direct_retry_r1\\events.jsonl"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0014_3face844",
+  "invocation_id": "inv_0014_3face844",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tempfile import TemporaryDirectory\nimport os\nfrom cookiecutter.generate import generate_context\ntmp_dir = TemporaryDirectory()\njson_file_path = os.path.join(tmp_dir.name, 'non_ascii.json')\nwith open(json_file_path, 'w', encoding='utf-8') as f:\nf.write('{\"name\": \"José\", \"age\": 30}')\ncontext = generate_context(context_file=json_file_path)\ntmp_dir.cleanup()\nprint('DIAG_H1_BUG' if context['non_ascii']['name'] != 'José' else 'DIAG_H1_CLEAN')",
+    "description": "Experiment 1: Test JSON file with non-ASCII characters"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment 1: Test JSON file with non-ASCII characters)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23615669994615018,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:31:00.267005+00:00"
+}

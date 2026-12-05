@@ -1,0 +1,36 @@
+{
+  "artifact_id": "art_0024_87f26dff",
+  "invocation_id": "inv_0024_87f26dff",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "-q",
+      "test.test_utils.TestUtil.test_dfxp2srt"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "-q",
+      "test.test_utils.TestUtil.test_dfxp2srt"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_f9eee752b2\\youtube_dl\\extractor\\megaphone.py:21: SyntaxWarning: invalid escape sequence '\\.'\n  'thumbnail': 're:^https://.*\\.png.*$',\nD:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_f9eee752b2\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if error_code is not 0:\n======================================================================\nERROR: test_dfxp2srt (test.test_utils.TestUtil.test_dfxp2srt)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_f9eee752b2\\test\\test_utils.py\", line 1159, in test_dfxp2srt\n    self.assertEqual(dfxp2srt(dfxp_data_non_utf8), srt_data)\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_f9eee752b2\\youtube_dl\\utils.py\", line 2690, in dfxp2srt\n    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_f9eee752b2\\youtube_dl\\compat.py\", line 2510, in compat_etree_fromstring\n    return etree.XML(text, parser=etree.XMLParser(target=_TreeBuilder()))\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python313\\Lib\\xml\\etree\\ElementTree.py\", line 1348, in XML\n    parser.feed(text)\n    ~~~~~~~~~~~^^^^^^\nxml.etree.ElementTree.ParseError: not well-formed (invalid token): line 1, column 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.007s\n\nFAILED (errors=1)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.1860863000620157,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:43:11.134042+00:00"
+}

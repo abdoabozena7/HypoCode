@@ -1,0 +1,32 @@
+{
+  "study_id": "c5_frozen_fresh_opensource_gemma4_r2",
+  "generated_at": "2026-12-05T14:34:24.680231+00:00",
+  "model": "gemma4:e4b",
+  "repeats": 2,
+  "cases": [
+    "real-014",
+    "real-015",
+    "real-016",
+    "real-017"
+  ],
+  "arms": [
+    "minisweagent_external",
+    "hypocode_to_minisweagent_h3",
+    "agentless_direct_retry",
+    "hypocode_always",
+    "hypocode_escalated"
+  ],
+  "budget": {
+    "max_model_calls": 16,
+    "max_tool_calls": 32,
+    "max_experiments": 5,
+    "max_repair_attempts": 2,
+    "max_revision_rounds": 1,
+    "max_wall_clock_seconds": 210.0,
+    "max_total_tokens": null,
+    "command_timeout_seconds": 30.0
+  },
+  "git_head": "133b942235b7c80556f2b822b04bdb2c38ac700b",
+  "engine_sha256": "cadc9dba167e8368d509bc86991db2d8c15a03c231a6cf26809dca65017a591f",
+  "external_minisweagent_sha": "04d809ceab9df28f9adaed044884180159172930"
+}

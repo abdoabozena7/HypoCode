@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_df22535e",
+  "invocation_id": "inv_0015_df22535e",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "python_code": "from orderflow.checkout import finalize_checkout\nreceipt = finalize_checkout('ord-4', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, promo_code='SAVE30')\nprint('H2_pass') if receipt.discount_cents == 3_000 else print('H2_fail')",
+    "description": "Check if the bug is present in a different promo code scenario"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e5.py (Check if the bug is present in a different promo code scenario)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17194280005060136,
+  "affected_files": [
+    ".hypocode_probes/probe_e5.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:27:09.716114+00:00"
+}

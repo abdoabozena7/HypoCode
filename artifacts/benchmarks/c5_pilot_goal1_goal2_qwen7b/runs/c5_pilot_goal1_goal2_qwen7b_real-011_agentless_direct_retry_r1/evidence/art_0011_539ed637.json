@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0011_539ed637",
+  "invocation_id": "inv_0011_539ed637",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex f0261da..4fa1a21 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -866,7 +866,7 @@ class tqdm(Comparable):\n         self.start_t = self.last_print_t\n \n     def __len__(self):\n-        return self.total if self.iterable is None else \\\n+        return self.total if self.total is not None and self.iterable is None else \\\n             (self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n              else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n              else getattr(self, \"total\", None))\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.14489519991911948,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex f0261da..4fa1a21 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -866,7 +866,7 @@ class tqdm(Comparable):\n         self.start_t = self.last_print_t\n \n     def __len__(self):\n-        return self.total if self.iterable is None else \\\n+        return self.total if self.total is not None and self.iterable is None else \\\n             (self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n              else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n              else getattr(self, \"total\", None))\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T12:40:04.406297+00:00"
+}

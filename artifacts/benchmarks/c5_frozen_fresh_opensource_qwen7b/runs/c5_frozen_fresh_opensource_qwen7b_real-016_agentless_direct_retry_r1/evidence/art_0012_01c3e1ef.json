@@ -1,0 +1,38 @@
+{
+  "artifact_id": "art_0012_01c3e1ef",
+  "invocation_id": "inv_0012_01c3e1ef",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "-q",
+      "tests.test_black.BlackTestCase.test_comment_in_decorator"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "-q",
+      "tests.test_black.BlackTestCase.test_comment_in_decorator"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "======================================================================\nERROR: test_comment_in_decorator (tests.test_black.BlackTestCase.test_comment_in_decorator)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Python313\\Lib\\unittest\\mock.py\", line 1426, in patched\n    return func(*newargs, **newkeywargs)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_qwen7b\\w_2a10cdedd0\\tests\\test_black.py\", line 632, in test_comment_in_decorator\n    actual = fs(source)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_qwen7b\\w_2a10cdedd0\\black.py\", line 424, in format_str\n    dst_contents += line.strip() + '\\n'\n                    ^^^^^^^^^^\nAttributeError: 'Line' object has no attribute 'strip'\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (errors=1)\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.4364157000090927,
+  "affected_files": [
+    "black.py",
+    "blib2to3/Grammar3.13.7.final.0.pickle",
+    "blib2to3/PatternGrammar3.13.7.final.0.pickle"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:34:59.358378+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_9faf32a0",
+  "invocation_id": "inv_0008_9faf32a0",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from cfgstack.env_parser import _parse_bool\nprint(_parse_bool('false'))\nprint(_parse_bool('0'))",
+    "description": "Check if environment variables are correctly parsed by `_parse_bool` function"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Check if environment variables are correctly parsed by `_parse_bool` function)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.19288269989192486,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:23:28.345794+00:00"
+}

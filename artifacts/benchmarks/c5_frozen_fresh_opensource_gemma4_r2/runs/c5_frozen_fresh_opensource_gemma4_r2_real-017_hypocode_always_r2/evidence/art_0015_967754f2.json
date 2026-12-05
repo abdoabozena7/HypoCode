@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_967754f2",
+  "invocation_id": "inv_0015_967754f2",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from tqdm._tqdm import format_meter\nimport itertools\n\n# Setup: Simulate an unsized generator and call format_meter with unit_scale > 0\n# We use a simple counter to simulate 'n' incrementing without knowing the total.\n# The failing case is when unit_scale causes an arithmetic error because total is None.\ntry:\n    # Use itertools.count() as a stand-in for an unsized generator\n    unsized_gen = itertools.count()\n    # Simulate one step (n=1), no total, and a non-default scale factor\n    result = format_meter(n=1, total=None, elapsed=0, unit='it', unit_scale=5.0)\n    print('DIAG_H1_CLEAN')\nexcept TypeError:\n    # Catching the expected failure type if H1 is correct about calculation failure\n    print('DIAG_H1_BUG')",
+    "description": "Test format_meter with unsized generator and unit_scale > 0"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test format_meter with unsized generator and unit_scale > 0)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2278813999146223,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:57:54.036893+00:00"
+}

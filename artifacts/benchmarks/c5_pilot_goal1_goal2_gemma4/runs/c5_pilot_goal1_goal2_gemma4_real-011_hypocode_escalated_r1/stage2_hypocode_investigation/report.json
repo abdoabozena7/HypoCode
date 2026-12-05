@@ -1,0 +1,246 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_gemma4_real-011_hypocode_escalated_r1_s2_diag",
+  "case_id": "real-011",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Constructing a disabled tqdm or trange instance (for example with disable=True or non-TTY output) and evaluating bool(bar) or len(bar) crashes with AttributeError instead of matching the truthiness and length behavior of an enabled progress bar.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool",
+  "started_at": "2026-12-05T13:51:11.865109+00:00",
+  "completed_at": "2026-12-05T13:51:35.015763+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Diagnostic-only investigation supported H1: When `disable=True`, the `tqdm` context manager might be initializing internal state (like setting up file descriptors or calculating dimensions) that assumes an enabled TTY environment. When this initialization fails or returns a partially constructed object, subsequent calls like `bool(bar)` or `len(bar)` on this disabled instance trigger an `AttributeError` because the necessary attributes expected by these checks are only set when the bar is fully initialized for display.",
+  "reproduction_evidence_ref": "art_0008_02083a17",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "When `disable=True`, the `tqdm` context manager might be initializing internal state (like setting up file descriptors or calculating dimensions) that assumes an enabled TTY environment. When this initialization fails or returns a partially constructed object, subsequent calls like `bool(bar)` or `len(bar)` on this disabled instance trigger an `AttributeError` because the necessary attributes expected by these checks are only set when the bar is fully initialized for display.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "tqdm.__init__"
+      ],
+      "supporting_observations": [
+        "[EV-003] E2 (Test bool() and len() on disabled tqdm instance): matched_assertion (L=0.92)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.647887323943662,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.35211267605633806,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test bool(bar) and len(bar) on a disabled tqdm instance",
+      "what_is_tested": "Whether calling `bool()` or `len()` on a `tqdm` instance initialized with `disable=True` raises an `AttributeError` (as expected by H1) versus behaving correctly (or failing differently, as predicted by other hypotheses).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.92,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import tqdm\ntry:\n    # 1. Create a disabled bar instance (simulating the failing path)\n    bar = tqdm(total=5, disable=True)\n    # 2. Test bool() check\n    bool(bar)\nexcept AttributeError: # Catching expected failure for H1\n    print('DIAG_H1_BUG')\nexcept Exception as e:\n    # If it fails with something else, or succeeds unexpectedly\n    pass\nfinally:\n    # 3. Test len() check (if the above didn't crash)\ntry:\n    len(bar)\nexcept AttributeError: # Catching expected failure for H1\n    print('DIAG_H1_BUG')\nexcept Exception as e:\n    pass",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (AttributeError on bool/len).",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.8323683487617318,
+      "expected_information_gain": 0.16763165123826818,
+      "selection_score": 0.5587721707942273,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test bool() and len() on disabled tqdm instance",
+      "what_is_tested": "Whether calling `bool(bar)` or `len(bar)` on a `tqdm` instance initialized with `disable=True` raises an `AttributeError` (H1) versus behaving correctly (e.g., returning True/False or raising a different, expected error).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H_UNK"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.92,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm import tqdm\nimport sys\ntry:\n    # 1. Setup: Create a disabled bar instance (simulating the failing path)\n    with tqdm(total=5, disable=True) as bar:\n        # The bug is expected here when checking properties on the disabled bar\n        _ = bool(bar)\n        len(bar)\nexcept AttributeError:\n    print('DIAG_H1_BUG')\nexcept Exception: # Catch other potential errors but focus on AttributeError for H1\n    pass",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (AttributeError expected).",
+      "current_entropy": 1.0,
+      "expected_remaining_entropy": 0.8323683487617318,
+      "expected_information_gain": 0.16763165123826818,
+      "selection_score": 0.5587721707942273,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_monitor.py:__init__, tqdm/_tqdm.py:<genexpr>, tqdm/_tqdm.py:__enter__)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_main.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_gui.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_utils.py",
+        "tqdm/_version.py"
+      ],
+      "executed_workspace_functions": [
+        "tqdm/_monitor.py:__init__",
+        "tqdm/_tqdm.py:<genexpr>",
+        "tqdm/_tqdm.py:__enter__",
+        "tqdm/_tqdm.py:__exit__",
+        "tqdm/_tqdm.py:__hash__",
+        "tqdm/_tqdm.py:__init__",
+        "tqdm/_tqdm.py:__len__",
+        "tqdm/_tqdm.py:__new__",
+        "tqdm/_tqdm.py:_comparable",
+        "tqdm/_tqdm.py:_get_free_pos",
+        "tqdm/_tqdm.py:acquire",
+        "tqdm/_tqdm.py:close",
+        "tqdm/_tqdm.py:release",
+        "tqdm/_utils.py:__eq__"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0008_02083a17",
+      "invocation_id": "inv_0008_02083a17",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T13:51:12.871714+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test bool(bar) and len(bar) on a disabled tqdm instance) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (IndentationError))",
+      "artifact_ref": "art_0012_df96fe45",
+      "invocation_id": "inv_0012_df96fe45",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T13:51:25.240854+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test bool() and len() on disabled tqdm instance) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_monitor.py:__init__, tqdm/_tqdm.py:<genexpr>, tqdm/_tqdm.py:__enter__))",
+      "artifact_ref": "art_0014_0124fa00",
+      "invocation_id": "inv_0014_0124fa00",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised tqdm/_monitor.py:__init__, tqdm/_tqdm.py:<genexpr>, tqdm/_tqdm.py:__enter__)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T13:51:35.013339+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "When `disable=True`, the `tqdm` context manager might be initializing internal state (like setting up file descriptors or calculating dimensions) that assumes an enabled TTY environment. When this initialization fails or returns a partially constructed object, subsequent calls like `bool(bar)` or `len(bar)` on this disabled instance trigger an `AttributeError` because the necessary attributes expected by these checks are only set when the bar is fully initialized for display.",
+  "root_cause_evidence_refs": [
+    "art_0008_02083a17",
+    "EV-002",
+    "EV-003"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "tqdm.__init__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 9,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": 23.148498,
+    "total_duration_seconds": 23.150662,
+    "input_tokens": 9371,
+    "output_tokens": 1124,
+    "total_tokens": 10495,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-011_hypocode_escalated_r1\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-011_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

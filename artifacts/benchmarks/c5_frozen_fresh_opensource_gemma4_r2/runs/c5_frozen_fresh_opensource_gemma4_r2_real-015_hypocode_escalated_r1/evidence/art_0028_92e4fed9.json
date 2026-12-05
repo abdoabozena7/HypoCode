@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0028_92e4fed9",
+  "invocation_id": "inv_0028_92e4fed9",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..f1e7266 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2670,11 +2670,18 @@ def dfxp2srt(dfxp_data):\n         parser.feed(xml.etree.ElementTree.tostring(node))\n         return parser.close()\n \n-    for k, v in LEGACY_NAMESPACES:\n-        for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n-\n-    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n+    if isinstance(dfxp_data, bytes): \n+        # If input is bytes, we must encode replacements to bytes too.\n+        for k, v in LEGACY_NAMESPACES:\n+            for ns in v:\n+                dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))\n+    else: \n+        # Assume string input if not bytes\n+        for k, v in LEGACY_NAMESPACES:\n+            for ns in v:\n+                dfxp_data = dfxp_data.replace(ns, k)\n+\n+    dfxp = compat_etree_fromstring(str(dfxp_data).encode('utf-8'))\n     out = []\n     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2142791000660509,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..f1e7266 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2670,11 +2670,18 @@ def dfxp2srt(dfxp_data):\n         parser.feed(xml.etree.ElementTree.tostring(node))\n         return parser.close()\n \n-    for k, v in LEGACY_NAMESPACES:\n-        for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n-\n-    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n+    if isinstance(dfxp_data, bytes): \n+        # If input is bytes, we must encode replacements to bytes too.\n+        for k, v in LEGACY_NAMESPACES:\n+            for ns in v:\n+                dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))\n+    else: \n+        # Assume string input if not bytes\n+        for k, v in LEGACY_NAMESPACES:\n+            for ns in v:\n+                dfxp_data = dfxp_data.replace(ns, k)\n+\n+    dfxp = compat_etree_fromstring(str(dfxp_data).encode('utf-8'))\n     out = []\n     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')\n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:51:27.199337+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0010_235c76a6",
+  "invocation_id": "inv_0010_235c76a6",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "def ",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "flagcache/backend.py:15:     def __init__(self, ttl_seconds: float = 60.0) -> None:\nflagcache/backend.py:19:     def get(self, key: str, now: float = 0.0) -> Any | None:\nflagcache/backend.py:28:     def put(self, key: str, value: Any, tags: set[str], now: float = 0.0) -> None:\nflagcache/backend.py:35:     def delete_by_tag(self, tag: str) -> int:\nflagcache/backend.py:41:     def size(self) -> int:\nflagcache/invalidator.py:7:     def __init__(self, backend: CacheBackend) -> None:\nflagcache/invalidator.py:10:     def invalidate_tenant(self, tenant_id: str) -> int:\nflagcache/invalidator.py:13:     def invalidate_flag(self, flag_name: str) -> int:\nflagcache/models.py:14:     def matches(self, traits: dict[str, Any]) -> bool:\nflagcache/resolver.py:9: def _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\nflagcache/resolver.py:16:     def __init__(self, backend: CacheBackend) -> None:\nflagcache/resolver.py:20:     def register(self, definition: FlagDefinition) -> None:\nflagcache/resolver.py:24:     def evaluate(\nflagcache/resolver.py:62:     def _evaluate_rules(\ntests/test_reproduce.py:10: def _setup_resolver() -> tuple[FeatureFlagResolver, CacheBackend, TagInvalidator]:\ntests/test_reproduce.py:32: def test_different_tenants_are_isolated() -> None:\ntests/test_reproduce.py:40: def test_same_tenant_distinct_user_segments_do_not_collide() -> None:",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0020707999356091022,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:15:00.599732+00:00"
+}

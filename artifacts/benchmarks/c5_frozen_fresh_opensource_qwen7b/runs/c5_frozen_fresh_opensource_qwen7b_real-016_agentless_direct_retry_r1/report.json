@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-016_agentless_direct_retry_r1",
+  "case_id": "real-016",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "When one or more standalone comment lines appear between stacked function or method decorators, formatting the code inserts extra blank lines before the decorator following the comment instead of keeping the decorator stack contiguous.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_comment_in_decorator",
+  "started_at": "2026-12-05T16:34:05.669284+00:00",
+  "completed_at": "2026-12-05T16:34:59.359587+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_1454fb4f",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The issue arises because the `format_str` function in `black.py` inserts extra blank lines before decorators following standalone comment lines. By stripping trailing newline characters from each line before appending it to `dst_contents`, we can prevent the insertion of extra blank lines.",
+  "root_cause_evidence_refs": [
+    "art_0002_1454fb4f"
+  ],
+  "suspected_root_cause_files": [
+    "black.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_str"
+  ],
+  "final_patch": "diff --git a/black.py b/black.py\nindex 15a7547..f92c6e7 100644\n--- a/black.py\n+++ b/black.py\n@@ -421,7 +421,7 @@ def format_str(src_contents: str, line_length: int) -> FileContent:\n         for _ in range(before):\n             dst_contents += str(empty_line)\n         for line in split_line(current_line, line_length=line_length, py36=py36):\n-            dst_contents += str(line)\n+            dst_contents += line.strip() + '\\n'\n     return dst_contents\n \n \n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 53.690073,
+    "input_tokens": 9021,
+    "output_tokens": 398,
+    "total_tokens": 9419,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-016_agentless_direct_retry_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-016_agentless_direct_retry_r1\\events.jsonl"
+}

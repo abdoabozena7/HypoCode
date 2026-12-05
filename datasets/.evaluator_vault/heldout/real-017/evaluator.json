@@ -1,0 +1,19 @@
+{
+  "case_id": "real-017",
+  "known_root_cause": "VAULT_TRUTH_REAL_017: tqdm/_tqdm.py::tqdm.format_meter executes 'total *= unit_scale' unconditionally when unit_scale is a custom numeric factor (not in (True, 1)), raising TypeError whenever total is None or cleared after n > total.",
+  "root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "root_cause_functions": [
+    "format_meter"
+  ],
+  "root_cause_keywords": [
+    "format_meter",
+    "unit_scale",
+    "total",
+    "rate"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_017.py",
+  "independent_test_command": "pytest -q -c setup.cfg hidden_tests/test_independent_real_017.py"
+}

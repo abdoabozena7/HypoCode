@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0025_b4205ac5",
+  "invocation_id": "inv_0025_b4205ac5",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "tqdm/_tqdm.py",
+    "edits": [
+      {
+        "old_text": "        # total is known: we can predict some stats\n        if total:\n            # fractional and percentage progress\n            frac = n / total\n            percentage = frac * 100\n\n            remaining = (total - n) / rate if rate else 0\n            remaining_str = format_interval(remaining) if rate else '?'\n\n            # format the stats displayed to the left and right sides of the bar\n            if prefix:\n                # old prefix setup work around\n                bool_prefix_colon_already = (prefix[-2:] == \": \")\n                l_bar = prefix if bool_prefix_colon_already else prefix + \": \"\n            else:\n                l_bar = ''\n            l_bar += '{0:3.0f}%|'",
+        "new_text": "        # total is known: we can predict some stats\n        if total and n is not None and total is not None:\n            # fractional and percentage progress\n            frac = n / total\n            percentage = frac * 100\n\n            remaining = (total - n) / rate if rate else 0\n            remaining_str = format_interval(remaining) if rate else '?'\n\n            # format the stats displayed to the left and right sides of the bar\n            if prefix:\n                # old prefix setup work around\n                bool_prefix_colon_already = (prefix[-2:] == \": \")\n                l_bar = prefix if bool_prefix_colon_already else prefix + \": \"\n            else:\n                l_bar = ''\n            l_bar += '{0:3.0f}%|'"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to tqdm/_tqdm.py\ndiff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..ddb6316 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -357,7 +357,7 @@ class tqdm(Comparable):\n             pass\n \n         # total is known: we can predict some stats\n-        if total:\n+        if total and n is not None and total is not None:\n             # fractional and percentage progress\n             frac = n / total\n             percentage = frac * 100\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2873816001228988,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..ddb6316 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -357,7 +357,7 @@ class tqdm(Comparable):\n             pass\n \n         # total is known: we can predict some stats\n-        if total:\n+        if total and n is not None and total is not None:\n             # fractional and percentage progress\n             frac = n / total\n             percentage = frac * 100\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:01:17.720433+00:00"
+}

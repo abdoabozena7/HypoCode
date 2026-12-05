@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0006_16c3fe95",
+  "invocation_id": "inv_0006_16c3fe95",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from pysnooper.pysnooper import get_write_function\nimport tempfile\nwith tempfile.TemporaryDirectory() as temp_dir:\n    output_path = f'{temp_dir}/test.log'\n    write_func = get_write_function(output_path)\n    try:\n        write_func('Test message')\n    except NameError:\n        print('DIAG_H1_BUG')",
+    "description": "Experiment 1: Test file path handling in get_write_function"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Experiment 1: Test file path handling in get_write_function)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21207719994708896,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T17:22:11.778933+00:00"
+}

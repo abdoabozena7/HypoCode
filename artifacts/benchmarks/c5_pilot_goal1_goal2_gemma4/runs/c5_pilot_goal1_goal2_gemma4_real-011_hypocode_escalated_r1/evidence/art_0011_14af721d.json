@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_14af721d",
+  "invocation_id": "inv_0011_14af721d",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm import tqdm\ntry:\n    # 1. Create a disabled bar instance (simulating the failing path)\n    bar = tqdm(total=5, disable=True)\n    # 2. Test bool() check\n    bool(bar)\nexcept AttributeError: # Catching expected failure for H1\n    print('DIAG_H1_BUG')\nexcept Exception as e:\n    # If it fails with something else, or succeeds unexpectedly\n    pass\nfinally:\n    # 3. Test len() check (if the above didn't crash)\ntry:\n    len(bar)\nexcept AttributeError: # Catching expected failure for H1\n    print('DIAG_H1_BUG')\nexcept Exception as e:\n    pass",
+    "description": "Test bool(bar) and len(bar) on a disabled tqdm instance"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test bool(bar) and len(bar) on a disabled tqdm instance)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18797679990530014,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:51:24.884425+00:00"
+}

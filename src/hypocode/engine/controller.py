@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import random
@@ -494,9 +495,100 @@ def extract_focused_file_snippet(
     focus_symbols: list[str] | tuple[str, ...] = (),
     reproduction_output: str = "",
 ) -> str:
-    """Extract a line-aligned source window focused on candidate symbols or traceback lines."""
+    """Extract line-aligned source window(s) focused on candidate symbols (plus enclosing class __init__) or tracebacks."""
     if len(content) <= max_chars:
         return content
+
+    # Attempt multi-symbol + enclosing-class `__init__` AST-aligned extraction for Python files first
+    if path.endswith(".py") and focus_symbols:
+        try:
+            tree = ast.parse(content)
+            lines = content.splitlines(keepends=True)
+            n_lines = len(lines)
+            wanted_pairs: list[tuple[str | None, str]] = []
+            for sym in focus_symbols:
+                s = sym.replace("::", ".").strip()
+                if not s:
+                    continue
+                parts = [p.strip() for p in s.split(".") if p.strip()]
+                if len(parts) >= 2:
+                    wanted_pairs.append((parts[-2], parts[-1]))
+                elif len(parts) == 1:
+                    wanted_pairs.append((None, parts[0]))
+
+            spans: list[tuple[int, int]] = []  # 1-based inclusive line ranges
+            matched_classes: list[ast.ClassDef] = []
+
+            for node in tree.body:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if any(cls_n is None and node.name == fn_n for cls_n, fn_n in wanted_pairs):
+                        end_ln = getattr(node, "end_lineno", node.lineno)
+                        spans.append((max(1, node.lineno - 3), min(n_lines, end_ln + 2)))
+                elif isinstance(node, ast.ClassDef):
+                    if any(node.name == fn_n for _, fn_n in wanted_pairs):
+                        end_ln = getattr(node, "end_lineno", node.lineno)
+                        spans.append((max(1, node.lineno - 2), min(n_lines, min(node.lineno + 90, end_ln))))
+                    for sub in node.body:
+                        if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            if any(
+                                (cls_n is None or cls_n == node.name) and sub.name == fn_n
+                                for cls_n, fn_n in wanted_pairs
+                            ):
+                                end_ln = getattr(sub, "end_lineno", sub.lineno)
+                                spans.append((max(1, sub.lineno - 2), min(n_lines, end_ln + 2)))
+                                if node not in matched_classes:
+                                    matched_classes.append(node)
+
+            # When a method on a large class is targeted (e.g. `tqdm.__len__` or `tqdm.__enter__`),
+            # include the enclosing class signature + `__init__` so instance attribute contracts are visible!
+            for cls_node in matched_classes[:1]:
+                spans.append((cls_node.lineno, min(n_lines, cls_node.lineno + 3)))
+                for sub in cls_node.body:
+                    if isinstance(sub, ast.FunctionDef) and sub.name == "__init__":
+                        init_end = getattr(sub, "end_lineno", sub.lineno)
+                        spans.append((sub.lineno, min(n_lines, min(sub.lineno + 85, init_end))))
+                        break
+
+            if spans:
+                # Prioritize primary matched spans, sort & merge overlapping line intervals
+                capped_spans = spans[:5]
+                capped_spans.sort(key=lambda iv: (iv[0], iv[1]))
+                merged: list[list[int]] = []
+                for s_ln, e_ln in capped_spans:
+                    if merged and s_ln <= merged[-1][1] + 4:
+                        merged[-1][1] = max(merged[-1][1], e_ln)
+                    else:
+                        merged.append([s_ln, e_ln])
+
+                header_chars = min(750, max_chars // 7)
+                header_lines: list[str] = []
+                used_chars = 0
+                header_end_ln = 0
+                for idx, ln_txt in enumerate(lines, start=1):
+                    if used_chars + len(ln_txt) > header_chars:
+                        break
+                    header_lines.append(ln_txt)
+                    used_chars += len(ln_txt)
+                    header_end_ln = idx
+
+                chunks: list[str] = ["".join(header_lines).rstrip("\n")]
+                rem_budget = max_chars - len(chunks[0])
+                for s_ln, e_ln in merged:
+                    adj_s = max(header_end_ln + 1, s_ln)
+                    if adj_s > e_ln:
+                        continue
+                    sep = f"\n# ... [omitted lines up to L{adj_s}] ...\n"
+                    blk = "".join(lines[adj_s - 1 : e_ln]).rstrip("\n")
+                    if len(sep) + len(blk) <= rem_budget:
+                        chunks.append(sep + blk)
+                        rem_budget -= len(sep) + len(blk)
+                    elif rem_budget > len(sep) + 250:
+                        chunks.append(sep + blk[: rem_budget - len(sep)])
+                        break
+                if len(chunks) > 1:
+                    return "".join(chunks)
+        except SyntaxError:
+            pass
 
     anchor_idx = -1
     for sym in focus_symbols:
@@ -1873,6 +1965,14 @@ class InvestigationController:
             )
 
         args = dict(arguments or {})
+        rem_wall = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
+        if rem_wall <= 0.0:
+            raise _BudgetExhaustedError(
+                f"Wall-clock budget of {self.budget.max_wall_clock_seconds}s exhausted."
+            )
+        if tool_name in (ToolName.RUN_COMMAND, ToolName.RUN_TESTS, ToolName.RUN_PROBE):
+            cur_to = float(args.get("timeout_seconds") or self.budget.command_timeout_seconds)
+            args["timeout_seconds"] = min(cur_to, rem_wall)
         self._tool_calls += 1
         self._recorder.emit(
             self._phase,
@@ -1965,29 +2065,43 @@ class InvestigationController:
                 f"Model call budget of {self.budget.max_model_calls} calls exhausted."
             )
 
+        rem_wall = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
+        if rem_wall <= 0.0:
+            raise _BudgetExhaustedError(
+                f"Wall-clock budget of {self.budget.max_wall_clock_seconds}s exhausted."
+            )
         self._model_calls += 1
+        effective_meta = dict(context_metadata or {})
+        prior_to = effective_meta.get("timeout_seconds")
+        effective_meta["timeout_seconds"] = min(float(prior_to), rem_wall) if prior_to is not None else rem_wall
         try:
             response = self.provider.complete_json(
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
                 task_tag=task_tag,
-                context_metadata=context_metadata,
+                context_metadata=effective_meta,
             )
         except ProviderError as exc:
             # Record any tokens consumed by a malformed response before retrying or failing
             self._accumulate_usage(getattr(exc, "usage", None))
             err_low = str(exc).lower()
+            if "timed out" in err_low and (time.perf_counter() - self._start_perf) >= self.budget.max_wall_clock_seconds - 1.5:
+                raise _BudgetExhaustedError("Wall-clock budget exceeded during model call.") from exc
             is_json_format_err = (
                 "parse valid json" in err_low
                 or "empty response content" in err_low
                 or "expected json object" in err_low
             )
+            rem_after = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
             if (
                 not self.provider.is_scripted
                 and is_json_format_err
                 and self._model_calls < self.budget.max_model_calls
+                and rem_after > 2.0
             ):
                 self._model_calls += 1
+                retry_meta = dict(effective_meta)
+                retry_meta["timeout_seconds"] = rem_after
                 repair_prompt = (
                     f"{user_prompt}\n\n"
                     "IMPORTANT: Your previous output could not be parsed as JSON. "
@@ -1998,10 +2112,12 @@ class InvestigationController:
                         system_prompt=system_prompt,
                         user_prompt=repair_prompt,
                         task_tag=task_tag,
-                        context_metadata=context_metadata,
+                        context_metadata=retry_meta,
                     )
                 except ProviderError as retry_exc:
                     self._accumulate_usage(getattr(retry_exc, "usage", None))
+                    if "timed out" in str(retry_exc).lower() and (time.perf_counter() - self._start_perf) >= self.budget.max_wall_clock_seconds - 1.5:
+                        raise _BudgetExhaustedError("Wall-clock budget exceeded during JSON retry.") from retry_exc
                     raise
             else:
                 raise

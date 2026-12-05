@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-014_agentless_direct_retry_r1",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T14:38:10.039006+00:00",
+  "completed_at": "2026-12-05T14:38:37.253076+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_780c42ef",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code crashed with an IndexError when `src_txt` was empty because it attempted to access `src_txt[-1]`. I added a check at the beginning of `lib2to3_parse` to handle this edge case. If the input string is empty, we return a minimal valid AST node structure instead of crashing. For non-empty strings, the original logic for ensuring a trailing newline remains intact.",
+  "root_cause_evidence_refs": [
+    "art_0002_780c42ef"
+  ],
+  "suspected_root_cause_files": [
+    "black.py"
+  ],
+  "suspected_root_cause_functions": [
+    "lib2to3_parse"
+  ],
+  "final_patch": "diff --git a/black.py b/black.py\nindex 46c0907..4a00aca 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,6 +623,8 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n+    if not src_txt: # Handle empty input string\n+        return Node(syms.file_input, [Leaf(None)])\n     if src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 12,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 27.213601,
+    "input_tokens": 11965,
+    "output_tokens": 833,
+    "total_tokens": 12798,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_agentless_direct_retry_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_agentless_direct_retry_r1\\events.jsonl"
+}

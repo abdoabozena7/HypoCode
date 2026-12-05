@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_a7e10cff",
+  "invocation_id": "inv_0005_a7e10cff",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "blib2to3/pgen2/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2004-2005 Elemental Security, Inc. All Rights Reserved.\n2: # Licensed to PSF under a Contributor Agreement.\n3: \n4: \"\"\"The pgen2 package.\"\"\"",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0013264999724924564,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:44:54.275810+00:00"
+}

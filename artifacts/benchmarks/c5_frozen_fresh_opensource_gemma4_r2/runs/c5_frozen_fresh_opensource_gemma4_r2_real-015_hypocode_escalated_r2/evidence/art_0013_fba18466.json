@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_fba18466",
+  "invocation_id": "inv_0013_fba18466",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.utils import dfxp2srt\nimport tempfile\nimport os\n\n# Simulate raw byte input (e.g., UTF-16 encoded data)\n# This specific byte sequence is designed to trigger the hypothesized error.\nraw_bytes = b'<?xml version=\"1.0\" encoding=\"UTF-16\"?><ttml>...</ttml>' \n\ntry:\n    # We pass bytes directly, simulating the failure case described in H1/H3\n    dfxp2srt(raw_bytes)\nexcept TypeError as e:\n    # Catching the expected error type if the bug is present\n    print('DIAG_H1_BUG')\nexcept Exception: \n    pass # Ignore other exceptions for clean exit\n",
+    "description": "Test dfxp2srt with known UTF-16 byte input"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test dfxp2srt with known UTF-16 byte input)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23975680000148714,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:42:10.182222+00:00"
+}

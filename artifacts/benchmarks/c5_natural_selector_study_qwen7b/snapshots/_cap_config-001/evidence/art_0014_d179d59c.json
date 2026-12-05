@@ -1,0 +1,32 @@
+{
+  "artifact_id": "art_0014_d179d59c",
+  "invocation_id": "inv_0014_d179d59c",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "_cal_probe",
+    "args": [],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\ns_9ef355b2",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\ns_9ef355b2\\.hypocode_probes\\_cal_probe.trace.json",
+      ".hypocode_probes/_cal_probe.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "cal_ok\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.38275580015033484,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [],
+    "executed_workspace_functions": [],
+    "counterfactual_runs": []
+  },
+  "created_at": "2026-12-05T14:22:37.620456+00:00"
+}

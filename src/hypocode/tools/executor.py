@@ -300,10 +300,164 @@ if _BLOCK_NET:
 sys.addaudithook(_hypocode_audit_hook)
 '''
 
-_PROBE_TRACE_RUNNER_SOURCE = r'''import json
+_PROBE_TRACE_RUNNER_SOURCE = r'''import ast
+import atexit
+import io
+import json
 import os
 import runpy
 import sys
+
+def _extract_probe_comparison_constants(script_path: str) -> list:
+    consts = []
+    try:
+        with open(script_path, "r", encoding="utf-8", errors="ignore") as fh:
+            tree = ast.parse(fh.read())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Compare):
+                for side in [node.left, *node.comparators]:
+                    if isinstance(side, ast.Constant) and isinstance(side.value, (int, float, str, bool)):
+                        if side.value not in consts:
+                            consts.append(side.value)
+                    elif (
+                        isinstance(side, ast.UnaryOp)
+                        and isinstance(side.op, ast.USub)
+                        and isinstance(side.operand, ast.Constant)
+                        and isinstance(side.operand.value, (int, float))
+                    ):
+                        val = -side.operand.value
+                        if val not in consts:
+                            consts.append(val)
+    except Exception:
+        pass
+    return consts[:6]
+
+def _run_counterfactual_sweeps(probe_script: str, ws_root: str, ws_dir: str, executed_funcs: set[str]) -> list[dict]:
+    # Discover loaded workspace modules and patchable callables / attributes
+    try:
+        with open(probe_script, "r", encoding="utf-8", errors="ignore") as fh:
+            probe_src = fh.read()
+        probe_code_obj = compile(probe_src, probe_script, "exec")
+    except Exception:
+        return []
+
+    ws_modules = []
+    probe_dir_prefix = os.path.normcase(os.path.join(ws_root, ".hypocode_probes"))
+    for mod in list(sys.modules.values()):
+        mf = getattr(mod, "__file__", None)
+        if not mf:
+            continue
+        try:
+            rmf = os.path.normcase(os.path.realpath(mf))
+        except OSError:
+            continue
+        if (rmf == ws_root or rmf.startswith(ws_root + os.sep)) and not rmf.startswith(probe_dir_prefix):
+            ws_modules.append(mod)
+
+    if not ws_modules:
+        return []
+
+    called_short = {fn.split(":", 1)[-1] for fn in executed_funcs if ":" in fn}
+    patch_targets = []  # (owner_obj, attr_name, orig_val, kind)
+    seen_ids = set()
+
+    for mod in ws_modules:
+        for attr_name, val in list(vars(mod).items()):
+            if attr_name.startswith("__"):
+                continue
+            if inspect_is_func := callable(val) and hasattr(val, "__code__"):
+                if not called_short or attr_name in called_short or getattr(val.__code__, "co_name", "") in called_short:
+                    key = (id(mod), attr_name)
+                    if key not in seen_ids:
+                        seen_ids.add(key)
+                        patch_targets.append((mod, attr_name, val, "func"))
+            elif isinstance(val, type) and getattr(val, "__module__", "") == getattr(mod, "__name__", ""):
+                for m_name, m_val in list(vars(val).items()):
+                    if m_name.startswith("__") and m_name not in ("__call__", "__len__", "__bool__", "__getitem__"):
+                        continue
+                    raw_fn = m_val.__func__ if isinstance(m_val, (staticmethod, classmethod)) else m_val
+                    if callable(raw_fn) and hasattr(raw_fn, "__code__"):
+                        if not called_short or m_name in called_short:
+                            key = (id(val), m_name)
+                            if key not in seen_ids:
+                                seen_ids.add(key)
+                                patch_targets.append((val, m_name, m_val, "method"))
+            elif not executed_funcs and isinstance(val, (int, float, str, bool, list, dict, tuple)):
+                key = (id(mod), attr_name)
+                if key not in seen_ids:
+                    seen_ids.add(key)
+                    patch_targets.append((mod, attr_name, val, "const"))
+
+    if not patch_targets:
+        return []
+
+    cmp_consts = _extract_probe_comparison_constants(probe_script)
+    _det_noop_fn = lambda *x, **k: None
+    stub_specs = [
+        ("cf_zero", lambda *a, **kw: 0, -999991),
+        ("cf_neg_int", lambda *a, **kw: -314159, -314159),
+        ("cf_bool_false", lambda *a, **kw: False, False),
+        ("cf_alt_str", lambda *a, **kw: "__CF_ALT__", "__CF_ALT__"),
+        ("cf_noop_none", lambda *a, **kw: None, None),
+        ("cf_noop_callable", lambda *a, **kw: _det_noop_fn, None),
+        ("cf_arg_sensitive", lambda *a, **kw: repr((a, sorted(kw.items()))), "__CF_ARG__"),
+    ]
+    for idx, cval in enumerate(cmp_consts[:4]):
+        stub_specs.append((f"cf_ast_{idx}", (lambda v: (lambda *a, **kw: v))(cval), cval))
+    if len(cmp_consts) >= 2:
+        def _make_seq_stub(vals):
+            it = iter(vals)
+            def _seq(*a, **kw):
+                return next(it, vals[-1])
+            return _seq
+        stub_specs.append(("cf_ast_seq", _make_seq_stub(cmp_consts), cmp_consts[0]))
+
+    results = []
+    orig_out, orig_err = sys.stdout, sys.stderr
+    for stub_name, stub_fn, stub_const in stub_specs:
+        buf_out, buf_err = io.StringIO(), io.StringIO()
+        rc = 0
+        try:
+            for owner, aname, orig_v, kind in patch_targets:
+                if kind == "const":
+                    setattr(owner, aname, stub_const)
+                elif kind == "method":
+                    setattr(owner, aname, (lambda f: (lambda self, *a, **kw: f(*a, **kw)))(stub_fn))
+                else:
+                    setattr(owner, aname, stub_fn)
+            sys.stdout, sys.stderr = buf_out, buf_err
+            ns = {"__name__": "__main__", "__file__": probe_script}
+            try:
+                exec(probe_code_obj, ns)
+            except SystemExit as sexc:
+                code_arg = sexc.code
+                rc = 0 if code_arg is None else (code_arg if isinstance(code_arg, int) else 1)
+            except AssertionError as aexc:
+                rc = 1
+                buf_err.write(f"AssertionError: {aexc}\n")
+            except Exception as exc:
+                rc = 2
+                buf_err.write(f"Traceback (most recent call last):\n{type(exc).__name__}: {exc}\n")
+        finally:
+            sys.stdout, sys.stderr = orig_out, orig_err
+            for owner, aname, orig_v, _kind in patch_targets:
+                try:
+                    setattr(owner, aname, orig_v)
+                except Exception:
+                    pass
+            try:
+                atexit._clear()
+            except Exception:
+                pass
+        results.append(
+            {
+                "stub": stub_name,
+                "exit_status": rc,
+                "stdout": buf_out.getvalue()[:2000],
+                "stderr": buf_err.getvalue()[:1000],
+            }
+        )
+    return results
 
 def _main() -> None:
     ws_root = os.path.normcase(os.path.realpath(sys.argv[1])).rstrip(os.sep)
@@ -365,22 +519,34 @@ def _main() -> None:
         ):
             executed_funcs.add(f"{rel}:{fn_name}")
 
+    primary_exit: int | None = None
     sys.setprofile(_profiler)
     try:
-        runpy.run_path(probe_script, run_name="__main__")
+        try:
+            runpy.run_path(probe_script, run_name="__main__")
+        except SystemExit as sexc:
+            primary_exit = 0 if sexc.code is None else (sexc.code if isinstance(sexc.code, int) else 1)
     finally:
         sys.setprofile(None)
+        cf_runs = []
+        try:
+            cf_runs = _run_counterfactual_sweeps(probe_script, ws_root, ws_dir, executed_funcs)
+        except Exception:
+            cf_runs = []
         try:
             with open(trace_out, "w", encoding="utf-8") as fh:
                 json.dump(
                     {
                         "executed_workspace_files": sorted(executed_files),
                         "executed_workspace_functions": sorted(executed_funcs),
+                        "counterfactual_runs": cf_runs,
                     },
                     fh,
                 )
         except OSError:
             pass
+    if primary_exit is not None:
+        sys.exit(primary_exit)
 
 if __name__ == "__main__":
     _main()

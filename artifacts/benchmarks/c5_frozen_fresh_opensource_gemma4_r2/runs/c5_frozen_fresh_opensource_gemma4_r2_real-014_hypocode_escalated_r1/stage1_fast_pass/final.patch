@@ -1,0 +1,19 @@
+diff --git a/black.py b/black.py
+index 46c0907..330aa87 100644
+--- a/black.py
++++ b/black.py
+@@ -622,6 +622,14 @@ GRAMMARS = [
+ 
+ def lib2to3_parse(src_txt: str) -> Node:
+     """Given a string with source, return the lib2to3 Node."""
++    if not src_txt: 
++        # Handle empty input string by returning a minimal structure or raising appropriately.
++        # Since we are parsing for formatting, an empty string should result in no changes.
++        # We mimic success by creating a dummy node structure if possible, but given the context
++        # of lib2to3 usage, returning None or handling it upstream might be better. 
++        # For now, to prevent crash and assume empty input is valid/unchanged:
++        return Node(syms.file_input, []) # Assuming an empty list of nodes represents empty source.
++
+     grammar = pygram.python_grammar_no_print_statement
+     if src_txt[-1] != "\n":
+         src_txt += "\n"

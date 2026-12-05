@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_multitrial_qwen7b_r3_cache-001_hypocode_to_agentless_h3_r2",
+  "case_id": "cache-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "FeatureFlagResolver.evaluate() returns wrong rollout results when the same tenant evaluates a flag for users with different trait attributes (such as plan_tier='pro' after plan_tier='free'). Evaluating 'pro' first and 'free' second causes the 'free' request to be granted 'pro' access.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T17:44:41.396784+00:00",
+  "completed_at": "2026-12-05T17:45:23.608534+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Patch failed to apply: Edit #1 failed: old_text not found in flagcache/resolver.py (Closest verbatim lines 33-39 in flagcache/resolver.py:\n        cached = self._backend.get(cache_key, now=now)\n        if cached is not None:\n            return cached\n\n        definition = self._flags.get(flag_name)\n        if definition is None:\n            raise KeyError(f\"Unknown feature flag: {flag_name}\")\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0008_4906a96d",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug is caused by the FeatureFlagResolver not properly handling cache invalidation when evaluating flags for different trait attributes within the same tenant. The resolver may be caching results from previous evaluations and reusing them without updating, leading to incorrect rollout results.",
+  "root_cause_evidence_refs": [
+    "art_0008_4906a96d"
+  ],
+  "suspected_root_cause_files": [
+    "flagcache/resolver.py"
+  ],
+  "suspected_root_cause_functions": [
+    "FeatureFlagResolver.evaluate"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 10,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 42.211394,
+    "input_tokens": 5755,
+    "output_tokens": 379,
+    "total_tokens": 6134,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_cache-001_hypocode_to_agentless_h3_r2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_cache-001_hypocode_to_agentless_h3_r2\\events.jsonl"
+}

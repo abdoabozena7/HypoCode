@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0013_b9cd8ca8",
+  "invocation_id": "inv_0013_b9cd8ca8",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/metricpipe/collector.py b/metricpipe/collector.py\nindex fe88ad7..b85dc66 100644\n--- a/metricpipe/collector.py\n+++ b/metricpipe/collector.py\n@@ -17,7 +17,7 @@ class LatencyCollector:\n     def record_seconds(self, route: str, duration_seconds: float) -> None:\n         if duration_seconds < 0:\n             raise ValueError(\"duration_seconds must be non-negative\")\n-        sample = MetricSample(route=route, value=duration_seconds * 1_000.0, unit=\"ms\")\n+        sample = MetricSample(route=route, value=duration_seconds, unit=\"s\")\n         self._by_route.setdefault(route, []).append(sample)\n \n     def record_raw(self, route: str, value: float, unit: str = \"ms\") -> None:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1295096999965608,
+  "affected_files": [
+    "metricpipe/collector.py"
+  ],
+  "git_diff_after": "diff --git a/metricpipe/collector.py b/metricpipe/collector.py\nindex fe88ad7..b85dc66 100644\n--- a/metricpipe/collector.py\n+++ b/metricpipe/collector.py\n@@ -17,7 +17,7 @@ class LatencyCollector:\n     def record_seconds(self, route: str, duration_seconds: float) -> None:\n         if duration_seconds < 0:\n             raise ValueError(\"duration_seconds must be non-negative\")\n-        sample = MetricSample(route=route, value=duration_seconds * 1_000.0, unit=\"ms\")\n+        sample = MetricSample(route=route, value=duration_seconds, unit=\"s\")\n         self._by_route.setdefault(route, []).append(sample)\n \n     def record_raw(self, route: str, value: float, unit: str = \"ms\") -> None:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T18:29:43.186663+00:00"
+}

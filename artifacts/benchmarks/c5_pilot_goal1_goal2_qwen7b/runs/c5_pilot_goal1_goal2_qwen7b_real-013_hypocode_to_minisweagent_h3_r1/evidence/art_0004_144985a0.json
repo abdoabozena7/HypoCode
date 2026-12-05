@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0004_144985a0",
+  "invocation_id": "inv_0004_144985a0",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "setup.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: #!/usr/bin/env python\n2: \"\"\"cookiecutter distutils configuration.\"\"\"\n3: from setuptools import setup\n4: \n5: version = \"2.0.0\"\n6: \n7: with open('README.md', encoding='utf-8') as readme_file:\n8:     readme = readme_file.read()\n9: \n10: requirements = [\n11:     'binaryornot>=0.4.4',\n12:     'Jinja2<3.0.0',\n13:     'click>=7.0',\n14:     'poyo>=0.5.0',\n15:     'jinja2-time>=0.2.0',\n16:     'python-slugify>=4.0.0',\n17:     'requests>=2.23.0',\n18:     'MarkupSafe<2.0.0',\n19: ]\n20: \n21: setup(\n22:     name='cookiecutter',\n23:     version=version,\n24:     description=(\n25:         'A command-line utility that creates projects from project '\n26:         'templates, e.g. creating a Python package project from a '\n27:         'Python package project template.'\n28:     ),\n29:     long_description=readme,\n30:     long_description_content_type='text/markdown',\n31:     author='Audrey Roy',\n32:     author_email='audreyr@gmail.com',\n33:     url='https://github.com/cookiecutter/cookiecutter',\n34:     packages=['cookiecutter'],\n35:     package_dir={'cookiecutter': 'cookiecutter'},\n36:     entry_points={'console_scripts': ['cookiecutter = cookiecutter.__main__:main']},\n37:     include_package_data=True,\n38:     python_requires='>=3.6',\n39:     install_requires=requirements,\n40:     license='BSD',\n41:     zip_safe=False,\n42:     classifiers=[\n43:         \"Development Status :: 5 - Production/Stable\",\n44:         \"Environment :: Console\",\n45:         \"Intended Audience :: Developers\",\n46:         \"Natural Language :: English\",\n47:         \"License :: OSI Approved :: BSD License\",\n48:         \"Programming Language :: Python :: 3 :: Only\",\n49:         \"Programming Language :: Python :: 3\",\n50:         \"Programming Language :: Python :: 3.6\",\n51:         \"Programming Language :: Python :: 3.7\",\n52:         \"Programming Language :: Python :: 3.8\",\n53:         \"Programming Language :: Python :: Implementation :: CPython\",\n54:         \"Programming Language :: Python :: Implementation :: PyPy\",\n55:         \"Programming Language :: Python\",\n56:         \"Topic :: Software Development\",\n57:     ],\n58:     keywords=[\n59:         \"cookiecutter\",\n60:         \"Python\",\n61:         \"projects\",\n62:         \"project templates\",\n63:         \"Jinja2\",\n64:         \"skeleton\",\n65:         \"scaffolding\",\n66:         \"project directory\",\n67:         \"package\",\n68:         \"packaging\",\n69:     ],\n70: )",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.00146980001591146,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:21:55.744894+00:00"
+}

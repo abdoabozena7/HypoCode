@@ -1,0 +1,113 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-015_hypocode_escalated_r1",
+  "case_id": "real-015",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "escalated",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Converting raw DFXP/TTML subtitle byte streams (including documents declared with non-UTF-8 XML encodings such as UTF-16 as well as UTF-8 and legacy TTML namespace documents) into SRT text via youtube_dl.utils.dfxp2srt and FFmpegSubtitlesConvertorPP fails instead of parsing raw subtitle bytes and writing valid UTF-8 .srt output.",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+  "started_at": "2026-12-05T16:25:15.235526+00:00",
+  "completed_at": "2026-12-05T16:28:24.179177+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "[Escalated after Stage 1 failure] Patch failed to apply: Patch introduced Python SyntaxError in youtube_dl/utils.py at line 2676: expected an indented block after 'if' statement on line 2675 (check indentation and JSON backslash escaping)",
+  "reproduction_evidence_ref": "art_0010_4a20bd02",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `dfxp2srt` function in `youtube_dl/utils.py` is attempting to replace XML namespace prefixes with empty strings, but it is being passed bytes instead of a string. This could be due to the input data not being properly decoded before processing.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "dfxp2srt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "There might be an issue with how the `ns_map` dictionary is being used in the `xpath_with_ns` function, leading to incorrect namespace handling when processing DFXP data.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "xpath_with_ns"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0010_4a20bd02",
+      "invocation_id": "inv_0010_4a20bd02",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T16:26:05.683710+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `dfxp2srt` function was attempting to replace a namespace string (`ns`) with another string (`k`) on the input `dfxp_data`, which is expected to be a bytes-like object. However, the error indicates that `dfxp_data` is actually a string, not bytes, leading to a `TypeError`. This fix ensures that if `dfxp_data` is a string, it is first encoded as UTF-8 before performing the replacement.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "dfxp2srt"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 22,
+    "model_calls": 9,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 188.943184,
+    "input_tokens": 18304,
+    "output_tokens": 1069,
+    "total_tokens": 19373,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-015_hypocode_escalated_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-015_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

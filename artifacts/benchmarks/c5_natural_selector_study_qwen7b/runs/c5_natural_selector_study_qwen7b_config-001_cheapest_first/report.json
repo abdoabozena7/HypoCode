@@ -1,0 +1,493 @@
+{
+  "run_id": "c5_natural_selector_study_qwen7b_config-001_cheapest_first",
+  "case_id": "config-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Setting APP_VERIFY_SSL='false', APP_MAX_RETRIES='0', or APP_CORS_ORIGINS='' in environment variables fails to override truthy values from defaults or file configuration, leaving verify_ssl=True and max_retries=4.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T14:24:12.698804+00:00",
+  "completed_at": "2026-12-05T14:24:24.894245+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0002_b12c9fb2",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `merge_layers` function is incorrectly handling boolean values, causing the environment variables to be ignored.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "merge_layers"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Check if environment variables are correctly parsed by `_parse_bool` function): matched_assertion (L=0.90)",
+        "[EV-005] E5 (Check if environment variables are correctly parsed by `_parse_csv_list` function): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6183206106870229,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `_parse_bool` function in `env_parser.py` is not correctly handling the case when the environment variable value is an empty string.",
+      "suspected_files": [
+        "cfgstack/env_parser.py"
+      ],
+      "suspected_functions": [
+        "_parse_bool"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Check if environment variables are correctly parsed by `_parse_bool` function): matched_assertion (L=0.10)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `load_runtime_settings` function is incorrectly prioritizing the default values over the environment variables, even when they are set to falsy values.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "load_runtime_settings"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.19083969465648853,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.19083969465648853,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check if environment variables are correctly parsed by `_parse_bool` function",
+      "what_is_tested": "Whether the `_parse_bool` function correctly parses 'false' and '0' as False.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "True"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "False"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.env_parser import _parse_bool\nprint(_parse_bool('false'))\nprint(_parse_bool('0'))",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3897,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "False\nFalse",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('False\\nFalse')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.6812989561338448,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/env_parser.py:_parse_bool)",
+      "executed_workspace_files": [
+        "cfgstack/__init__.py",
+        "cfgstack/defaults.py",
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "executed_workspace_functions": [
+        "cfgstack/env_parser.py:_parse_bool"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Check if environment variables are correctly merged by `merge_layers` function",
+      "what_is_tested": "Whether the `merge_layers` function merges environment variables with file configuration correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "'verify_ssl': True, 'max_retries': 4"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "'verify_ssl': False, 'max_retries': 0"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.loader import merge_layers\nprint(merge_layers({'verify_ssl': True, 'max_retries': 4}, {'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0'}))",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3897,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "'verify_ssl': False, 'max_retries': 0",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains(\"'verify_ssl': False, 'max_retries': 0\")",
+      "current_entropy": 1.5243166733459836,
+      "expected_remaining_entropy": 1.3790082046823513,
+      "expected_information_gain": 0.14530846866363234,
+      "selection_score": 0.372872642195618,
+      "status": "Completed",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (False) across 6 perturbed target implementations",
+      "executed_workspace_files": [
+        "cfgstack/__init__.py",
+        "cfgstack/defaults.py",
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "executed_workspace_functions": [
+        "cfgstack/loader.py:merge_layers"
+      ],
+      "actual_outcome": "mismatched_assertion [non_diagnostic] (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Check if environment variables are correctly handled by `load_runtime_settings` function",
+      "what_is_tested": "Whether the `load_runtime_settings` function loads runtime settings from environment variables correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "'verify_ssl': True, 'max_retries': 4"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "'verify_ssl': False, 'max_retries': 0"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.loader import load_runtime_settings\nprint(load_runtime_settings(environ={'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0'}))",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3897,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "'verify_ssl': False, 'max_retries': 0",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains(\"'verify_ssl': False, 'max_retries': 0\")",
+      "current_entropy": 1.5243166733459836,
+      "expected_remaining_entropy": 1.3790082046823513,
+      "expected_information_gain": 0.14530846866363234,
+      "selection_score": 0.372872642195618,
+      "status": "Completed",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (False) across 6 perturbed target implementations",
+      "executed_workspace_files": [
+        "cfgstack/__init__.py",
+        "cfgstack/defaults.py",
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "executed_workspace_functions": [
+        "cfgstack/defaults.py:default_layer",
+        "cfgstack/env_parser.py:_parse_bool",
+        "cfgstack/env_parser.py:parse_env_layer",
+        "cfgstack/loader.py:load_runtime_settings",
+        "cfgstack/loader.py:merge_layers"
+      ],
+      "actual_outcome": "mismatched_assertion [non_diagnostic] (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Run tests to check if environment variables override default values correctly",
+      "what_is_tested": "Whether the `load_runtime_settings` function correctly overrides default values with environment variables.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "Test fails"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "Test passes"
+        }
+      },
+      "tool_name": "run_tests",
+      "tool_arguments": {},
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.7693,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": 1.5243166733459836,
+      "expected_remaining_entropy": 1.3790082046823513,
+      "expected_information_gain": 0.14530846866363234,
+      "selection_score": 0.18888400970184888,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E5",
+      "title": "Check if environment variables are correctly parsed by `_parse_csv_list` function",
+      "what_is_tested": "Whether the `_parse_csv_list` function correctly parses an empty string as an empty list.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "[None]"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "[]"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.env_parser import _parse_csv_list\nprint(_parse_csv_list(''))",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.3897,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "[]",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('[]')",
+      "current_entropy": 1.5243166733459836,
+      "expected_remaining_entropy": 1.3790082046823513,
+      "expected_information_gain": 0.14530846866363234,
+      "selection_score": 0.372872642195618,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/env_parser.py:_parse_csv_list)",
+      "executed_workspace_files": [
+        "cfgstack/__init__.py",
+        "cfgstack/defaults.py",
+        "cfgstack/env_parser.py",
+        "cfgstack/loader.py"
+      ],
+      "executed_workspace_functions": [
+        "cfgstack/env_parser.py:_parse_csv_list"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-005"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_b12c9fb2",
+      "invocation_id": "inv_0002_b12c9fb2",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:24:13.490831+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Check if environment variables are correctly parsed by `_parse_bool` function) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/env_parser.py:_parse_bool))",
+      "artifact_ref": "art_0009_41dd10d3",
+      "invocation_id": "inv_0009_41dd10d3",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/env_parser.py:_parse_bool)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:24:14.297692+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Check if environment variables are correctly merged by `merge_layers` function) -> mismatched_assertion [non_diagnostic] (exit=0; non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (False) across 6 perturbed target implementations)",
+      "artifact_ref": "art_0011_dbab9257",
+      "invocation_id": "inv_0011_dbab9257",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion [non_diagnostic]",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (False) across 6 perturbed target implementations",
+      "hypothesis_impacts": {
+        "H1": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:24:15.027286+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Check if environment variables are correctly handled by `load_runtime_settings` function) -> mismatched_assertion [non_diagnostic] (exit=0; non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (False) across 6 perturbed target implementations)",
+      "artifact_ref": "art_0013_c9eac2b9",
+      "invocation_id": "inv_0013_c9eac2b9",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion [non_diagnostic]",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (False) across 6 perturbed target implementations",
+      "hypothesis_impacts": {
+        "H1": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:24:15.787591+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Check if environment variables are correctly parsed by `_parse_csv_list` function) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/env_parser.py:_parse_csv_list))",
+      "artifact_ref": "art_0015_2ac956bc",
+      "invocation_id": "inv_0015_2ac956bc",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised cfgstack/env_parser.py:_parse_csv_list)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H3": "inconclusive",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:24:16.555117+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The `merge_layers` function incorrectly handles boolean values by checking if the value is truthy, which causes environment variables to be ignored when they are set to 'false' or '0'. By changing the condition to check if the value is not None, we ensure that environment variables override default values correctly.",
+  "root_cause_evidence_refs": [
+    "art_0002_b12c9fb2",
+    "EV-002",
+    "EV-003",
+    "EV-004",
+    "EV-005"
+  ],
+  "suspected_root_cause_files": [
+    "cfgstack/loader.py"
+  ],
+  "suspected_root_cause_functions": [
+    "merge_layers"
+  ],
+  "final_patch": "diff --git a/cfgstack/loader.py b/cfgstack/loader.py\nindex 147a86f..59c1f80 100644\n--- a/cfgstack/loader.py\n+++ b/cfgstack/loader.py\n@@ -10,7 +10,7 @@ def merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n     merged: dict[str, Any] = {}\n     for layer in layers:\n         for key, value in layer.items():\n-            if value:\n+            if value is not None:\n                 merged[key] = value\n             elif key not in merged and value is not None:\n                 merged[key] = value\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "",
+    "duration_seconds": 0.6854272000491619,
+    "artifact_ref": "art_0019_dcf1248a",
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_config_001.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=0\n....                                                                     [100%]\n4 passed in 0.03s",
+    "stderr": "",
+    "duration_seconds": 1.276931,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_natural_selector_study_qwen7b\\runs\\c5_natural_selector_study_qwen7b_config-001_cheapest_first\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 19,
+    "model_calls": 1,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": 3.856429,
+    "total_duration_seconds": 12.195444,
+    "input_tokens": 2074,
+    "output_tokens": 127,
+    "total_tokens": 2201,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_natural_selector_study_qwen7b\\runs\\c5_natural_selector_study_qwen7b_config-001_cheapest_first",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_natural_selector_study_qwen7b\\runs\\c5_natural_selector_study_qwen7b_config-001_cheapest_first\\events.jsonl"
+}

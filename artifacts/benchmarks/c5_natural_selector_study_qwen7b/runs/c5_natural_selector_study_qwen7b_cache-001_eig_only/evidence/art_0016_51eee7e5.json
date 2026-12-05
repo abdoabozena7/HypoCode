@@ -1,0 +1,84 @@
+{
+  "artifact_id": "art_0016_51eee7e5",
+  "invocation_id": "inv_0016_51eee7e5",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e5",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_7af0701ab9",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_7af0701ab9\\.hypocode_probes\\probe_e5.trace.json",
+      ".hypocode_probes/probe_e5.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "E5_PASS\n",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_7af0701ab9\\.hypocode_probes\\_hypocode_trace_runner.py\", line 248, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_7af0701ab9\\.hypocode_probes\\_hypocode_trace_runner.py\", line 222, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e5.py\", line 15, in <module>\n    invalidator = TagInvalidator(cache)\n                  ^^^^^^^^^^^^^^\nNameError: name 'TagInvalidator' is not defined\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6535867999773473,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "flagcache/__init__.py",
+      "flagcache/backend.py",
+      "flagcache/invalidator.py",
+      "flagcache/models.py",
+      "flagcache/resolver.py"
+    ],
+    "executed_workspace_functions": [
+      "flagcache/backend.py:__init__",
+      "flagcache/backend.py:get"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 2,
+        "stdout": "E5_FAIL\n",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'TagInvalidator' is not defined\n"
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 2,
+        "stdout": "E5_FAIL\n",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'TagInvalidator' is not defined\n"
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 2,
+        "stdout": "E5_FAIL\n",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'TagInvalidator' is not defined\n"
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 2,
+        "stdout": "E5_FAIL\n",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'TagInvalidator' is not defined\n"
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 2,
+        "stdout": "E5_PASS\n",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'TagInvalidator' is not defined\n"
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 2,
+        "stdout": "E5_FAIL\n",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'TagInvalidator' is not defined\n"
+      },
+      {
+        "stub": "cf_ast_0",
+        "exit_status": 2,
+        "stdout": "E5_FAIL\n",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'TagInvalidator' is not defined\n"
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:18:05.054058+00:00"
+}

@@ -1,0 +1,78 @@
+{
+  "artifact_id": "art_0007_5940c5b1",
+  "invocation_id": "inv_0007_5940c5b1",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_multitrial_qwen7b_r3\\w_1aed929f54",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_multitrial_qwen7b_r3\\w_1aed929f54\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.2684547000098974,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "pysnooper/__init__.py",
+      "pysnooper/pycompat.py",
+      "pysnooper/pysnooper.py",
+      "pysnooper/tracer.py",
+      "pysnooper/utils.py"
+    ],
+    "executed_workspace_functions": [
+      "pysnooper/pysnooper.py:get_write_function",
+      "pysnooper/pysnooper.py:write"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'int' object is not callable\n"
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'int' object is not callable\n"
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'bool' object is not callable\n"
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'str' object is not callable\n"
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'NoneType' object is not callable\n"
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  },
+  "created_at": "2026-12-05T17:22:13.049337+00:00"
+}

@@ -75,7 +75,7 @@ hypocode tui
 hypocode tui --case cache-001 --strategy hypocode
 ```
 
-### Prepare & Inspect Datasets (15 Seeded + 13 Real-World BugsInPy Cases Across 4 Repos = 28 Cases)
+### Prepare & Inspect Datasets (15 Seeded + 17 Real-World BugsInPy Cases Across 5 Repos = 32 Cases)
 ```powershell
 hypocode datasets prepare
 hypocode datasets list

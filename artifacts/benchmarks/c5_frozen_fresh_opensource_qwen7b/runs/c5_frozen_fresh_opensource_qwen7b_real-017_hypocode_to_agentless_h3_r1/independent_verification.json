@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal && pytest -q -c setup.cfg hidden_tests/test_independent_real_017.py",
+  "exit_status": 0,
+  "stdout": "[visible] exit=0\n.                                                                        [100%]\n1 passed in 0.27s\n[independent] exit=0\n...                                                                      [100%]\n3 passed in 0.07s",
+  "stderr": "",
+  "duration_seconds": 1.431223,
+  "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_to_agentless_h3_r1\\independent_verification.json",
+  "is_independent": true,
+  "regression_failures": 0,
+  "notes": "Clean-room visible and independent regression suites passed"
+}

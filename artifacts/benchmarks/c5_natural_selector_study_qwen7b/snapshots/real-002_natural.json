@@ -1,0 +1,308 @@
+{
+  "case_id": "real-002",
+  "model": "qwen2.5-coder:7b",
+  "empirical_tool_seconds": {
+    "read_file": 0.05,
+    "search_code": 0.05,
+    "run_probe": 0.3493,
+    "run_command": 1.227,
+    "run_tests": 2.3567,
+    "list_files": 0.05,
+    "inspect_git_diff": 0.05,
+    "collect_environment_info": 0.3493
+  },
+  "reproduction_output": "STDOUT:\nFFFF                                                                     [100%]\n================================== FAILURES ===================================\n_______________________ test_click_invocation[1-hello] ________________________\n\nmocker = <pytest_mock.plugin.MockerFixture object at 0x000002A02B360980>\nuser_choice = 1, expected_value = 'hello'\n\n    @pytest.mark.parametrize('user_choice, expected_value', enumerate(OPTIONS, 1))\n    def test_click_invocation(mocker, user_choice, expected_value):\n        choice = mocker.patch('click.Choice')\n        choice.return_value = click.Choice(OPTIONS)\n    \n        prompt = mocker.patch('click.prompt')\n        prompt.return_value = '{}'.format(user_choice)\n    \n        assert read_user_choice('varname', OPTIONS) == expected_value\n    \n>       prompt.assert_called_once_with(\n            EXPECTED_PROMPT,\n            type=click.Choice(OPTIONS),\n            default='1',\n            show_choices=False\n        )\nE       AssertionError: expected call not found.\nE       Expected: prompt('Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4', type=<MagicMock name='Choice()' id='2886942987936'>, default='1', show_choices=False)\nE         Actual: prompt('Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4', type=<MagicMock name='Choice()' id='2886942987936'>, default='1')\nE       \nE       pytest introspection follows:\nE       \nE       Kwargs:\nE       assert {'type': <Mag...default': '1'} == {'type': <Mag...oices': False}\nE         \nE         Omitting 2 identical items, use -vv to show\nE         Right contains 1 more item:\nE         {'show_choices': False}\nE         Use -v to get more diff\n\ntests\\test_read_user_choice.py:29: AssertionError\n_______________________ test_click_invocation[2-world] ________________________\n\nmocker = <pytest_mock.plugin.MockerFixture object at 0x000002A02B3511D0>\nuser_choice = 2, expected_value = 'world'\n\n    @pytest.mark.parametrize('user_choice, expected_value', enumerate(OPTIONS, 1))\n    def test_click_invocation(mocker, user_choice, expected_value):\n        choice = mocker.patch('click.Choice')\n        choice.return_value = click.Choice(OPTIONS)\n    \n        prompt = mocker.patch('click.prompt')\n        prompt.return_value = '{}'.format(user_choice)\n    \n        assert read_user_choice('varname', OPTIONS) == expected_value\n    \n>       prompt.assert_called_once_with(\n            EXPECTED_PROMPT,\n            type=click.Choice(OPTIONS),\n            default='1',\n            show_choices=False\n        )\nE       AssertionError: expected call not found.\nE       Expected: prompt('Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4', type=<MagicMock name='Choice()' id='2886942993648'>, default='1', show_choices=False)\nE         Actual: prompt('Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4', type=<MagicMock name='Choice()' id='2886942993648'>, default='1')\nE       \nE       pytest introspection follows:\nE       \nE       Kwargs:\nE       assert {'type': <Mag...default': '1'} == {'type': <Mag...oices': False}\nE         \nE         Omitting 2 identical items, use -vv to show\nE         Right contains 1 more item:\nE         {'show_choices': False}\nE         Use -v to get more diff\n\ntests\\test_read_user_choice.py:29: AssertionError\n________________________ test_click_invocation[3-foo] _________________________\n\nmocker = <pytest_mock.plugin.MockerFixture object at 0x000002A02B350E10>\nuser_choice = 3, expected_value = 'foo'\n\n    @pytest.mark.parametrize('user_choice, expected_value', enumerate(OPTIONS, 1))\n    def test_click_invocation(mocker, user_choice, expected_value):\n        choice = mocker.patch('click.Choice')\n        choice.return_value = click.Choice(OPTIONS)\n    \n        prompt = mocker.patch('click.prompt')\n        prompt.return_value = '{}'.format(user_choice)\n    \n        assert read_user_choice('varname', OPTIONS) == expected_value\n    \n>       prompt.assert_called_once_with(\n            EXPECTED_PROMPT,\n            type=click.Choice(OPTIONS),\n            default='1',\n            show_choices=False\n        )\nE       AssertionError: expected call not found.\nE       Expected: prompt('Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4', type=<MagicMock name='Choice()' id='2886942996000'>, default='1', show_choices=False)\nE         Actual: prompt('Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4', type=<MagicMock name='Choice()' id='2886942996000'>, default='1')\nE       \nE       pytest introspection follows:\nE       \nE       Kwargs:\nE       assert {'type': <Mag...default': '1'} == {'type': <Mag...oices': False}\nE         \nE         Omitting 2 identical items, use -vv to show\nE         Right contains 1 more item:\nE         {'show_choices': False}\nE         Use -v to get more diff\n\ntests\\test_read_user_choice.py:29: AssertionError\n________________________ test_click_invocation[4-bar] _________________________\n\nmocker = <pytest_mock.plugin.MockerFixture object at 0x000002A02B3AC050>\nuser_choice = 4, expected_value = 'bar'\n\n    @pytest.mark.parametrize('user_choice, expected_value', enumerate(OPTIONS, 1))\n    def test_click_invocation(mocker, user_choice, expected_value):\n        choice = mocker.patch('click.Choice')\n        choice.return_value = click.Choice(OPTIONS)\n    \n        prompt = mocker.patch('click.prompt')\n        prompt.return_value = '{}'.format(user_choice)\n    \n        assert read_user_choice('varname', OPTIONS) == expected_value\n    \n>       prompt.assert_called_once_with(\n            EXPECTED_PROMPT,\n            type=click.Choice(OPTIONS),\n            default='1',\n            show_choices=False\n        )\nE       AssertionError: expected call not found.\nE       Expected: prompt('Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4', type=<MagicMock name='Choice()' id='2886942994656'>, default='1', show_choices=False)\nE         Actual: prompt('Select varname:\\n1 - hello\\n2 - world\\n3 - foo\\n4 - bar\\nChoose from 1, 2, 3, 4', type=<MagicMock name='Choice()' id='2886942994656'>, default='1')\nE       \nE       pytest introspection follows:\nE       \nE       Kwargs:\nE       assert {'type': <Mag...default': '1'} == {'type': <Mag...oices': False}\nE         \nE         Omitting 2 identical items, use -vv to show\nE         Right contains 1 more item:\nE         {'show_choices': False}\nE         Use -v to get more diff\n\ntests\\test_read_user_choice.py:29: AssertionError\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.13.7-final-0 _______________\n\nName                          Stmts   Miss  Cover\n-------------------------------------------------\ncookiecutter\\__init__.py          1      0   100%\ncookiecutter\\__main__.py          2      2     0%\ncookiecutter\\cli.py              50     50     0%\ncookiecutter\\config.py           51     51     0%\ncookiecutter\\environment.py      20     13    35%\ncookiecutter\\exceptions.py       23      4    83%\ncookiecutter\\extensions.py        8      8     0%\ncookiecutter\\find.py             17     17     0%\ncookiecutter\\generate.py        165    165     0%\ncookiecutter\\hooks.py            60     60     0%\ncookiecutter\\log.py              21     21     0%\ncookiecutter\\main.py             30     30     0%\ncookiecutter\\prompt.py           89     63    29%\ncookiecutter\\replay.py           29     29     0%\ncookiecutter\\repository.py       38     38     0%\ncookiecutter\\utils.py            49     32    35%\ncookiecutter\\vcs.py              53     53     0%\ncookiecutter\\zipfile.py          61     61     0%\n-------------------------------------------------\nTOTAL                           767    697     9%\n=========================== short test summary info ===========================\nFAILED tests/test_read_user_choice.py::test_click_invocation[1-hello] - Asser...\nFAILED tests/test_read_user_choice.py::test_click_invocation[2-world] - Asser...\nFAILED tests/test_read_user_choice.py::test_click_invocation[3-foo] - Asserti...\nFAILED tests/test_read_user_choice.py::test_click_invocation[4-bar] - Asserti...\n4 failed in 0.33s\n\nSTDERR:",
+  "reproduction_evidence_ref": "art_0002_cb29b98b",
+  "workspace_files": {
+    "cookiecutter/prompt.py": "# -*- coding: utf-8 -*-\n\n\"\"\"\ncookiecutter.prompt\n---------------------\n\nFunctions for prompting the user for project info.\n\"\"\"\n\nfrom collections import OrderedDict\nimport json\n\nimport click\nfrom past.builtins import basestring\n\nfrom future.utils import iteritems\n\nfrom jinja2.exceptions import UndefinedError\n\nfrom .exceptions import UndefinedVariableInTemplate\nfrom .environment import StrictEnvironment\n\n\ndef read_user_variable(var_name, default_value):\n    \"\"\"Prompt the user for the given variable and return the entered value\n    or the given default.\n\n    :param str var_name: Variable of the context to query the user\n    :param default_value: Value that will be returned if no input happens\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    return click.prompt(var_name, default=default_value)\n\n\ndef read_user_yes_no(question, default_value):\n    \"\"\"Prompt the user to reply with 'yes' or 'no' (or equivalent values).\n\n    Note:\n      Possible choices are 'true', '1', 'yes', 'y' or 'false', '0', 'no', 'n'\n\n    :param str question: Question to the user\n    :param default_value: Value that will be returned if no input happens\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    return click.prompt(\n        question,\n        default=default_value,\n        type=click.BOOL\n    )\n\n\ndef read_repo_password(question):\n    \"\"\"Prompt the user to enter a password\n\n    :param str question: Question to the user\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    return click.prompt(question, hide_input=True)\n\n\ndef read_user_choice(var_name, options):\n    \"\"\"Prompt the user to choose from several options for the given variable.\n\n    The first item will be returned if no input happens.\n\n    :param str var_name: Variable as specified in the context\n    :param list options: Sequence of options that are available to select from\n    :return: Exactly one item of ``options`` that has been chosen by the user\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    if not isinstance(options, list):\n        raise TypeError\n\n    if not options:\n        raise ValueError\n\n    choice_map = OrderedDict(\n        (u'{}'.format(i), value) for i, value in enumerate(options, 1)\n    )\n    choices = choice_map.keys()\n    default = u'1'\n\n    choice_lines = [u'{} - {}'.format(*c) for c in choice_map.items()]\n    prompt = u'\\n'.join((\n        u'Select {}:'.format(var_name),\n        u'\\n'.join(choice_lines),\n        u'Choose from {}'.format(u', '.join(choices))\n    ))\n\n    user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default\n    )\n    return choice_map[user_choice]\n\n\ndef process_json(user_value):\n    try:\n        user_dict = json.loads(\n            user_value,\n            object_pairs_hook=OrderedDict,\n        )\n    except Exception:\n        # Leave it up to click to ask the user again\n        raise click.UsageError('Unable to decode to JSON.')\n\n    if not isinstance(user_dict, dict):\n        # Leave it up to click to ask the user again\n        raise click.UsageError('Requires JSON dict.')\n\n    return user_dict\n\n\ndef read_user_dict(var_name, default_value):\n    \"\"\"Prompt the user to provide a dictionary of data.\n\n    :param str var_name: Variable as specified in the context\n    :param default_value: Value that will be returned if no input is provided\n    :return: A Python dictionary to use in the context.\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    if not isinstance(default_value, dict):\n        raise TypeError\n\n    default_display = 'default'\n\n    user_value = click.prompt(\n        var_name,\n        default=default_display,\n        type=click.STRING,\n        value_proc=process_json,\n    )\n\n    if user_value == default_display:\n        # Return the given default w/o any processing\n        return default_value\n    return user_value\n\n\ndef render_variable(env, raw, cookiecutter_dict):\n    \"\"\"Inside the prompting taken from the cookiecutter.json file, this renders\n    the next variable. For example, if a project_name is \"Peanut Butter\n    Cookie\", the repo_name could be be rendered with:\n\n        `{{ cookiecutter.project_name.replace(\" \", \"_\") }}`.\n\n    This is then presented to the user as the default.\n\n    :param Environment env: A Jinja2 Environment object.\n    :param str raw: The next value to be prompted for by the user.\n    :param dict cookiecutter_dict: The current context as it's gradually\n        being populated with variables.\n    :return: The rendered value for the default variable.\n    \"\"\"\n    if raw is None:\n        return None\n    elif isinstance(raw, dict):\n        return {\n            render_variable(env, k, cookiecutter_dict):\n                render_variable(env, v, cookiecutter_dict)\n            for k, v in raw.items()\n        }\n    elif isinstance(raw, list):\n        return [\n            render_variable(env, v, cookiecutter_dict)\n            for v in raw\n        ]\n    elif not isinstance(raw, basestring):\n        raw = str(raw)\n\n    template = env.from_string(raw)\n\n    rendered_template = template.render(cookiecutter=cookiecutter_dict)\n    return rendered_template\n\n\ndef prompt_choice_for_config(cookiecutter_dict, env, key, options, no_input):\n    \"\"\"Prompt the user which option to choose from the given. Each of the\n    possible choices is rendered beforehand.\n    \"\"\"\n    rendered_options = [\n        render_variable(env, raw, cookiecutter_dict) for raw in options\n    ]\n\n    if no_input:\n        return rendered_options[0]\n    return read_user_choice(key, rendered_options)\n\n\ndef prompt_for_config(context, no_input=False):\n    \"\"\"\n    Prompts the user to enter new config, using context as a source for the\n    field names and sample values.\n\n    :param no_input: Prompt the user at command line for manual configuration?\n    \"\"\"\n    cookiecutter_dict = OrderedDict([])\n    env = StrictEnvironment(context=context)\n\n    # First pass: Handle simple and raw variables, plus choices.\n    # These must be done first because the dictionaries keys and\n    # values might refer to them.\n    for key, raw in iteritems(context[u'cookiecutter']):\n        if key.startswith(u'_'):\n            cookiecutter_dict[key] = raw\n            continue\n\n        try:\n            if isinstance(raw, list):\n                # We are dealing with a choice variable\n                val = prompt_choice_for_config(\n                    cookiecutter_dict, env, key, raw, no_input\n                )\n                cookiecutter_dict[key] = val\n            elif not isinstance(raw, dict):\n                # We are dealing with a regular variable\n                val = render_variable(env, raw, cookiecutter_dict)\n\n                if not no_input:\n                    val = read_user_variable(key, val)\n\n                cookiecutter_dict[key] = val\n        except UndefinedError as err:\n            msg = \"Unable to render variable '{}'\".format(key)\n            raise UndefinedVariableInTemplate(msg, err, context)\n\n    # Second pass; handle the dictionaries.\n    for key, raw in iteritems(context[u'cookiecutter']):\n\n        try:\n            if isinstance(raw, dict):\n                # We are dealing with a dict variable\n                val = render_variable(env, raw, cookiecutter_dict)\n\n                if not no_input:\n                    val = read_user_dict(key, val)\n\n                cookiecutter_dict[key] = val\n        except UndefinedError as err:\n            msg = \"Unable to render variable '{}'\".format(key)\n            raise UndefinedVariableInTemplate(msg, err, context)\n\n    return cookiecutter_dict",
+    "cookiecutter/__init__.py": "# -*- coding: utf-8 -*-\n\n\"\"\"Main package for Cookiecutter.\"\"\"\n\n__version__ = '1.6.0'",
+    "cookiecutter/main.py": "# -*- coding: utf-8 -*-\n\n\"\"\"\nMain entry point for the `cookiecutter` command.\n\nThe code in this module is also a good example of how to use Cookiecutter as a\nlibrary rather than a script.\n\"\"\"\n\nfrom __future__ import unicode_literals\nimport logging\nimport os\n\nfrom .config import get_user_config\nfrom .generate import generate_context, generate_files\nfrom .exceptions import InvalidModeException\nfrom .prompt import prompt_for_config\nfrom .replay import dump, load\nfrom .repository import determine_repo_dir\nfrom .utils import rmtree\n\nlogger = logging.getLogger(__name__)\n\n\ndef cookiecutter(\n        template, checkout=None, no_input=False, extra_context=None,\n        replay=False, overwrite_if_exists=False, output_dir='.',\n        config_file=None, default_config=False, password=None):\n    \"\"\"\n    Run Cookiecutter just as if using it from the command line.\n\n    :param template: A directory containing a project template directory,\n        or a URL to a git repository.\n    :param checkout: The branch, tag or commit ID to checkout after clone.\n    :param no_input: Prompt the user at command line for manual configuration?\n    :param extra_context: A dictionary of context that overrides default\n        and user configuration.\n    :param: overwrite_if_exists: Overwrite the contents of output directory\n        if it exists\n    :param output_dir: Where to output the generated project dir into.\n    :param config_file: User configuration file path.\n    :param default_config: Use default values rather than a config file.\n    :param password: The password to use when extracting the repository.\n    \"\"\"\n    if replay and ((no_input is not False) or (extra_context is not None)):\n        err_msg = (\n            \"You can not use both replay and no_input or extra_context \"\n            \"at the same time.\"\n        )\n        raise InvalidModeException(err_msg)\n\n    config_dict = get_user_config(\n        config_file=config_file,\n        default_config=default_config,\n    )\n\n    repo_dir, cleanup = determine_repo_dir(\n        template=template,\n        abbreviations=config_dict['abbreviations'],\n        clone_to_dir=config_dict['cookiecutters_dir'],\n        checkout=checkout,\n        no_input=no_input,\n        password=password\n    )\n\n    template_name = os.path.basename(os.path.abspath(repo_dir))\n\n    if replay:\n        context = load(config_dict['replay_dir'], template_name)\n    else:\n        context_file = os.path.join(repo_dir, 'cookiecutter.json')\n        logger.debug('context_file is {}'.format(context_file))\n\n        context = generate_context(\n            context_file=context_file,\n            default_context=config_dict['default_context'],\n            extra_context=extra_context,\n        )\n\n        # prompt the user to manually configure at the command line.\n        # except when 'no-input' flag is set\n        context['cookiecutter'] = prompt_for_config(context, no_input)\n\n        # include template dir or url in the context dict\n        context['cookiecutter']['_template'] = template\n\n        dump(config_dict['replay_dir'], template_name, context)\n\n    # Create project from local context and project template.\n    result = generate_files(\n        repo_dir=repo_dir,\n        context=context,\n        overwrite_if_exists=overwrite_if_exists,\n        output_dir=output_dir\n    )\n\n    # Cleanup (if required)\n    if cleanup:\n        rmtree(repo_dir)\n\n    return result",
+    "cookiecutter/utils.py": "# -*- coding: utf-8 -*-\n\n\"\"\"Helper functions used throughout Cookiecutter.\"\"\"\n\nfrom __future__ import unicode_literals\nimport contextlib\nimport errno\nimport logging\nimport os\nimport stat\nimport shutil\nimport sys\n\nfrom .prompt import read_user_yes_no\n\nlogger = logging.getLogger(__name__)\n\n\ndef force_delete(func, path, exc_info):\n    \"\"\"Error handler for `shutil.rmtree()` equivalent to `rm -rf`.\n\n    Usage: `shutil.rmtree(path, onerror=force_delete)`\n    From stackoverflow.com/questions/1889597\n    \"\"\"\n    os.chmod(path, stat.S_IWRITE)\n    func(path)\n\n\ndef rmtree(path):\n    \"\"\"Remove a directory and all its contents. Like rm -rf on Unix.\n\n    :param path: A directory path.\n    \"\"\"\n    shutil.rmtree(path, onerror=force_delete)\n\n\ndef make_sure_path_exists(path):\n    \"\"\"Ensure that a directory exists.\n\n    :param path: A directory path.\n    \"\"\"\n    logger.debug('Making sure path exists: {}'.format(path))\n    try:\n        os.makedirs(path)\n        logger.debug('Created directory at: {}'.format(path))\n    except OSError as exception:\n        if exception.errno != errno.EEXIST:\n            return False\n    return True\n\n\n@contextlib.contextmanager\ndef work_in(dirname=None):\n    \"\"\"Context manager version of os.chdir.\n\n    When exited, returns to the working directory prior to entering.\n    \"\"\"\n    curdir = os.getcwd()\n    try:\n        if dirname is not None:\n            os.chdir(dirname)\n        yield\n    finally:\n        os.chdir(curdir)\n\n\ndef make_executable(script_path):\n    \"\"\"Make `script_path` executable.\n\n    :param script_path: The file to change\n    \"\"\"\n    status = os.stat(script_path)\n    os.chmod(script_path, status.st_mode | stat.S_IEXEC)\n\n\ndef prompt_and_delete(path, no_input=False):\n    \"\"\"\n    Ask user if it's okay to delete the previously-downloaded file/directory.\n\n    If yes, delete it. If no, checks to see if the old version should be\n    reused. If yes, it's reused; otherwise, Cookiecutter exits.\n\n    :param path: Previously downloaded zipfile.\n    :param no_input: Suppress prompt to delete repo and just delete it.\n    :return: True if the content was deleted\n    \"\"\"\n    # Suppress prompt if called via API\n    if no_input:\n        ok_to_delete = True\n    else:\n        question = (\n            \"You've downloaded {} before. \"\n            \"Is it okay to delete and re-download it?\"\n        ).format(path)\n\n        ok_to_delete = read_user_yes_no(question, 'yes')\n\n    if ok_to_delete:\n        if os.path.isdir(path):\n            rmtree(path)\n        else:\n            os.remove(path)\n        return True\n    else:\n        ok_to_reuse = read_user_yes_no(\n            \"Do you want to re-use the existing version?\", 'yes'\n        )\n\n        if ok_to_reuse:\n            return False\n\n        sys.exit()",
+    "cookiecutter/__main__.py": "# -*- coding: utf-8 -*-\n\"\"\"Allow cookiecutter to be executable through `python -m cookiecutter`.\"\"\"\nfrom __future__ import absolute_import\n\nfrom .cli import main\n\n\nif __name__ == \"__main__\":  # pragma: no cover\n    main(prog_name=\"cookiecutter\")",
+    "cookiecutter/cli.py": "# -*- coding: utf-8 -*-\n\n\"\"\"Main `cookiecutter` CLI.\"\"\"\n\nimport os\nimport sys\nimport json\nimport collections\n\nimport click\n\nfrom cookiecutter import __version__\nfrom cookiecutter.log import configure_logger\nfrom cookiecutter.main import cookiecutter\nfrom cookiecutter.exceptions import (\n    OutputDirExistsException,\n    InvalidModeException,\n    FailedHookException,\n    UndefinedVariableInTemplate,\n    UnknownExtension,\n    InvalidZipRepository,\n    RepositoryNotFound,\n    RepositoryCloneFailed\n)\n\n\ndef version_msg():\n    \"\"\"Return the Cookiecutter version, location and Python powering it.\"\"\"\n    python_version = sys.version[:3]\n    location = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n    message = u'Cookiecutter %(version)s from {} (Python {})'\n    return message.format(location, python_version)\n\n\ndef validate_extra_context(ctx, param, value):\n    \"\"\"Validate extra context.\"\"\"\n    for s in value:\n        if '=' not in s:\n            raise click.BadParameter(\n                'EXTRA_CONTEXT should contain items of the form key=value; '\n                \"'{}' doesn't match that form\".format(s)\n            )\n\n    # Convert tuple -- e.g.: (u'program_name=foobar', u'startsecs=66')\n    # to dict -- e.g.: {'program_name': 'foobar', 'startsecs': '66'}\n    return collections.OrderedDict(s.split('=', 1) for s in value) or None\n\n\n@click.command(context_settings=dict(help_option_names=[u'-h', u'--help']))\n@click.version_option(__version__, u'-V', u'--version', message=version_msg())\n@click.argument(u'template')\n@click.argument(u'extra_context', nargs=-1, callback=validate_extra_context)\n@click.option(\n    u'--no-input', is_flag=True,\n    help=u'Do not prompt for parameters and only use cookiecutter.json '\n         u'file content',\n)\n@click.option(\n    u'-c', u'--checkout',\n    help=u'branch, tag or commit to checkout after git clone',\n)\n@click.option(\n    '-v', '--verbose',\n    is_flag=True, help='Print debug information', default=False\n)\n@click.option(\n    u'--replay', is_flag=True,\n    help=u'Do not prompt for parameters and only use information entered '\n         u'previously',\n)\n@click.option(\n    u'-f', u'--overwrite-if-exists', is_flag=True,\n    help=u'Overwrite the contents of the output directory if it already exists'\n)\n@click.option(\n    u'-o', u'--output-dir', default='.', type=click.Path(),\n    help=u'Where to output the generated project dir into'\n)\n@click.option(\n    u'--config-file', type=click.Path(), default=None,\n    help=u'User configuration file'\n)\n@click.option(\n    u'--default-config', is_flag=True,\n    help=u'Do not load a config file. Use the defaults instead'\n)\n@click.option(\n    u'--debug-file', type=click.Path(), default=None,\n    help=u'File to be used as a stream for DEBUG logging',\n)\ndef main(\n        template, extra_context, no_input, checkout, verbose,\n        replay, overwrite_if_exists, output_dir, config_file,\n        default_config, debug_file):\n    \"\"\"Create a project from a Cookiecutter project template (TEMPLATE).\n\n    Cookiecutter is free and open source software, developed and managed by\n    volunteers. If you would like to help out or fund the project, please get\n    in touch at https://github.com/audreyr/cookiecutter.\n    \"\"\"\n    # If you _need_ to support a local template in a directory\n    # called 'help', use a qualified path to the directory.\n    if template == u'help':\n        click.echo(click.get_current_context().get_help())\n        sys.exit(0)\n\n    configure_logger(\n        stream_level='DEBUG' if verbose else 'INFO',\n        debug_file=debug_file,\n    )\n\n    try:\n        cookiecutter(\n            template, checkout, no_input,\n            extra_context=extra_context,\n            replay=replay,\n            overwrite_if_exists=overwrite_if_exists,\n            output_dir=output_dir,\n            config_file=config_file,\n            default_config=default_config,\n            password=os.environ.get('COOKIECUTTER_REPO_PASSWORD')\n        )\n    except (OutputDirExistsException,\n            InvalidModeException,\n            FailedHookException,\n            UnknownExtension,\n            InvalidZipRepository,\n            RepositoryNotFound,\n            RepositoryCloneFailed) as e:\n        click.echo(e)\n        sys.exit(1)\n    except UndefinedVariableInTemplate as undefined_err:\n        click.echo('{}'.format(undefined_err.message))\n        click.echo('Error message: {}'.format(undefined_err.error.message))\n\n        context_str = json.dumps(\n            undefined_err.context,\n            indent=4,\n            sort_keys=True\n        )\n        click.echo('Context: {}'.format(context_str))\n        sys.exit(1)\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because the `click.Choice` type is being passed with the formatted choices string instead of a list of choices. This causes Click to not recognize the 'show_choices=False' parameter correctly.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `click.prompt` function is being called with an incorrect default value. The default should be the index of the first choice, not a string representation of it.",
+      "suspected_files": [
+        "cookiecutter/prompt.py"
+      ],
+      "suspected_functions": [
+        "read_user_choice"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3333333333333333,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check if click.Choice type is being passed with the formatted choices string instead of a list of choices.",
+      "what_is_tested": "The behavior of passing a formatted choices string to click.Choice in read_user_choice function.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "click.Choice(choices) is being passed with the formatted choices string."
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "click.Choice(choices) is being passed with a list of choices."
+        }
+      },
+      "tool_name": "search_code",
+      "tool_arguments": {
+        "file_pattern": "cookiecutter/prompt.py",
+        "pattern": "click.Choice\\(choices\\)"
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.05,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "click.Choice(choices)",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('click.Choice(choices)')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E2",
+      "title": "Check if the default value is set correctly in click.prompt call.",
+      "what_is_tested": "The behavior of setting the default value in click.prompt call in read_user_choice function.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.3,
+          "expected_observation": "The default value is set correctly."
+        },
+        "H2": {
+          "pass_likelihood": 0.7,
+          "expected_observation": "The default value is not set correctly."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nprint('default' if read_user_choice.__code__.co_varnames[2] == 'default' else 'index')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3493,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "default",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('default')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Check if the click.prompt call has show_choices=False parameter.",
+      "what_is_tested": "The behavior of passing show_choices=False parameter in click.prompt call in read_user_choice function.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.3,
+          "expected_observation": "The show_choices parameter is passed correctly."
+        },
+        "H2": {
+          "pass_likelihood": 0.7,
+          "expected_observation": "The show_choices parameter is not passed correctly."
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cookiecutter.prompt import read_user_choice\nprint('show_choices' if 'show_choices' in read_user_choice.__code__.co_varnames else 'no_show_choices')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3493,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "show_choices",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('show_choices')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E4",
+      "title": "Run tests to see if the issue still persists.",
+      "what_is_tested": "The behavior of running tests with pytest.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.3,
+          "expected_observation": "Tests pass."
+        },
+        "H2": {
+          "pass_likelihood": 0.7,
+          "expected_observation": "Tests fail."
+        }
+      },
+      "tool_name": "run_tests",
+      "tool_arguments": {},
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 2.3567,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E5",
+      "title": "Check if the issue still persists when running cookiecutter command.",
+      "what_is_tested": "The behavior of running cookiecutter command with a sample template.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.3,
+          "expected_observation": "Command runs successfully."
+        },
+        "H2": {
+          "pass_likelihood": 0.7,
+          "expected_observation": "Command fails."
+        }
+      },
+      "tool_name": "run_command",
+      "tool_arguments": {
+        "args": [
+          "--no-input",
+          "--checkout=master",
+          "https://github.com/audreyr/cookiecutter-pypackage.git"
+        ],
+        "argv": "cookiecutter"
+      },
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 1.227,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0005_b8853cff",
+  "invocation_id": "inv_0005_b8853cff",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tqdm/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: from ._tqdm import tqdm\n2: from ._tqdm import trange\n3: from ._tqdm import format_interval\n4: from ._tqdm import format_meter\n5: \n6: __all__ = ['tqdm', 'trange', 'format_interval', 'format_meter']",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011768999975174665,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:59:26.634280+00:00"
+}

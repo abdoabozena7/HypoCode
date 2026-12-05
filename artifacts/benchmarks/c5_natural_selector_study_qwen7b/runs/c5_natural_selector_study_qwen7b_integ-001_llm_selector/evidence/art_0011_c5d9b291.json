@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_c5d9b291",
+  "invocation_id": "inv_0011_c5d9b291",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from orderflow.checkout import finalize_checkout\nreceipt = finalize_checkout('ord-3', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, promo_code='SAVE20')\nprint('H2_pass') if receipt.discount_cents == 2_000 else print('H2_fail')",
+    "description": "Check if `finalize_checkout` correctly calculates the net subtotal and discount for 'SAVE20'"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Check if `finalize_checkout` correctly calculates the net subtotal and discount for 'SAVE20')",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20739770005457103,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:28:21.428312+00:00"
+}

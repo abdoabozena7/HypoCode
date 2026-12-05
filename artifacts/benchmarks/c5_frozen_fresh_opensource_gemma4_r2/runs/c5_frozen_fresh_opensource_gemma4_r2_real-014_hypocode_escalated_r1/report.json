@@ -1,0 +1,284 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r1",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "escalated",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T14:39:30.100980+00:00",
+  "completed_at": "2026-12-05T14:41:21.146200+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "[Escalated after Stage 1 failure] Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0011_de693712",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The function `lib2to3_parse` incorrectly assumes that the input string `src_txt` (which might be empty) will always end with a newline character (`\\n`). When an empty string is passed, accessing `src_txt[-1]` raises an `IndexError`, which should be guarded against by checking if the string is empty before attempting to check its last character.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The call site in `format_str` passes an empty source string (`src_contents = \"\"`) to `lib2to3_parse`. If the input is empty, `lib2to3_parse` should handle this gracefully (e.g., by returning a minimal valid AST or node structure) instead of crashing when it attempts to check for a trailing newline.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "format_str"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `lib2to3_parse` function relies on the assumption that if source code is provided, it must be non-empty. When an empty string is passed, the logic intended to append a newline (`if src_txt[-1] != \"\\n\": src_txt += \"\\n\"`) fails with an `IndexError`. The fix should involve checking for emptiness first in `lib2to3_parse` before accessing indices.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test empty string input in format_str via lib2to3_parse",
+      "what_is_tested": "Whether `lib2to3_parse` handles an empty source string (`\"\"`) without crashing with an `IndexError` when checking for a trailing newline, which is called by `format_str`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.95,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function_call": "format_str",
+        "args": [
+          "",
+          80
+        ]
+      },
+      "probe_code": "from pkg.mod import format_str\n# Test case: Empty source string input\ntry:\n    result = format_str(\"\")\nexcept IndexError:\n    print('DIAG_H1_BUG') # Catching the expected crash if H1/H3 is true\nelse:\n    print('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1, H2, or H3 holds (as they all point to the same underlying IndexError in lib2to3_parse).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.8693801189680475,
+      "expected_information_gain": 0.13061988103195254,
+      "selection_score": 0.43539960343984185,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: args must be list[str] or None",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test empty string input in format_str via lib2to3_parse",
+      "what_is_tested": "Whether `lib2to3_parse` handles an empty source string (`\"\"`) without raising an `IndexError` when attempting to check for a trailing newline character.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function_call": "format_str",
+        "args": [
+          "",
+          100,
+          {}
+        ]
+      },
+      "probe_code": "from pkg.mod import format_str\n# Test case: Empty string input\ntry:\n    result = format_str(\"\")\nexcept Exception as e:\n    print(f'Caught exception: {type(e).__name__}')\nelse:\n    # If no exception, we check the internal logic path that leads to IndexError.\n    # Since we cannot directly access internals, we rely on the structure of format_str\n    # which calls lib2to3_parse. We simulate the failure condition by checking if the call succeeds.\n    pass # The actual bug manifests inside lib2to3_parse called by format_str\nprint('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 or H3 holds (as both predict IndexError from empty string access).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6737906278818575,
+      "expected_information_gain": 0.3262093721181425,
+      "selection_score": 0.7249097158180944,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: args must be list[str] or None",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0011_de693712",
+      "invocation_id": "inv_0011_de693712",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:40:16.974799+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test empty string input in format_str via lib2to3_parse) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: args must be list[str] or None)",
+      "artifact_ref": "art_0015_4fe15bdb",
+      "invocation_id": "inv_0015_4fe15bdb",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: args must be list[str] or None",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:40:39.815537+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test empty string input in format_str via lib2to3_parse) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: args must be list[str] or None)",
+      "artifact_ref": "art_0017_517b85ef",
+      "invocation_id": "inv_0017_517b85ef",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: args must be list[str] or None",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:40:54.383523+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code unconditionally accessed `src_txt[-1]` to check for a trailing newline. If an empty string (`src_txt = \"\"`) was passed, this caused an `IndexError`. The fix adds a check (`if src_txt and ...`) to ensure the string is non-empty before attempting indexing, correctly handling empty input strings by skipping the newline append logic.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "black.py"
+  ],
+  "suspected_root_cause_functions": [
+    "lib2to3_parse"
+  ],
+  "final_patch": "diff --git a/black.py b/black.py\nindex 46c0907..2e6b064 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,7 +623,7 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n-    if src_txt[-1] != \"\\n\":\n+    if src_txt and src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n         drv = driver.Driver(grammar, pytree.convert)\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 29,
+    "model_calls": 9,
+    "source_code_edits": 3,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 111.044725,
+    "input_tokens": 27602,
+    "output_tokens": 4021,
+    "total_tokens": 31623,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

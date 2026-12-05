@@ -1,0 +1,443 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_always_r2",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T15:27:34.507707+00:00",
+  "completed_at": "2026-12-05T15:31:04.779957+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0002_94b060a5",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The function `lib2to3_parse` incorrectly assumes that the input string `src_txt` (which might be empty) will always end with a newline character (`\\n`). When an empty string is passed, accessing `src_txt[-1]` raises an `IndexError`, which should be guarded against by checking if the string is empty before attempting to check the last character.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test empty string input to format_str): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.4,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The logic in `format_str` relies on `lib2to3_parse(src_contents)` to handle empty input strings correctly. If `src_contents` is empty, the call fails inside `lib2to3_parse` due to the index error mentioned above. The calling function (`format_str`) should check for empty input *before* calling `lib2to3_parse`, or `lib2to3_parse` must handle it.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "format_str"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test empty string input to format_str): matched_assertion (L=0.15)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The error occurs in `test_empty` when calling `fs(source)` (which calls `format_str`). If the input source string is empty, it should result in an empty output string without triggering parsing logic that expects content. The fix might involve adding a specific early exit path in `format_str` or `lib2to3_parse` for zero-length inputs.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "format_str",
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test empty string input to format_str): matched_assertion (L=0.85)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.3777777777777778,
+      "status": "Investigating",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.22222222222222224,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test empty string input to format_str",
+      "what_is_tested": "Whether `format_str` handles an empty source string (`\"\"`) without crashing, specifically checking if it correctly calls `lib2to3_parse(\"\")` and processes the result.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from black import format_str\n# Test case: Empty source string\nsource = \"\"\nline_length = 80\ntry:\n    format_str(source, line_length=line_length)\nexcept IndexError:\n    print('DIAG_H1_BUG') # Catching the expected crash if H1 is true\nexcept Exception as e:\n    # If it crashes with something else, we treat it as a failure for this probe's logic.\n    pass",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the IndexError occurs when passing an empty string to format_str, suggesting a failure in lib2to3_parse or format_str's handling of empty input.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.701218456300852,
+      "expected_information_gain": 0.2987815436991479,
+      "selection_score": 0.9959384789971597,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised black.py:format_str, black.py:lib2to3_parse)",
+      "executed_workspace_files": [
+        "black.py",
+        "blib2to3/__init__.py",
+        "blib2to3/pgen2/__init__.py",
+        "blib2to3/pgen2/driver.py",
+        "blib2to3/pgen2/grammar.py",
+        "blib2to3/pgen2/parse.py",
+        "blib2to3/pgen2/pgen.py",
+        "blib2to3/pgen2/token.py",
+        "blib2to3/pgen2/tokenize.py",
+        "blib2to3/pygram.py",
+        "blib2to3/pytree.py"
+      ],
+      "executed_workspace_functions": [
+        "black.py:format_str",
+        "black.py:lib2to3_parse"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test empty file content via format_file_in_place",
+      "what_is_tested": "Whether `format_file_in_place` correctly handles a source file containing zero bytes, which should result in no change or an empty output.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.8,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H3": {
+          "pass_likelihood": 0.75,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from black import format_file_in_place\nfrom pathlib import Path\ntemp_dir = tempfile.TemporaryDirectory()\nsrc_path = Path(temp_dir.name) / \"empty.py\"\n# Create an empty file\nwith open(src_path, 'wb') as f:\n    pass\n\nline_length = 80\ntry:\n    format_file_in_place(src_path, line_length=line_length, fast=True)\nexcept IndexError:\n    print('DIAG_H1_BUG') # Catching the expected crash if H1 is true\nexcept Exception as e:\n    pass",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if an IndexError occurs when processing a zero-byte file via format_file_in_place, indicating failure in underlying parsing logic.",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.496089881077562,
+      "expected_information_gain": 0.04543434245009004,
+      "selection_score": 0.12981240700025726,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "black.py",
+        "blib2to3/__init__.py",
+        "blib2to3/pgen2/__init__.py",
+        "blib2to3/pgen2/driver.py",
+        "blib2to3/pgen2/grammar.py",
+        "blib2to3/pgen2/parse.py",
+        "blib2to3/pgen2/pgen.py",
+        "blib2to3/pgen2/token.py",
+        "blib2to3/pgen2/tokenize.py",
+        "blib2to3/pygram.py",
+        "blib2to3/pytree.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test empty string input to format_str",
+      "what_is_tested": "Whether `format_str` correctly handles an empty source string (`\"\"`) without crashing or triggering parsing logic that expects content, specifically checking for potential index errors related to newline assumptions in `lib2to3_parse`.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function_call": "format_str",
+        "args": [
+          "",
+          80
+        ]
+      },
+      "probe_code": "from pkg.mod import format_str, lib2to3_parse\nimport tempfile\n\ntry:\n    # Test case: Empty string input to format_str\n    format_str(\"\")\nexcept IndexError:\n    print('DIAG_H1_BUG') # H1 predicts an IndexError due to missing newline check in lib2to3_parse\nexcept Exception as e:\n    # Catch other potential errors, but we are specifically looking for the expected failure mode.\n    pass\n",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (IndexError when processing empty string).",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.4043037559903346,
+      "expected_information_gain": 0.13722046753731743,
+      "selection_score": 0.3049343723051498,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: args must be list[str] or None",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test empty file content via format_file_in_place",
+      "what_is_tested": "Whether `format_file_in_place` correctly handles an empty source file, ensuring it doesn't crash due to underlying parsing assumptions when the input is zero bytes.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function_call": "format_file_in_place",
+        "args": [
+          "<temp_empty_file>",
+          80,
+          false
+        ]
+      },
+      "probe_code": "from pkg.mod import format_file_in_place\nimport tempfile\nfrom pathlib import Path\n\ntemp_dir = tempfile.TemporaryDirectory()\nempty_path = Path(temp_dir.name) / \"test_empty.py\"\nempty_path.write_text(\"\") # Create an empty file\n\ntry:\n    # Test case: Empty file content via format_file_in_place\n    format_file_in_place(empty_path, 80, False)\nexcept IndexError:\n    print('DIAG_H1_BUG') # H1 predicts an IndexError when reading/parsing empty file contents.\nexcept Exception as e:\n    # Catch other exceptions that might occur during file handling\n    pass\n",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (IndexError when processing empty file).",
+      "current_entropy": 1.541524223527652,
+      "expected_remaining_entropy": 1.4043037559903346,
+      "expected_information_gain": 0.13722046753731743,
+      "selection_score": 0.27444093507463485,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: args must be list[str] or None",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_94b060a5",
+      "invocation_id": "inv_0002_94b060a5",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T15:27:35.475084+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test empty string input to format_str) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised black.py:format_str, black.py:lib2to3_parse))",
+      "artifact_ref": "art_0012_1941c299",
+      "invocation_id": "inv_0012_1941c299",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised black.py:format_str, black.py:lib2to3_parse)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "supporting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:29:22.783975+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test empty file content via format_file_in_place) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0014_7d8925aa",
+      "invocation_id": "inv_0014_7d8925aa",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:29:39.801601+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test empty string input to format_str) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: args must be list[str] or None)",
+      "artifact_ref": "art_0016_9b36fdb7",
+      "invocation_id": "inv_0016_9b36fdb7",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: args must be list[str] or None",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:30:44.484540+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test empty file content via format_file_in_place) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: args must be list[str] or None)",
+      "artifact_ref": "art_0018_58e14c97",
+      "invocation_id": "inv_0018_58e14c97",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: args must be list[str] or None",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:30:44.760277+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 18,
+    "model_calls": 4,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 210.272255,
+    "input_tokens": 13406,
+    "output_tokens": 2383,
+    "total_tokens": 15789,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_always_r2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_always_r2\\events.jsonl"
+}

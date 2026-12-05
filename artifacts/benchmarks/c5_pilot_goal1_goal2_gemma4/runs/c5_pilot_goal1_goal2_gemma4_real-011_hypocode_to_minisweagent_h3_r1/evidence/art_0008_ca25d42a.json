@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_ca25d42a",
+  "invocation_id": "inv_0008_ca25d42a",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm import tqdm\nimport tempfile\ntry:\n    # 1. Test truthiness check (bool(bar))\n    with tempfile.TemporaryDirectory() as tmpdir:\n        t = tqdm(range(5), disable=True)\n        try:\n            _ = bool(t)\n            print('DIAG_H1_CLEAN')\n        except AttributeError:\n            print('DIAG_H1_BUG')\n\n    # 2. Test length check (len(bar))\n    with tempfile.TemporaryDirectory() as tmpdir:\n        t = tqdm(range(5), disable=True)\n        try:\n            _ = len(t)\n            print('DIAG_H1_CLEAN')\n        except AttributeError:\n            print('DIAG_H1_BUG')",
+    "description": "Test truthiness and length check on disabled tqdm instance"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test truthiness and length check on disabled tqdm instance)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2243140998762101,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:46:34.412842+00:00"
+}

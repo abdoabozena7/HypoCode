@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0021_8aedaaf9",
+  "invocation_id": "inv_0021_8aedaaf9",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "orderflow/discounts.py",
+    "old_text": "discount_cents = (subtotal_cents * pct) // 100\nnet_subtotal_cents = subtotal_cents - discount_cents",
+    "new_text": "discount_cents = (subtotal_cents * pct) // 100\nnet_subtotal_cents = subtotal_cents - discount_cents",
+    "edits": [
+      {
+        "old_text": "discount_cents = (subtotal_cents * pct) // 100\nnet_subtotal_cents = subtotal_cents - discount_cents",
+        "new_text": "discount_cents = (subtotal_cents * pct) // 100\nnet_subtotal_cents = subtotal_cents - discount_cents"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 is a no-op (old_text == new_text)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1384460001718253,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 is a no-op (old_text == new_text)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:27:05.799364+00:00"
+}

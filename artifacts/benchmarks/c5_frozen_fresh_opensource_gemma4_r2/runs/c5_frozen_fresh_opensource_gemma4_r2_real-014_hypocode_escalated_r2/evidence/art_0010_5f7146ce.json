@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0010_5f7146ce",
+  "invocation_id": "inv_0010_5f7146ce",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": ".appveyor.yml\n.coveragerc\n.flake8\n.github/CODE_OF_CONDUCT.md\n.github/ISSUE_TEMPLATE.md\n.gitignore\n.hypocode_bugsinpy_commit\n.pre-commit-config.yaml\n.pre-commit-hooks.yaml\n.travis.yml\nCONTRIBUTING.md\nLICENSE\nMANIFEST.in\nPipfile\nPipfile.lock\nREADME.md\nblack.py\nblib2to3/Grammar.txt\nblib2to3/LICENSE\nblib2to3/PatternGrammar.txt\nblib2to3/README\nblib2to3/__init__.py\nblib2to3/__init__.pyi\nblib2to3/pgen2/__init__.py\nblib2to3/pgen2/__init__.pyi\nblib2to3/pgen2/conv.py\nblib2to3/pgen2/driver.py\nblib2to3/pgen2/driver.pyi\nblib2to3/pgen2/grammar.py\nblib2to3/pgen2/grammar.pyi\nblib2to3/pgen2/literals.py\nblib2to3/pgen2/literals.pyi\nblib2to3/pgen2/parse.py\nblib2to3/pgen2/parse.pyi\nblib2to3/pgen2/pgen.py\nblib2to3/pgen2/pgen.pyi\nblib2to3/pgen2/token.py\nblib2to3/pgen2/token.pyi\nblib2to3/pgen2/tokenize.py\nblib2to3/pgen2/tokenize.pyi\nblib2to3/pygram.py\nblib2to3/pygram.pyi\nblib2to3/pytree.py\nblib2to3/pytree.pyi\ndocs/Makefile\ndocs/_static/license.svg\ndocs/_static/logo2-readme.png\ndocs/_static/logo2.png\ndocs/_static/pypi_template.svg\ndocs/authors.md\ndocs/change_log.md\ndocs/conf.py\ndocs/contributing.md\ndocs/contributing_to_black.md\ndocs/editor_integration.md\ndocs/environment.yml\ndocs/ignoring_unmodified_files.md\ndocs/index.rst\ndocs/installation_and_usage.md\ndocs/license.md\ndocs/make.bat\ndocs/reference/reference_classes.rst\ndocs/reference/reference_exceptions.rst\ndocs/reference/reference_functions.rst\ndocs/reference/reference_summary.rst\ndocs/requirements.txt\ndocs/show_your_style.md\ndocs/testimonials.md\ndocs/the_black_code_style.md\ndocs/version_control_integration.md\nmypy.ini\nplugin/black.vim\nreadthedocs.yml\nsetup.cfg\nsetup.py\ntests/cantfit.py\ntests/class_blank_parentheses.py\ntests/class_methods_new_line.py\ntests/comments.py\ntests/comments2.py\ntests/comments3.py\ntests/comments4.py\ntests/comments5.py\ntests/composition.py\ntests/debug_visitor.out\ntests/debug_visitor.py\ntests/empty_lines.py\ntests/expression.diff\ntests/expression.py\ntests/fmtonoff.py\ntests/force_py36.py\ntests/force_pyi.py\ntests/fstring.py\ntests/function.py\ntests/function2.py\ntests/import_spacing.py\ntests/python2.py\ntests/python2_unicode_literals.py\ntests/slices.py\ntests/string_prefixes.py\ntests/string_quotes.py\ntests/stub.pyi\ntests/test_black.py",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.006485800025984645,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:31:54.535660+00:00"
+}

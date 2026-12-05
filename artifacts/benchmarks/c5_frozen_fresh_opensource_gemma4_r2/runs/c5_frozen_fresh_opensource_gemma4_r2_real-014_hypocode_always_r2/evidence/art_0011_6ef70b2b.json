@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_6ef70b2b",
+  "invocation_id": "inv_0011_6ef70b2b",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from black import format_str\n# Test case: Empty source string\nsource = \"\"\nline_length = 80\ntry:\n    format_str(source, line_length=line_length)\nexcept IndexError:\n    print('DIAG_H1_BUG') # Catching the expected crash if H1 is true\nexcept Exception as e:\n    # If it crashes with something else, we treat it as a failure for this probe's logic.\n    pass",
+    "description": "Test empty string input to format_str"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test empty string input to format_str)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23526949994266033,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:29:07.608015+00:00"
+}

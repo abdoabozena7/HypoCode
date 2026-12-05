@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0011_efacf96f",
+  "invocation_id": "inv_0011_efacf96f",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/utils.py",
+    "old_text": "dfxp_data = dfxp_data.replace(ns, k)",
+    "new_text": "if isinstance(dfxp_data, str): dfxp_data = dfxp_data.encode('utf-8'); dfxp_data = dfxp_data.replace(ns, k)",
+    "edits": [
+      {
+        "old_text": "dfxp_data = dfxp_data.replace(ns, k)",
+        "new_text": "if isinstance(dfxp_data, str): dfxp_data = dfxp_data.encode('utf-8'); dfxp_data = dfxp_data.replace(ns, k)"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to youtube_dl/utils.py\ndiff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..194c6fa 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2672,7 +2672,7 @@ def dfxp2srt(dfxp_data):\n \n     for k, v in LEGACY_NAMESPACES:\n         for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n+            if isinstance(dfxp_data, str): dfxp_data = dfxp_data.encode('utf-8'); dfxp_data = dfxp_data.replace(ns, k)\n \n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7367973001673818,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..194c6fa 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2672,7 +2672,7 @@ def dfxp2srt(dfxp_data):\n \n     for k, v in LEGACY_NAMESPACES:\n         for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n+            if isinstance(dfxp_data, str): dfxp_data = dfxp_data.encode('utf-8'); dfxp_data = dfxp_data.replace(ns, k)\n \n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:24:52.709975+00:00"
+}

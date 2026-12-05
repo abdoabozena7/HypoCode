@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_gemma4_real-011_agentless_direct_retry_r1",
+  "case_id": "real-011",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Constructing a disabled tqdm or trange instance (for example with disable=True or non-TTY output) and evaluating bool(bar) or len(bar) crashes with AttributeError instead of matching the truthiness and length behavior of an enabled progress bar.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool",
+  "started_at": "2026-12-05T13:48:23.860794+00:00",
+  "completed_at": "2026-12-05T13:50:41.444159+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "Provider error: Failed to parse valid JSON object or array from model response.",
+  "reproduction_evidence_ref": "art_0002_506b34a4",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "When `disable` is passed as a boolean (True or False), the original code correctly sets `self._disable`. However, if `disable` was explicitly set to `None`, it checks `sys.stdout.isatty()`. The bug report indicates that when evaluating truthiness or length on a disabled bar, an AttributeError occurs. This suggests that even when `disable=True` is passed, the object might not be correctly stubbed out. By ensuring `self._disable = bool(disable)` when `disable` is provided (and handling the `None` case separately), we ensure that if `disable` was explicitly set to a boolean value, it's treated as such, which should align better with how disabled bars are expected to behave for truthiness checks.",
+  "root_cause_evidence_refs": [
+    "art_0002_506b34a4"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "__init__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 5,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 137.582846,
+    "input_tokens": 12971,
+    "output_tokens": 3664,
+    "total_tokens": 16635,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-011_agentless_direct_retry_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-011_agentless_direct_retry_r1\\events.jsonl"
+}

@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0020_85051eeb",
+  "invocation_id": "inv_0020_85051eeb",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "flagcache/models.py",
+    "old_text": "def matches(self, traits: dict[str, Any]) -> bool:",
+    "new_text": "def matches(self, traits: dict[str, Any], now: float = 0.0) -> bool:",
+    "edits": [
+      {
+        "old_text": "def matches(self, traits: dict[str, Any]) -> bool:",
+        "new_text": "def matches(self, traits: dict[str, Any], now: float = 0.0) -> bool:"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to flagcache/models.py\ndiff --git a/flagcache/models.py b/flagcache/models.py\nindex 2c5fb5f..bd24c77 100644\n--- a/flagcache/models.py\n+++ b/flagcache/models.py\n@@ -11,7 +11,7 @@ class SegmentRule:\n     enabled: bool\n     variant: str = \"default\"\n \n-    def matches(self, traits: dict[str, Any]) -> bool:\n+    def matches(self, traits: dict[str, Any], now: float = 0.0) -> bool:\n         for key, expected in self.required_traits.items():\n             if traits.get(key) != expected:\n                 return False\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.24143359996378422,
+  "affected_files": [
+    "flagcache/models.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/models.py b/flagcache/models.py\nindex 2c5fb5f..bd24c77 100644\n--- a/flagcache/models.py\n+++ b/flagcache/models.py\n@@ -11,7 +11,7 @@ class SegmentRule:\n     enabled: bool\n     variant: str = \"default\"\n \n-    def matches(self, traits: dict[str, Any]) -> bool:\n+    def matches(self, traits: dict[str, Any], now: float = 0.0) -> bool:\n         for key, expected in self.required_traits.items():\n             if traits.get(key) != expected:\n                 return False\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:22:11.455750+00:00"
+}

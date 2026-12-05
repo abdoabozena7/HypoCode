@@ -1,0 +1,30 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 9e4492d..25d685a 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -2670,10 +2670,25 @@ def dfxp2srt(dfxp_data):
+         parser.feed(xml.etree.ElementTree.tostring(node))
+         return parser.close()
+ 
++    if isinstance(dfxp_data, bytes): 
++        try: 
++            # Try decoding as UTF-8 first, which is common for modern streams
++            dfxp_data = dfxp_data.decode('utf-8')
++        except UnicodeDecodeError:
++            try: 
++                # Fallback to 'latin-1' for maximum compatibility with arbitrary raw bytes
++                dfxp_data = dfxp_data.decode('latin-1')
++            except Exception:
++                # If decoding fails completely, treat it as a string representation of the bytes if possible
++                dfxp_data = str(dfxp_data)
++    elif not isinstance(dfxp_data, str):
++        raise TypeError('dfxp_data must be str or bytes')
++
+     for k, v in LEGACY_NAMESPACES:
+         for ns in v:
+             dfxp_data = dfxp_data.replace(ns, k)
+ 
++    # Now that dfxp_data is guaranteed to be a string (or we raised an error), encode it for the parser
+     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))
+     out = []
+     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')

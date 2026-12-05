@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_bool && pytest -q -c setup.cfg hidden_tests/test_independent_real_011.py",
+  "exit_status": 4,
+  "stdout": "[visible] exit=4\n=================================== ERRORS ====================================\n__________________ ERROR collecting tqdm/tests/tests_tqdm.py __________________\nImportError while importing test module '<clean_room>\\tqdm\\tests\\tests_tqdm.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\nC:\\Python313\\Lib\\importlib\\__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntqdm\\tests\\tests_tqdm.py:15: in <module>\n    from tqdm import tqdm\ntqdm\\__init__.py:2: in <module>\n    from ._tqdm import trange\nE   ImportError: cannot import name 'trange' from 'tqdm._tqdm' (<clean_room>\\tqdm\\_tqdm.py)\n=========================== short test summary info ===========================\nERROR tqdm/tests/tests_tqdm.py\n1 error in 0.33s\n[independent] exit=2\n=================================== ERRORS ====================================\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\nC:\\Python313\\Lib\\importlib\\__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n[REDACTED HIDDEN TEST DETAIL]\n    from tqdm import tqdm, trange\ntqdm\\__init__.py:2: in <module>\n    from ._tqdm import trange\n[REDACTED HIDDEN TEST DETAIL]\n=========================== short test summary info ===========================\nFAILED <hidden_regression_suite> [REDACTED]\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.20s",
+  "stderr": "ERROR: found no collectors for <clean_room>\\tqdm\\tests\\tests_tqdm.py::test_bool",
+  "duration_seconds": 1.822637,
+  "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-011_minisweagent_external_r1\\independent_verification.json",
+  "is_independent": true,
+  "regression_failures": 2,
+  "notes": "Both visible and independent clean-room suites failed"
+}

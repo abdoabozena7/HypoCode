@@ -1,0 +1,127 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_always_r1",
+  "case_id": "real-015",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Converting raw DFXP/TTML subtitle byte streams (including documents declared with non-UTF-8 XML encodings such as UTF-16 as well as UTF-8 and legacy TTML namespace documents) into SRT text via youtube_dl.utils.dfxp2srt and FFmpegSubtitlesConvertorPP fails instead of parsing raw subtitle bytes and writing valid UTF-8 .srt output.",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+  "started_at": "2026-12-05T14:45:10.018261+00:00",
+  "completed_at": "2026-12-05T14:48:40.239806+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0002_bf47d5c6",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `dfxp2srt` function incorrectly assumes that all inputs (`dfxp_data`) are bytes when performing string replacements using XML namespaces, leading to a `TypeError: a bytes-like object is required, not 'str'` when the input might be decoded as a string type in some execution paths or if the replacement logic mixes types. The error occurs at `dfxp_data = dfxp_data.replace(ns, k)`.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "dfxp2srt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The function needs to explicitly handle the encoding of `dfxp_data` at the start of `dfxp2srt`. Since the bug report mentions handling various encodings (UTF-16, UTF-8), and the error suggests a type mismatch during replacement, ensuring that all internal string operations within `dfxp2srt` operate on decoded Unicode strings (`str`) until the final output stage is crucial. The initial input might be bytes, but subsequent processing expects str.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "dfxp2srt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue stems from how XML namespaces (`ns`) are constructed or used in the replacement logic within `dfxp2srt`. If `ns` (the namespace string) is being treated as a byte literal when it should be a Unicode string, or vice versa, this type error will occur during `.replace()`. The context suggests that some parts of the code might be operating on bytes while others expect strings.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "dfxp2srt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_bf47d5c6",
+      "invocation_id": "inv_0002_bf47d5c6",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:45:15.084507+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 10,
+    "model_calls": 6,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 210.221551,
+    "input_tokens": 23832,
+    "output_tokens": 5194,
+    "total_tokens": 29026,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_always_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_always_r1\\events.jsonl"
+}

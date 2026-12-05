@@ -1,0 +1,76 @@
+{
+  "artifact_id": "art_0013_598c0c18",
+  "invocation_id": "inv_0013_598c0c18",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_6229d168f2",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_6229d168f2\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "{'verify_ssl': True, 'max_retries': 4, 'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0'}\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5970847997814417,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cfgstack/__init__.py",
+      "cfgstack/defaults.py",
+      "cfgstack/env_parser.py",
+      "cfgstack/loader.py"
+    ],
+    "executed_workspace_functions": [
+      "cfgstack/loader.py:merge_layers"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 0,
+        "stdout": "-314159\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 0,
+        "stdout": "False\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 0,
+        "stdout": "__CF_ALT__\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 0,
+        "stdout": "None\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 0,
+        "stdout": "<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x000001A431B69F80>\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:24:39.355345+00:00"
+}

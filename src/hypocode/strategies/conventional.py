@@ -845,6 +845,14 @@ class ConventionalAgentRunner:
                 f"Tool call budget of {self.budget.max_tool_calls} calls exhausted."
             )
         args = dict(arguments or {})
+        rem_wall = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
+        if rem_wall <= 0.0:
+            raise _BudgetExhaustedError(
+                f"Wall-clock budget of {self.budget.max_wall_clock_seconds}s exhausted."
+            )
+        if tool_name in (ToolName.RUN_COMMAND, ToolName.RUN_TESTS, ToolName.RUN_PROBE):
+            cur_to = float(args.get("timeout_seconds") or self.budget.command_timeout_seconds)
+            args["timeout_seconds"] = min(cur_to, rem_wall)
         self._tool_calls += 1
         self._recorder.emit(
             self._phase,
@@ -931,28 +939,42 @@ class ConventionalAgentRunner:
             raise _BudgetExhaustedError(
                 f"Model call budget of {self.budget.max_model_calls} calls exhausted."
             )
+        rem_wall = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
+        if rem_wall <= 0.0:
+            raise _BudgetExhaustedError(
+                f"Wall-clock budget of {self.budget.max_wall_clock_seconds}s exhausted."
+            )
         self._model_calls += 1
+        effective_meta = dict(context_metadata or {})
+        prior_to = effective_meta.get("timeout_seconds")
+        effective_meta["timeout_seconds"] = min(float(prior_to), rem_wall) if prior_to is not None else rem_wall
         try:
             response = self.provider.complete_json(
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
                 task_tag=task_tag,
-                context_metadata=context_metadata,
+                context_metadata=effective_meta,
             )
         except ProviderError as exc:
             self._accumulate_usage(getattr(exc, "usage", None))
             err_low = str(exc).lower()
+            if "timed out" in err_low and (time.perf_counter() - self._start_perf) >= self.budget.max_wall_clock_seconds - 1.5:
+                raise _BudgetExhaustedError("Wall-clock budget exceeded during model call.") from exc
             is_json_format_err = (
                 "parse valid json" in err_low
                 or "empty response content" in err_low
                 or "expected json object" in err_low
             )
+            rem_after = self.budget.max_wall_clock_seconds - (time.perf_counter() - self._start_perf)
             if (
                 not self.provider.is_scripted
                 and is_json_format_err
                 and self._model_calls < self.budget.max_model_calls
+                and rem_after > 2.0
             ):
                 self._model_calls += 1
+                retry_meta = dict(effective_meta)
+                retry_meta["timeout_seconds"] = rem_after
                 repair_prompt = (
                     f"{user_prompt}\n\n"
                     "IMPORTANT: Your previous output could not be parsed as JSON. "
@@ -963,10 +985,12 @@ class ConventionalAgentRunner:
                         system_prompt=system_prompt,
                         user_prompt=repair_prompt,
                         task_tag=task_tag,
-                        context_metadata=context_metadata,
+                        context_metadata=retry_meta,
                     )
                 except ProviderError as retry_exc:
                     self._accumulate_usage(getattr(retry_exc, "usage", None))
+                    if "timed out" in str(retry_exc).lower() and (time.perf_counter() - self._start_perf) >= self.budget.max_wall_clock_seconds - 1.5:
+                        raise _BudgetExhaustedError("Wall-clock budget exceeded during JSON retry.") from retry_exc
                     raise
             else:
                 raise

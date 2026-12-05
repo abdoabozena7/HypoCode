@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_4c4f3d3c",
+  "invocation_id": "inv_0015_4c4f3d3c",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e4",
+    "python_code": "from pysnooper import snoop\nclass CustomOutputStream:\n    def write(self, s):\n        pass\ndef test_snoop_with_custom_output_stream():\n    output_path = CustomOutputStream()\n    @snoop(output_path)\n    def my_function(foo):\n        x = 7\n        y = 8\n        return y + x\n    result = my_function('baba')\n    print('PASS' if 'NameError' not in str(result) else 'FAIL')",
+    "description": "Run a micro-probe to check if `output_path` is defined when using `pysnooper.snoop` with a custom output stream"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e4.py (Run a micro-probe to check if `output_path` is defined when using `pysnooper.snoop` with a custom output stream)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20567910000681877,
+  "affected_files": [
+    ".hypocode_probes/probe_e4.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:30:56.667481+00:00"
+}

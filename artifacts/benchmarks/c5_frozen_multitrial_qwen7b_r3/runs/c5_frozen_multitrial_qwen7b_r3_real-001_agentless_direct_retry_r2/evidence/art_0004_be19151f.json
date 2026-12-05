@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0004_be19151f",
+  "invocation_id": "inv_0004_be19151f",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "pysnooper/pysnooper.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: # Copyright 2019 Ram Rachum.\n2: # This program is distributed under the MIT license.\n3: \n4: import sys\n5: import os\n6: import inspect\n7: import types\n8: import datetime as datetime_module\n9: import re\n10: import collections\n11: \n12: import decorator\n13: \n14: from . import utils\n15: from . import pycompat\n16: from .tracer import Tracer\n17: \n18: \n19: def get_write_function(output):\n20:     if output is None:\n21:         def write(s):\n22:             stderr = sys.stderr\n23:             stderr.write(s)\n24:     elif isinstance(output, (pycompat.PathLike, str)):\n25:         def write(s):\n26:             with open(output_path, 'a') as output_file:\n27:                 output_file.write(s)\n28:     else:\n29:         assert isinstance(output, utils.WritableStream)\n30:         def write(s):\n31:             output.write(s)\n32: \n33:     return write\n34: \n35: \n36: \n37: def snoop(output=None, variables=(), depth=1, prefix=''):\n38:     '''\n39:     Snoop on the function, writing everything it's doing to stderr.\n40: \n41:     This is useful for debugging.\n42: \n43:     When you decorate a function with `@pysnooper.snoop()`, you'll get a log of\n44:     every line that ran in the function and a play-by-play of every local\n45:     variable that changed.\n46: \n47:     If stderr is not easily accessible for you, you can redirect the output to\n48:     a file::\n49: \n50:         @pysnooper.snoop('/my/log/file.log')\n51: \n52:     See values of some variables that aren't local variables::\n53: \n54:         @pysnooper.snoop(variables=('foo.bar', 'self.whatever'))\n55: \n56:     Show snoop lines for functions that your function calls::\n57: \n58:         @pysnooper.snoop(depth=2)\n59: \n60:     Start all snoop lines with a prefix, to grep for them easily::\n61: \n62:         @pysnooper.snoop(prefix='ZZZ ')\n63: \n64:     '''\n65:     write = get_write_function(output)\n66:     @decorator.decorator\n67:     def decorate(function, *args, **kwargs):\n68:         target_code_object = function.__code__\n69:         with Tracer(target_code_object=target_code_object,\n70:                     write=write, variables=variables,\n71:                     depth=depth, prefix=prefix):\n72:             return function(*args, **kwargs)\n73: \n74:     return decorate\n75: \n76: ",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011473000049591064,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T17:59:09.924017+00:00"
+}

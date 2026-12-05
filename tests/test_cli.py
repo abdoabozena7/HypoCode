@@ -115,7 +115,7 @@ def test_cli_doctor_json(capsys) -> None:
     payload = json.loads(capsys.readouterr().out)
     assert payload["pep578_audit_sandbox_supported"] is True
     assert payload["git_available"] is True
-    assert payload["datasets_total"] == 28
+    assert payload["datasets_total"] == 32
 
 
 def test_cli_web_static_export_and_live_http_api(tmp_path: Path) -> None:

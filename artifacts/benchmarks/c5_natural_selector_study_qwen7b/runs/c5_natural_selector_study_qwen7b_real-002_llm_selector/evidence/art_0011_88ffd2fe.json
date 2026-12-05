@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0011_88ffd2fe",
+  "invocation_id": "inv_0011_88ffd2fe",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "file_pattern": "cookiecutter/prompt.py",
+    "pattern": "click.Choice\\(choices\\)",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "cookiecutter/prompt.py:91:         prompt, type=click.Choice(choices), default=default",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.029518599854782224,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:33:51.594873+00:00"
+}

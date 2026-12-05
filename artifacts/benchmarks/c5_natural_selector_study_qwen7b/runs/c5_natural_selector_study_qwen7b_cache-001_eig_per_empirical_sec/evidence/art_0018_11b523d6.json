@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0018_11b523d6",
+  "invocation_id": "inv_0018_11b523d6",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..0ce6de6 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -48,7 +48,7 @@ class FeatureFlagResolver:\n                 matched_rule=\"tenant_override\",\n             )\n         else:\n-            result = self._evaluate_rules(definition, tenant_id, effective_traits)\n+            result = self._evaluate_rules(definition, tenant_id, traits)\n \n         self._backend.put(\n             cache_key,\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.142214999999851,
+  "affected_files": [
+    "flagcache/resolver.py"
+  ],
+  "git_diff_after": "diff --git a/flagcache/resolver.py b/flagcache/resolver.py\nindex 55a7486..0ce6de6 100644\n--- a/flagcache/resolver.py\n+++ b/flagcache/resolver.py\n@@ -48,7 +48,7 @@ class FeatureFlagResolver:\n                 matched_rule=\"tenant_override\",\n             )\n         else:\n-            result = self._evaluate_rules(definition, tenant_id, effective_traits)\n+            result = self._evaluate_rules(definition, tenant_id, traits)\n \n         self._backend.put(\n             cache_key,\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:17:32.949192+00:00"
+}

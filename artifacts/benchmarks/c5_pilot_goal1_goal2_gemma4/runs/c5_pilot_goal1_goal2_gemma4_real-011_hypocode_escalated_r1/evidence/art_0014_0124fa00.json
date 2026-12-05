@@ -1,0 +1,93 @@
+{
+  "artifact_id": "art_0014_0124fa00",
+  "invocation_id": "inv_0014_0124fa00",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_0dc22e0dc0",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_0dc22e0dc0\\.hypocode_probes\\probe_e2.trace.json",
+      ".hypocode_probes/probe_e2.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "DIAG_H1_BUG\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.6426656998228282,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "tqdm/__init__.py",
+      "tqdm/_main.py",
+      "tqdm/_monitor.py",
+      "tqdm/_tqdm.py",
+      "tqdm/_tqdm_gui.py",
+      "tqdm/_tqdm_pandas.py",
+      "tqdm/_utils.py",
+      "tqdm/_version.py"
+    ],
+    "executed_workspace_functions": [
+      "tqdm/_monitor.py:__init__",
+      "tqdm/_tqdm.py:<genexpr>",
+      "tqdm/_tqdm.py:__enter__",
+      "tqdm/_tqdm.py:__exit__",
+      "tqdm/_tqdm.py:__hash__",
+      "tqdm/_tqdm.py:__init__",
+      "tqdm/_tqdm.py:__len__",
+      "tqdm/_tqdm.py:__new__",
+      "tqdm/_tqdm.py:_comparable",
+      "tqdm/_tqdm.py:_get_free_pos",
+      "tqdm/_tqdm.py:acquire",
+      "tqdm/_tqdm.py:close",
+      "tqdm/_tqdm.py:release",
+      "tqdm/_utils.py:__eq__"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  },
+  "created_at": "2026-12-05T13:51:34.984027+00:00"
+}

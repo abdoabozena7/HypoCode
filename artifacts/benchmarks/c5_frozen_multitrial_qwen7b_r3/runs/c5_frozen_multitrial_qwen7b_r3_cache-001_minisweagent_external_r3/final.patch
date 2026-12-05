@@ -1,0 +1,21 @@
+diff --git a/flagcache/resolver.py b/flagcache/resolver.py
+index 55a7486..c45faff 100644
+--- a/flagcache/resolver.py
++++ b/flagcache/resolver.py
+@@ -30,6 +30,7 @@ class FeatureFlagResolver:
+     ) -> EvaluationResult:
+         effective_traits = dict(traits or {})
+         cache_key = _build_cache_key(tenant_id, flag_name, effective_traits)
++        print(f"Cache key before evaluation: {cache_key}")
+         cached = self._backend.get(cache_key, now=now)
+         if cached is not None:
+             return cached
+@@ -49,6 +50,8 @@ class FeatureFlagResolver:
+             )
+         else:
+             result = self._evaluate_rules(definition, tenant_id, effective_traits)
++        print(f"Cache key after evaluation: {cache_key}")
++        print(f"Evaluating rules with traits: {effective_traits}")
+ 
+         self._backend.put(
+             cache_key,

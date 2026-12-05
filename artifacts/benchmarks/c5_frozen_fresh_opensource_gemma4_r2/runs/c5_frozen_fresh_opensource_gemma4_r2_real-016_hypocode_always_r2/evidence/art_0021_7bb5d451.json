@@ -1,0 +1,25 @@
+{
+  "artifact_id": "art_0021_7bb5d451",
+  "invocation_id": "inv_0021_7bb5d451",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "black.py",
+    "edits": [
+      {
+        "old_text": "                    elif comment.type == token.COMMENT:",
+        "new_text": "                    elif comment.type == token.COMMENT and not self.prev_token_was_decorator():\n                        # regular trailing comment\n                        self.current_line.append(comment)\n                        yield from self.line()\n                else:\n                    # regular standalone comment\n                    yield from self.line()\n\n                    self.current_line.append(comment)\n                    yield from self.line()"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Patch introduced Python SyntaxError in black.py at line 1133: unexpected indent (check indentation and JSON backslash escaping)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.40613420004956424,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Patch introduced Python SyntaxError in black.py at line 1133: unexpected indent (check indentation and JSON backslash escaping)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:48:58.191381+00:00"
+}

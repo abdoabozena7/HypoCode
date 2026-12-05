@@ -1,0 +1,14 @@
+diff --git a/black.py b/black.py
+index 15a7547..28b3244 100644
+--- a/black.py
++++ b/black.py
+@@ -421,7 +421,8 @@ def format_str(src_contents: str, line_length: int) -> FileContent:
+         for _ in range(before):
+             dst_contents += str(empty_line)
+         for line in split_line(current_line, line_length=line_length, py36=py36):
+-            dst_contents += str(line)
++            if line.type != token.COMMENT:
++                dst_contents += str(line)
+     return dst_contents
+ 
+ 

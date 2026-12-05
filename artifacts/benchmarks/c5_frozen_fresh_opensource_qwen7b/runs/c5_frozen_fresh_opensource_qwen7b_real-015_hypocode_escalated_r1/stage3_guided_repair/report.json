@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-015_hypocode_escalated_r1_s3_repair",
+  "case_id": "real-015",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Converting raw DFXP/TTML subtitle byte streams (including documents declared with non-UTF-8 XML encodings such as UTF-16 as well as UTF-8 and legacy TTML namespace documents) into SRT text via youtube_dl.utils.dfxp2srt and FFmpegSubtitlesConvertorPP fails instead of parsing raw subtitle bytes and writing valid UTF-8 .srt output.",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+  "started_at": "2026-12-05T16:27:22.129595+00:00",
+  "completed_at": "2026-12-05T16:28:24.178159+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Patch failed to apply: Patch introduced Python SyntaxError in youtube_dl/utils.py at line 2676: expected an indented block after 'if' statement on line 2675 (check indentation and JSON backslash escaping)",
+  "reproduction_evidence_ref": "art_0015_4708779f",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `dfxp2srt` function was attempting to replace a namespace string (`ns`) with another string (`k`) on the input `dfxp_data`, which is expected to be a bytes-like object. However, the error indicates that `dfxp_data` is actually a string, not bytes, leading to a `TypeError`. This fix ensures that if `dfxp_data` is a string, it is first encoded as UTF-8 before performing the replacement.",
+  "root_cause_evidence_refs": [
+    "art_0015_4708779f"
+  ],
+  "suspected_root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "dfxp2srt"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 9,
+    "model_calls": 4,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 62.048353,
+    "input_tokens": 9648,
+    "output_tokens": 429,
+    "total_tokens": 10077,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-015_hypocode_escalated_r1\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-015_hypocode_escalated_r1\\stage3_guided_repair\\events.jsonl"
+}

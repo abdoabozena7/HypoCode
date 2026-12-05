@@ -1,0 +1,21 @@
+{
+  "case_id": "real-001",
+  "policy": "validity_gated_eig_cost",
+  "engine_sha256": "cadc9dba167e8368d509bc86991db2d8c15a03c231a6cf26809dca65017a591f",
+  "first_selected_id": "E1",
+  "final_status": "verified_fixed",
+  "verified_fixed": true,
+  "traced_supported_diagnosis": false,
+  "exact_func_hit": false,
+  "experiments_executed": 2,
+  "valid_evidence_count": 2,
+  "unnecessary_invalid_experiments": 0,
+  "wasted_edits": 0,
+  "incurred_empirical_tool_seconds": 0.892,
+  "total_tokens": 3208,
+  "duration_seconds": 14.66,
+  "sample_count": 27,
+  "failed_queries": 0,
+  "gpu_energy_joules": 859.69,
+  "peak_vram_mib": 4241.0
+}

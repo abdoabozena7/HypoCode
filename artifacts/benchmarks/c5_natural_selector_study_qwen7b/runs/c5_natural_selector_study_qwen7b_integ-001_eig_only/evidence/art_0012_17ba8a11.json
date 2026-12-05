@@ -1,0 +1,83 @@
+{
+  "artifact_id": "art_0012_17ba8a11",
+  "invocation_id": "inv_0012_17ba8a11",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_bf25214f57",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_bf25214f57\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "H1_pass\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6015234000515193,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "orderflow/__init__.py",
+      "orderflow/checkout.py",
+      "orderflow/discounts.py",
+      "orderflow/ledger.py",
+      "orderflow/tax.py"
+    ],
+    "executed_workspace_functions": [
+      "orderflow/discounts.py:compute_promo_cents"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'int' object is not subscriptable\n"
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'int' object is not subscriptable\n"
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'bool' object is not subscriptable\n"
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 0,
+        "stdout": "H1_fail\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'NoneType' object is not subscriptable\n"
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'function' object is not subscriptable\n"
+      },
+      {
+        "stub": "cf_ast_0",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nTypeError: 'int' object is not subscriptable\n"
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:27:08.736456+00:00"
+}

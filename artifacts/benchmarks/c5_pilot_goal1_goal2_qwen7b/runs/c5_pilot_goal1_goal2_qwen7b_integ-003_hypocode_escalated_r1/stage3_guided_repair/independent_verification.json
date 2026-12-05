@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "command": "pytest -q tests && pytest -q hidden_tests/test_independent_integ_003.py",
+  "exit_status": 1,
+  "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=1\n.F.                                                                      [100%]\n================================== FAILURES ===================================\n_____________ test_mixed_ms_and_s_samples_normalize_consistently ______________\n\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n    \n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n\n[REDACTED HIDDEN TEST DETAIL]\n=========================== short test summary info ===========================\nFAILED <hidden_regression_suite> [REDACTED]\n1 failed, 2 passed in 0.07s",
+  "stderr": "",
+  "duration_seconds": 1.359192,
+  "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_integ-003_hypocode_escalated_r1\\stage3_guided_repair\\independent_verification.json",
+  "is_independent": true,
+  "regression_failures": 1,
+  "notes": "Independent hidden regression suite failed"
+}

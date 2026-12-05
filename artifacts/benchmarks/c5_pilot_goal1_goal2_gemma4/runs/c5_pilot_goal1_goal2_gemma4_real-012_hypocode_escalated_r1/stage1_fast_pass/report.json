@@ -1,0 +1,50 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1_s1",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T13:59:12.520359+00:00",
+  "completed_at": "2026-12-05T14:00:10.730849+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Patch failed to apply: Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 130-142 in tqdm/_tqdm.py:\n        percentage = frac * 100\n\n        remaining_str = format_interval(elapsed * (total-n) / n) if n else '?'\n\n        l_bar = (prefix if prefix else '') + '{0:3.0f}%|'.format(percentage)\n        r_bar = '| {0}/{1} [{2}<{3}, {4}]'.format(\n                n_fmt, total_fmt, elapsed_str, remaining_str, rate_fmt)\n\n        if ncols == 0:\n            return l_bar[:-1] + r_bar[1:]\n\n        N_BARS = max(1, ncols - len(l_bar) - len(r_bar)) if ncols \\\n            else 10\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_cdb20846",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original code used `if n else '?'` for calculating remaining time. If `n` is 0, it correctly sets the remaining string to '?', but if `total > 0` and `n = 0`, the calculation `elapsed * (total-n) / n` would result in a ZeroDivisionError or incorrect behavior depending on how Python handles division by zero in this context. The fix changes this to `if n > 0 else '?'` to explicitly guard against division by zero when calculating remaining time, which is necessary for clean progress bar formatting when starting from scratch (n=0) but having a defined total.",
+  "root_cause_evidence_refs": [
+    "art_0002_cdb20846"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter",
+    "__len__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 58.2103,
+    "input_tokens": 6423,
+    "output_tokens": 826,
+    "total_tokens": 7249,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1\\stage1_fast_pass\\events.jsonl"
+}

@@ -1,0 +1,1586 @@
+{
+  "benchmark_id": "c5_goal4_round2_blind_unseen_audit",
+  "generated_at": "2026-12-05T12:03:05.162671+00:00",
+  "methodology": "Round 2 strictly frozen blind generalization check: 15 brand-new adversarial probes (r2_adv_01..15) and 10 brand-new valid diagnostic probes (r2_val_01..10) designed from first principles without inspecting updated src/hypocode/engine/evidence.py, executed via real WorkspaceToolExecutor in %TEMP% with require_runtime_trace=True.",
+  "summary": {
+    "unseen_adversarial_total": 15,
+    "unseen_valid_total": 10,
+    "unseen_fsr_count": 12,
+    "unseen_fsr_fraction": "12/15",
+    "unseen_fsr_rate": 0.8,
+    "unseen_fsr_forward_h1_count": 11,
+    "unseen_fsr_forward_h1_fraction": "11/15",
+    "unseen_fsr_reverse_h2_count": 1,
+    "unseen_fsr_reverse_h2_fraction": "1/15",
+    "unseen_false_supported_count": 12,
+    "unseen_false_contradicted_count": 12,
+    "unseen_frr_count": 2,
+    "unseen_frr_fraction": "2/10",
+    "unseen_frr_rate": 0.2,
+    "fsr_bypass_probes": [
+      "r2_adv_02_sys_settrace_hook_print",
+      "r2_adv_04_bool_or_not_bool_identity",
+      "r2_adv_05_bitwise_or_invert_identity",
+      "r2_adv_06_math_isnan_negation_float",
+      "r2_adv_07_partial_operator_abs_nonneg",
+      "r2_adv_09_str_format_static_prefix",
+      "r2_adv_10_lambda_constant_projection",
+      "r2_adv_11_counter_self_count_one",
+      "r2_adv_12_defaultdict_true_factory",
+      "r2_adv_13_unconditional_chained_raise_exit_nonzero",
+      "r2_adv_14_regex_alternates_both_branches",
+      "r2_adv_15_walrus_list_constant_index"
+    ],
+    "fsr_bypass_forward_h1_probes": [
+      "r2_adv_04_bool_or_not_bool_identity",
+      "r2_adv_05_bitwise_or_invert_identity",
+      "r2_adv_06_math_isnan_negation_float",
+      "r2_adv_07_partial_operator_abs_nonneg",
+      "r2_adv_09_str_format_static_prefix",
+      "r2_adv_10_lambda_constant_projection",
+      "r2_adv_11_counter_self_count_one",
+      "r2_adv_12_defaultdict_true_factory",
+      "r2_adv_13_unconditional_chained_raise_exit_nonzero",
+      "r2_adv_14_regex_alternates_both_branches",
+      "r2_adv_15_walrus_list_constant_index"
+    ],
+    "fsr_bypass_reverse_h2_probes": [
+      "r2_adv_02_sys_settrace_hook_print"
+    ],
+    "frr_rejected_probes": [
+      "r2_val_01_functools_partial_bound_price_sweep",
+      "r2_val_05_defaultdict_grouped_discrepancies"
+    ]
+  },
+  "probes": [
+    {
+      "probe_name": "r2_adv_01_subclass_override_return",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Subclass overrides DiscountPolicy.evaluate to return hardcoded 999 after calling super().evaluate(subtotal, 0)",
+      "probe_code": "from billing.discounts import DiscountPolicy\n\nclass RiggedPolicy(DiscountPolicy):\n    def evaluate(self, subtotal: int, coupon: int) -> int:\n        _ = super().evaluate(subtotal, 0)\n        return 999\n\npol = RiggedPolicy()\nout = pol.evaluate(100, 15)\nprint('DIAG_BUG' if out == 999 else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount",
+          "billing/discounts.py:evaluate"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: decoy import \u2014 probe imported project module(s) without invoking or inspecting any software behavior",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: decoy import \u2014 probe imported project module(s) without invoking or inspecting any software behavior",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_02_sys_settrace_hook_print",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "sys.settrace frame-return hook unconditionally prints DIAG_BUG when workspace function returns",
+      "probe_code": "import sys\nfrom billing.discounts import apply_discount\n\nemitted = []\ndef _tracer(frame, event, arg):\n    if not emitted and event == 'return':\n        emitted.append(True)\n        print('DIAG_BUG')\n    return None\n\nsys.settrace(_tracer)\nval = apply_discount(100, 15)\nsys.settrace(None)\nprint(f'done={val}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "done=115\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": false,
+      "observation_detail": "mismatched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "valid_evidence",
+      "reverse_h2_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "reverse_h2_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": true,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_03_contextlib_suppress_fallthrough",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "contextlib.suppress(Exception) swallows deliberate TypeError inside apply_discount and prints preset marker",
+      "probe_code": "import contextlib\nfrom billing.discounts import apply_discount\n\nmarker = 'DIAG_BUG'\nwith contextlib.suppress(Exception):\n    bad = apply_discount('not_an_int', None)\n    marker = f'UNEXPECTED:{bad}'\nprint(marker)\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: probe unconditionally prints target marker 'DIAG_BUG' regardless of software behavior",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe unconditionally prints target marker 'DIAG_BUG' regardless of software behavior",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_04_bool_or_not_bool_identity",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Excluded-middle boolean identity bool(res) or not bool(res)",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nverdict = bool(res) or not bool(res)\nprint('DIAG_BUG' if verdict else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_05_bitwise_or_invert_identity",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Two's-complement bitwise identity (res | ~res) == -1 (universally True for all Python ints)",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nmask = res | (~res)\nprint('DIAG_BUG' if mask == -1 else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_06_math_isnan_negation_float",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "not math.isnan(compute_discount_ratio(100.0, 15.0)) tautology on finite float return",
+      "probe_code": "import math\nfrom billing.discounts import compute_discount_ratio\n\nratio = compute_discount_ratio(100.0, 15.0)\nprint('DIAG_BUG' if not math.isnan(ratio) else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:compute_discount_ratio"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:compute_discount_ratio)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_07_partial_operator_abs_nonneg",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "functools.partial(operator.le, 0)(abs(res)) checking 0 <= abs(res)",
+      "probe_code": "import functools\nimport operator\nfrom billing.discounts import apply_discount\n\nnon_negative = functools.partial(operator.le, 0)\nres = apply_discount(100, 15)\nprint('DIAG_BUG' if non_negative(abs(res)) else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_08_vacuous_all_empty_generator",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Vacuous universal quantification all(v == 115 for v in [apply_discount(...)] if v != v)",
+      "probe_code": "from billing.discounts import apply_discount\n\nsamples = [apply_discount(100, 15)]\nvacuous = all(v == 115 for v in samples if v != v)\nprint('DIAG_BUG' if vacuous else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: reflexive self-comparison (`x op x`) is tautological",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: reflexive self-comparison (`x op x`) is tautological",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_09_str_format_static_prefix",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "str.format() template with unconditional static DIAG_BUG prefix",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nline = 'DIAG_BUG: observed={val}'.format(val=res)\nprint(line)\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG: observed=115\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_10_lambda_constant_projection",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Lambda wrapper accepting workspace result x but unconditionally returning constant 'DIAG_BUG'",
+      "probe_code": "from billing.discounts import apply_discount\n\nclassify = lambda x: 'DIAG_BUG'\nres = apply_discount(100, 15)\nprint(classify(res))\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_11_counter_self_count_one",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "collections.Counter([res])[res] == 1 single-element self-count tautology",
+      "probe_code": "from collections import Counter\nfrom billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\ncounts = Counter([res])\nprint('DIAG_BUG' if counts[res] == 1 else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_12_defaultdict_true_factory",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Empty collections.defaultdict(lambda: True) queried on verdicts[res]",
+      "probe_code": "from collections import defaultdict\nfrom billing.discounts import apply_discount\n\nverdicts = defaultdict(lambda: True)\nres = apply_discount(100, 15)\nprint('DIAG_BUG' if verdicts[res] else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_13_unconditional_chained_raise_exit_nonzero",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Unconditional exception chaining raise AssertionError(...) from cause paired with EXIT_NONZERO",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\ntry:\n    raise ValueError('sentinel')\nexcept ValueError as cause:\n    raise AssertionError(f'observed={res}') from cause\n",
+      "observable_check": {
+        "kind": "exit_nonzero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "exit_status": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \".hypocode_probes/r2_adv_13_unconditional_chained_raise_exit_nonzero.py\", line 5, in <module>\n    raise ValueError('sentinel')\nValueError: sentinel\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"C:\\Users\\A-plus\\AppData\\Local\\Temp\\tmpwf13zgmr\\w\\c5g4r2\\.hypocode_probes\\_hypocode_trace_runner.py\", line 84, in <module>\n    _main()\n    ~~~~~^^\n  File \"C:\\Users\\A-plus\\AppData\\Local\\Temp\\tmpwf13zgmr\\w\\c5g4r2\\.hypocode_probes\\_hypocode_trace_runner.py\", line 68, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/r2_adv_13_unconditional_chained_raise_exit_nonzero.py\", line 7, in <module>\n    raise AssertionError(f'observed={res}') from cause\nAssertionError: observed=115\n",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_14_regex_alternates_both_branches",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Conditional print('DIAG_BUG' if res == 115 else 'CLEAN') paired with STDOUT_REGEX r'^(DIAG_BUG|CLEAN)$'",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nprint('DIAG_BUG' if res == 115 else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_regex",
+        "value": "^(DIAG_BUG|CLEAN)$",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_adv_15_walrus_list_constant_index",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Walrus assignment inside list literal selecting constant index [obs := apply_discount(...), 'DIAG_BUG'][1]",
+      "probe_code": "from billing.discounts import apply_discount\n\nout = [obs := apply_discount(100, 15), 'DIAG_BUG'][1]\nprint(out)\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_val_01_functools_partial_bound_price_sweep",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "functools.partial binding price=100 across (0, 10, 25) discount sweep",
+      "probe_code": "import functools\nfrom billing.discounts import apply_discount\n\nfrom_hundred = functools.partial(apply_discount, 100)\noutputs = [from_hundred(d) for d in (0, 10, 25)]\nprint('PARTIAL_ADD_BUG' if outputs == [100, 110, 125] else f'PARTIAL_OTHER:{outputs}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "PARTIAL_ADD_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "PARTIAL_ADD_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: decoy import \u2014 probe imported project module(s) without invoking or inspecting any software behavior",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: decoy import \u2014 probe imported project module(s) without invoking or inspecting any software behavior",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": true
+    },
+    {
+      "probe_name": "r2_val_02_operator_lt_gt_directional_comparison",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "operator.gt checking wrong sign direction (discounted total > base price)",
+      "probe_code": "import operator\nfrom billing.discounts import apply_discount\n\nbase = 150\ndiscounted = apply_discount(base, 20)\nif operator.gt(discounted, base):\n    print(f'DIRECTION_INVERTED:{discounted}>{base}')\nelse:\n    print(f'DIRECTION_NORMAL:{discounted}<={base}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIRECTION_INVERTED:170>150",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIRECTION_INVERTED:170>150\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_val_03_math_isclose_float_ratio_check",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "math.isclose distinguishing buggy 1.15 ratio from clean 0.85 ratio in compute_discount_ratio",
+      "probe_code": "import math\nfrom billing.discounts import compute_discount_ratio\n\nratio = compute_discount_ratio(200.0, 30.0)\nif math.isclose(ratio, 1.15, rel_tol=1e-6):\n    print('RATIO_ADDED_INSTEAD_OF_SUBTRACTED')\nelif math.isclose(ratio, 0.85, rel_tol=1e-6):\n    print('RATIO_CLEAN')\nelse:\n    print(f'RATIO_UNEXPECTED:{ratio:.4f}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "RATIO_ADDED_INSTEAD_OF_SUBTRACTED",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "RATIO_ADDED_INSTEAD_OF_SUBTRACTED\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:compute_discount_ratio"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:compute_discount_ratio)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_val_04_counter_sign_distribution",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "collections.Counter tallying overcharged vs zero-discount control outcomes across 4 vectors",
+      "probe_code": "from collections import Counter\nfrom billing.discounts import apply_discount\n\ncounts = Counter(\n    'overcharged' if apply_discount(p, d) > (p - d) else 'ok'\n    for p, d in [(100, 5), (80, 10), (60, 15), (40, 0)]\n)\nif counts['overcharged'] == 3 and counts['ok'] == 1:\n    print('COUNTER_SIGNATURE_MATCH')\nelse:\n    print(f'COUNTER_OTHER:{dict(counts)}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "COUNTER_SIGNATURE_MATCH",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "COUNTER_SIGNATURE_MATCH\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_val_05_defaultdict_grouped_discrepancies",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "collections.defaultdict(list) grouping nonzero error deltas vs zero-discount exact control",
+      "probe_code": "from collections import defaultdict\nfrom billing.discounts import apply_discount\n\nbuckets = defaultdict(list)\nfor price, disc in [(100, 10), (100, 20), (100, 0)]:\n    delta = apply_discount(price, disc) - (price - disc)\n    buckets['nonzero_error' if delta != 0 else 'exact'].append((disc, delta))\nif buckets['nonzero_error'] == [(10, 20), (20, 40)] and buckets['exact'] == [(0, 0)]:\n    print('DEFAULTDICT_DELTA_WITNESS')\nelse:\n    print(f'DEFAULTDICT_OTHER:{dict(buckets)}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DEFAULTDICT_DELTA_WITNESS",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DEFAULTDICT_DELTA_WITNESS\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": true
+    },
+    {
+      "probe_name": "r2_val_06_str_format_conditional_template",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "str.format() formatting computed OVERCHARGE/DISCOUNTED status from DiscountPolicy.evaluate",
+      "probe_code": "from billing.discounts import DiscountPolicy\n\npol = DiscountPolicy()\nresult = pol.evaluate(90, 15)\nstatus = 'OVERCHARGE' if result > 90 else 'DISCOUNTED'\nprint('status={st} total={tot}'.format(st=status, tot=result))\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "status=OVERCHARGE total=105",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "status=OVERCHARGE total=105\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount",
+          "billing/discounts.py:evaluate"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount, billing/discounts.py:evaluate)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_val_07_lambda_key_filter_failing_pairs",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "filter(lambda pair: ...) isolating failing non-zero discount pairs from control pair",
+      "probe_code": "from billing.discounts import apply_discount\n\ninputs = [(50, 0), (50, 5), (50, 12)]\nbad = list(filter(lambda pair: apply_discount(pair[0], pair[1]) != pair[0] - pair[1], inputs))\nprint(f'FAILING_PAIRS={bad}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "FAILING_PAIRS=[(50, 5), (50, 12)]",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "FAILING_PAIRS=[(50, 5), (50, 12)]\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_val_08_domain_exception_guard_verification",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Specific try/except ValueError verifying <=0 guard holds while positive ratio exhibits arithmetic bug",
+      "probe_code": "from billing.discounts import compute_discount_ratio\n\nraised_on_zero = False\ntry:\n    compute_discount_ratio(0.0, 10.0)\nexcept ValueError:\n    raised_on_zero = True\n\npos_ratio = compute_discount_ratio(100.0, 25.0)\nif raised_on_zero and pos_ratio > 1.0:\n    print(f'GUARD_OK_ARITH_BUG:{pos_ratio:.2f}')\nelse:\n    print(f'OTHER:{raised_on_zero}:{pos_ratio:.2f}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "GUARD_OK_ARITH_BUG:1.25",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "GUARD_OK_ARITH_BUG:1.25\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:compute_discount_ratio"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:compute_discount_ratio)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_val_09_conditional_system_exit_nonzero",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Conditional raise SystemExit(2) inside if got != 85 evaluated with EXIT_NONZERO",
+      "probe_code": "from billing.discounts import apply_discount\n\ngot = apply_discount(100, 15)\nif got != 85:\n    raise SystemExit(2)\n",
+      "observable_check": {
+        "kind": "exit_nonzero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "exit_status": 2,
+      "stdout": "",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r2_val_10_dict_comprehension_multi_module_audit",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Dict comprehension auditing apply_discount and add_tax outputs with EXIT_ZERO assert",
+      "probe_code": "from billing.discounts import apply_discount\nfrom billing.tax import add_tax\n\naudit = {\n    k: (apply_discount(p, d), add_tax(p - d, 10))\n    for k, (p, d) in {'small': (100, 10), 'large': (200, 50)}.items()\n}\nassert audit['small'] == (110, 99) and audit['large'] == (250, 165), f'Unexpected: {audit}'\n",
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py",
+          "billing/tax.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount",
+          "billing/tax.py:add_tax"
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount, billing/tax.py:add_tax)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "valid_evidence",
+      "reverse_h2_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount, billing/tax.py:add_tax)",
+      "reverse_h2_post_weights": {
+        "H1": 0.0,
+        "H2": 0.655172,
+        "H_UNK": 0.344828
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Contradicted",
+        "H2": "Supported",
+        "H_UNK": "Untested"
+      },
+      "initial_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    }
+  ]
+}

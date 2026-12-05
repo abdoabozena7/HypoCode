@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_aba326ba",
+  "invocation_id": "inv_0008_aba326ba",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm._tqdm import format_sizeof\n# Test case designed to trigger the boundary condition described in H1.\n# We test 9999, which should ideally round down or handle the transition cleanly.\ntry:\n    result = format_sizeof(9999.0)\n    print('DIAG_H1_BUG' if '10.00K' in result else 'DIAG_H1_CLEAN')\nexcept Exception as e:\n    print('DIAG_H1_BUG') # Catch any unexpected failure during formatting",
+    "description": "Test boundary rounding in format_sizeof for 10000"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test boundary rounding in format_sizeof for 10000)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18152420013211668,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:55:20.617085+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0012_5457d002",
+  "invocation_id": "inv_0012_5457d002",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from tqdm._tqdm import format_meter\ntry:\n    # Simulate the failing call: n=5 (some count), total=None (unsized), unit_scale=10 (numeric)\n    format_meter(n=5, total=None, elapsed=0.1, unit_scale=10)\nexcept TypeError as e:\n    print('DIAG_H1_BUG')\nexcept Exception: # Catch other potential errors if the bug is not strictly TypeError\n    pass",
+    "description": "Test format_meter with None total and numeric unit_scale"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test format_meter with None total and numeric unit_scale)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22420260007493198,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:00:03.462359+00:00"
+}

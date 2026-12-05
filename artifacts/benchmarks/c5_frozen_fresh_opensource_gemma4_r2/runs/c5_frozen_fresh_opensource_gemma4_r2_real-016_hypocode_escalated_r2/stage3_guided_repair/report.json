@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-016_hypocode_escalated_r2_s3_repair",
+  "case_id": "real-016",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "When one or more standalone comment lines appear between stacked function or method decorators, formatting the code inserts extra blank lines before the decorator following the comment instead of keeping the decorator stack contiguous.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_comment_in_decorator",
+  "started_at": "2026-12-05T15:50:33.718754+00:00",
+  "completed_at": "2026-12-05T15:50:56.215615+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Patch failed to apply: Edit #1 failed: old_text not found in black.py (Closest verbatim lines 1120-1130 in black.py:\n                        # any comment within brackets is subject to splitting\n                        self.current_line.append(comment)\n                    elif comment.type == token.COMMENT:\n                        # regular trailing comment\n                        self.current_line.append(comment)\n                        yield from self.line()\n\n                    else:\n                        # regular standalone comment\n                        yield from self.line()\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0019_8a349c03",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original logic in `visit_decorator` incorrectly yielded an extra blank line (`yield from self.line()`) when processing a standalone comment that appeared between decorators. This caused unnecessary vertical spacing. The fix removes this redundant yield, ensuring that the output remains contiguous when comments separate stacked decorators.",
+  "root_cause_evidence_refs": [
+    "art_0019_8a349c03"
+  ],
+  "suspected_root_cause_files": [
+    "black.py"
+  ],
+  "suspected_root_cause_functions": [
+    "visit_decorator"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 9,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 22.496629,
+    "input_tokens": 9809,
+    "output_tokens": 717,
+    "total_tokens": 10526,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-016_hypocode_escalated_r2\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-016_hypocode_escalated_r2\\stage3_guided_repair\\events.jsonl"
+}

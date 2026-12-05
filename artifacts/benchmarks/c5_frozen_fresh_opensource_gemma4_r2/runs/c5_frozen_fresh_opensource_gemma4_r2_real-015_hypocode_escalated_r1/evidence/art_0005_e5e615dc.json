@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0005_e5e615dc",
+  "invocation_id": "inv_0005_e5e615dc",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/utils.py",
+    "edits": [
+      {
+        "old_text": "    for k, v in LEGACY_NAMESPACES:\n        for ns in v:\n            dfxp_data = dfxp_data.replace(ns, k)\n\n    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))",
+        "new_text": "    for k, v in LEGACY_NAMESPACES:\n        for ns in v:\n            # Ensure replacement arguments are bytes if dfxp_data is bytes\n            if isinstance(dfxp_data, bytes): \n                dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))\n            else: # Should not happen based on context but for safety\n                dfxp_data = dfxp_data.replace(ns, k)\n\n    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to youtube_dl/utils.py\ndiff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..7761164 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2672,7 +2672,11 @@ def dfxp2srt(dfxp_data):\n \n     for k, v in LEGACY_NAMESPACES:\n         for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n+            # Ensure replacement arguments are bytes if dfxp_data is bytes\n+            if isinstance(dfxp_data, bytes): \n+                dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))\n+            else: # Should not happen based on context but for safety\n+                dfxp_data = dfxp_data.replace(ns, k)\n \n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.8084222001489252,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..7761164 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2672,7 +2672,11 @@ def dfxp2srt(dfxp_data):\n \n     for k, v in LEGACY_NAMESPACES:\n         for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n+            # Ensure replacement arguments are bytes if dfxp_data is bytes\n+            if isinstance(dfxp_data, bytes): \n+                dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))\n+            else: # Should not happen based on context but for safety\n+                dfxp_data = dfxp_data.replace(ns, k)\n \n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:49:30.074562+00:00"
+}

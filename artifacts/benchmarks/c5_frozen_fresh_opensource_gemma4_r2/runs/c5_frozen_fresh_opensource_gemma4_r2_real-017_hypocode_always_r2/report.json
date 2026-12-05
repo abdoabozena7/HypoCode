@@ -1,0 +1,527 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_always_r2",
+  "case_id": "real-017",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Iterating over an unsized generator or formatting progress without a known total (or when the current count exceeds total) while specifying a custom numeric unit_scale multiplier (such as unit_scale=10 or unit_scale=0.5) crashes with TypeError instead of scaling the displayed progress count and rate.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+  "started_at": "2026-12-05T15:56:49.627925+00:00",
+  "completed_at": "2026-12-05T15:59:01.308583+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Repair proposal missing target file_path or unified_diff.",
+  "reproduction_evidence_ref": "art_0002_5876921a",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `format_meter` method incorrectly handles the `unit_scale` parameter when `total` is None. When iterating over an unsized generator, `n` increments but `total` remains `None`. The logic for scaling the displayed count/rate seems to rely on a known total or specific checks that fail when only `unit_scale` is provided with no total context, leading to a TypeError during string formatting or calculation within `format_meter`.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "tqdm.format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The crash occurs deep inside the display logic (`display` -> `__repr__` -> `format_meter`). When `total` is None, the progress bar calculation might attempt to use `unit_scale` in a context that expects a defined total or relies on internal state variables (like rate calculation) which are not correctly initialized or handled when iterating over an unsized generator with custom scaling. The failure suggests an arithmetic operation involving `unit_scale` fails because one of its operands is unexpectedly None or incompatible type.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "tqdm.__init__",
+        "tqdm.display"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `unit_scale` parameter might be incorrectly interpreted as a multiplier for the count (`n`) when `total` is None, but the implementation path taken when `total` is None does not correctly apply this scaling factor to all displayed components (like rate or elapsed time formatting), causing a type mismatch error during string construction in `format_meter`.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "tqdm.format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test progress bar formatting with unsized generator and unit_scale",
+      "what_is_tested": "The `format_meter` method's behavior when calculating progress display metrics (count/rate) using a non-zero `unit_scale` multiplier while the iteration source is an unsized generator (`total=None`).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nimport itertools\n\ntry:\n    # Simulate the failing scenario: unsized generator, unit_scale provided\n    # We use a small loop to force multiple calls to format_meter if possible,\n    # but primarily test the function signature/logic.\n    # The actual failure likely happens inside tqdm's internal logic calling this.\n    # Here we simulate the call that might fail due to missing 'total' context.\n    \n    # Test case: n=5, total=None, elapsed=0.1, unit_scale=10\n    format_meter(n=5, total=None, elapsed=0.1, unit='it', unit_scale=10)\nexcept TypeError:\n    print('DIAG_H1_BUG')\n",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (TypeError during formatting with unit_scale and no total).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_main.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_gui.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_utils.py",
+        "tqdm/_version.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test format_meter with unsized generator and unit_scale",
+      "what_is_tested": "The behavior of `tqdm.format_meter` when called with an unsized generator (total=None) and a non-default `unit_scale` multiplier, specifically checking for TypeError.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nimport itertools\n\n# Simulate an unsized generator (e.g., from a file stream or infinite loop)\nunsized_gen = (i for i in range(100) if i % 2 == 0)\n\n# Call format_meter mimicking the failing scenario: total=None, unit_scale specified\ntry:\n    format_meter(n=5, total=None, elapsed=0.1, unit='it', unit_scale=10, rate=1.0)\nexcept TypeError as e:\n    # If a TypeError occurs due to the logic path taken when total is None and unit_scale is present\n    print('DIAG_H1_BUG')\nexcept Exception: \n    pass # Ignore other exceptions for clean exit if not the expected bug type",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (TypeError during formatting with unit_scale and total=None)",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_main.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_gui.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_utils.py",
+        "tqdm/_version.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test format_meter with unsized generator and unit_scale > 0",
+      "what_is_tested": "The behavior of `format_meter` when called with an unsized generator (total=None) but a non-zero `unit_scale`. This specifically targets the arithmetic path that might fail due to missing total context.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nimport itertools\n\n# Setup: Simulate an unsized generator and call format_meter with unit_scale > 0\n# We use a simple counter to simulate 'n' incrementing without knowing the total.\n# The failing case is when unit_scale causes an arithmetic error because total is None.\ntry:\n    # Use itertools.count() as a stand-in for an unsized generator\n    unsized_gen = itertools.count()\n    # Simulate one step (n=1), no total, and a non-default scale factor\n    result = format_meter(n=1, total=None, elapsed=0, unit='it', unit_scale=5.0)\n    print('DIAG_H1_CLEAN')\nexcept TypeError:\n    # Catching the expected failure type if H1 is correct about calculation failure\n    print('DIAG_H1_BUG')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (TypeError during scaling calculation)",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_main.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_gui.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_utils.py",
+        "tqdm/_version.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test format_meter with unsized generator and unit_scale > 0",
+      "what_is_tested": "The behavior of `format_meter` when called with an unsized iterable (generator) where `total=None`, but a non-zero `unit_scale` is provided. This specifically targets the arithmetic path that might fail due to type mismatch.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nimport itertools\n\n# Setup: Use a generator (unsized) and set unit_scale > 0\ngenerator = (i for i in range(10))\nunit_scale_val = 5.0 # Non-zero scale factor\n\ntry:\n    # Simulate the call path that fails when total is None but unit_scale is present\n    format_meter(n=3, total=None, elapsed=0.1, unit='it', unit_scale=unit_scale_val)\nexcept TypeError as e:\n    # Catching the expected failure type if H1/H2/H3 are correct about the crash location\n    print('DIAG_H1_BUG')\nexcept Exception: \n    # Catch other potential errors but only print BUG marker on specific contract violation\n    pass",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (TypeError during formatting with unit_scale and no total).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.8520917432941189,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_main.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_gui.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_utils.py",
+        "tqdm/_version.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Test format_meter with unsized generator and unit_scale > 0",
+      "what_is_tested": "The behavior of `format_meter` when provided an unsized iterable (generator) and a non-zero `unit_scale`. This specifically targets the calculation path that might fail due to missing total context.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from tqdm._tqdm import format_meter\nimport itertools\n\ndef test_unsized_generator_scale():\n    # Simulate an unsized generator (e.g., from a file read or complex calculation)\n    def count_gen(limit):\n        for i in range(limit):\n            yield i\n\n    # Use unit_scale=10, total=None (unsized context)\n    format_meter(n=5, total=None, elapsed=0.1, unit='it', unit_scale=10)\n\ntest_unsized_generator_scale()",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (TypeError during scaling calculation).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "tqdm/__init__.py",
+        "tqdm/_main.py",
+        "tqdm/_monitor.py",
+        "tqdm/_tqdm.py",
+        "tqdm/_tqdm_gui.py",
+        "tqdm/_tqdm_pandas.py",
+        "tqdm/_utils.py",
+        "tqdm/_version.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_5876921a",
+      "invocation_id": "inv_0002_5876921a",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T15:56:51.010458+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test progress bar formatting with unsized generator and unit_scale) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0012_e9941d6e",
+      "invocation_id": "inv_0012_e9941d6e",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:57:20.432532+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test format_meter with unsized generator and unit_scale) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0014_03fc8f99",
+      "invocation_id": "inv_0014_03fc8f99",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:57:37.787943+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test format_meter with unsized generator and unit_scale > 0) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0016_5b88d495",
+      "invocation_id": "inv_0016_5b88d495",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:57:55.490748+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test format_meter with unsized generator and unit_scale > 0) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0018_eb25daaa",
+      "invocation_id": "inv_0018_eb25daaa",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:58:13.170000+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Test format_meter with unsized generator and unit_scale > 0) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0020_a2d13a86",
+      "invocation_id": "inv_0020_a2d13a86",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T15:58:41.855419+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 5,
+    "tool_calls": 21,
+    "model_calls": 11,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 131.680664,
+    "input_tokens": 47944,
+    "output_tokens": 4497,
+    "total_tokens": 52441,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_always_r2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_always_r2\\events.jsonl"
+}

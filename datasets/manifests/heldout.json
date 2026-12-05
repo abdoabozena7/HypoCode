@@ -577,5 +577,130 @@
       "execution_backend": "subprocess_sandbox",
       "cycle_added": "cycle4_unseen"
     }
+  },
+  {
+    "case_id": "real-014",
+    "title": "black #17: formatting an empty Python source string or empty file crashes with IndexError",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+    "repo_relpath": "heldout/real-014/repo",
+    "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+    "visible_test_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+    "python_requirement": "==3.8.3",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "black",
+      "bugsinpy_bug_id": 17,
+      "clone_url": "https://github.com/psf/black.git",
+      "buggy_commit": "bbc09a4f013f2a584f143f3f5e3f76f6082367d4",
+      "fixed_commit": "7fc6ce990669464f5172b63fafa3724f5f308be3",
+      "test_files": [
+        "tests/test_black.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle5_unseen"
+    }
+  },
+  {
+    "case_id": "real-015",
+    "title": "youtube-dl #16: DFXP/TTML subtitle conversion fails on raw byte payloads and non-UTF-8 XML encodings",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "Converting raw DFXP/TTML subtitle byte streams (including documents declared with non-UTF-8 XML encodings such as UTF-16 as well as UTF-8 and legacy TTML namespace documents) into SRT text via youtube_dl.utils.dfxp2srt and FFmpegSubtitlesConvertorPP fails instead of parsing raw subtitle bytes and writing valid UTF-8 .srt output.",
+    "repo_relpath": "heldout/real-015/repo",
+    "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+    "visible_test_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+    "python_requirement": "==3.7.4",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "youtube-dl",
+      "bugsinpy_bug_id": 16,
+      "clone_url": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "68d43a61b552007a718894967b869c0f1d8ff00f",
+      "fixed_commit": "3869028ffb6be6ab719e5cf1004276dfdfd1216d",
+      "test_files": [
+        "test/test_utils.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle5_unseen"
+    }
+  },
+  {
+    "case_id": "real-016",
+    "title": "black #19: standalone comments between decorators trigger spurious blank lines before the next decorator",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "When one or more standalone comment lines appear between stacked function or method decorators, formatting the code inserts extra blank lines before the decorator following the comment instead of keeping the decorator stack contiguous.",
+    "repo_relpath": "heldout/real-016/repo",
+    "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_comment_in_decorator",
+    "visible_test_command": "python -m unittest -q tests.test_black.BlackTestCase.test_comment_in_decorator",
+    "python_requirement": "==3.8.3",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "black",
+      "bugsinpy_bug_id": 19,
+      "clone_url": "https://github.com/psf/black.git",
+      "buggy_commit": "337a4199f90ca48a19cf26511e0cec330b13bd4e",
+      "fixed_commit": "29e97d1d4a7717f1bd0ca35cacf2f2ce6d815b0c",
+      "test_files": [
+        "tests/comments6.py",
+        "tests/test_black.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle5_unseen"
+    }
+  },
+  {
+    "case_id": "real-017",
+    "title": "tqdm #4: custom numeric unit_scale raises TypeError when total is unknown or exceeded",
+    "category": "real_world",
+    "split": "heldout",
+    "source_type": "real_world",
+    "bug_report": "Iterating over an unsized generator or formatting progress without a known total (or when the current count exceeds total) while specifying a custom numeric unit_scale multiplier (such as unit_scale=10 or unit_scale=0.5) crashes with TypeError instead of scaling the displayed progress count and rate.",
+    "repo_relpath": "heldout/real-017/repo",
+    "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+    "visible_test_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+    "python_requirement": "==3.6.9",
+    "requires_third_party_isolation": true,
+    "is_prepared": true,
+    "blocker_reason": null,
+    "external_metadata": {
+      "benchmark_source": "soarsmu/bugsinpy",
+      "bugsinpy_project": "tqdm",
+      "bugsinpy_bug_id": 4,
+      "clone_url": "https://github.com/tqdm/tqdm.git",
+      "buggy_commit": "03b347646492131d889871939b40457d29147216",
+      "fixed_commit": "964dee631d0ed30e2f799b42fc58ba5e73795a08",
+      "test_files": [
+        "tqdm/tests/tests_tqdm.py"
+      ],
+      "docker_image": "python:3.8-slim",
+      "setup_status": "ready_local_sandbox",
+      "host_python_tested": "3.13.7",
+      "execution_backend": "subprocess_sandbox",
+      "cycle_added": "cycle5_unseen"
+    }
   }
 ]

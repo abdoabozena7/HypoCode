@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-017_agentless_direct_retry_r2",
+  "case_id": "real-017",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Iterating over an unsized generator or formatting progress without a known total (or when the current count exceeds total) while specifying a custom numeric unit_scale multiplier (such as unit_scale=10 or unit_scale=0.5) crashes with TypeError instead of scaling the displayed progress count and rate.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+  "started_at": "2026-12-05T15:55:04.569846+00:00",
+  "completed_at": "2026-12-05T15:56:48.568749+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Patch failed to apply: Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 352-376 in tqdm/_tqdm.py:\n            total_fmt = str(total)\n\n        try:\n            postfix = ', ' + postfix if postfix else ''\n        except TypeError:\n            pass\n\n        # total is known: we can predict some stats\n        if total:\n            # fractional and percentage progress\n            frac = n / total\n            percentage = frac * 100\n\n            remaining = (total - n) / rate if rate else 0\n            remaining_str = format_interval(remaining) if rate else '?'\n\n            # format the stats displayed to the left and right sides of the bar\n            if prefix:\n                # old prefix setup work around\n                bool_prefix_colon_already = (prefix[-2:] == \": \")\n                l_bar = prefix if bool_prefix_colon_already else prefix + \": \"\n            else:\n                l_bar = ''\n            l_bar += '{0:3.0f}%|'.format(percentage)\n            r_bar = '| {0}/{1} [{2}<{3}, {4}{5}]'.format(\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "reproduction_evidence_ref": "art_0002_456fa32b",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The original logic for calculating remaining time and formatting the progress bar relied solely on `if total:`. When `total` is `None` (as in unsized generators), but `unit_scale` has been applied, subsequent rate calculations or format string constructions can fail with a TypeError because they assume certain values are available or that division by zero/None will behave predictably. The fix changes the condition to explicitly check if `total is not None`, `rate is not None`, and `elapsed > 0`. This ensures that we only attempt complex time prediction logic when all necessary components (known total, calculated rate, and elapsed time) are present, thus preventing the crash observed with unsized generators while still correctly handling cases where progress stats should be displayed.",
+  "root_cause_evidence_refs": [
+    "art_0002_456fa32b"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 8,
+    "model_calls": 5,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 103.998587,
+    "input_tokens": 14762,
+    "output_tokens": 3858,
+    "total_tokens": 18620,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_agentless_direct_retry_r2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_agentless_direct_retry_r2\\events.jsonl"
+}

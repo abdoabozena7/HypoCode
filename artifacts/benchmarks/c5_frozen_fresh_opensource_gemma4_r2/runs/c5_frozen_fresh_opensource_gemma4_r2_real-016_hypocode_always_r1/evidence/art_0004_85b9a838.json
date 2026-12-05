@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0004_85b9a838",
+  "invocation_id": "inv_0004_85b9a838",
+  "tool_name": "search_code",
+  "validated_arguments": {
+    "pattern": "(?:def|class)\\s+(?:BlackTestCase|assertFormatEqual|assertEqual)\\b",
+    "directory": ".",
+    "file_glob": "*.py",
+    "case_sensitive": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "tests/test_black.py:80: class BlackTestCase(unittest.TestCase):\ntests/test_black.py:83:     def assertFormatEqual(self, expected: str, actual: str) -> None:",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.05452149990014732,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:57:15.878168+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_4c354da6",
+  "invocation_id": "inv_0015_4c354da6",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tempfile import TemporaryDirectory\nimport os\nfrom metricpipe.collector import LatencyCollector\nfrom metricpipe.aggregator import summarize_route\nfrom metricpipe.exporter import render_latency_lines\n\n# Manually inject a known millisecond value (250.0) to test downstream scaling.\ncollector = LatencyCollector()\n# We use record_raw here to bypass the initial seconds * 1000.0 step in record_seconds\ncollector.record_raw('/v1/search', 250.0, unit='ms') \n\ndata = collector.drain_route('/v1/search')\nsummary = summarize_route(data)\n# Check the final rendering output.\nresult = render_latency_lines(summary)\nprint('DIAG_H1_BUG' if '250000.0' in str(result) else 'DIAG_H1_CLEAN')",
+    "description": "Test direct value manipulation to isolate scaling point."
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test direct value manipulation to isolate scaling point.)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22970329993404448,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:11:16.144218+00:00"
+}

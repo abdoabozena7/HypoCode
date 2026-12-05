@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_6be6de50",
+  "invocation_id": "inv_0015_6be6de50",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from pkg.mod import format_str, lib2to3_parse\nimport tempfile\n\ntry:\n    # Test case: Empty string input to format_str\n    format_str(\"\")\nexcept IndexError:\n    print('DIAG_H1_BUG') # H1 predicts an IndexError due to missing newline check in lib2to3_parse\nexcept Exception as e:\n    # Catch other potential errors, but we are specifically looking for the expected failure mode.\n    pass\n",
+    "description": "Test empty string input to format_str"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test empty string input to format_str)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.244777400046587,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:30:44.474222+00:00"
+}

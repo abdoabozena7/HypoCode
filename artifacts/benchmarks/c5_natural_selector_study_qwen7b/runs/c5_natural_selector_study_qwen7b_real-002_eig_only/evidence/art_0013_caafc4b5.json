@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0013_caafc4b5",
+  "invocation_id": "inv_0013_caafc4b5",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py\nindex 45a065b..da4ada2 100644\n--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -88,7 +88,7 @@ def read_user_choice(var_name, options):\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(choices), default=default, show_choices=False\n     )\n     return choice_map[user_choice]\n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1523164000827819,
+  "affected_files": [
+    "cookiecutter/prompt.py"
+  ],
+  "git_diff_after": "diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py\nindex 45a065b..da4ada2 100644\n--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -88,7 +88,7 @@ def read_user_choice(var_name, options):\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(choices), default=default, show_choices=False\n     )\n     return choice_map[user_choice]\n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:33:19.797672+00:00"
+}

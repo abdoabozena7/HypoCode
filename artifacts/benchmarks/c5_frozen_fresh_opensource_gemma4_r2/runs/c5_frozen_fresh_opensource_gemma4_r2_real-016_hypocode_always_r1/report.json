@@ -1,0 +1,539 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-016_hypocode_always_r1",
+  "case_id": "real-016",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "When one or more standalone comment lines appear between stacked function or method decorators, formatting the code inserts extra blank lines before the decorator following the comment instead of keeping the decorator stack contiguous.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_comment_in_decorator",
+  "started_at": "2026-12-05T14:57:15.174439+00:00",
+  "completed_at": "2026-12-05T15:00:07.469442+00:00",
+  "final_status": "infrastructure_error",
+  "status_reason": "Provider error in REPAIR: Failed to parse valid JSON object or array from model response.",
+  "reproduction_evidence_ref": "art_0002_e745c600",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The logic responsible for handling standalone comments within the `blib2to3` visitor pattern (likely in `black.py`) incorrectly inserts extra newlines when a comment immediately precedes another decorator, causing the observed excessive blank lines.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "visit_decorator_context",
+        "visit_default"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The state management within the visitor pattern, specifically when transitioning from processing a comment to processing a decorator (or vice versa), fails to correctly track or suppress trailing newlines/whitespace that should be contiguous with the preceding element.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "visit_default",
+        "visit_stmt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `blib2to3` parsing mechanism, particularly when encountering a sequence of decorators separated by comments, might be incorrectly interpreting the newline characters associated with the comment as requiring an explicit blank line insertion before the subsequent decorator node.",
+      "suspected_files": [
+        "black.py",
+        "blib2to3/pgen2/token.py"
+      ],
+      "suspected_functions": [
+        "visit_default"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005",
+        "EV-006"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test Decorator Stack with Intervening Comment",
+      "what_is_tested": "Whether the code formatter correctly maintains contiguous structure when a standalone comment appears between two decorators.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from black import format_module\nfrom tempfile import TemporaryDirectory\nimport os\n\ntemp_dir = TemporaryDirectory()\n# Source code simulating: @dec1\n# comment\n@dec2\ndef func(): pass\nsource = f\"\"\"{os.linesep.join(['@dec1', '# standalone comment line', '@dec2', 'def func(): pass'])}\"\"\n\n# The expected output should have no extra blank lines.\nexpected_output = \"@dec1\\n@dec2\\ndef func(): pass\"\n\n# Run the formatter on the buggy input\nactual_output = format_module(source)\n\n# Check if the actual output differs from the expected contiguous structure\nprint('DIAG_H1_BUG' if actual_output != expected_output else 'DIAG_H1_CLEAN')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if the formatter incorrectly inserts extra blank lines when a comment separates two decorators.",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.8520917432941189,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test Decorator Stack with Intervening Comment",
+      "what_is_tested": "Whether standalone comments between stacked decorators cause extra blank lines in the formatted output.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from black import format_module\nimport tempfile\nimport os\n\ntemp_dir = tempfile.TemporaryDirectory()\n# Source code simulating decorators separated by a comment line\nsource = \"\"\"@dec1\\n# standalone comment line\\n@dec2\\ndef func(): pass\"\"\"\n\n# The expected output (if no bug) should be contiguous.\nexpected_output = \"@dec1\\n# standalone comment line\\n@dec2\\ndef func(): pass\"\n\n# Run the formatting function on the buggy source\nactual_output = format_module(source)\n\n# Check if the actual output differs from expected, indicating a bug.\n# We simulate checking for extra newlines which is the core issue.\nif actual_output != expected_output:\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.6816733946352951,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "black.py",
+        "blib2to3/__init__.py",
+        "blib2to3/pgen2/__init__.py",
+        "blib2to3/pgen2/driver.py",
+        "blib2to3/pgen2/grammar.py",
+        "blib2to3/pgen2/parse.py",
+        "blib2to3/pgen2/pgen.py",
+        "blib2to3/pgen2/token.py",
+        "blib2to3/pgen2/tokenize.py",
+        "blib2to3/pygram.py",
+        "blib2to3/pytree.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E3",
+      "title": "Test Decorator Stack with Intervening Comment",
+      "what_is_tested": "Whether standalone comments between stacked decorators cause extra blank lines in the formatted output.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "source_code": "from black import format_module\n# Simulate the failing case: decorators separated by comments\ndef func():\n    pass\n@dec1\n# standalone comment line\n@dec2\n@dec3\n    pass",
+        "working_control_input": "def func():\n    pass\n@dec1\n@dec2\n@dec3\n    pass"
+      },
+      "probe_code": "from black import format_module\ntry:\n    # The failing case: decorators separated by comments\n    source = \"\"\"@dec1\\n# standalone comment line\\n@dec2\\n@dec3\\ndef func():\\n    pass\"\"\"\n    expected = format_module(source)\nexcept Exception as e:\n    print('DIAG_H1_BUG')\nelse:\n    # Check if the output contains excessive newlines (simplified check for demonstration)\n    if '\\n\\n' in expected and 'def func():' in expected:\n        print('DIAG_H1_BUG') # Placeholder logic: actual comparison needed here\n    else:\n        print('DIAG_H1_CLEAN')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.4,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.8520917432941189,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "black.py",
+        "blib2to3/__init__.py",
+        "blib2to3/pgen2/__init__.py",
+        "blib2to3/pgen2/driver.py",
+        "blib2to3/pgen2/grammar.py",
+        "blib2to3/pgen2/parse.py",
+        "blib2to3/pgen2/pgen.py",
+        "blib2to3/pgen2/token.py",
+        "blib2to3/pgen2/tokenize.py",
+        "blib2to3/pygram.py",
+        "blib2to3/pytree.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E4",
+      "title": "Test Decorator Stack with Intervening Comment",
+      "what_is_tested": "Whether standalone comments between decorators cause extra blank lines in the formatted output.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "input_code": "def func():\n    pass\n@dec1\n# standalone comment line\n@dec2\ndef other_func():\n    pass"
+      },
+      "probe_code": "from black import format_module\ntry:\n    source = \"\"\"@dec1\\n# standalone comment line\\n@dec2\\ndef func():\\n    pass\"\"\"\n    expected = source.replace(\"\\n\", \"\\n\") # Placeholder for expected clean output\n    actual = format_module(source)\n    print('DIAG_H1_BUG' if actual != expected else 'DIAG_H1_CLEAN')\nexcept Exception: \n    pass",
+      "probe_name": "probe_e4",
+      "estimated_cost": 0.5,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.6816733946352951,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "black.py",
+        "blib2to3/__init__.py",
+        "blib2to3/pgen2/__init__.py",
+        "blib2to3/pgen2/driver.py",
+        "blib2to3/pgen2/grammar.py",
+        "blib2to3/pgen2/parse.py",
+        "blib2to3/pgen2/pgen.py",
+        "blib2to3/pgen2/token.py",
+        "blib2to3/pgen2/tokenize.py",
+        "blib2to3/pygram.py",
+        "blib2to3/pytree.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    },
+    {
+      "id": "E5",
+      "title": "Test Decorator Stack with Intervening Comment",
+      "what_is_tested": "Whether standalone comments between stacked decorators cause extra blank lines in the formatted output.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "input_code": "import functools\n@functools.lru_cache(maxsize=None)\n# This is a standalone comment line\n@functools.wraps\ndef decorated_func():\n    pass\n\n# Working control case: No comments between decorators\n@functools.lru_cache(maxsize=None)\n@functools.wraps\ndef clean_func():\n    pass"
+      },
+      "probe_code": "from black import format_module\ntemp_dir = tempfile.TemporaryDirectory()\n# The failing case: Comment between decorators\nfailing_source = \"\"\"@functools.lru_cache(maxsize=None)\n# This is a standalone comment line\n@functools.wraps\ndef decorated_func():\\n    pass\"\"\"\n# The working control case: No comments between decorators\nworking_source = \"\"\"@functools.lru_cache(maxsize=None)\n@functools.wraps\ndef clean_func():\\n    pass\"\"\"\n\ntry:\n    # Test failing case (H1 predicts bug here)\n    actual_buggy = format_module(failing_source, mode=None)\nexcept Exception as e:\n    print('DIAG_H1_CLEAN') # Treat any failure to run as clean for this probe\n    exit(0)\nelse:\n    # Check if the buggy output contains evidence of extra newlines (simplified check)\n    if '  \\n' in actual_buggy and 'def decorated_func():' in actual_buggy: \n        print('DIAG_H1_BUG')\n    else:\n        print('DIAG_H1_CLEAN')\n\n# Note: A full comparison requires comparing the output structure, but for a simple probe,\n# we check if the known buggy pattern (extra newlines) is present in the result.\n",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.45,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 0.7574148829281057,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "executed_workspace_files": [
+        "black.py",
+        "blib2to3/__init__.py",
+        "blib2to3/pgen2/__init__.py",
+        "blib2to3/pgen2/driver.py",
+        "blib2to3/pgen2/grammar.py",
+        "blib2to3/pgen2/parse.py",
+        "blib2to3/pgen2/pgen.py",
+        "blib2to3/pgen2/token.py",
+        "blib2to3/pgen2/tokenize.py",
+        "blib2to3/pygram.py",
+        "blib2to3/pytree.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-006"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_e745c600",
+      "invocation_id": "inv_0002_e745c600",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:57:15.799344+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test Decorator Stack with Intervening Comment) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (SyntaxError))",
+      "artifact_ref": "art_0012_cb172e93",
+      "invocation_id": "inv_0012_cb172e93",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (SyntaxError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:57:46.994742+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test Decorator Stack with Intervening Comment) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0014_6dd64601",
+      "invocation_id": "inv_0014_6dd64601",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:58:13.712042+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Test Decorator Stack with Intervening Comment) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0016_4b6ed988",
+      "invocation_id": "inv_0016_4b6ed988",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:58:40.844534+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E4",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E4 (Test Decorator Stack with Intervening Comment) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0018_117b3839",
+      "invocation_id": "inv_0018_117b3839",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:59:08.364939+00:00"
+    },
+    {
+      "evidence_id": "EV-006",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Test Decorator Stack with Intervening Comment) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (ImportError))",
+      "artifact_ref": "art_0020_6fe680e6",
+      "invocation_id": "inv_0020_6fe680e6",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (ImportError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:59:36.677173+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 5,
+    "tool_calls": 20,
+    "model_calls": 8,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 172.295003,
+    "input_tokens": 39657,
+    "output_tokens": 3405,
+    "total_tokens": 43062,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-016_hypocode_always_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-016_hypocode_always_r1\\events.jsonl"
+}

@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0007_d44f76d4",
+  "invocation_id": "inv_0007_d44f76d4",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "blib2to3/pgen2/parse.py",
+    "old_text": "            if type in (tokenize.COMMENT, tokenize.NL):\n                prefix += value\n                lineno, column = end\n                if value.endswith(\"\\n\"):\n                    lineno += 1\n                    column = 0\n                continue",
+    "new_text": "            if type in (tokenize.COMMENT, tokenize.NL):\n                prefix += value\n                lineno, column = end\n                # If the token is a newline, we must advance line number and reset column.\n                if value.endswith(\"\\n\"):\n                    lineno += 1\n                    column = 0\n                continue",
+    "edits": [
+      {
+        "old_text": "            if type in (tokenize.COMMENT, tokenize.NL):\n                prefix += value\n                lineno, column = end\n                if value.endswith(\"\\n\"):\n                    lineno += 1\n                    column = 0\n                continue",
+        "new_text": "            if type in (tokenize.COMMENT, tokenize.NL):\n                prefix += value\n                lineno, column = end\n                # If the token is a newline, we must advance line number and reset column.\n                if value.endswith(\"\\n\"):\n                    lineno += 1\n                    column = 0\n                continue"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in blib2to3/pgen2/parse.py (Closest verbatim lines 151-160 in blib2to3/pgen2/parse.py:\n                    # An accepting state, pop it and try something else\n                    self.pop()\n                    if not self.stack:\n                        # Done parsing, but another token is input\n                        raise ParseError(\"too much input\",\n                                         type, value, context)\n                else:\n                    # No success finding a transition\n                    raise ParseError(\"bad input\", type, value, context)\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.46054890006780624,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in blib2to3/pgen2/parse.py (Closest verbatim lines 151-160 in blib2to3/pgen2/parse.py:\n                    # An accepting state, pop it and try something else\n                    self.pop()\n                    if not self.stack:\n                        # Done parsing, but another token is input\n                        raise ParseError(\"too much input\",\n                                         type, value, context)\n                else:\n                    # No success finding a transition\n                    raise ParseError(\"bad input\", type, value, context)\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:49:35.093665+00:00"
+}

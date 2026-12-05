@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0006_d6cf6a9f",
+  "invocation_id": "inv_0006_d6cf6a9f",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "tqdm/_tqdm.py",
+    "old_text": "        if disable is None: # Check if we should disable based on TTY\n            self._disable = not sys.stdout.isatty()\n        else:\n            self._disable = disable",
+    "new_text": "        if disable is None:  # Check if we should disable based on TTY\n            self._disable = not sys.stdout.isatty()\n        else:\n            self._disable = bool(disable)",
+    "edits": [
+      {
+        "old_text": "        if disable is None: # Check if we should disable based on TTY\n            self._disable = not sys.stdout.isatty()\n        else:\n            self._disable = disable",
+        "new_text": "        if disable is None:  # Check if we should disable based on TTY\n            self._disable = not sys.stdout.isatty()\n        else:\n            self._disable = bool(disable)"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 846-852 in tqdm/_tqdm.py:\n        # not overwrite the outer progress bar\n        with self._lock:\n            if position is None:\n                self.pos = self._get_free_pos(self)\n            else:  # mark fixed positions as negative\n                self.pos = -position\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.39181970013305545,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 846-852 in tqdm/_tqdm.py:\n        # not overwrite the outer progress bar\n        with self._lock:\n            if position is None:\n                self.pos = self._get_free_pos(self)\n            else:  # mark fixed positions as negative\n                self.pos = -position\n\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:48:56.034724+00:00"
+}

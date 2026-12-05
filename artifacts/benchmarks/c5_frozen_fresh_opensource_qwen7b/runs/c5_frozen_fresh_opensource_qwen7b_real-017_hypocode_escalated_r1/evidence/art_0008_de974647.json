@@ -1,0 +1,42 @@
+{
+  "artifact_id": "art_0008_de974647",
+  "invocation_id": "inv_0008_de974647",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_nototal"
+    ],
+    "timeout_seconds": 18.421580499969423,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_nototal"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "F                                                                        [100%]\n================================== FAILURES ===================================\n________________________________ test_nototal _________________________________\n\n    @with_setup(pretest, posttest)\n    def test_nototal():\n        \"\"\"Test unknown total length\"\"\"\n        with closing(StringIO()) as our_file:\n            for i in tqdm((i for i in range(10)), file=our_file, unit_scale=10):\n                pass\n>           assert \"100it\" in our_file.getvalue()\nE           AssertionError: assert '100it' in '\\r0.00it [00:00, ?it/s]\\r10.0it [00:00, 76.8kit/s]\\n'\nE            +  where '\\r0.00it [00:00, ?it/s]\\r10.0it [00:00, 76.8kit/s]\\n' = <built-in method getvalue of _io.StringIO object at 0x000001E0C776DFC0>()\nE            +    where <built-in method getvalue of _io.StringIO object at 0x000001E0C776DFC0> = <_io.StringIO object at 0x000001E0C776DFC0>.getvalue\n\ntqdm\\tests\\tests_tqdm.py:781: AssertionError\n=========================== short test summary info ===========================\nFAILED tqdm/tests/tests_tqdm.py::test_nototal - AssertionError: assert '100it...\n1 failed in 0.29s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.9412138001061976,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:53:16.688144+00:00"
+}

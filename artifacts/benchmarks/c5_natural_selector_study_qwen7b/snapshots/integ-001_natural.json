@@ -1,0 +1,325 @@
+{
+  "case_id": "integ-001",
+  "model": "qwen2.5-coder:7b",
+  "empirical_tool_seconds": {
+    "read_file": 0.05,
+    "search_code": 0.05,
+    "run_probe": 0.3424,
+    "run_command": 0.8764,
+    "run_tests": 0.7734,
+    "list_files": 0.05,
+    "inspect_git_diff": 0.05,
+    "collect_environment_info": 0.3424
+  },
+  "reproduction_output": "STDOUT:\n.F                                                                       [100%]\n================================== FAILURES ===================================\n__________ test_twenty_percent_promo_charges_eighty_percent_plus_tax __________\n\n    def test_twenty_percent_promo_charges_eighty_percent_plus_tax() -> None:\n        ledger = LedgerBook()\n        receipt = finalize_checkout(\n            \"ord-3\",\n            [LineItem(\"monitor\", 10_000, 1)],\n            tax_rate_bps=1_000,\n            ledger=ledger,\n            promo_code=\"SAVE20\",\n        )\n        assert receipt.gross_subtotal_cents == 10_000\n>       assert receipt.discount_cents == 2_000\nE       AssertionError: assert 8000 == 2000\nE        +  where 8000 = OrderReceipt(order_id='ord-3', gross_subtotal_cents=10000, discount_cents=8000, net_subtotal_cents=2000, tax_cents=200, total_cents=2200).discount_cents\n\ntests\\test_reproduce.py:36: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_twenty_percent_promo_charges_eighty_percent_plus_tax\n1 failed, 1 passed in 0.10s\n\nSTDERR:",
+  "reproduction_evidence_ref": "art_0002_24994404",
+  "workspace_files": {
+    "orderflow/__init__.py": "from orderflow.checkout import LineItem, OrderReceipt, finalize_checkout\nfrom orderflow.discounts import compute_promo_cents\nfrom orderflow.ledger import LedgerBook, LedgerReconciliationError\nfrom orderflow.tax import calculate_sales_tax\n\n__all__ = [\n    \"LedgerBook\",\n    \"LedgerReconciliationError\",\n    \"LineItem\",\n    \"OrderReceipt\",\n    \"calculate_sales_tax\",\n    \"compute_promo_cents\",\n    \"finalize_checkout\",\n]",
+    "orderflow/checkout.py": "from __future__ import annotations\n\nfrom dataclasses import dataclass\n\nfrom orderflow.discounts import compute_promo_cents\nfrom orderflow.ledger import LedgerBook\nfrom orderflow.tax import calculate_sales_tax\n\n\n@dataclass(frozen=True)\nclass LineItem:\n    sku: str\n    unit_price_cents: int\n    quantity: int\n\n\n@dataclass(frozen=True)\nclass OrderReceipt:\n    order_id: str\n    gross_subtotal_cents: int\n    discount_cents: int\n    net_subtotal_cents: int\n    tax_cents: int\n    total_cents: int\n\n\ndef finalize_checkout(\n    order_id: str,\n    items: list[LineItem],\n    tax_rate_bps: int,\n    ledger: LedgerBook,\n    promo_code: str | None = None,\n) -> OrderReceipt:\n    gross_subtotal = sum(item.unit_price_cents * item.quantity for item in items)\n    if promo_code:\n        net_subtotal, discount_cents = compute_promo_cents(gross_subtotal, promo_code)\n    else:\n        discount_cents, net_subtotal = 0, gross_subtotal\n\n    tax_cents = calculate_sales_tax(net_subtotal, tax_rate_bps)\n    total_cents = net_subtotal + tax_cents\n\n    ledger.post_order(\n        order_id=order_id,\n        gross_subtotal_cents=gross_subtotal,\n        discount_cents=discount_cents,\n        net_subtotal_cents=net_subtotal,\n        tax_cents=tax_cents,\n        charged_total_cents=total_cents,\n    )\n    return OrderReceipt(\n        order_id=order_id,\n        gross_subtotal_cents=gross_subtotal,\n        discount_cents=discount_cents,\n        net_subtotal_cents=net_subtotal,\n        tax_cents=tax_cents,\n        total_cents=total_cents,\n    )",
+    "orderflow/tax.py": "from __future__ import annotations\n\n\ndef calculate_sales_tax(taxable_cents: int, rate_bps: int) -> int:\n    \"\"\"Compute sales tax in cents from basis points (e.g., 800 bps = 8.00%).\"\"\"\n    if taxable_cents < 0 or rate_bps < 0:\n        raise ValueError(\"Taxable amount and rate must be non-negative\")\n    return (taxable_cents * rate_bps + 5_000) // 10_000",
+    "orderflow/discounts.py": "from __future__ import annotations\n\n_PROMO_RATES_PCT: dict[str, int] = {\n    \"WELCOME10\": 10,\n    \"SAVE20\": 20,\n    \"SPRING25\": 25,\n    \"HALF50\": 50,\n}\n\n\ndef compute_promo_cents(subtotal_cents: int, promo_code: str | None) -> tuple[int, int]:\n    \"\"\"Return (discount_cents, net_subtotal_cents) for the given subtotal and promo code.\"\"\"\n    if subtotal_cents < 0:\n        raise ValueError(\"subtotal_cents cannot be negative\")\n    if not promo_code:\n        return 0, subtotal_cents\n\n    normalized = promo_code.strip().upper()\n    if normalized not in _PROMO_RATES_PCT:\n        raise KeyError(f\"Unknown promo code: {promo_code}\")\n\n    pct = _PROMO_RATES_PCT[normalized]\n    discount_cents = (subtotal_cents * pct) // 100\n    net_subtotal_cents = subtotal_cents - discount_cents\n    return discount_cents, net_subtotal_cents",
+    "orderflow/ledger.py": "from __future__ import annotations\n\nfrom dataclasses import dataclass\n\n\nclass LedgerReconciliationError(ValueError):\n    \"\"\"Raised when debits and credits for an order do not balance.\"\"\"\n\n\n@dataclass(frozen=True)\nclass LedgerEntry:\n    order_id: str\n    gross_subtotal_cents: int\n    discount_cents: int\n    net_subtotal_cents: int\n    tax_cents: int\n    charged_total_cents: int\n\n\nclass LedgerBook:\n    def __init__(self) -> None:\n        self._entries: dict[str, LedgerEntry] = {}\n\n    def post_order(\n        self,\n        order_id: str,\n        gross_subtotal_cents: int,\n        discount_cents: int,\n        net_subtotal_cents: int,\n        tax_cents: int,\n        charged_total_cents: int,\n    ) -> LedgerEntry:\n        if gross_subtotal_cents - discount_cents != net_subtotal_cents:\n            raise LedgerReconciliationError(\"Net subtotal does not equal gross minus discount\")\n        if net_subtotal_cents + tax_cents != charged_total_cents:\n            raise LedgerReconciliationError(\"Charged total does not equal net subtotal plus tax\")\n\n        entry = LedgerEntry(\n            order_id=order_id,\n            gross_subtotal_cents=gross_subtotal_cents,\n            discount_cents=discount_cents,\n            net_subtotal_cents=net_subtotal_cents,\n            tax_cents=tax_cents,\n            charged_total_cents=charged_total_cents,\n        )\n        self._entries[order_id] = entry\n        return entry\n\n    def get_entry(self, order_id: str) -> LedgerEntry:\n        return self._entries[order_id]"
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `compute_promo_cents` function in `orderflow/discounts.py` is incorrectly calculating the discount for asymmetric percentage promos like 'SAVE20'. The function should apply the promo rate directly to the subtotal, but it might be applying it to a different amount.",
+      "suspected_files": [
+        "orderflow/discounts.py"
+      ],
+      "suspected_functions": [
+        "compute_promo_cents"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `finalize_checkout` function in `orderflow/checkout.py` is incorrectly calculating the net subtotal and discount for asymmetric percentage promos. It might be using the gross subtotal instead of the net subtotal when applying the promo rate.",
+      "suspected_files": [
+        "orderflow/checkout.py"
+      ],
+      "suspected_functions": [
+        "finalize_checkout"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `calculate_sales_tax` function in `orderflow/tax.py` is incorrectly calculating the tax for the net subtotal. It might be using the gross subtotal instead of the net subtotal when applying the tax rate.",
+      "suspected_files": [
+        "orderflow/tax.py"
+      ],
+      "suspected_functions": [
+        "calculate_sales_tax"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check if `compute_promo_cents` correctly calculates the discount for 'SAVE20'",
+      "what_is_tested": "The correctness of the `compute_promo_cents` function in handling the 'SAVE20' promo code.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "H1_pass"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H1_fail"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.discounts import compute_promo_cents\nprint('H1_pass') if compute_promo_cents(10_000, 'SAVE20')[0] == 2_000 else print('H1_fail')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "H1_pass",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('H1_pass')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E2",
+      "title": "Check if `finalize_checkout` correctly calculates the net subtotal and discount for 'SAVE20'",
+      "what_is_tested": "The correctness of the `finalize_checkout` function in handling the 'SAVE20' promo code.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H2_fail"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "H2_pass"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.checkout import finalize_checkout\nreceipt = finalize_checkout('ord-3', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, promo_code='SAVE20')\nprint('H2_pass') if receipt.discount_cents == 2_000 else print('H2_fail')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "H2_pass",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('H2_pass')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Check if `calculate_sales_tax` correctly calculates the tax for the net subtotal",
+      "what_is_tested": "The correctness of the `calculate_sales_tax` function in handling the net subtotal.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H3_fail"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H3_fail"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "H3_pass"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.tax import calculate_sales_tax\nprint('H3_pass') if calculate_sales_tax(8_000, 1_000) == 200 else print('H3_fail')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "H3_pass",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('H3_pass')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E4",
+      "title": "Run the test suite to see if the bug is still present",
+      "what_is_tested": "The overall correctness of the codebase as a whole.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.2,
+          "expected_observation": "exit_zero"
+        },
+        "H2": {
+          "pass_likelihood": 0.2,
+          "expected_observation": "exit_nonzero"
+        },
+        "H3": {
+          "pass_likelihood": 0.6,
+          "expected_observation": "exit_nonzero"
+        }
+      },
+      "tool_name": "run_tests",
+      "tool_arguments": {},
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.7734,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E5",
+      "title": "Check if the bug is present in a different promo code scenario",
+      "what_is_tested": "The correctness of the codebase with another promo code that might be affected.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H2_fail"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "H2_pass"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.checkout import finalize_checkout\nreceipt = finalize_checkout('ord-4', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, promo_code='SAVE30')\nprint('H2_pass') if receipt.discount_cents == 3_000 else print('H2_fail')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "H2_pass",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('H2_pass')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ]
+}

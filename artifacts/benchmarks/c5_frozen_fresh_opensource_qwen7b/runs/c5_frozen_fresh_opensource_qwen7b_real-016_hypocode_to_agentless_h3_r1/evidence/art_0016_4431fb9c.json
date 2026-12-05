@@ -1,0 +1,29 @@
+{
+  "artifact_id": "art_0016_4431fb9c",
+  "invocation_id": "inv_0016_4431fb9c",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "black.py",
+    "old_text": "            dst_contents += str(line)\n",
+    "new_text": "            if line.type != token.COMMENT:\n                dst_contents += str(line)\n",
+    "edits": [
+      {
+        "old_text": "            dst_contents += str(line)\n",
+        "new_text": "            if line.type != token.COMMENT:\n                dst_contents += str(line)\n"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to black.py\ndiff --git a/black.py b/black.py\nindex 15a7547..28b3244 100644\n--- a/black.py\n+++ b/black.py\n@@ -421,7 +421,8 @@ def format_str(src_contents: str, line_length: int) -> FileContent:\n         for _ in range(before):\n             dst_contents += str(empty_line)\n         for line in split_line(current_line, line_length=line_length, py36=py36):\n-            dst_contents += str(line)\n+            if line.type != token.COMMENT:\n+                dst_contents += str(line)\n     return dst_contents\n \n \n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3137880000285804,
+  "affected_files": [
+    "black.py"
+  ],
+  "git_diff_after": "diff --git a/black.py b/black.py\nindex 15a7547..28b3244 100644\n--- a/black.py\n+++ b/black.py\n@@ -421,7 +421,8 @@ def format_str(src_contents: str, line_length: int) -> FileContent:\n         for _ in range(before):\n             dst_contents += str(empty_line)\n         for line in split_line(current_line, line_length=line_length, py36=py36):\n-            dst_contents += str(line)\n+            if line.type != token.COMMENT:\n+                dst_contents += str(line)\n     return dst_contents\n \n \n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:37:41.738089+00:00"
+}

@@ -1,0 +1,17 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 9e4492d..7761164 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -2672,7 +2672,11 @@ def dfxp2srt(dfxp_data):
+ 
+     for k, v in LEGACY_NAMESPACES:
+         for ns in v:
+-            dfxp_data = dfxp_data.replace(ns, k)
++            # Ensure replacement arguments are bytes if dfxp_data is bytes
++            if isinstance(dfxp_data, bytes): 
++                dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))
++            else: # Should not happen based on context but for safety
++                dfxp_data = dfxp_data.replace(ns, k)
+ 
+     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))
+     out = []

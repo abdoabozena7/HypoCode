@@ -1,0 +1,153 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_escalated_r1",
+  "case_id": "real-017",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "escalated",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Iterating over an unsized generator or formatting progress without a known total (or when the current count exceeds total) while specifying a custom numeric unit_scale multiplier (such as unit_scale=10 or unit_scale=0.5) crashes with TypeError instead of scaling the displayed progress count and rate.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+  "started_at": "2026-12-05T16:52:31.168162+00:00",
+  "completed_at": "2026-12-05T16:55:47.371880+00:00",
+  "final_status": "verified_fixed",
+  "status_reason": "[Escalated after Stage 1 failure] Reproduction, visible tests, and independent clean-room verification all passed.",
+  "reproduction_evidence_ref": "art_0011_c1de8a53",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because the `format_meter` function does not handle the case where `unit_scale` is a non-zero number but not equal to 1. This leads to incorrect scaling of the progress count and rate.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem might be in how the `unit_scale` parameter is being processed. The function may not correctly interpret or apply the scaling factor when it's a non-zero number.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue could be related to how the `total` parameter is being handled when `unit_scale` is applied. The function might not correctly adjust the total number of iterations based on the scaling factor.",
+      "suspected_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "suspected_functions": [
+        "format_meter"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0011_c1de8a53",
+      "invocation_id": "inv_0011_c1de8a53",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T16:53:17.793347+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug arises because the `format_meter` function in `tqdm/_tqdm.py` does not handle cases where `total` is `None` and `unit_scale` is provided. When `total` is `None`, the function attempts to scale the progress count using `unit_scale`, but it fails to do so correctly, leading to a TypeError.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..212df03 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -320,7 +320,8 @@ class tqdm(Comparable):\n \n         # apply custom scale if necessary\n         if unit_scale and unit_scale not in (True, 1):\n-            total *= unit_scale\n+            if total is not None:\n+                total *= unit_scale\n             n *= unit_scale\n             if rate:\n                 rate *= unit_scale  # by default rate = 1 / self.avg_time\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+    "exit_status": 0,
+    "stdout": ".                                                                        [100%]\n1 passed in 0.20s\n",
+    "stderr": "",
+    "duration_seconds": 0.8447173999156803,
+    "artifact_ref": null,
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": true,
+    "command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal && pytest -q -c setup.cfg hidden_tests/test_independent_real_017.py",
+    "exit_status": 0,
+    "stdout": "[visible] exit=0\n.                                                                        [100%]\n1 passed in 0.23s\n[independent] exit=0\n...                                                                      [100%]\n3 passed in 0.07s",
+    "stderr": "",
+    "duration_seconds": 1.424057,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_escalated_r1\\stage3_guided_repair\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 0,
+    "notes": "Clean-room visible and independent regression suites passed"
+  },
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 26,
+    "model_calls": 9,
+    "source_code_edits": 3,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 196.20346,
+    "input_tokens": 18880,
+    "output_tokens": 1224,
+    "total_tokens": 20104,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_escalated_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-017_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

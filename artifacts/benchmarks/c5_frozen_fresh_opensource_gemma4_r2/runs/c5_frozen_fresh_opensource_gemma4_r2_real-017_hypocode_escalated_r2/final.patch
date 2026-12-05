@@ -1,0 +1,13 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index df6414e..ddb6316 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -357,7 +357,7 @@ class tqdm(Comparable):
+             pass
+ 
+         # total is known: we can predict some stats
+-        if total:
++        if total and n is not None and total is not None:
+             # fractional and percentage progress
+             frac = n / total
+             percentage = frac * 100

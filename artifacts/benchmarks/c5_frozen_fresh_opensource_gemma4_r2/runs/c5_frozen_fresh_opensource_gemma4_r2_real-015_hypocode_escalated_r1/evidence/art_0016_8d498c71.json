@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_8d498c71",
+  "invocation_id": "inv_0016_8d498c71",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.utils import dfxp2srt\n# Simulate raw byte input (e.g., UTF-16) for testing.\n# We use a known pattern that would fail if str methods are called on bytes.\nraw_bytes = b'<?xml version=\"1.0\" encoding=\"UTF-16\"?><ttml:div xmlns:ttml=\"http://www.w3.org/ns/ttml\">Test</ttml:div>' \n# The actual failure point is likely a .replace() call expecting str but receiving bytes.\n# We wrap the call to capture the expected TypeError or similar byte-related error if H1 holds.\ntry:\n    dfxp2srt(raw_bytes)\nexcept TypeError as e:\n    if 'a bytes-like object is required, not 'str'' in str(e):\n        print('DIAG_H1_BUG')\n# If the function handles it correctly (or fails differently), we print clean.\nelse: \n    pass # No explicit print for success path to avoid false positives",
+    "description": "Test dfxp2srt with known UTF-16 byte input"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test dfxp2srt with known UTF-16 byte input)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22037340002134442,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:50:39.749947+00:00"
+}

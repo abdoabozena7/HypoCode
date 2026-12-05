@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_45798303",
+  "invocation_id": "inv_0013_45798303",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from flagcache.models import SegmentRule\n\n# Create a rule that matches 'plan_tier': 'pro'\nrule = SegmentRule('pro_rule', {'plan_tier': 'pro'}, True)\n\n# Check if the rule matches traits with 'plan_tier': 'free'\ntraits = {'plan_tier': 'free'}\nif not rule.matches(traits):\n    print('E3_PASS')\nelse:\n    print('E3_FAIL')",
+    "description": "Check SegmentRule Matching Logic"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Check SegmentRule Matching Logic)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.20207150001078844,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:20:56.468093+00:00"
+}

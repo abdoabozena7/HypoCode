@@ -1,0 +1,13 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index df6414e..794183c 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -319,7 +319,7 @@ class tqdm(Comparable):
+             total = None
+ 
+         # apply custom scale if necessary
+-        if unit_scale and unit_scale not in (True, 1):
++        if unit_scale and unit_scale not in (True, 1) and total is not None:
+             total *= unit_scale
+             n *= unit_scale
+             if rate:

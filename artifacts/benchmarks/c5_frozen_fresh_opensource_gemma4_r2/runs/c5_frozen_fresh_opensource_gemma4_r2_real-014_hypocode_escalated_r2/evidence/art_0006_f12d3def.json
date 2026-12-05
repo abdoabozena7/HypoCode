@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0006_f12d3def",
+  "invocation_id": "inv_0006_f12d3def",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "black.py",
+    "edits": [
+      {
+        "old_text": "    if src_txt[-1] != \"\\n\":\n        src_txt += \"\\n\"",
+        "new_text": "    if not src_txt: # Handle empty input string\n        return Node(syms.file_input, [Leaf(None)]) # Return a minimal valid node for empty input\n    if src_txt[-1] != \"\\n\":\n        src_txt += \"\\n\""
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to black.py\ndiff --git a/black.py b/black.py\nindex 46c0907..4a66485 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,6 +623,8 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n+    if not src_txt: # Handle empty input string\n+        return Node(syms.file_input, [Leaf(None)]) # Return a minimal valid node for empty input\n     if src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.7323516001924872,
+  "affected_files": [
+    "black.py"
+  ],
+  "git_diff_after": "diff --git a/black.py b/black.py\nindex 46c0907..4a66485 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,6 +623,8 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n+    if not src_txt: # Handle empty input string\n+        return Node(syms.file_input, [Leaf(None)]) # Return a minimal valid node for empty input\n     if src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:31:53.467788+00:00"
+}

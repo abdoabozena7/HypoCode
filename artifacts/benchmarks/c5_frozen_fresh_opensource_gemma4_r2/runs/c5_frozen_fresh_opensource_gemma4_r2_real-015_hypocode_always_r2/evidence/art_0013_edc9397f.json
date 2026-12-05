@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0013_edc9397f",
+  "invocation_id": "inv_0013_edc9397f",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.utils import dfxp2srt\n\ntry:\n    # Simulate UTF-16 encoded data (e.g., raw bytes read from a file declared as UTF-16)\n    # We use placeholder characters that are known to cause encoding issues.\n    utf16_bytes = b'<?xml version=\"1.0\" encoding=\"UTF-16\"?>\\n<tt xmlns=\"http://www.w3.org/ns/ttml\"><body><p>Test</p></body></tt>' # Simplified byte representation for testing the type issue\n    # The actual failure mode is likely when string replacement expects 'str' but gets bytes.\n    dfxp2srt(utf16_bytes)\nexcept TypeError as e:\n    if \"a bytes-like object is required, not 'str'\" in str(e):\n        print('DIAG_H1_BUG')\n    else:\n        # Catch other TypeErrors to ensure clean exit if the bug isn't H1 related\n        pass\nexcept Exception: \n    # Ensure we don't print anything on unexpected failures unless it matches the expected bug marker\n    pass",
+    "description": "Test dfxp2srt with explicit UTF-16 encoded input bytes"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test dfxp2srt with explicit UTF-16 encoded input bytes)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2026564998086542,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:40:55.131762+00:00"
+}

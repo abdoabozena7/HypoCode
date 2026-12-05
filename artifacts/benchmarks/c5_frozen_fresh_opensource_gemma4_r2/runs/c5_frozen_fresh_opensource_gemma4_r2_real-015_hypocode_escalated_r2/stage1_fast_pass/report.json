@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_escalated_r2_s1",
+  "case_id": "real-015",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Converting raw DFXP/TTML subtitle byte streams (including documents declared with non-UTF-8 XML encodings such as UTF-16 as well as UTF-8 and legacy TTML namespace documents) into SRT text via youtube_dl.utils.dfxp2srt and FFmpegSubtitlesConvertorPP fails instead of parsing raw subtitle bytes and writing valid UTF-8 .srt output.",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+  "started_at": "2026-12-05T15:41:22.292455+00:00",
+  "completed_at": "2026-12-05T15:41:43.904519+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_5baf4adb",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The function `dfxp2srt` receives `dfxp_data` as a bytes object when processing raw subtitle streams. The original code uses string replacement methods (`str.replace`) on this byte stream, causing a `TypeError: a bytes-like object is required, not 'str'` when the keys (`ns`) or values (`k`) are strings instead of bytes. Since `dfxp_data` is bytes, both the namespace URI (`ns`) and the replacement string (`k`) must be encoded to bytes before calling `.replace()` on it. I have updated the loop to encode both arguments using UTF-8.",
+  "root_cause_evidence_refs": [
+    "art_0002_5baf4adb"
+  ],
+  "suspected_root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "dfxp2srt"
+  ],
+  "final_patch": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..83f6bb3 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2672,7 +2672,7 @@ def dfxp2srt(dfxp_data):\n \n     for k, v in LEGACY_NAMESPACES:\n         for ns in v:\n-            dfxp_data = dfxp_data.replace(ns, k)\n+            dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))\n \n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 7,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 21.611832,
+    "input_tokens": 6763,
+    "output_tokens": 540,
+    "total_tokens": 7303,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_escalated_r2\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_escalated_r2\\stage1_fast_pass\\events.jsonl"
+}

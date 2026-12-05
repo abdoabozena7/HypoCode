@@ -1,0 +1,71 @@
+{
+  "run_id": "c5_frozen_multitrial_qwen7b_r3_integ-003_agentless_direct_retry_r2",
+  "case_id": "integ-003",
+  "split": "heldout",
+  "source_type": "seeded",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Durations recorded via LatencyCollector.record_seconds('/v1/search', 0.250) and aggregated with summarize_route() are rendered by render_latency_lines() as 250000.0ms instead of 250.0ms.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T17:50:25.462755+00:00",
+  "completed_at": "2026-12-05T17:51:01.382995+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Independent clean-room verification failed.",
+  "reproduction_evidence_ref": "art_0002_c78f2e11",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug is caused by the `record_seconds` function in `metricpipe/collector.py`. This function records durations in seconds but scales them to milliseconds when creating a `MetricSample`, which leads to incorrect aggregation and rendering of latency metrics.",
+  "root_cause_evidence_refs": [
+    "art_0002_c78f2e11"
+  ],
+  "suspected_root_cause_files": [
+    "metricpipe/collector.py"
+  ],
+  "suspected_root_cause_functions": [
+    "record_seconds"
+  ],
+  "final_patch": "diff --git a/metricpipe/collector.py b/metricpipe/collector.py\nindex fe88ad7..b85dc66 100644\n--- a/metricpipe/collector.py\n+++ b/metricpipe/collector.py\n@@ -17,7 +17,7 @@ class LatencyCollector:\n     def record_seconds(self, route: str, duration_seconds: float) -> None:\n         if duration_seconds < 0:\n             raise ValueError(\"duration_seconds must be non-negative\")\n-        sample = MetricSample(route=route, value=duration_seconds * 1_000.0, unit=\"ms\")\n+        sample = MetricSample(route=route, value=duration_seconds, unit=\"s\")\n         self._by_route.setdefault(route, []).append(sample)\n \n     def record_raw(self, route: str, value: float, unit: str = \"ms\") -> None:\n",
+  "visible_verification": {
+    "passed": true,
+    "command": "pytest -q tests",
+    "exit_status": 0,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n",
+    "stderr": "",
+    "duration_seconds": 0.6559085000772029,
+    "artifact_ref": null,
+    "is_independent": false,
+    "regression_failures": 0,
+    "notes": null
+  },
+  "independent_verification": {
+    "passed": false,
+    "command": "pytest -q tests && pytest -q hidden_tests/test_independent_integ_003.py",
+    "exit_status": 1,
+    "stdout": "[visible] exit=0\n..                                                                       [100%]\n2 passed in 0.02s\n[independent] exit=1\n.F.                                                                      [100%]\n================================== FAILURES ===================================\n_____________ test_mixed_ms_and_s_samples_normalize_consistently ______________\n\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n    \n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n\n[REDACTED HIDDEN TEST DETAIL]\n=========================== short test summary info ===========================\nFAILED <hidden_regression_suite> [REDACTED]\n1 failed, 2 passed in 0.08s",
+    "stderr": "",
+    "duration_seconds": 1.315721,
+    "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_integ-003_agentless_direct_retry_r2\\independent_verification.json",
+    "is_independent": true,
+    "regression_failures": 1,
+    "notes": "Independent hidden regression suite failed"
+  },
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 9,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 35.919912,
+    "input_tokens": 3201,
+    "output_tokens": 323,
+    "total_tokens": 3524,
+    "estimated_cost_usd": null,
+    "regression_failures": 1
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_integ-003_agentless_direct_retry_r2",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_integ-003_agentless_direct_retry_r2\\events.jsonl"
+}

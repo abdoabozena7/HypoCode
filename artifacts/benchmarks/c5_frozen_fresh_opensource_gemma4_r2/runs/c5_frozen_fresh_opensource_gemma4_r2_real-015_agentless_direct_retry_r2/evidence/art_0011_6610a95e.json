@@ -1,0 +1,36 @@
+{
+  "artifact_id": "art_0011_6610a95e",
+  "invocation_id": "inv_0011_6610a95e",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "python",
+      "-m",
+      "unittest",
+      "-q",
+      "test.test_utils.TestUtil.test_dfxp2srt"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "-q",
+      "test.test_utils.TestUtil.test_dfxp2srt"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 0,
+  "raw_stdout": "",
+  "raw_stderr": "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c90900c7aa\\youtube_dl\\extractor\\megaphone.py:21: SyntaxWarning: invalid escape sequence '\\.'\n  'thumbnail': 're:^https://.*\\.png.*$',\nD:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_c90900c7aa\\youtube_dl\\extractor\\pandatv.py:39: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if error_code is not 0:\n----------------------------------------------------------------------\nRan 1 test in 0.005s\n\nOK\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.133632999844849,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:39:20.252780+00:00"
+}

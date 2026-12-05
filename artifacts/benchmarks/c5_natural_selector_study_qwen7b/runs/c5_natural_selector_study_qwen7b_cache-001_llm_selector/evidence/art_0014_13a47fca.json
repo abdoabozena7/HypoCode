@@ -1,0 +1,77 @@
+{
+  "artifact_id": "art_0014_13a47fca",
+  "invocation_id": "inv_0014_13a47fca",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_1cb8ee2d64",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_1cb8ee2d64\\.hypocode_probes\\probe_e3.trace.json",
+      ".hypocode_probes/probe_e3.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "E3_PASS\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6793448999524117,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "flagcache/__init__.py",
+      "flagcache/backend.py",
+      "flagcache/invalidator.py",
+      "flagcache/models.py",
+      "flagcache/resolver.py"
+    ],
+    "executed_workspace_functions": [
+      "flagcache/models.py:matches"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 0,
+        "stdout": "E3_PASS\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 0,
+        "stdout": "E3_FAIL\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 0,
+        "stdout": "E3_PASS\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 0,
+        "stdout": "E3_FAIL\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 0,
+        "stdout": "E3_PASS\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 0,
+        "stdout": "E3_FAIL\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:20:57.149142+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "real-015",
+  "known_root_cause": "VAULT_TRUTH_REAL_015: youtube_dl/utils.py::dfxp2srt defines LEGACY_NAMESPACES as text strings instead of bytes and calls dfxp_data.encode('utf-8') before compat_etree_fromstring, while youtube_dl/postprocessor/ffmpeg.py::FFmpegSubtitlesConvertorPP.run reads dfxp_file in text UTF-8 mode ('rt', encoding='utf-8') instead of raw binary mode ('rb').",
+  "root_cause_files": [
+    "youtube_dl/utils.py",
+    "youtube_dl/postprocessor/ffmpeg.py"
+  ],
+  "root_cause_functions": [
+    "dfxp2srt",
+    "run"
+  ],
+  "root_cause_keywords": [
+    "dfxp2srt",
+    "LEGACY_NAMESPACES",
+    "compat_etree_fromstring",
+    "FFmpegSubtitlesConvertorPP"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_015.py",
+  "independent_test_command": "pytest -q -p no:cacheprovider hidden_tests/test_independent_real_015.py"
+}

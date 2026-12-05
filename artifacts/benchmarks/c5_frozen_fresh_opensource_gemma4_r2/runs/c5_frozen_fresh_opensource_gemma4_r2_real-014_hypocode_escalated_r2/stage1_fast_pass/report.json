@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r2_s1",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T15:31:06.207835+00:00",
+  "completed_at": "2026-12-05T15:31:54.331622+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after Agentless patch.",
+  "reproduction_evidence_ref": "art_0002_c3accb56",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The IndexError occurs in `lib2to3_parse` when an empty string is passed as `src_txt`, causing the check `src_txt[-1]` to fail. If the input is empty, it should be treated as valid (though empty) source code and should not crash. I added a check at the beginning of the function to handle this case explicitly by returning a minimal representation of an empty file's AST node.",
+  "root_cause_evidence_refs": [
+    "art_0002_c3accb56"
+  ],
+  "suspected_root_cause_files": [
+    "black.py"
+  ],
+  "suspected_root_cause_functions": [
+    "lib2to3_parse"
+  ],
+  "final_patch": "diff --git a/black.py b/black.py\nindex 46c0907..4a66485 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,6 +623,8 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n+    if not src_txt: # Handle empty input string\n+        return Node(syms.file_input, [Leaf(None)]) # Return a minimal valid node for empty input\n     if src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 8,
+    "model_calls": 3,
+    "source_code_edits": 1,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 48.123273,
+    "input_tokens": 7759,
+    "output_tokens": 504,
+    "total_tokens": 8263,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r2\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_escalated_r2\\stage1_fast_pass\\events.jsonl"
+}

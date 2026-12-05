@@ -1,0 +1,42 @@
+{
+  "artifact_id": "art_0008_696c6efa",
+  "invocation_id": "inv_0008_696c6efa",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_bool"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_bool"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "F                                                                        [100%]\n================================== FAILURES ===================================\n__________________________________ test_bool __________________________________\n\n    @with_setup(pretest, posttest)\n    def test_bool():\n        \"\"\"Test boolean cast\"\"\"\n        def internal(our_file, disable):\n            with tqdm(total=10, file=our_file, disable=disable) as t:\n                assert t\n            with tqdm(total=0, file=our_file, disable=disable) as t:\n                assert not t\n            with trange(10, file=our_file, disable=disable) as t:\n                assert t\n            with trange(0, file=our_file, disable=disable) as t:\n                assert not t\n            with tqdm([], file=our_file, disable=disable) as t:\n                assert not t\n            with tqdm([0], file=our_file, disable=disable) as t:\n                assert t\n            with tqdm(file=our_file, disable=disable) as t:\n                try:\n                    print(bool(t))\n                except TypeError:\n                    pass\n                else:\n                    raise TypeError(\n                        \"Expected tqdm() with neither total nor iterable to fail\")\n    \n        # test with and without disable\n        with closing(StringIO()) as our_file:\n            internal(our_file, False)\n>           internal(our_file, True)\n\ntqdm\\tests\\tests_tqdm.py:1591: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nour_file = <_io.StringIO object at 0x0000017BB9F4A140>, disable = True\n\n    def internal(our_file, disable):\n        with tqdm(total=10, file=our_file, disable=disable) as t:\n>           assert t\nE           assert <[AttributeError(\"'tqdm' object has no attribute 'total'\") raised in repr()] tqdm object at 0x17bbadd0f50>\n\ntqdm\\tests\\tests_tqdm.py:1568: AssertionError\n=========================== short test summary info ===========================\nFAILED tqdm/tests/tests_tqdm.py::test_bool - assert <[AttributeError(\"'tqdm' ...\n1 failed in 0.32s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.1843751000706106,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T12:39:23.651692+00:00"
+}

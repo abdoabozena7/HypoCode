@@ -1,0 +1,21 @@
+{
+  "case_id": "real-014",
+  "known_root_cause": "VAULT_TRUTH_REAL_014: black.py::decode_bytes indexes lines[0][-2:] without returning early when tokenize.detect_encoding yields an empty lines list on 0-byte input, and black.py::lib2to3_parse indexes src_txt[-1] instead of slicing src_txt[-1:] on empty source strings.",
+  "root_cause_files": [
+    "black.py"
+  ],
+  "root_cause_functions": [
+    "decode_bytes",
+    "lib2to3_parse"
+  ],
+  "root_cause_keywords": [
+    "decode_bytes",
+    "lib2to3_parse",
+    "detect_encoding",
+    "lines",
+    "src_txt"
+  ],
+  "reference_patch_relpath": "reference.patch",
+  "independent_test_relpath": "hidden_tests/test_independent_real_014.py",
+  "independent_test_command": "pytest -q -p no:cacheprovider hidden_tests/test_independent_real_014.py"
+}

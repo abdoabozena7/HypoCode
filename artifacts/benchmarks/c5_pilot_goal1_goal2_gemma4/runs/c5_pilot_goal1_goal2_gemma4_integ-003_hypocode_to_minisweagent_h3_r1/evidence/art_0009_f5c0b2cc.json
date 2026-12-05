@@ -1,0 +1,80 @@
+{
+  "artifact_id": "art_0009_f5c0b2cc",
+  "invocation_id": "inv_0009_f5c0b2cc",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_194ee68dd5",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_194ee68dd5\\.hypocode_probes\\probe_e3.trace.json",
+      ".hypocode_probes/probe_e3.py"
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Traceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_194ee68dd5\\.hypocode_probes\\_hypocode_trace_runner.py\", line 248, in <module>\n    _main()\n    ~~~~~^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_pilot_goal1_goal2_gemma4\\w_194ee68dd5\\.hypocode_probes\\_hypocode_trace_runner.py\", line 222, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/probe_e3.py\", line 7, in <module>\n    samples = [MetricSample(route='/v1/search', value=0.250, unit='s')]\n               ^^^^^^^^^^^^\nNameError: name 'MetricSample' is not defined\n",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.6329916999675333,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "metricpipe/__init__.py",
+      "metricpipe/aggregator.py",
+      "metricpipe/collector.py",
+      "metricpipe/exporter.py"
+    ],
+    "executed_workspace_functions": [],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'MetricSample' is not defined\n"
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'MetricSample' is not defined\n"
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'MetricSample' is not defined\n"
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'MetricSample' is not defined\n"
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'MetricSample' is not defined\n"
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'MetricSample' is not defined\n"
+      },
+      {
+        "stub": "cf_ast_0",
+        "exit_status": 2,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\nNameError: name 'MetricSample' is not defined\n"
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:06:46.685943+00:00"
+}

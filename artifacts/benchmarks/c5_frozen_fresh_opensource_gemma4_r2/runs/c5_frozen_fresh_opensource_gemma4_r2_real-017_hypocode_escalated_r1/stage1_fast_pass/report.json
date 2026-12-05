@@ -1,0 +1,49 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r1_s1",
+  "case_id": "real-017",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Iterating over an unsized generator or formatting progress without a known total (or when the current count exceeds total) while specifying a custom numeric unit_scale multiplier (such as unit_scale=10 or unit_scale=0.5) crashes with TypeError instead of scaling the displayed progress count and rate.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_nototal",
+  "started_at": "2026-12-05T15:15:56.350557+00:00",
+  "completed_at": "2026-12-05T15:16:59.539900+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded",
+  "reproduction_evidence_ref": "art_0002_e4eba5ba",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The crash occurs within `__repr__` which calls `self.format_meter(**self.format_dict)`. The bug report specifies that the failure happens when iterating over an unsized generator (meaning `total=None`) while providing a custom `unit_scale` multiplier. \n\nThe function signature for `format_meter` is:\n`def format_meter(n, total, elapsed, ncols=None, prefix='', ascii=False, unit='it', unit_scale=False, rate=None, bar_format=None, postfix=None, unit_divisor=1000, **extra_kwargs):`\n\nThe issue is that when `total` is `None`, the logic inside `format_meter` (or potentially how it's called from `__repr__`) seems to incorrectly handle or pass `unit_scale`. The traceback points to line 1297 in `tqdm/_tqdm.py`: `return self.format_meter(**self.format_dict)`. This suggests that the arguments collected into `self.format_dict` are being passed to `format_meter`, and when `unit_scale` is provided (e.g., 10), it interacts poorly with the internal state or logic of `format_meter` when `total` is unknown, leading to a `TypeError`. \n\nThe root cause is likely that `format_meter` expects `unit_scale` to be handled differently or perhaps defaults incorrectly when `total` is None, causing an unexpected argument type or value mismatch during the formatting process.",
+  "root_cause_evidence_refs": [
+    "art_0002_e4eba5ba"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 5,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 63.189023,
+    "input_tokens": 3252,
+    "output_tokens": 399,
+    "total_tokens": 3651,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r1\\stage1_fast_pass",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-017_hypocode_escalated_r1\\stage1_fast_pass\\events.jsonl"
+}

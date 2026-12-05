@@ -1,0 +1,13 @@
+diff --git a/black.py b/black.py
+index 46c0907..aacb135 100644
+--- a/black.py
++++ b/black.py
+@@ -623,6 +623,8 @@ GRAMMARS = [
+ def lib2to3_parse(src_txt: str) -> Node:
+     """Given a string with source, return the lib2to3 Node."""
+     grammar = pygram.python_grammar_no_print_statement
++    if not src_txt:
++        return None, None, None
+     if src_txt[-1] != "\n":
+         src_txt += "\n"
+     for grammar in GRAMMARS:

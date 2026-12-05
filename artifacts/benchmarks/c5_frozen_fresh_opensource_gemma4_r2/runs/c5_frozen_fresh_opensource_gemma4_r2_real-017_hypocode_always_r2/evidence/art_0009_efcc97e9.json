@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0009_efcc97e9",
+  "invocation_id": "inv_0009_efcc97e9",
+  "tool_name": "read_file",
+  "validated_arguments": {
+    "file_path": "tqdm/autonotebook/__init__.py",
+    "start_line": 1,
+    "end_line": null
+  },
+  "exit_status": 0,
+  "raw_stdout": "1: try:\n2:     from IPython import get_ipython\n3:     if 'IPKernelApp' not in get_ipython().config:  # pragma: no cover\n4:         raise ImportError(\"console\")\n5: except:\n6:     from .._tqdm import tqdm, trange\n7: else:  # pragma: no cover\n8:     from .._tqdm_notebook import tqdm_notebook as tqdm\n9:     from .._tqdm_notebook import tnrange as trange\n10:     from .._tqdm import TqdmExperimentalWarning\n11:     from warnings import warn\n12:     warn(\"Using `tqdm.autonotebook.tqdm` in notebook mode.\"\n13:          \" Use `tqdm.tqdm` instead to force console mode\"\n14:          \" (e.g. in jupyter console)\", TqdmExperimentalWarning)\n15: __all__ = [\"tqdm\", \"trange\"]",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.0011634998954832554,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:56:51.156932+00:00"
+}

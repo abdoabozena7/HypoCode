@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0006_95a15421",
+  "invocation_id": "inv_0006_95a15421",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "python_code": "from youtube_dl.utils import dfxp2srt\n# Simulate a byte input (e.g., from reading a non-UTF8 file)\n# The failure is expected when string replacement methods are called on bytes.\nraw_bytes = b'<<ttml:seq>Some content</ttml:seq>>'.encode('utf-16')\ntry:\ndfxp2srt(raw_bytes)\nprint('DIAG_H1_CLEAN')\nexcept TypeError:\n    # This specific exception is expected if H1 is true (str used on bytes)\n    print('DIAG_H1_BUG')",
+    "description": "Test dfxp2srt with raw UTF-16 bytes input"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e1.py (Test dfxp2srt with raw UTF-16 bytes input)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.23674349999055266,
+  "affected_files": [
+    ".hypocode_probes/probe_e1.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:43:22.719100+00:00"
+}

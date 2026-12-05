@@ -1,0 +1,29 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 9e4492d..d9a6d49 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -2670,11 +2670,20 @@ def dfxp2srt(dfxp_data):
+         parser.feed(xml.etree.ElementTree.tostring(node))
+         return parser.close()
+ 
+-    for k, v in LEGACY_NAMESPACES:
+-        for ns in v:
+-            dfxp_data = dfxp_data.replace(ns, k)
++    if isinstance(dfxp_data, bytes):
++        for k, v in LEGACY_NAMESPACES:
++            for ns in v:
++                # Encode both search and replace strings to bytes
++                dfxp_data = dfxp_data.replace(ns.encode('utf-8'), k.encode('utf-8'))
++    else:
++        for k, v in LEGACY_NAMESPACES:
++            for ns in v:
++                dfxp_data = dfxp_data.replace(ns, k)
+ 
+-    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))
++    if isinstance(dfxp_data, bytes):
++        dfxp = compat_etree_fromstring(dfxp_data)
++    else:
++        dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))
+     out = []
+     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')
+ 

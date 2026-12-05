@@ -1,0 +1,129 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_qwen7b_real-016_hypocode_escalated_r1_s2_diag",
+  "case_id": "real-016",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "When one or more standalone comment lines appear between stacked function or method decorators, formatting the code inserts extra blank lines before the decorator following the comment instead of keeping the decorator stack contiguous.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_comment_in_decorator",
+  "started_at": "2026-12-05T16:38:42.518503+00:00",
+  "completed_at": "2026-12-05T16:39:55.122268+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0012_2079ca3e",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises from the way the comment handling logic in the `visit_comment` method of the `black.py` file processes standalone comments. Specifically, it seems that the code incorrectly inserts extra blank lines when a standalone comment is followed by another decorator.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "visit_comment"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem might be related to how the `visit_INDENT` and `visit_DEDENT` methods in the `black.py` file handle comments. These methods are responsible for managing indentation levels, and they may not correctly propagate or ignore standalone comments that appear between decorators.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "visit_INDENT",
+        "visit_DEDENT"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The bug could be caused by an interaction between the `visit_stmt` and `visit_simple_stmt` methods in the `black.py` file. These methods handle different types of statements, and they might not correctly propagate or ignore comments that appear between decorators.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "visit_stmt",
+        "visit_simple_stmt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0012_2079ca3e",
+      "invocation_id": "inv_0012_2079ca3e",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T16:38:43.030150+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 4,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 72.603773,
+    "input_tokens": 1896,
+    "output_tokens": 291,
+    "total_tokens": 2187,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-016_hypocode_escalated_r1\\stage2_hypocode_investigation",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_qwen7b\\runs\\c5_frozen_fresh_opensource_qwen7b_real-016_hypocode_escalated_r1\\stage2_hypocode_investigation\\events.jsonl"
+}

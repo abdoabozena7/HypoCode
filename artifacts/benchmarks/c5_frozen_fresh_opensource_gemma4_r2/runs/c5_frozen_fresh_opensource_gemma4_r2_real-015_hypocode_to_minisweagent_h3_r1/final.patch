@@ -1,0 +1,14 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 9e4492d..0a49f37 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -2571,7 +2571,8 @@ def srt_subtitles_timecode(seconds):
+     return '%02d:%02d:%02d,%03d' % (seconds / 3600, (seconds % 3600) / 60, seconds % 60, (seconds % 1) * 1000)
+ 
+ 
+-def dfxp2srt(dfxp_data):
++def dfxp2srt(dfxp_data): 
++    if isinstance(dfxp_data, bytes): dfxp_data = dfxp_data.decode("utf-8")
+     LEGACY_NAMESPACES = (
+         ('http://www.w3.org/ns/ttml', [
+             'http://www.w3.org/2004/11/ttaf1',

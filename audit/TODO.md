@@ -1,7 +1,7 @@
 # HypoCode Hackathon Audit & Optimization TODO Tracker
 
-- **Current Phase**: Cycle 4 Product-Role Discovery, Blind `tqdm`/`cookiecutter` Generalization, Post-Audit Closures, and Independent Re-Audit **COMPLETED**
-- **Audited Score Progression**: `Cycle 0: 55.0` -> `Cycle 0.5: 56.0` -> `Cycle 1: 67.5` -> `Cycle 2: 69.0` -> `Cycle 3: 73.0` -> **`Cycle 4: 73.5 / 100.0`** *(strict outcome-only ledger: `72.0 -> 72.5`; see [READINESS_HISTORY.md](./READINESS_HISTORY.md))*
+- **Current Phase**: Cycle 5 Competitive Advantage Consolidation, Counterfactual Probe Gate, Pinned `mini-swe-agent` Baseline, `32`-Case `5`-Repo Evaluation, and Independent Re-Audit **COMPLETED**
+- **Audited Score Progression**: `Cycle 0: 55.0` -> `Cycle 0.5: 56.0` -> `Cycle 1: 67.5` -> `Cycle 2: 69.0` -> `Cycle 3: 73.0` -> `Cycle 4: 73.5` -> **`Cycle 5: 75.5 / 100.0`** *(strict outcome-only ledger: `72.5 -> 74.5`; see [READINESS_HISTORY.md](./READINESS_HISTORY.md))*
 - **Public Demo Link (`SUB-02`)**: **LIVE (`HTTP 200`)** at <https://abdoabozena7.github.io/HypoCode/> (`◉ STATIC HISTORICAL REPLAY — NOT A LIVE SERVER AGENT`)
 - **Remaining Dec 10 Submission Blockers**: Human team must record & upload $\le 5$-min working video (`SUB-01`), complete Google Form proposal (`SUB-03`), and obtain Dean-signed Faculty Endorsement Letter + confirm roster (`SUB-04` / `ADM-01..05`)
 - **Application Deadline**: **10 December 2026** | **Final Competition**: **28–29 December 2026**
@@ -56,7 +56,13 @@
 - [x] **Cycle 4 Goal 6 (Blind Fresh Open-Source `BugsInPy` `real-010..013`)**: Prepared 4 unseen defects (`tqdm #2, #5, #9`, `cookiecutter #1`; `28/28` ready, `0` vault leaks), executed `32` frozen runs, and verified **3rd distinct real-world `BugsInPy` repair (`real-013`)** (`R2: 3.5 -> 4.0`).
 - [x] **Cycle 4 Independent Re-Audit**: Audited by `cycle4-independent-reaudit` + `verify-c4-audit-fixes` (**`73.5 / 100.0`** recorded ledger; **`72.5 / 100.0`** strict outcome-only ledger).
 
-### Open Cycle 5 Priorities (Pre-Finals Dec 28–29)
-- [ ] **`GOAL-C5-02`**: Run `repeats >= 3` paired held-out tournaments + authorized cloud `OpenAICompatibleProvider` endpoint.
-- [ ] **`GOAL-C5-03`**: Execute pinned upstream external `Agentless` / `mini-swe-agent` + empirical-cost model-generated selector snapshots.
-- [ ] **`GOAL-C5-04`**: Execute counterbalanced 4–6 human developer debugging study (`docs/HUMAN_EVALUATION_PROTOCOL.md`) + multi-hunk `tqdm`/`youtube-dl` patch synthesis.
+### Completed Cycle 5 Goals (`2026-12-05`)
+- [x] **Cycle 5 Goal 0 (Reconcile & Qualify Cycle 4)**: Verified `12/104` Cycle 4 wall-clock overruns were single-call HTTP timeout mismatches, discovered `real-001` Windows clean-room lock false negative, and added genuine `psf/black` (`real-014, real-016`) + `youtube-dl #16` (`real-015`) + `tqdm #4` (`real-017`) (`32/32` cases across `5` OSS repos, `0` vault leaks).
+- [x] **Cycle 5 Goal 4 (Dynamic Counterfactual Probe Gate & Blind Red-Team Rounds)**: Implemented `_run_counterfactual_sweeps` (`I4 +0.5, M2 +0.5`), cutting blind red-team FSR from `70%–80%` (AST-only) to `1/12` (`8.3%`) on frozen Round 3 (`0/35` on R1+R2 recheck), plus post-audit `B1–B2, N2` closures (`97/97` tests passing).
+- [x] **Cycle 5 Goal 5 (LLM-Generated Candidate & Validity-Gated Selection Study)**: Executed `25` post-snapshot runs (`c5_natural_selector_study_qwen7b`); `validity_gated_eig_cost` achieved `4/5` (`80%`, `2,875 J/fix`) vs `2/5` (`40%`) for unpruned `eig_only`/`cheapest_first` and `1/5` (`20%`) for `llm_selector`.
+- [x] **Cycle 5 Goals 1, 2, 3, 6 (`152` Consolidated Runs: `repeats=3`, Pinned External `mini-swe-agent` `04d809ce`, & 4th `BugsInPy` Fix)**: Verified `real-017` (`tqdm #4`, `R2 +0.5`), `0/152` overruns `>5s`, `8/12` (`66.7% ± 14.4%`, `2,515 J/fix`) vs `0/12` `mini-swe-agent` (`T4 +0.5, M4 +0.5`), and `4.0x` downstream `mini-swe-agent` patched-file localization boost on Gemma4 (`12.5% -> 50.0%`).
+- [x] **Cycle 5 Independent Re-Audit**: Audited by `cycle5-independent-reaudit` (**`75.5 / 100.0`** recorded ledger; **`74.5 / 100.0`** strict outcome-only ledger) and closed post-audit `B1–B4, N2, N3` items.
+
+### Open Cycle 6 Priorities (Pre-Finals Dec 28–29)
+- [ ] **`GOAL-C6-02`**: Configure authorized cloud/mid-scale `OpenAICompatibleProvider` endpoint (`14B–70B+`) to solve `psf/black` (`real-014, real-016`) and `youtube-dl` (`real-004, real-008, real-015`) at `repeats >= 3`.
+- [ ] **`GOAL-C6-03`**: Execute counterbalanced 4–6 human developer debugging study (`docs/HUMAN_EVALUATION_PROTOCOL.md`).

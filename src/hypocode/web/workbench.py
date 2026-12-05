@@ -172,12 +172,27 @@ def _load_tournament_summaries(artifacts_dir: Path) -> list[dict[str, Any]]:
     return summaries
 
 
+def _load_selector_studies(artifacts_dir: Path) -> list[dict[str, Any]]:
+    """Load Cycle 4–5 experiment-selection study summaries."""
+    benches_dir = artifacts_dir / "benchmarks"
+    if not benches_dir.is_dir():
+        return []
+    studies: list[dict[str, Any]] = []
+    for sp in sorted(benches_dir.glob("*/natural_selector_summary.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            studies.append(json.loads(sp.read_text(encoding="utf-8")))
+        except Exception:
+            continue
+    return studies
+
+
 def build_workbench_bundle(config: HypoCodeConfig, *, live_server: bool = False) -> dict[str, Any]:
     """Assemble full JSON data bundle for the browser workbench."""
     repo = DatasetRepository(config.datasets_dir)
     cases = [c.model_dump(mode="json") for c in repo.list_cases()]
     benchmarks = [b.model_dump(mode="json") for b in load_benchmark_summaries(config.artifacts_dir)]
     tournaments = _load_tournament_summaries(config.artifacts_dir)
+    selector_studies = _load_selector_studies(config.artifacts_dir)
     runs = _collect_recorded_runs(config.artifacts_dir, max_runs=56)
     ollama_models = discover_ollama_models(config.ollama_base_url, timeout_seconds=1.5) if live_server else []
     auto_kind, auto_model = (
@@ -194,6 +209,7 @@ def build_workbench_bundle(config: HypoCodeConfig, *, live_server: bool = False)
         "cases": cases,
         "benchmarks": benchmarks,
         "tournaments": tournaments,
+        "selector_studies": selector_studies,
         "runs": runs,
     }
 
@@ -418,7 +434,7 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
   <nav class="top-tabs" role="tablist">
     <button class="active" data-tab="view-inspector">1. Scientific Investigation Explorer</button>
     <button data-tab="view-benchmarks">2. Multi-Strategy Benchmarks &amp; Sustainability</button>
-    <button data-tab="view-cases">3. 28-Case Dataset Catalog (Seeded + 4-Repo BugsInPy)</button>
+    <button data-tab="view-cases">3. 32-Case Dataset Catalog (Seeded + 5-Repo BugsInPy)</button>
     <button data-tab="view-live" id="tab-btn-live">4. Run Live Investigation</button>
   </nav>
 
@@ -477,16 +493,24 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
     <!-- TAB 2: BENCHMARKS & SUSTAINABILITY -->
     <section id="view-benchmarks" class="tab-view">
       <div class="card" id="tournaments-card" style="display:none;">
-        <h3><span>Cycle 4 Product-Role Discovery &amp; GPU Energy Tournaments (Matched Budget + Agentless-Style Local Baseline)</span></h3>
+        <h3><span>Cycle 4–5 Adaptive Debugging, External Baseline (<code>mini-swe-agent</code>) &amp; GPU Energy Tournaments</span></h3>
         <div class="controls-bar" style="margin-bottom:10px;">
-          <label for="tourn-select"><strong>Cycle 4 Tournament:</strong></label>
+          <label for="tourn-select"><strong>Tournament Suite:</strong></label>
           <select id="tourn-select" style="min-width:360px;"></select>
           <span id="tourn-meta" class="muted"></span>
         </div>
         <p class="muted" style="margin-top:0;">
-          Single-pass budget-matched comparisons of standalone baselines (<code>conventional</code>, local 3-stage <code>agentless</code> reproduction modeled after Xia et al. FSE'24, monolithic <code>hypocode</code>) against intelligence-layer handoffs (<code>H3</code>) and triggered escalation (<code>hypocode_escalated</code>) with direct <code>nvidia-smi</code> GPU power integration (Joules). Note: <code>Traced Supported Diag</code> requires a runtime-traced probe + supported hypothesis (0% by design for non-probe baselines).
+          Hard-budget-enforced comparisons across pinned external <code>SWE-agent/mini-swe-agent</code> (<code>04d809ce</code>), local 3-stage <code>agentless_direct_retry</code>, downstream diagnostic handoffs (<code>H3</code>), and adaptive escalation (<code>hypocode_escalated</code>) with direct <code>nvidia-smi</code> GPU power integration (Joules).
         </p>
         <div style="overflow-x:auto;"><table id="tourn-table"></table></div>
+      </div>
+
+      <div class="card" id="selectors-card" style="display:none;">
+        <h3><span>Cycle 5 Snapshot-Forked Natural Candidate &amp; Validity-Gated Selection Study</span></h3>
+        <p class="muted" style="margin-top:0;">
+          Conditional post-snapshot comparison across 5 cases (<code>N=25</code> runs; excludes shared pre-fork snapshot capture tokens/Joules; tool durations calibrated at tool-class level). Isolates pre-execution static validity pruning + selection policy.
+        </p>
+        <div style="overflow-x:auto;"><table id="selectors-table"></table></div>
       </div>
 
       <div class="controls-bar">
@@ -514,9 +538,9 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
     <!-- TAB 3: DATASET CATALOG -->
     <section id="view-cases" class="tab-view">
       <div class="card">
-        <h3><span>28 Reproducible Benchmark Cases (5 Dev Seeded • 10 Held-Out Seeded • 13 Held-Out Real-World BugsInPy)</span></h3>
+        <h3><span>32 Reproducible Benchmark Cases (5 Dev Seeded • 10 Held-Out Seeded • 17 Held-Out Real-World BugsInPy)</span></h3>
         <p class="muted" style="margin-top:0;">
-          Spans 4 real open-source Python repositories (<code>PySnooper</code>, <code>cookiecutter</code>, <code>black</code>, <code>tqdm</code>) plus 15 controlled seeded multi-module projects. Reference patches, root-cause ground truth, and hidden regression suites live strictly in <code>datasets/.evaluator_vault/</code> outside agent workspaces.
+          Spans 5 real open-source Python repositories (<code>PySnooper</code>, <code>cookiecutter</code>, <code>youtube-dl</code>, <code>tqdm</code>, <code>black</code>) alongside 15 controlled seeded multi-module projects. Reference patches, root-cause ground truth, and hidden regression suites live strictly in <code>datasets/.evaluator_vault/</code> outside agent workspaces.
         </p>
         <div style="overflow-x:auto;"><table id="cases-table"></table></div>
       </div>
@@ -1124,9 +1148,38 @@ _WORKBENCH_HTML_TEMPLATE = """<!DOCTYPE html>
         </tbody>`;
     }
 
+    function populateSelectorStudies() {
+      const ss = BUNDLE.selector_studies || [];
+      if (!ss.length) return;
+      document.getElementById('selectors-card').style.display = 'block';
+      const s = ss[0];
+      const aggs = s.aggregates || [];
+      document.getElementById('selectors-table').innerHTML = `
+        <thead><tr>
+          <th>Policy</th><th>Verified Fixes</th><th>Supported Diag (Any Valid Tool)</th>
+          <th>Valid Exps</th><th>Invalid/Skipped Exps</th><th>Wasted Edits</th>
+          <th>Post-Fork Tokens</th><th>Tokens / Fix</th><th>Post-Fork GPU (J)</th><th>GPU J / Fix</th>
+        </tr></thead>
+        <tbody>${aggs.map(a => `
+          <tr>
+            <td><code>${esc(a.policy)}</code></td>
+            <td><strong>${a.verified_fixes}/${a.runs} (${((a.verified_repair_rate || 0) * 100).toFixed(1)}%)</strong></td>
+            <td>${((a.traced_causal_diagnosis_rate || 0) * 100).toFixed(1)}%</td>
+            <td>${a.valid_evidence_experiments ?? 0}</td>
+            <td>${a.unnecessary_invalid_experiments ?? 0}</td>
+            <td>${a.wasted_edits ?? 0}</td>
+            <td>${a.total_tokens !== null && a.total_tokens !== undefined ? a.total_tokens.toLocaleString() : 'N/A'}</td>
+            <td><strong>${a.tokens_per_fix ? Math.round(a.tokens_per_fix).toLocaleString() : 'N/A'}</strong></td>
+            <td>${a.total_gpu_joules !== null && a.total_gpu_joules !== undefined ? Math.round(a.total_gpu_joules).toLocaleString() + ' J' : 'N/A'}</td>
+            <td><strong>${a.gpu_joules_per_fix ? Math.round(a.gpu_joules_per_fix).toLocaleString() + ' J' : 'N/A'}</strong></td>
+          </tr>`).join('')}
+        </tbody>`;
+    }
+
     initHeader();
     populateRuns();
     populateTournaments();
+    populateSelectorStudies();
     populateBenchmarks();
     populateCases();
   </script>

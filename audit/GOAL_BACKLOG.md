@@ -236,3 +236,19 @@
 2. **`GOAL-C5-02` (Multi-Repeat `repeats >= 3` Paired Statistical Evaluation & Frontier Cloud API — `I3 +0.5, T4 +0.5, M4 +0.5, S2 +1.0` -> `+2.5` pts)**: Run `repeats >= 3` paired tournaments with cryptographic config/prompt provenance manifests and evaluate at least one cloud `OpenAICompatibleProvider` model alongside local `gemma4:e4b` and `qwen2.5-coder:7b`.
 3. **`GOAL-C5-03` (Pinned External Upstream Baseline & Naturalistic Empirical-Cost Selector Study — `I2 +0.5, M2 +0.5, M4 +0.5` -> `+1.5` pts)**: Execute pinned upstream `Agentless` / `mini-swe-agent` directly on the held-out suite, and evaluate `EIG / Cost` on model-generated (non-authored) mixed-tool candidate snapshots using measured empirical tool durations.
 4. **`GOAL-C5-04` (Execute Human Developer Debugging Protocol & Large-Repo `tqdm`/`youtube-dl` Repairs — `R1 +0.5, R2 +0.5, S1 +1.0` -> `+2.0` pts)**: Run the counterbalanced 4–6 developer study in [HUMAN_EVALUATION_PROTOCOL.md](../docs/HUMAN_EVALUATION_PROTOCOL.md) and add multi-hunk patch synthesis to convert `100%` `tqdm` function localization into verified multi-location `tqdm` / `youtube-dl` repairs.
+
+---
+
+## 6. Cycle 5 Realized Outcomes (`73.5 -> 75.5` / Strict `72.5 -> 74.5`) & Cycle 6 Pre-Finals Backlog (`2026-12-05`)
+
+### 6.1 Cycle 5 Realized Outcomes (`+2.0` Audited Net Gain, `177` New Live Runs, `97/97` Tests, `32` Cases Across `5` OSS Repos)
+
+- **Goal 0 & Goal 4 (Counterfactual Evidence Integrity — `I4 +0.5, M2 +0.5`)**: Blind red-team testing proved AST-only checks suffered `70%–80%` unseen FSR; adding in-memory `_run_counterfactual_sweeps` reduced blind holdout FSR to **`1/12` (`8.3%` FSR, `2/10` FRR)** (`0/35` on R1+R2 recheck), with post-audit `B1–B2, N2` closures verified in `tests/test_probe_validity.py`.
+- **Goal 1, 2, 3, 6 (Multi-Trial `repeats=3`, Pinned External `mini-swe-agent` `04d809ce`, & 4th `BugsInPy` Repair — `T4 +0.5, M4 +0.5, R2 +0.5`)**: Achieved **4th distinct `BugsInPy` repair across 3rd repaired OSS repo (`real-017` `tqdm #4`)**, `0/152` overruns `>5s`, `8/12` (`66.7% ± 14.4%`, `2,515 J/fix`) vs `0/12` external `mini-swe-agent` (`61,846 J`) on 3-repeat Qwen7B, `4.0x` symmetric downstream patched-file localization boost (`12.5% -> 50.0%`) for `mini-swe-agent` on Gemma4 (`r2`), and honest regime qualification where `agentless_direct_retry` (`9/12`, `2,193 J/fix`) edges escalation on directly localizable stack traces.
+- **Goal 5 (Post-Snapshot Validity Pruning — Descriptive `4/5` vs `2/5` / `1/5`)**: Proved static pre-execution validity pruning doubles verified fixes (`4/5 = 80%`, `2,875 J/fix`) over unpruned `eig_only`/`cheapest_first` (`2/5 = 40%`) and `llm_selector` (`1/5 = 20%`, `18,993 J/fix`) on LLM-generated candidate sets.
+
+### 6.2 Next Highest-Value Goals (Pre-Dec 10 Submission & Dec 28–29 Cairo Finals)
+
+1. **`GOAL-C6-01` (Immediate Pre-Dec 10 Human Submission — `P1 +1.0, P3 +0.5` -> `+1.5` pts + Unblocks Screening)**: Record & upload the `4:30` working demo video (`SUB-01`), submit the official Google Form proposal (`SUB-03`), and obtain the Dean-signed Faculty Endorsement Letter (`SUB-04` / `ADM-01..05`).
+2. **`GOAL-C6-02` (Frontier / Mid-Scale Cloud Model Evaluation on Hard `black` & `youtube-dl` Bugs — `S1 +1.0, S2 +1.0, I3 +0.5` -> `+2.5` pts)**: Configure an authorized `OpenAICompatibleProvider` endpoint (`14B–70B+` or frontier coder) to convert HypoCode's `75%–100%` localization on `psf/black` (`real-014, real-016`) and `youtube-dl` (`real-004, real-008, real-015`) into verified multi-hundred-file OSS repairs (`repeats >= 3`).
+3. **`GOAL-C6-03` (Human Developer Debugging Study & End-to-End Natural Cost Crossover — `R1 +0.5, I2 +0.5` -> `+1.0` pt)**: Execute the counterbalanced 4–6 participant developer protocol ([HUMAN_EVALUATION_PROTOCOL.md](../docs/HUMAN_EVALUATION_PROTOCOL.md)) and run an end-to-end (non-snapshot) `N >= 15` multi-tool selection study including full capture costs.

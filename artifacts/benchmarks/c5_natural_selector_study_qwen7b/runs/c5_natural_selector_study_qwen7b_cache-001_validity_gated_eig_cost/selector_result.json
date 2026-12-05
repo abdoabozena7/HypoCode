@@ -1,0 +1,21 @@
+{
+  "case_id": "cache-001",
+  "policy": "validity_gated_eig_cost",
+  "engine_sha256": "cadc9dba167e8368d509bc86991db2d8c15a03c231a6cf26809dca65017a591f",
+  "first_selected_id": "E1",
+  "final_status": "failed_verification",
+  "verified_fixed": false,
+  "traced_supported_diagnosis": false,
+  "exact_func_hit": true,
+  "experiments_executed": 4,
+  "valid_evidence_count": 1,
+  "unnecessary_invalid_experiments": 3,
+  "wasted_edits": 2,
+  "incurred_empirical_tool_seconds": 1.37,
+  "total_tokens": 6968,
+  "duration_seconds": 56.46,
+  "sample_count": 96,
+  "failed_queries": 0,
+  "gpu_energy_joules": 4162.58,
+  "peak_vram_mib": 4235.0
+}

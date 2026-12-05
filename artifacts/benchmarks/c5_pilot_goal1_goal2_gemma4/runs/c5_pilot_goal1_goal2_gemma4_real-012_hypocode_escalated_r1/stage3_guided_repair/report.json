@@ -1,0 +1,50 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1_s3_repair",
+  "case_id": "real-012",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "agentless",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting progress metrics with unit_scale=True renders values such as 9999 as '10.00K' instead of '10.0K' (failing to advance SI prefixes cleanly at rounding boundaries), and calling len() on a manually updated tqdm(total=N) instance without an iterable raises TypeError.",
+  "reproduction_command": "pytest -q -c setup.cfg -o python_files=tests_*.py tqdm/tests/tests_tqdm.py::test_si_format tqdm/tests/tests_tqdm.py::test_update",
+  "started_at": "2026-12-05T14:01:42.371702+00:00",
+  "completed_at": "2026-12-05T14:02:42.711151+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded",
+  "reproduction_evidence_ref": "art_0015_4aff8875",
+  "hypotheses": [],
+  "experiments": [],
+  "evidence_records": [],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The bug report highlights two distinct issues, both pointing to `tqdm/_tqdm.py`. \n\n1. **SI Prefix Formatting (`test_si_format` failure):** The assertion failure for 9999 suggests that the logic within `format_meter` (lines 72-170) incorrectly handles rounding boundaries when `unit_scale=True`, causing '10.0K' to be rendered as '10.00K'. This indicates a flaw in how floating-point numbers are formatted or scaled up at powers of ten.\n\n2. **`len()` on Manual Update (`test_update` failure):** The `TypeError: object of type 'NoneType' has no len()` when calling `len(progressbar)` after manual updates (when `iterable=None`) points directly to the implementation of `__len__` (lines 362-363). In this scenario, `self.iterable` is likely being set or accessed incorrectly, resulting in `None` instead of a countable object when the progress bar is initialized without an iterable but updated manually.",
+  "root_cause_evidence_refs": [
+    "art_0015_4aff8875"
+  ],
+  "suspected_root_cause_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "suspected_root_cause_functions": [
+    "format_meter",
+    "__len__"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 6,
+    "model_calls": 3,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 60.338951,
+    "input_tokens": 3183,
+    "output_tokens": 312,
+    "total_tokens": 3495,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1\\stage3_guided_repair",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_gemma4\\runs\\c5_pilot_goal1_goal2_gemma4_real-012_hypocode_escalated_r1\\stage3_guided_repair\\events.jsonl"
+}

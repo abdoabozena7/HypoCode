@@ -1,0 +1,12 @@
+diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py
+index df6414e..9ba3208 100644
+--- a/tqdm/_tqdm.py
++++ b/tqdm/_tqdm.py
+@@ -15,6 +15,7 @@ from ._utils import _supports_unicode, _environ_cols_wrapper, _range, _unich, \
+     _term_move_up, _unicode, WeakSet, _basestring, _OrderedDict, \
+     Comparable, RE_ANSI
+ from ._monitor import TMonitor
++def tqdm(iterable, total=None, ...):
+ # native libraries
+ import sys
+ from numbers import Number

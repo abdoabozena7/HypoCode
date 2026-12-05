@@ -1,0 +1,21 @@
+{
+  "artifact_id": "art_0001_84c69167",
+  "invocation_id": "inv_0001_84c69167",
+  "tool_name": "list_files",
+  "validated_arguments": {
+    "directory": ".",
+    "pattern": "*",
+    "max_depth": 4
+  },
+  "exit_status": 0,
+  "raw_stdout": ".coveragerc\n.gitattributes\n.github/CODEOWNERS\n.github/ISSUE_TEMPLATE.md\n.github/PULL_REQUEST_TEMPLATE.md\n.gitignore\n.hypocode_bugsinpy_commit\n.mailmap\n.readme.rst\n.style.yapf\n.tqdm.1.md\n.travis.yml\nCONTRIBUTING.md\nDEMO.ipynb\nLICENCE\nMANIFEST.in\nMakefile\nREADME.rst\nasv.conf.json\nbenchmarks/__init__.py\nbenchmarks/benchmarks.py\ncodecov.yml\ndemo.yml\nexamples/7zx.py\nexamples/include_no_requirements.py\nexamples/pandas_progress_apply.py\nexamples/parallel_bars.py\nexamples/redirect_print.py\nexamples/simple_examples.py\nexamples/tqdm_wget.py\nimages/logo.gif\nimages/tqdm-jupyter-1.gif\nimages/tqdm-jupyter-2.gif\nimages/tqdm-jupyter-3.gif\nimages/tqdm.gif\nlogo.png\nmkdocs.py\nrequirements-dev.txt\nsetup.cfg\nsetup.py\ntox.ini\ntqdm/__init__.py\ntqdm/__main__.py\ntqdm/_main.py\ntqdm/_monitor.py\ntqdm/_tqdm.py\ntqdm/_tqdm_gui.py\ntqdm/_tqdm_notebook.py\ntqdm/_tqdm_pandas.py\ntqdm/_utils.py\ntqdm/_version.py\ntqdm/auto/__init__.py\ntqdm/autonotebook/__init__.py\ntqdm/tests/tests_main.py\ntqdm/tests/tests_pandas.py\ntqdm/tests/tests_perf.py\ntqdm/tests/tests_synchronisation.py\ntqdm/tests/tests_tqdm.py\ntqdm/tests/tests_version.py\ntqdm/tqdm.1",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.004164700163528323,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:44:34.177880+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_659b807a",
+  "invocation_id": "inv_0007_659b807a",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..794183c 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -319,7 +319,7 @@ class tqdm(Comparable):\n             total = None\n \n         # apply custom scale if necessary\n-        if unit_scale and unit_scale not in (True, 1):\n+        if unit_scale and unit_scale not in (True, 1) and total is not None:\n             total *= unit_scale\n             n *= unit_scale\n             if rate:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.1346734999679029,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..794183c 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -319,7 +319,7 @@ class tqdm(Comparable):\n             total = None\n \n         # apply custom scale if necessary\n-        if unit_scale and unit_scale not in (True, 1):\n+        if unit_scale and unit_scale not in (True, 1) and total is not None:\n             total *= unit_scale\n             n *= unit_scale\n             if rate:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:48:55.096339+00:00"
+}

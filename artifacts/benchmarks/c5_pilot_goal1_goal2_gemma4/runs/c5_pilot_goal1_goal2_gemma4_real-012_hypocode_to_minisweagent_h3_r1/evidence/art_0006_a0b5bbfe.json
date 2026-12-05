@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0006_a0b5bbfe",
+  "invocation_id": "inv_0006_a0b5bbfe",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from tqdm._tqdm import tqdm\nimport tempfile\ndir = tempfile.TemporaryDirectory()\ntry:\n    # Simulate the failing scenario: initialized with total, but no iterable context.\n    with tqdm(total=2, file=open(dir.name + '/test_output.log')) as p:\n        p.update(1)\n        # The failure point is calling len() here when self.iterable might be None\n        try:\n            len(p)\n            print('DIAG_H1_CLEAN') # Should not reach here if TypeError occurs\n        except TypeError:\n            print('DIAG_H1_BUG') # Expecting the bug marker on TypeError\nfinally:\n    dir.cleanup()",
+    "description": "Test len() call on manually updated tqdm instance"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test len() call on manually updated tqdm instance)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.2024336000904441,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:55:19.836996+00:00"
+}

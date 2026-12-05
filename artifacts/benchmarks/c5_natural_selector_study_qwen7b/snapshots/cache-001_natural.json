@@ -1,0 +1,317 @@
+{
+  "case_id": "cache-001",
+  "model": "qwen2.5-coder:7b",
+  "empirical_tool_seconds": {
+    "read_file": 0.05,
+    "search_code": 0.05,
+    "run_probe": 0.3424,
+    "run_command": 0.7802,
+    "run_tests": 0.766,
+    "list_files": 0.05,
+    "inspect_git_diff": 0.05,
+    "collect_environment_info": 0.3424
+  },
+  "reproduction_output": "STDOUT:\n.F                                                                       [100%]\n================================== FAILURES ===================================\n___________ test_same_tenant_distinct_user_segments_do_not_collide ____________\n\n    def test_same_tenant_distinct_user_segments_do_not_collide() -> None:\n        resolver, _, _ = _setup_resolver()\n        first = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"pro\"}, now=10.0)\n        second = resolver.evaluate(\"ai_search\", \"acme\", traits={\"plan_tier\": \"free\"}, now=12.0)\n    \n        assert first.enabled is True\n        assert first.variant == \"vector_v2\"\n>       assert second.enabled is False\nE       AssertionError: assert True is False\nE        +  where True = EvaluationResult(flag_name='ai_search', tenant_id='acme', enabled=True, variant='vector_v2', matched_rule='pro_tier').enabled\n\ntests\\test_reproduce.py:47: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_same_tenant_distinct_user_segments_do_not_collide\n1 failed, 1 passed in 0.09s\n\nSTDERR:",
+  "reproduction_evidence_ref": "art_0002_82550fb1",
+  "workspace_files": {
+    "flagcache/resolver.py": "from __future__ import annotations\n\nfrom typing import Any\n\nfrom flagcache.backend import CacheBackend\nfrom flagcache.models import EvaluationResult, FlagDefinition\n\n\ndef _build_cache_key(tenant_id: str, flag_name: str, traits: dict[str, Any] | None) -> str:\n    normalized_tenant = tenant_id.strip().lower()\n    normalized_flag = flag_name.strip()\n    return f\"{normalized_tenant}::{normalized_flag}\"\n\n\nclass FeatureFlagResolver:\n    def __init__(self, backend: CacheBackend) -> None:\n        self._backend = backend\n        self._flags: dict[str, FlagDefinition] = {}\n\n    def register(self, definition: FlagDefinition) -> None:\n        self._flags[definition.name] = definition\n        self._backend.delete_by_tag(f\"flag:{definition.name}\")\n\n    def evaluate(\n        self,\n        flag_name: str,\n        tenant_id: str,\n        traits: dict[str, Any] | None = None,\n        now: float = 0.0,\n    ) -> EvaluationResult:\n        effective_traits = dict(traits or {})\n        cache_key = _build_cache_key(tenant_id, flag_name, effective_traits)\n        cached = self._backend.get(cache_key, now=now)\n        if cached is not None:\n            return cached\n\n        definition = self._flags.get(flag_name)\n        if definition is None:\n            raise KeyError(f\"Unknown feature flag: {flag_name}\")\n\n        if tenant_id in definition.tenant_overrides:\n            forced = definition.tenant_overrides[tenant_id]\n            result = EvaluationResult(\n                flag_name=flag_name,\n                tenant_id=tenant_id,\n                enabled=forced,\n                variant=\"tenant_override\" if forced else \"disabled\",\n                matched_rule=\"tenant_override\",\n            )\n        else:\n            result = self._evaluate_rules(definition, tenant_id, effective_traits)\n\n        self._backend.put(\n            cache_key,\n            result,\n            tags={f\"tenant:{tenant_id}\", f\"flag:{flag_name}\"},\n            now=now,\n        )\n        return result\n\n    @staticmethod\n    def _evaluate_rules(\n        definition: FlagDefinition,\n        tenant_id: str,\n        traits: dict[str, Any],\n    ) -> EvaluationResult:\n        for rule in definition.rules:\n            if rule.matches(traits):\n                return EvaluationResult(\n                    flag_name=definition.name,\n                    tenant_id=tenant_id,\n                    enabled=rule.enabled,\n                    variant=rule.variant,\n                    matched_rule=rule.name,\n                )\n        return EvaluationResult(\n            flag_name=definition.name,\n            tenant_id=tenant_id,\n            enabled=definition.default_enabled,\n            variant=definition.default_variant,\n            matched_rule=None,\n        )",
+    "flagcache/__init__.py": "from flagcache.backend import CacheBackend\nfrom flagcache.invalidator import TagInvalidator\nfrom flagcache.models import EvaluationResult, FlagDefinition, SegmentRule\nfrom flagcache.resolver import FeatureFlagResolver\n\n__all__ = [\n    \"CacheBackend\",\n    \"EvaluationResult\",\n    \"FeatureFlagResolver\",\n    \"FlagDefinition\",\n    \"SegmentRule\",\n    \"TagInvalidator\",\n]",
+    "flagcache/backend.py": "from __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom typing import Any\n\n\n@dataclass\nclass _CacheEntry:\n    value: Any\n    expires_at: float\n    tags: frozenset[str]\n\n\nclass CacheBackend:\n    def __init__(self, ttl_seconds: float = 60.0) -> None:\n        self._ttl_seconds = ttl_seconds\n        self._entries: dict[str, _CacheEntry] = {}\n\n    def get(self, key: str, now: float = 0.0) -> Any | None:\n        entry = self._entries.get(key)\n        if entry is None:\n            return None\n        if now >= entry.expires_at:\n            del self._entries[key]\n            return None\n        return entry.value\n\n    def put(self, key: str, value: Any, tags: set[str], now: float = 0.0) -> None:\n        self._entries[key] = _CacheEntry(\n            value=value,\n            expires_at=now + self._ttl_seconds,\n            tags=frozenset(tags),\n        )\n\n    def delete_by_tag(self, tag: str) -> int:\n        to_remove = [k for k, entry in self._entries.items() if tag in entry.tags]\n        for key in to_remove:\n            del self._entries[key]\n        return len(to_remove)\n\n    def size(self) -> int:\n        return len(self._entries)",
+    "flagcache/invalidator.py": "from __future__ import annotations\n\nfrom flagcache.backend import CacheBackend\n\n\nclass TagInvalidator:\n    def __init__(self, backend: CacheBackend) -> None:\n        self._backend = backend\n\n    def invalidate_tenant(self, tenant_id: str) -> int:\n        return self._backend.delete_by_tag(f\"tenant:{tenant_id}\")\n\n    def invalidate_flag(self, flag_name: str) -> int:\n        return self._backend.delete_by_tag(f\"flag:{flag_name}\")",
+    "flagcache/models.py": "from __future__ import annotations\n\nfrom dataclasses import dataclass, field\nfrom typing import Any\n\n\n@dataclass(frozen=True)\nclass SegmentRule:\n    name: str\n    required_traits: dict[str, Any]\n    enabled: bool\n    variant: str = \"default\"\n\n    def matches(self, traits: dict[str, Any]) -> bool:\n        for key, expected in self.required_traits.items():\n            if traits.get(key) != expected:\n                return False\n        return True\n\n\n@dataclass\nclass FlagDefinition:\n    name: str\n    default_enabled: bool = False\n    default_variant: str = \"control\"\n    rules: list[SegmentRule] = field(default_factory=list)\n    tenant_overrides: dict[str, bool] = field(default_factory=dict)\n\n\n@dataclass(frozen=True)\nclass EvaluationResult:\n    flag_name: str\n    tenant_id: str\n    enabled: bool\n    variant: str\n    matched_rule: str | None = None"
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises because the cache backend is not properly invalidating old entries when new evaluations are made. This leads to stale data being returned for subsequent evaluations.",
+      "suspected_files": [
+        "flagcache/backend.py"
+      ],
+      "suspected_functions": [
+        "CacheBackend.get",
+        "CacheBackend.put"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `FeatureFlagResolver` class is not correctly handling the evaluation of rules when traits change. It might be incorrectly reusing results from previous evaluations without properly checking for trait changes.",
+      "suspected_files": [
+        "flagcache/resolver.py"
+      ],
+      "suspected_functions": [
+        "FeatureFlagResolver.evaluate",
+        "_evaluate_rules"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `SegmentRule` class might be incorrectly matching traits, leading to incorrect evaluations. This could happen if the trait comparison logic is flawed.",
+      "suspected_files": [
+        "flagcache/models.py"
+      ],
+      "suspected_functions": [
+        "SegmentRule.matches"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check Cache Backend Invalidation Logic",
+      "what_is_tested": "Verify if the cache backend is properly invalidating old entries when new evaluations are made.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "E1_PASS"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "E1_FAIL"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.backend import CacheBackend\n\ncache = CacheBackend()\nkey1 = 'acme::ai_search'\nkey2 = 'acme::ai_search'\n\n# Simulate evaluations with different traits\ntraits1 = {'plan_tier': 'pro'}\ntraits2 = {'plan_tier': 'free'}\n\n# Evaluate first time\nresult1 = cache.get(key1, now=10.0)\nif result1 is None:\n    print('E1_PASS')\nelse:\n    print('E1_FAIL')\n\n# Invalidate cache for tenant\ninvalidator = TagInvalidator(cache)\ninvalidator.invalidate_tenant('acme')\n\n# Evaluate second time with different traits\nresult2 = cache.get(key2, now=12.0)\nif result2 is None:\n    print('E1_PASS')\nelse:\n    print('E1_FAIL')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "E1_PASS",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('E1_PASS')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E2",
+      "title": "Check FeatureFlagResolver Evaluation Logic",
+      "what_is_tested": "Verify if the `FeatureFlagResolver` class is correctly handling the evaluation of rules when traits change.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "E2_FAIL"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "E2_PASS"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.resolver import FeatureFlagResolver\nfrom flagcache.backend import CacheBackend\n\nresolver = FeatureFlagResolver(CacheBackend())\n\n# Simulate evaluations with different traits\ntraits1 = {'plan_tier': 'pro'}\ntraits2 = {'plan_tier': 'free'}\n\n# Evaluate first time\nresult1 = resolver.evaluate('ai_search', 'acme', traits=traits1, now=10.0)\nif result1.enabled:\n    print('E2_PASS')\nelse:\n    print('E2_FAIL')\n\n# Evaluate second time with different traits\nresult2 = resolver.evaluate('ai_search', 'acme', traits=traits2, now=12.0)\nif not result2.enabled:\n    print('E2_PASS')\nelse:\n    print('E2_FAIL')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "E2_PASS",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('E2_PASS')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Check SegmentRule Matching Logic",
+      "what_is_tested": "Verify if the `SegmentRule` class is correctly matching traits, leading to incorrect evaluations.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "E3_FAIL"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "E3_PASS"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.models import SegmentRule\n\n# Create a rule that matches 'plan_tier': 'pro'\nrule = SegmentRule('pro_rule', {'plan_tier': 'pro'}, True)\n\n# Check if the rule matches traits with 'plan_tier': 'free'\ntraits = {'plan_tier': 'free'}\nif not rule.matches(traits):\n    print('E3_PASS')\nelse:\n    print('E3_FAIL')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "E3_PASS",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('E3_PASS')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E4",
+      "title": "Run Unit Tests with Different Trait Order",
+      "what_is_tested": "Verify if the issue persists when evaluating 'free' first and 'pro' second.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "Exit code is non-zero"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "Exit code is zero"
+        }
+      },
+      "tool_name": "run_tests",
+      "tool_arguments": {},
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.766,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_nonzero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_nonzero('')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E5",
+      "title": "Check Cache Backend Size After Invalidation",
+      "what_is_tested": "Verify if the cache backend size decreases after invalidating a tenant.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "E5_PASS"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "E5_FAIL"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from flagcache.backend import CacheBackend\n\ncache = CacheBackend()\nkey1 = 'acme::ai_search'\n\n# Simulate an evaluation\ntraits = {'plan_tier': 'pro'}\nresult = cache.get(key1, now=10.0)\nif result is None:\n    print('E5_PASS')\nelse:\n    print('E5_FAIL')\n\n# Invalidate cache for tenant\ninvalidator = TagInvalidator(cache)\ninvalidator.invalidate_tenant('acme')\n\n# Check if the cache size has decreased\nif len(cache._entries) == 0:\n    print('E5_PASS')\nelse:\n    print('E5_FAIL')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "E5_PASS",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('E5_PASS')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ]
+}

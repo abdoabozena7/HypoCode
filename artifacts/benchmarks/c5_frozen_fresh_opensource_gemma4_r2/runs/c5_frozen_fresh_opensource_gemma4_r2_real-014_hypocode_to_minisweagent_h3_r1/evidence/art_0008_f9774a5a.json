@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0008_f9774a5a",
+  "invocation_id": "inv_0008_f9774a5a",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from pkg.mod import format_file_in_place\n# Setup: Create an empty file for testing\ntemp_dir = tempfile.TemporaryDirectory()\nempty_path = Path(temp_dir.name) / \"empty_input.py\"\nempty_path.write_bytes(b'')\n\ntry:\n    format_file_in_place(empty_path, 3, False)\nexcept IndexError:\n    print('DIAG_H1_BUG') # Catching the expected crash if H1/H2/H3 is true\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Test parsing of empty source string via format_file_in_place"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test parsing of empty source string via format_file_in_place)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18760189996100962,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:36:36.914849+00:00"
+}

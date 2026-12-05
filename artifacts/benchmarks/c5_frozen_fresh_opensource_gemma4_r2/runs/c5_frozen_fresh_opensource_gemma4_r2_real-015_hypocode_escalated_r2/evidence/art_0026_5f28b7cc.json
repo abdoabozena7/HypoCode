@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0026_5f28b7cc",
+  "invocation_id": "inv_0026_5f28b7cc",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "youtube_dl/utils.py",
+    "edits": [
+      {
+        "old_text": "    for k, v in LEGACY_NAMESPACES:\n        for ns in v:\n            dfxp_data = dfxp_data.replace(ns, k)\n\n    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))",
+        "new_text": "    if isinstance(dfxp_data, bytes): \n        try: \n            # Try decoding as UTF-8 first, which is common for modern streams\n            dfxp_data = dfxp_data.decode('utf-8')\n        except UnicodeDecodeError:\n            try: \n                # Fallback to 'latin-1' for maximum compatibility with arbitrary raw bytes\n                dfxp_data = dfxp_data.decode('latin-1')\n            except Exception:\n                # If decoding fails completely, treat it as a string representation of the bytes if possible\n                dfxp_data = str(dfxp_data)\n    elif not isinstance(dfxp_data, str):\n        raise TypeError('dfxp_data must be str or bytes')\n\n    for k, v in LEGACY_NAMESPACES:\n        for ns in v:\n            dfxp_data = dfxp_data.replace(ns, k)\n\n    # Now that dfxp_data is guaranteed to be a string (or we raised an error), encode it for the parser\n    dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))"
+      }
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "Applied verified patch to youtube_dl/utils.py\ndiff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..25d685a 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2670,10 +2670,25 @@ def dfxp2srt(dfxp_data):\n         parser.feed(xml.etree.ElementTree.tostring(node))\n         return parser.close()\n \n+    if isinstance(dfxp_data, bytes): \n+        try: \n+            # Try decoding as UTF-8 first, which is common for modern streams\n+            dfxp_data = dfxp_data.decode('utf-8')\n+        except UnicodeDecodeError:\n+            try: \n+                # Fallback to 'latin-1' for maximum compatibility with arbitrary raw bytes\n+                dfxp_data = dfxp_data.decode('latin-1')\n+            except Exception:\n+                # If decoding fails completely, treat it as a string representation of the bytes if possible\n+                dfxp_data = str(dfxp_data)\n+    elif not isinstance(dfxp_data, str):\n+        raise TypeError('dfxp_data must be str or bytes')\n+\n     for k, v in LEGACY_NAMESPACES:\n         for ns in v:\n             dfxp_data = dfxp_data.replace(ns, k)\n \n+    # Now that dfxp_data is guaranteed to be a string (or we raised an error), encode it for the parser\n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.570606900146231,
+  "affected_files": [
+    "youtube_dl/utils.py"
+  ],
+  "git_diff_after": "diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py\nindex 9e4492d..25d685a 100644\n--- a/youtube_dl/utils.py\n+++ b/youtube_dl/utils.py\n@@ -2670,10 +2670,25 @@ def dfxp2srt(dfxp_data):\n         parser.feed(xml.etree.ElementTree.tostring(node))\n         return parser.close()\n \n+    if isinstance(dfxp_data, bytes): \n+        try: \n+            # Try decoding as UTF-8 first, which is common for modern streams\n+            dfxp_data = dfxp_data.decode('utf-8')\n+        except UnicodeDecodeError:\n+            try: \n+                # Fallback to 'latin-1' for maximum compatibility with arbitrary raw bytes\n+                dfxp_data = dfxp_data.decode('latin-1')\n+            except Exception:\n+                # If decoding fails completely, treat it as a string representation of the bytes if possible\n+                dfxp_data = str(dfxp_data)\n+    elif not isinstance(dfxp_data, str):\n+        raise TypeError('dfxp_data must be str or bytes')\n+\n     for k, v in LEGACY_NAMESPACES:\n         for ns in v:\n             dfxp_data = dfxp_data.replace(ns, k)\n \n+    # Now that dfxp_data is guaranteed to be a string (or we raised an error), encode it for the parser\n     dfxp = compat_etree_fromstring(dfxp_data.encode('utf-8'))\n     out = []\n     paras = dfxp.findall(_x('.//ttml:p')) or dfxp.findall('.//p')\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:43:34.886168+00:00"
+}

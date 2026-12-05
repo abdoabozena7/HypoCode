@@ -1,0 +1,76 @@
+{
+  "artifact_id": "art_0009_a478772c",
+  "invocation_id": "inv_0009_a478772c",
+  "tool_name": "run_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e1",
+    "timeout_seconds": 30.0,
+    "args": [],
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      ".hypocode_probes/_hypocode_trace_runner.py",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_1191a8aeb7",
+      "D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_natural_selector_study_qwen7b\\s_1191a8aeb7\\.hypocode_probes\\probe_e1.trace.json",
+      ".hypocode_probes/probe_e1.py"
+    ]
+  },
+  "exit_status": 0,
+  "raw_stdout": "False\nFalse\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.5607525000814348,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": {
+    "executed_workspace_files": [
+      "cfgstack/__init__.py",
+      "cfgstack/defaults.py",
+      "cfgstack/env_parser.py",
+      "cfgstack/loader.py"
+    ],
+    "executed_workspace_functions": [
+      "cfgstack/env_parser.py:_parse_bool"
+    ],
+    "counterfactual_runs": [
+      {
+        "stub": "cf_zero",
+        "exit_status": 0,
+        "stdout": "0\n0\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_neg_int",
+        "exit_status": 0,
+        "stdout": "-314159\n-314159\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_bool_false",
+        "exit_status": 0,
+        "stdout": "False\nFalse\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_alt_str",
+        "exit_status": 0,
+        "stdout": "__CF_ALT__\n__CF_ALT__\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_none",
+        "exit_status": 0,
+        "stdout": "None\nNone\n",
+        "stderr": ""
+      },
+      {
+        "stub": "cf_noop_callable",
+        "exit_status": 0,
+        "stdout": "<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x0000011DCCC75F80>\n<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x0000011DCCC75F80>\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "created_at": "2026-12-05T14:24:01.073524+00:00"
+}

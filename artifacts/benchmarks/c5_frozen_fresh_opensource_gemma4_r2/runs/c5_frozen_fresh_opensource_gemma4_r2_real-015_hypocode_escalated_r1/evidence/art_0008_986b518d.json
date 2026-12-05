@@ -1,0 +1,19 @@
+{
+  "artifact_id": "art_0008_986b518d",
+  "invocation_id": "inv_0008_986b518d",
+  "tool_name": "reset_workspace",
+  "validated_arguments": {
+    "clean_probes": true
+  },
+  "exit_status": 0,
+  "raw_stdout": "Workspace reset to baseline commit 14ad4e54fc53790b4e8b41519739e87c5ce285e6 (clean_probes=True)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.18802460003644228,
+  "affected_files": [],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:49:31.729501+00:00"
+}

@@ -1,0 +1,127 @@
+{
+  "run_id": "c5_pilot_goal1_goal2_qwen7b_real-013_hypocode_to_minisweagent_h3_r1_diag",
+  "case_id": "real-013",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Loading a template context JSON file containing non-ASCII UTF-8 characters (such as accented names) via cookiecutter.generate.generate_context corrupts the decoded string values or fails on hosts whose default locale is not UTF-8.",
+  "reproduction_command": "pytest -q tests/test_generate_context.py::test_generate_context_decodes_non_ascii_chars",
+  "started_at": "2026-12-05T13:21:54.365591+00:00",
+  "completed_at": "2026-12-05T13:23:29.104491+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Wall-clock budget exceeded during model call.",
+  "reproduction_evidence_ref": "art_0002_60bf29dc",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The issue arises from the `json.load` function not correctly handling UTF-8 encoded strings when the default locale is not set to UTF-8.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The problem might be due to an incorrect encoding assumption in the `open` function when reading the JSON file, leading to corrupted data.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The issue could be related to how non-ASCII characters are being handled in the `OrderedDict` when it is populated from the JSON file.",
+      "suspected_files": [
+        "cookiecutter/generate.py"
+      ],
+      "suspected_functions": [
+        "generate_context"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_60bf29dc",
+      "invocation_id": "inv_0002_60bf29dc",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T13:21:55.726972+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [],
+  "suspected_root_cause_functions": [],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 0,
+    "tool_calls": 5,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 94.738905,
+    "input_tokens": 2518,
+    "output_tokens": 221,
+    "total_tokens": 2739,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-013_hypocode_to_minisweagent_h3_r1\\phase1_hypocode_diag",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_pilot_goal1_goal2_qwen7b\\runs\\c5_pilot_goal1_goal2_qwen7b_real-013_hypocode_to_minisweagent_h3_r1\\phase1_hypocode_diag\\events.jsonl"
+}

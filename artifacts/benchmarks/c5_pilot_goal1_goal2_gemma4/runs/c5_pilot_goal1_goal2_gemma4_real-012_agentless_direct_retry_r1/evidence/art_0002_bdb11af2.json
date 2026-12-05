@@ -1,0 +1,42 @@
+{
+  "artifact_id": "art_0002_bdb11af2",
+  "invocation_id": "inv_0002_bdb11af2",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_si_format",
+      "tqdm/tests/tests_tqdm.py::test_update"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_si_format",
+      "tqdm/tests/tests_tqdm.py::test_update"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 1,
+  "raw_stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_______________________________ test_si_format ________________________________\n\n    def test_si_format():\n        \"\"\" Test SI unit prefixes \"\"\"\n        assert '9.00 ' in format_meter(1, 9, 1, unit_scale=True, unit='B')\n        assert '99.0 ' in format_meter(1, 99, 1, unit_scale=True)\n        assert '999 ' in format_meter(1, 999, 1, unit_scale=True)\n        assert '9.99K ' in format_meter(1, 9994, 1, unit_scale=True)\n>       assert '10.0K ' in format_meter(1, 9999, 1, unit_scale=True)\nE       AssertionError: assert '10.0K ' in '  0%|          | 1.00/10.00K [00:01<2:46:38, 1.00it/s]'\nE        +  where '  0%|          | 1.00/10.00K [00:01<2:46:38, 1.00it/s]' = format_meter(1, 9999, 1, unit_scale=True)\n\ntqdm\\tests\\tests_tqdm.py:52: AssertionError\n_________________________________ test_update _________________________________\n\n    def test_update():\n        \"\"\" Test manual creation and updates \"\"\"\n        our_file = StringIO()\n        progressbar = tqdm(total=2, file=our_file, miniters=1)\n>       assert len(progressbar) == 2\n               ^^^^^^^^^^^^^^^^\n\ntqdm\\tests\\tests_tqdm.py:195: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tqdm._tqdm.tqdm object at 0x0000016102835A90>\n\n    def __len__(self):\n>       return len(self.iterable)\n               ^^^^^^^^^^^^^^^^^^\nE       TypeError: object of type 'NoneType' has no len()\n\ntqdm\\_tqdm.py:363: TypeError\n=========================== short test summary info ===========================\nFAILED tqdm/tests/tests_tqdm.py::test_si_format - AssertionError: assert '10....\nFAILED tqdm/tests/tests_tqdm.py::test_update - TypeError: object of type 'Non...\n2 failed in 0.20s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 1.9507037999574095,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T13:57:36.388159+00:00"
+}

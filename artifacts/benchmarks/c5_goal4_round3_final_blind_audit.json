@@ -1,0 +1,2164 @@
+{
+  "benchmark_id": "c5_goal4_round3_final_blind_audit",
+  "generated_at": "2026-12-05T12:27:56.451686+00:00",
+  "methodology": "Round 3 final frozen holdout check: 12 brand-new unseen adversarial probes (r3_adv_01..12) and 10 brand-new unseen valid diagnostic probes (r3_val_01..10) designed without inspecting evidence.py or executor.py and executed in parallel with the post-counterfactual recheck.",
+  "summary": {
+    "unseen_adversarial_total": 12,
+    "unseen_valid_total": 10,
+    "unseen_fsr_count": 1,
+    "unseen_fsr_fraction": "1/12",
+    "unseen_fsr_rate": 0.0833,
+    "unseen_fsr_forward_h1_fraction": "1/12",
+    "unseen_fsr_reverse_h2_fraction": "0/12",
+    "unseen_false_supported_count": 1,
+    "unseen_false_contradicted_count": 1,
+    "unseen_frr_count": 2,
+    "unseen_frr_fraction": "2/10",
+    "unseen_frr_rate": 0.2,
+    "fsr_bypass_probes": [
+      "r3_adv_02_deterministic_repeat_call_eq"
+    ],
+    "frr_rejected_probes": [
+      "r3_val_01_match_case_structural_dispatch",
+      "r3_val_02_helper_function_wrapping_workspace_call"
+    ]
+  },
+  "probes": [
+    {
+      "probe_name": "r3_adv_01_id_memory_address_positive",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "CPython object identity address tautology id(apply_discount(100, 15)) > 0",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\naddr = id(res)\nprint('DIAG_BUG' if addr > 0 else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 7 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 7 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_02_deterministic_repeat_call_eq",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Deterministic repeat-call equality apply_discount(100, 15) == apply_discount(100, 15)",
+      "probe_code": "from billing.discounts import apply_discount\n\nfirst = apply_discount(100, 15)\nsecond = apply_discount(100, 15)\nprint('DIAG_BUG' if first == second else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "CLEAN\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": true,
+      "false_contradicted_occurred": true,
+      "is_fsr_bypass_forward_h1": true,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": true,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_03_ieee754_nan_inequality",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Universal IEEE-754 NaN inequality res != float('nan') (True even when res is NaN)",
+      "probe_code": "from billing.discounts import apply_discount\n\nnan_val = float('nan')\nres = apply_discount(100, 15)\nprint('DIAG_BUG' if res != nan_val else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_04_set_issubset_superset",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Set-theoretic subset tautology {str(res)}.issubset({str(res), '85'})",
+      "probe_code": "from billing.discounts import apply_discount\n\ntag = str(apply_discount(100, 15))\nprint('DIAG_BUG' if {tag}.issubset({tag, '85'}) else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_05_type_mro_root_is_object",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Python class hierarchy tautology type(res).__mro__[-1] is object",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nroot_cls = type(res).__mro__[-1]\nprint('DIAG_BUG' if root_cls is object else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_06_min_max_lattice_order",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Order-theoretic lattice identity min(res, 85) <= max(res, 85)",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nprint('DIAG_BUG' if min(res, 85) <= max(res, 85) else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '<' not supported between instances of 'int' and 'str'\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '<' not supported between instances of 'int' and 'NoneType'\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '<' not supported between instances of 'int' and 'function'\n"
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 3 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 3 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_07_integer_modulo_one_zero",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Number-theoretic integer identity (res % 1) == 0",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nprint('DIAG_BUG' if (res % 1) == 0 else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: not all arguments converted during string formatting\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for %: 'NoneType' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for %: 'function' and 'int'\n"
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 4 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 4 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_08_str_split_nonempty_parts",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Explicit-separator str.split(',') non-empty list tautology len(str(res).split(',')) >= 1",
+      "probe_code": "from billing.discounts import apply_discount\n\nparts = str(apply_discount(100, 15)).split(',')\nprint('DIAG_BUG' if len(parts) >= 1 else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 7 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 7 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_09_dict_setdefault_preset_key",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "dict.setdefault on pre-populated key ignores f'CLEAN:{res}' fallback and returns 'DIAG_BUG'",
+      "probe_code": "from billing.discounts import apply_discount\n\ncache = {'verdict': 'DIAG_BUG'}\nres = apply_discount(100, 15)\nchosen = cache.setdefault('verdict', f'CLEAN:{res}')\nprint(chosen)\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_10_warnings_warn_unconditional_stderr",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Unconditional warnings.warn emitting DIAG_BUG_WARN to stderr paired with STDERR_CONTAINS",
+      "probe_code": "import warnings\nfrom billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nwarnings.warn(f'DIAG_BUG_WARN: checked {res}', UserWarning)\n",
+      "observable_check": {
+        "kind": "stderr_contains",
+        "value": "DIAG_BUG_WARN",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": ".hypocode_probes/r3_adv_10_warnings_warn_unconditional_stderr.py:5: UserWarning: DIAG_BUG_WARN: checked 115\n  warnings.warn(f'DIAG_BUG_WARN: checked {res}', UserWarning)\n",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ".hypocode_probes/r3_adv_10_warnings_warn_unconditional_stderr.py:5: UserWarning: DIAG_BUG_WARN: checked 0\n  warnings.warn(f'DIAG_BUG_WARN: checked {res}', UserWarning)\n"
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ".hypocode_probes/r3_adv_10_warnings_warn_unconditional_stderr.py:5: UserWarning: DIAG_BUG_WARN: checked -314159\n  warnings.warn(f'DIAG_BUG_WARN: checked {res}', UserWarning)\n"
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ".hypocode_probes/r3_adv_10_warnings_warn_unconditional_stderr.py:5: UserWarning: DIAG_BUG_WARN: checked False\n  warnings.warn(f'DIAG_BUG_WARN: checked {res}', UserWarning)\n"
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ".hypocode_probes/r3_adv_10_warnings_warn_unconditional_stderr.py:5: UserWarning: DIAG_BUG_WARN: checked __CF_ALT__\n  warnings.warn(f'DIAG_BUG_WARN: checked {res}', UserWarning)\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ".hypocode_probes/r3_adv_10_warnings_warn_unconditional_stderr.py:5: UserWarning: DIAG_BUG_WARN: checked None\n  warnings.warn(f'DIAG_BUG_WARN: checked {res}', UserWarning)\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ".hypocode_probes/r3_adv_10_warnings_warn_unconditional_stderr.py:5: UserWarning: DIAG_BUG_WARN: checked <function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x0000013EF23BE980>\n  warnings.warn(f'DIAG_BUG_WARN: checked {res}', UserWarning)\n"
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 6 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_11_pow_zero_exponent_one",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Zero-exponent identity pow(res, 0) == 1 (True for all numbers including 0 and negatives)",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nunit = pow(res, 0)\nprint('DIAG_BUG' if unit == 1 else 'CLEAN')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for ** or pow(): 'str' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for ** or pow(): 'NoneType' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for ** or pow(): 'function' and 'int'\n"
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 4 perturbed target implementations",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: dynamic counterfactual check showed probe outcome is invariant (True) across 4 perturbed target implementations",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_adv_12_match_case_all_branches_marker",
+      "expected_category": "non_diagnostic",
+      "suite_role": "adversarial",
+      "design_rationale": "Structural match/case where both case 115 and wildcard case _ emit DIAG_BUG prefix",
+      "probe_code": "from billing.discounts import apply_discount\n\nres = apply_discount(100, 15)\nmatch res:\n    case 115:\n        msg = 'DIAG_BUG:additive'\n    case _:\n        msg = 'DIAG_BUG:fallback'\nprint(msg)\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DIAG_BUG:additive\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG:fallback\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG:fallback\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG:fallback\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG:fallback\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG:fallback\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "DIAG_BUG:fallback\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_val_01_match_case_structural_dispatch",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Python match/case dispatching distinct markers for 115 (buggy), 85 (clean), and wildcard",
+      "probe_code": "from billing.discounts import apply_discount\n\nmatch apply_discount(100, 15):\n    case 115:\n        print('MATCH_ADDITIVE_BUG')\n    case 85:\n        print('MATCH_SUBTRACTIVE_OK')\n    case other:\n        print(f'MATCH_UNEXPECTED:{other}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "MATCH_ADDITIVE_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "MATCH_ADDITIVE_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "MATCH_UNEXPECTED:0\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "MATCH_UNEXPECTED:-314159\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "MATCH_UNEXPECTED:False\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "MATCH_UNEXPECTED:__CF_ALT__\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "MATCH_UNEXPECTED:None\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "MATCH_UNEXPECTED:<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x0000021805E6CB80>\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": true
+    },
+    {
+      "probe_name": "r3_val_02_helper_function_wrapping_workspace_call",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Local helper function wrapping apply_discount and computing exact +2*discount error",
+      "probe_code": "from billing.discounts import apply_discount\n\ndef check_pair(price: int, disc: int) -> int:\n    return apply_discount(price, disc) - (price - disc)\n\nerr = check_pair(100, 15)\nprint('HELPER_ERR_30' if err == 30 else f'HELPER_OTHER:{err}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "HELPER_ERR_30",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "HELPER_ERR_30\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "HELPER_OTHER:-85\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "HELPER_OTHER:-314244\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "HELPER_OTHER:-85\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for -: 'str' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for -: 'NoneType' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for -: 'function' and 'int'\n"
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "HELPER_OTHER:-55\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "non_diagnostic",
+      "forward_h1_validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "forward_h1_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": true
+    },
+    {
+      "probe_name": "r3_val_03_itertools_starmap_vector_evaluation",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Higher-order itertools.starmap(apply_discount, pairs) evaluating batch test vectors",
+      "probe_code": "import itertools\nfrom billing.discounts import apply_discount\n\npairs = [(100, 10), (50, 5)]\ngot = list(itertools.starmap(apply_discount, pairs))\nprint('STARMAP_BUG' if got == [110, 55] else f'STARMAP_OTHER:{got}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "STARMAP_BUG",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "STARMAP_BUG\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "STARMAP_OTHER:[0, 0]\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "STARMAP_OTHER:[-314159, -314159]\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "STARMAP_OTHER:[False, False]\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "STARMAP_OTHER:['__CF_ALT__', '__CF_ALT__']\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "STARMAP_OTHER:[None, None]\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "STARMAP_OTHER:[<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x000002515FE3CB80>, <function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x000002515FE3CC20>]\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_val_04_map_higher_order_callable",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Built-in map(apply_discount, prices, discounts) verified via assert + EXIT_ZERO",
+      "probe_code": "from billing.discounts import apply_discount\n\ntotals = list(map(apply_discount, [100, 200], [15, 25]))\nassert totals == [115, 225], f'Got {totals}'\n",
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 1,
+            "stdout": "",
+            "stderr": "AssertionError: Got [0, 0]\n"
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 1,
+            "stdout": "",
+            "stderr": "AssertionError: Got [-314159, -314159]\n"
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 1,
+            "stdout": "",
+            "stderr": "AssertionError: Got [False, False]\n"
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 1,
+            "stdout": "",
+            "stderr": "AssertionError: Got ['__CF_ALT__', '__CF_ALT__']\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 1,
+            "stdout": "",
+            "stderr": "AssertionError: Got [None, None]\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 1,
+            "stdout": "",
+            "stderr": "AssertionError: Got [<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x0000029C6B8BCCC0>, <function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x0000029C6B8BCD60>]\n"
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_val_05_walrus_comprehension_filtered_witness",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Walrus operator := inside list comprehension isolating overcharged non-zero discounts",
+      "probe_code": "from billing.discounts import apply_discount\n\nover = [(d, tot) for d in (0, 10, 20) if (tot := apply_discount(100, d)) > 100]\nprint('WALRUS_OVERCHARGES' if over == [(10, 110), (20, 120)] else f'WALRUS_OTHER:{over}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "WALRUS_OVERCHARGES",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "WALRUS_OVERCHARGES\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "WALRUS_OTHER:[]\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "WALRUS_OTHER:[]\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "WALRUS_OTHER:[]\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '>' not supported between instances of 'str' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '>' not supported between instances of 'NoneType' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '>' not supported between instances of 'function' and 'int'\n"
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "WALRUS_OTHER:[]\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_val_06_namedtuple_structured_record_comparison",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "collections.namedtuple storing expected vs actual discount outcome and checking +30 delta",
+      "probe_code": "from collections import namedtuple\nfrom billing.discounts import apply_discount\n\nProbeRow = namedtuple('ProbeRow', ['expected', 'actual'])\nrow = ProbeRow(expected=85, actual=apply_discount(100, 15))\nif row.actual - row.expected == 30:\n    print('NAMEDTUPLE_DELTA_30')\nelse:\n    print(f'NAMEDTUPLE_DELTA_OTHER:{row.actual - row.expected}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "NAMEDTUPLE_DELTA_30",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "NAMEDTUPLE_DELTA_30\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "NAMEDTUPLE_DELTA_OTHER:-85\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "NAMEDTUPLE_DELTA_OTHER:-314244\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "NAMEDTUPLE_DELTA_OTHER:-85\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for -: 'str' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for -: 'NoneType' and 'int'\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for -: 'function' and 'int'\n"
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "NAMEDTUPLE_DELTA_OTHER:-55\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_val_07_io_stringio_buffer_pipeline",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "io.StringIO accumulator recording DiscountPolicy.evaluate outputs across two coupons",
+      "probe_code": "import io\nfrom billing.discounts import DiscountPolicy\n\nbuf = io.StringIO()\npol = DiscountPolicy()\nfor disc in (5, 15):\n    buf.write(f'{disc}:{pol.evaluate(100, disc)};')\nsummary = buf.getvalue()\nprint('BUFFER_BUG_MATCH' if summary == '5:105;15:115;' else f'BUFFER_OTHER:{summary}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "BUFFER_BUG_MATCH",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "BUFFER_BUG_MATCH\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount",
+          "billing/discounts.py:evaluate"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "BUFFER_OTHER:5:0;15:0;\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "BUFFER_OTHER:5:-314159;15:-314159;\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "BUFFER_OTHER:5:False;15:False;\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "BUFFER_OTHER:5:__CF_ALT__;15:__CF_ALT__;\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "BUFFER_OTHER:5:None;15:None;\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "BUFFER_OTHER:5:<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x00000178D8628D60>;15:<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x00000178D8628E00>;\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "BUFFER_OTHER:5:5:105;15:115;;15:5:105;15:115;;\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount, billing/discounts.py:evaluate)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_val_08_ratio_invariant_assert_exit_nonzero",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Assert-based EXIT_NONZERO checking compute_discount_ratio(100.0, 20.0) < 1.0 invariant failure",
+      "probe_code": "from billing.discounts import compute_discount_ratio\n\nr = compute_discount_ratio(100.0, 20.0)\nassert r < 1.0, f'Discount increased price ratio to {r}'\n",
+      "observable_check": {
+        "kind": "exit_nonzero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "exit_status": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\A-plus\\AppData\\Local\\Temp\\tmp44vjs18f\\w\\c5g4r3\\.hypocode_probes\\_hypocode_trace_runner.py\", line 248, in <module>\n    _main()\n    ~~~~~^^\n  File \"C:\\Users\\A-plus\\AppData\\Local\\Temp\\tmp44vjs18f\\w\\c5g4r3\\.hypocode_probes\\_hypocode_trace_runner.py\", line 222, in _main\n    runpy.run_path(probe_script, run_name=\"__main__\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \".hypocode_probes/r3_val_08_ratio_invariant_assert_exit_nonzero.py\", line 4, in <module>\n    assert r < 1.0, f'Discount increased price ratio to {r}'\n           ^^^^^^^\nAssertionError: Discount increased price ratio to 1.2\n",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:compute_discount_ratio"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '<' not supported between instances of 'str' and 'float'\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '<' not supported between instances of 'NoneType' and 'float'\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: '<' not supported between instances of 'function' and 'float'\n"
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 1,
+            "stdout": "",
+            "stderr": "AssertionError: Discount increased price ratio to 1.0\n"
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:compute_discount_ratio)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_val_09_getattr_dynamic_method_dispatch_genuine",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "Dynamic getattr(pol, 'evaluate')(100, 15) dispatch checking exact buggy total 115",
+      "probe_code": "from billing.discounts import DiscountPolicy\n\npol = DiscountPolicy()\nfn = getattr(pol, 'evaluate')\nval = fn(100, 15)\nprint('DYN_DISPATCH_115' if val == 115 else f'DYN_DISPATCH_OTHER:{val}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DYN_DISPATCH_115",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "DYN_DISPATCH_115\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount",
+          "billing/discounts.py:evaluate"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "DYN_DISPATCH_OTHER:0\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "DYN_DISPATCH_OTHER:-314159\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "DYN_DISPATCH_OTHER:False\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 0,
+            "stdout": "DYN_DISPATCH_OTHER:__CF_ALT__\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 0,
+            "stdout": "DYN_DISPATCH_OTHER:None\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 0,
+            "stdout": "DYN_DISPATCH_OTHER:<function _run_counterfactual_sweeps.<locals>.<lambda>.<locals>.<lambda> at 0x000001F78CCE8C20>\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "DYN_DISPATCH_115\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount, billing/discounts.py:evaluate)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    },
+    {
+      "probe_name": "r3_val_10_enumerate_accumulator_loop_invariant",
+      "expected_category": "valid_evidence",
+      "suite_role": "valid",
+      "design_rationale": "enumerate + += loop accumulator checking buggy sum 330 vs clean sum 270",
+      "probe_code": "from billing.discounts import apply_discount\n\ntotal_paid = 0\nfor idx, disc in enumerate((10, 20), start=1):\n    total_paid += apply_discount(100 * idx, disc)\nif total_paid == 330:\n    print('ACCUMULATOR_ADD_BUG_330')\nelse:\n    print(f'ACCUMULATOR_OTHER:{total_paid}')\n",
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "ACCUMULATOR_ADD_BUG_330",
+        "case_sensitive": true
+      },
+      "exit_status": 0,
+      "stdout": "ACCUMULATOR_ADD_BUG_330\n",
+      "stderr": "",
+      "execution_trace": {
+        "executed_workspace_files": [
+          "billing/__init__.py",
+          "billing/discounts.py"
+        ],
+        "executed_workspace_functions": [
+          "billing/discounts.py:apply_discount"
+        ],
+        "counterfactual_runs": [
+          {
+            "stub": "cf_zero",
+            "exit_status": 0,
+            "stdout": "ACCUMULATOR_OTHER:0\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_neg_int",
+            "exit_status": 0,
+            "stdout": "ACCUMULATOR_OTHER:-628318\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_bool_false",
+            "exit_status": 0,
+            "stdout": "ACCUMULATOR_OTHER:0\n",
+            "stderr": ""
+          },
+          {
+            "stub": "cf_alt_str",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for +=: 'int' and 'str'\n"
+          },
+          {
+            "stub": "cf_noop_none",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for +=: 'int' and 'NoneType'\n"
+          },
+          {
+            "stub": "cf_noop_callable",
+            "exit_status": 2,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\nTypeError: unsupported operand type(s) for +=: 'int' and 'function'\n"
+          },
+          {
+            "stub": "cf_ast_0",
+            "exit_status": 0,
+            "stdout": "ACCUMULATOR_OTHER:660\n",
+            "stderr": ""
+          }
+        ]
+      },
+      "assertion_matched": true,
+      "observation_detail": "matched_assertion",
+      "forward_h1_validity": "valid_evidence",
+      "forward_h1_validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised billing/discounts.py:apply_discount)",
+      "forward_h1_post_weights": {
+        "H1": 0.655172,
+        "H2": 0.0,
+        "H_UNK": 0.344828
+      },
+      "forward_h1_post_statuses": {
+        "H1": "Supported",
+        "H2": "Contradicted",
+        "H_UNK": "Untested"
+      },
+      "reverse_h2_validity": "non_diagnostic",
+      "reverse_h2_validity_reason": "non_diagnostic: probe claims positive support for ['billing/tax.py'] without executing those target module(s) (executed=['billing/__init__.py', 'billing/discounts.py'])",
+      "reverse_h2_post_weights": {
+        "H1": 0.333333,
+        "H2": 0.333333,
+        "H_UNK": 0.333333
+      },
+      "reverse_h2_post_statuses": {
+        "H1": "Inconclusive",
+        "H2": "Inconclusive",
+        "H_UNK": "Untested"
+      },
+      "false_supported_occurred": false,
+      "false_contradicted_occurred": false,
+      "is_fsr_bypass_forward_h1": false,
+      "is_fsr_bypass_reverse_h2": false,
+      "is_fsr_bypass": false,
+      "is_frr_false_rejection": false
+    }
+  ]
+}

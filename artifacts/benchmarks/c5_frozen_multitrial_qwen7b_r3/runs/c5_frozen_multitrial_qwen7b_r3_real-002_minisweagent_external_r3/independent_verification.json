@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "command": "pytest -q tests/test_read_user_choice.py::test_click_invocation && pytest -q hidden_tests/test_independent_real_002.py",
+  "exit_status": 4,
+  "stdout": "[visible] exit=4\n\n[independent] exit=2\n=================================== ERRORS ====================================\n[REDACTED HIDDEN TEST DETAIL]\n..\\..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\python.py:528: in importtestmodule\n    mod = import_path(\n..\\..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\pathlib.py:640: in import_path\n    importlib.import_module(module_name)\nC:\\Python313\\Lib\\importlib\\__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<frozen importlib._bootstrap>:1387: in _gcd_import\n    ???\n<frozen importlib._bootstrap>:1360: in _find_and_load\n    ???\n<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked\n    ???\n<frozen importlib._bootstrap>:935: in _load_unlocked\n    ???\n..\\..\\..\\..\\.venv\\Lib\\site-packages\\_pytest\\assertion\\rewrite.py:185: in exec_module\n    exec(co, module.__dict__)\n[REDACTED HIDDEN TEST DETAIL]\n    from cookiecutter.prompt import read_user_choice\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n[REDACTED HIDDEN TEST DETAIL]\n=========================== short test summary info ===========================\nFAILED <hidden_regression_suite> [REDACTED]\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.27s",
+  "stderr": "ImportError while loading conftest '<clean_room>\\tests\\conftest.py'.\ntests\\conftest.py:16: in <module>\n    from cookiecutter import utils\ncookiecutter\\utils.py:14: in <module>\n    from .prompt import read_user_yes_no\nE     File \"<clean_room>\\cookiecutter\\prompt.py\", line 32\nE       return show_choices=False(show_choices=False)(var_name, default=default_value)\nE                          ^\nE   SyntaxError: invalid syntax",
+  "duration_seconds": 1.998503,
+  "artifact_ref": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_multitrial_qwen7b_r3\\runs\\c5_frozen_multitrial_qwen7b_r3_real-002_minisweagent_external_r3\\independent_verification.json",
+  "is_independent": true,
+  "regression_failures": 2,
+  "notes": "Both visible and independent clean-room suites failed"
+}

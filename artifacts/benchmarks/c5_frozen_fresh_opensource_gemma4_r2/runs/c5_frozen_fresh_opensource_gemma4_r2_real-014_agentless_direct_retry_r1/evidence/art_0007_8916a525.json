@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0007_8916a525",
+  "invocation_id": "inv_0007_8916a525",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/black.py b/black.py\nindex 46c0907..f041660 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,6 +623,8 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n+    if not src_txt: # Handle empty string case\n+        return Node(syms.file_input, [Leaf(None)]) # Return a minimal valid node structure for empty input\n     if src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.15096650016494095,
+  "affected_files": [
+    "black.py"
+  ],
+  "git_diff_after": "diff --git a/black.py b/black.py\nindex 46c0907..f041660 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,6 +623,8 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n+    if not src_txt: # Handle empty string case\n+        return Node(syms.file_input, [Leaf(None)]) # Return a minimal valid node structure for empty input\n     if src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:38:27.077315+00:00"
+}

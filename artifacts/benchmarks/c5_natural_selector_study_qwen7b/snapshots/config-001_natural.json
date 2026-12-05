@@ -1,0 +1,314 @@
+{
+  "case_id": "config-001",
+  "model": "qwen2.5-coder:7b",
+  "empirical_tool_seconds": {
+    "read_file": 0.05,
+    "search_code": 0.05,
+    "run_probe": 0.3897,
+    "run_command": 0.848,
+    "run_tests": 0.7693,
+    "list_files": 0.05,
+    "inspect_git_diff": 0.05,
+    "collect_environment_info": 0.3897
+  },
+  "reproduction_output": "STDOUT:\n.F                                                                       [100%]\n================================== FAILURES ===================================\n___ test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults ____\n\n    def test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults() -> None:\n        cfg = load_runtime_settings(\n            file_config={\"verify_ssl\": True, \"max_retries\": 4},\n            environ={\n                \"APP_VERIFY_SSL\": \"false\",\n                \"APP_MAX_RETRIES\": \"0\",\n                \"APP_CORS_ORIGINS\": \"\",\n            },\n        )\n>       assert cfg.verify_ssl is False\nE       AssertionError: assert True is False\nE        +  where True = RuntimeSettings(service_name='core-gateway', verify_ssl=True, max_retries=4, timeout_seconds=15.0, cors_origins=('https://portal.internal',)).verify_ssl\n\ntests\\test_reproduce.py:24: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_reproduce.py::test_disabling_ssl_and_zero_retries_via_environment_overrides_defaults\n1 failed, 1 passed in 0.11s\n\nSTDERR:",
+  "reproduction_evidence_ref": "art_0002_dd971fc6",
+  "workspace_files": {
+    "cfgstack/__init__.py": "from cfgstack.defaults import RuntimeSettings, default_layer\nfrom cfgstack.env_parser import parse_env_layer\nfrom cfgstack.loader import load_runtime_settings, merge_layers\n\n__all__ = [\n    \"RuntimeSettings\",\n    \"default_layer\",\n    \"load_runtime_settings\",\n    \"merge_layers\",\n    \"parse_env_layer\",\n]",
+    "cfgstack/defaults.py": "from __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom typing import Any\n\n\n@dataclass(frozen=True)\nclass RuntimeSettings:\n    service_name: str\n    verify_ssl: bool\n    max_retries: int\n    timeout_seconds: float\n    cors_origins: tuple[str, ...]\n\n\ndef default_layer() -> dict[str, Any]:\n    return {\n        \"service_name\": \"core-gateway\",\n        \"verify_ssl\": True,\n        \"max_retries\": 3,\n        \"timeout_seconds\": 15.0,\n        \"cors_origins\": [\"https://portal.internal\"],\n    }",
+    "cfgstack/loader.py": "from __future__ import annotations\n\nfrom typing import Any, Mapping\n\nfrom cfgstack.defaults import RuntimeSettings, default_layer\nfrom cfgstack.env_parser import parse_env_layer\n\n\ndef merge_layers(*layers: Mapping[str, Any]) -> dict[str, Any]:\n    merged: dict[str, Any] = {}\n    for layer in layers:\n        for key, value in layer.items():\n            if value:\n                merged[key] = value\n            elif key not in merged and value is not None:\n                merged[key] = value\n    return merged\n\n\ndef load_runtime_settings(\n    file_config: Mapping[str, Any] | None = None,\n    environ: Mapping[str, str] | None = None,\n    prefix: str = \"APP_\",\n) -> RuntimeSettings:\n    base = default_layer()\n    file_layer = dict(file_config or {})\n    env_layer = parse_env_layer(environ or {}, prefix=prefix)\n    final_map = merge_layers(base, file_layer, env_layer)\n    return RuntimeSettings(\n        service_name=str(final_map[\"service_name\"]),\n        verify_ssl=bool(final_map[\"verify_ssl\"]),\n        max_retries=int(final_map[\"max_retries\"]),\n        timeout_seconds=float(final_map[\"timeout_seconds\"]),\n        cors_origins=tuple(final_map[\"cors_origins\"]),\n    )",
+    "cfgstack/env_parser.py": "from __future__ import annotations\n\nfrom typing import Any, Mapping\n\n_BOOL_MAP = {\n    \"1\": True,\n    \"true\": True,\n    \"yes\": True,\n    \"on\": True,\n    \"0\": False,\n    \"false\": False,\n    \"no\": False,\n    \"off\": False,\n}\n\n\ndef _parse_bool(raw: str) -> bool:\n    key = raw.strip().lower()\n    if key not in _BOOL_MAP:\n        raise ValueError(f\"Invalid boolean setting: {raw!r}\")\n    return _BOOL_MAP[key]\n\n\ndef _parse_csv_list(raw: str) -> list[str]:\n    stripped = raw.strip()\n    if stripped == \"\":\n        return []\n    return [item.strip() for item in stripped.split(\",\") if item.strip()]\n\n\ndef parse_env_layer(environ: Mapping[str, str], prefix: str = \"APP_\") -> dict[str, Any]:\n    parsed: dict[str, Any] = {}\n    if f\"{prefix}SERVICE_NAME\" in environ:\n        parsed[\"service_name\"] = environ[f\"{prefix}SERVICE_NAME\"].strip()\n    if f\"{prefix}VERIFY_SSL\" in environ:\n        parsed[\"verify_ssl\"] = _parse_bool(environ[f\"{prefix}VERIFY_SSL\"])\n    if f\"{prefix}MAX_RETRIES\" in environ:\n        parsed[\"max_retries\"] = int(environ[f\"{prefix}MAX_RETRIES\"].strip())\n    if f\"{prefix}TIMEOUT_SECONDS\" in environ:\n        parsed[\"timeout_seconds\"] = float(environ[f\"{prefix}TIMEOUT_SECONDS\"].strip())\n    if f\"{prefix}CORS_ORIGINS\" in environ:\n        parsed[\"cors_origins\"] = _parse_csv_list(environ[f\"{prefix}CORS_ORIGINS\"])\n    return parsed"
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `merge_layers` function is incorrectly handling boolean values, causing the environment variables to be ignored.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "merge_layers"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `_parse_bool` function in `env_parser.py` is not correctly handling the case when the environment variable value is an empty string.",
+      "suspected_files": [
+        "cfgstack/env_parser.py"
+      ],
+      "suspected_functions": [
+        "_parse_bool"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `load_runtime_settings` function is incorrectly prioritizing the default values over the environment variables, even when they are set to falsy values.",
+      "suspected_files": [
+        "cfgstack/loader.py"
+      ],
+      "suspected_functions": [
+        "load_runtime_settings"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check if environment variables are correctly parsed by `_parse_bool` function",
+      "what_is_tested": "Whether the `_parse_bool` function correctly parses 'false' and '0' as False.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "True"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "False"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.env_parser import _parse_bool\nprint(_parse_bool('false'))\nprint(_parse_bool('0'))",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3897,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "False\nFalse",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('False\\nFalse')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E2",
+      "title": "Check if environment variables are correctly merged by `merge_layers` function",
+      "what_is_tested": "Whether the `merge_layers` function merges environment variables with file configuration correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "'verify_ssl': True, 'max_retries': 4"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "'verify_ssl': False, 'max_retries': 0"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.loader import merge_layers\nprint(merge_layers({'verify_ssl': True, 'max_retries': 4}, {'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0'}))",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3897,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "'verify_ssl': False, 'max_retries': 0",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains(\"'verify_ssl': False, 'max_retries': 0\")",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E3",
+      "title": "Check if environment variables are correctly handled by `load_runtime_settings` function",
+      "what_is_tested": "Whether the `load_runtime_settings` function loads runtime settings from environment variables correctly.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "'verify_ssl': True, 'max_retries': 4"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "'verify_ssl': False, 'max_retries': 0"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.loader import load_runtime_settings\nprint(load_runtime_settings(environ={'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0'}))",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3897,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "'verify_ssl': False, 'max_retries': 0",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains(\"'verify_ssl': False, 'max_retries': 0\")",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E4",
+      "title": "Run tests to check if environment variables override default values correctly",
+      "what_is_tested": "Whether the `load_runtime_settings` function correctly overrides default values with environment variables.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "Test fails"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "Test passes"
+        }
+      },
+      "tool_name": "run_tests",
+      "tool_arguments": {},
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.7693,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E5",
+      "title": "Check if environment variables are correctly parsed by `_parse_csv_list` function",
+      "what_is_tested": "Whether the `_parse_csv_list` function correctly parses an empty string as an empty list.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "[None]"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "[]"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from cfgstack.env_parser import _parse_csv_list\nprint(_parse_csv_list(''))",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.3897,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "[]",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('[]')",
+      "current_entropy": null,
+      "expected_remaining_entropy": null,
+      "expected_information_gain": null,
+      "selection_score": null,
+      "status": "Candidate",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    }
+  ]
+}

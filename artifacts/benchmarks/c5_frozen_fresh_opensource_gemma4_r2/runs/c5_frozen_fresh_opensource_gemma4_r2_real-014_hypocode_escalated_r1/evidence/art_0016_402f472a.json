@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0016_402f472a",
+  "invocation_id": "inv_0016_402f472a",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from pkg.mod import format_str\n# Test case: Empty string input\ntry:\n    result = format_str(\"\")\nexcept Exception as e:\n    print(f'Caught exception: {type(e).__name__}')\nelse:\n    # If no exception, we check the internal logic path that leads to IndexError.\n    # Since we cannot directly access internals, we rely on the structure of format_str\n    # which calls lib2to3_parse. We simulate the failure condition by checking if the call succeeds.\n    pass # The actual bug manifests inside lib2to3_parse called by format_str\nprint('DIAG_H1_CLEAN')",
+    "description": "Test empty string input in format_str via lib2to3_parse"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test empty string input in format_str via lib2to3_parse)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.21822159993462265,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:40:54.372696+00:00"
+}

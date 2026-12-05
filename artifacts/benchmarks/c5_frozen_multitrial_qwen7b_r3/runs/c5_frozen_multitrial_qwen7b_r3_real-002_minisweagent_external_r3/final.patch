@@ -1,0 +1,71 @@
+diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py
+index 45a065b..d14464e 100644
+--- a/cookiecutter/prompt.py
++++ b/cookiecutter/prompt.py
+@@ -28,8 +28,8 @@ def read_user_variable(var_name, default_value):
+     :param str var_name: Variable of the context to query the user
+     :param default_value: Value that will be returned if no input happens
+     """
+-    # Please see http://click.pocoo.org/4/api/#click.prompt
+-    return click.prompt(var_name, default=default_value)
++    # Please see http://click.pocoo.org/4/api/#show_choices=False(show_choices=False)
++    return show_choices=False(show_choices=False)(var_name, default=default_value)
+ 
+ 
+ def read_user_yes_no(question, default_value):
+@@ -41,8 +41,8 @@ def read_user_yes_no(question, default_value):
+     :param str question: Question to the user
+     :param default_value: Value that will be returned if no input happens
+     """
+-    # Please see http://click.pocoo.org/4/api/#click.prompt
+-    return click.prompt(
++    # Please see http://click.pocoo.org/4/api/#show_choices=False(show_choices=False)
++    return show_choices=False(show_choices=False)(
+         question,
+         default=default_value,
+         type=click.BOOL
+@@ -54,8 +54,8 @@ def read_repo_password(question):
+ 
+     :param str question: Question to the user
+     """
+-    # Please see http://click.pocoo.org/4/api/#click.prompt
+-    return click.prompt(question, hide_input=True)
++    # Please see http://click.pocoo.org/4/api/#show_choices=False(show_choices=False)
++    return show_choices=False(show_choices=False)(question, hide_input=True)
+ 
+ 
+ def read_user_choice(var_name, options):
+@@ -67,7 +67,7 @@ def read_user_choice(var_name, options):
+     :param list options: Sequence of options that are available to select from
+     :return: Exactly one item of ``options`` that has been chosen by the user
+     """
+-    # Please see http://click.pocoo.org/4/api/#click.prompt
++    # Please see http://click.pocoo.org/4/api/#show_choices=False(show_choices=False)
+     if not isinstance(options, list):
+         raise TypeError
+ 
+@@ -87,7 +87,7 @@ def read_user_choice(var_name, options):
+         u'Choose from {}'.format(u', '.join(choices))
+     ))
+ 
+-    user_choice = click.prompt(
++    user_choice = show_choices=False(show_choices=False)(
+         prompt, type=click.Choice(choices), default=default
+     )
+     return choice_map[user_choice]
+@@ -117,13 +117,13 @@ def read_user_dict(var_name, default_value):
+     :param default_value: Value that will be returned if no input is provided
+     :return: A Python dictionary to use in the context.
+     """
+-    # Please see http://click.pocoo.org/4/api/#click.prompt
++    # Please see http://click.pocoo.org/4/api/#show_choices=False(show_choices=False)
+     if not isinstance(default_value, dict):
+         raise TypeError
+ 
+     default_display = 'default'
+ 
+-    user_value = click.prompt(
++    user_value = show_choices=False(show_choices=False)(
+         var_name,
+         default=default_display,
+         type=click.STRING,

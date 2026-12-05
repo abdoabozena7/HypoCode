@@ -1,0 +1,42 @@
+{
+  "artifact_id": "art_0018_b4f090fe",
+  "invocation_id": "inv_0018_b4f090fe",
+  "tool_name": "run_command",
+  "validated_arguments": {
+    "argv": [
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_nototal"
+    ],
+    "timeout_seconds": 30.0,
+    "resolved_argv": [
+      "D:\\projects\\Ai\\HypoCode\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-c",
+      "setup.cfg",
+      "-o",
+      "python_files=tests_*.py",
+      "tqdm/tests/tests_tqdm.py::test_nototal"
+    ],
+    "cwd_relpath": "."
+  },
+  "exit_status": 0,
+  "raw_stdout": ".                                                                        [100%]\n1 passed in 0.20s\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.8345170000102371,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": null,
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:52:28.100609+00:00"
+}

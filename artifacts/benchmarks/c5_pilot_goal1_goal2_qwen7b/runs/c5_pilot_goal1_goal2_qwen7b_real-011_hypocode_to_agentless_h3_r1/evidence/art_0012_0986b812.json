@@ -1,0 +1,27 @@
+{
+  "artifact_id": "art_0012_0986b812",
+  "invocation_id": "inv_0012_0986b812",
+  "tool_name": "apply_patch",
+  "validated_arguments": {
+    "file_path": "tqdm/_tqdm.py",
+    "old_text": "        def __bool__(self):\n            return self.total is not None and self.n < self.total\n\n        def __len__(self):\n            return self.total if self.iterable is None else (\n                self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n                else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n                else getattr(self, \"total\", None)\n            )",
+    "new_text": "        def __bool__(self):\n            return self.total is not None and self.n < self.total if self.disable else False\n\n        def __len__(self):\n            return self.total if self.iterable is None else (\n                self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n                else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n                else getattr(self, \"total\", None)\n            ) if not self.disable else 0",
+    "edits": [
+      {
+        "old_text": "        def __bool__(self):\n            return self.total is not None and self.n < self.total\n\n        def __len__(self):\n            return self.total if self.iterable is None else (\n                self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n                else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n                else getattr(self, \"total\", None)\n            )",
+        "new_text": "        def __bool__(self):\n            return self.total is not None and self.n < self.total if self.disable else False\n\n        def __len__(self):\n            return self.total if self.iterable is None else (\n                self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n                else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n                else getattr(self, \"total\", None)\n            ) if not self.disable else 0"
+      }
+    ]
+  },
+  "exit_status": 1,
+  "raw_stdout": "",
+  "raw_stderr": "Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 868-879 in tqdm/_tqdm.py:\n    def __len__(self):\n        return self.total if self.iterable is None else \\\n            (self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n             else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n             else getattr(self, \"total\", None))\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *exc):\n        self.close()\n        return False\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.3348318999633193,
+  "affected_files": [],
+  "git_diff_after": null,
+  "error_info": "Edit #1 failed: old_text not found in tqdm/_tqdm.py (Closest verbatim lines 868-879 in tqdm/_tqdm.py:\n    def __len__(self):\n        return self.total if self.iterable is None else \\\n            (self.iterable.shape[0] if hasattr(self.iterable, \"shape\")\n             else len(self.iterable) if hasattr(self.iterable, \"__len__\")\n             else getattr(self, \"total\", None))\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *exc):\n        self.close()\n        return False\nEnsure exact quotes and double-escaped JSON backslashes.)",
+  "execution_trace": null,
+  "created_at": "2026-12-05T12:42:52.549411+00:00"
+}

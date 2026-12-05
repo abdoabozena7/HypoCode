@@ -1,0 +1,13 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+index 9e4492d..1bc2bcc 100644
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -2659,7 +2659,7 @@ def dfxp2srt(dfxp_data):
+                     self._applied_styles.pop()
+ 
+         def data(self, data):
+-            self._out += data
++            self._out += str(data).decode("utf-8")
+ 
+         def close(self):
+             return self._out.strip()

@@ -1,0 +1,242 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_always_r1",
+  "case_id": "real-014",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Formatting an empty Python file on disk via format_file_in_place or passing an empty source string to format_str crashes with an unhandled IndexError instead of treating empty input as valid, unchanged Python source.",
+  "reproduction_command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+  "started_at": "2026-12-05T14:38:38.478016+00:00",
+  "completed_at": "2026-12-05T14:39:28.942633+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Reproduction command failed after applying repair patch.",
+  "reproduction_evidence_ref": "art_0002_12e8d8a3",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The function `lib2to3_parse` incorrectly assumes that the input string `src_txt` (which comes from reading an empty file) will always end with a newline character (`\\n`). When processing an empty string, `src_txt[-1]` raises an `IndexError` because the string is empty and has no characters at index -1.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [
+        "[EV-002] E1 (Test parsing an empty string input): matched_assertion (L=0.90)"
+      ],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.6428571428571429,
+      "status": "Supported",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The logic in `format_str` relies on `lib2to3_parse(src_contents)` to handle empty input. If `src_contents` is an empty string, the underlying call to `lib2to3_parse` fails due to the index check mentioned in H1. The fix should involve checking if `src_contents` is empty *before* calling `lib2to3_parse` within `format_str`, or ensuring `lib2to3_parse` handles empty input gracefully.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "format_str",
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test parsing an empty string input): matched_assertion (L=0.15)"
+      ],
+      "initial_rank": 2,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `test_empty` test case calls `fs(source)` where `source` is an empty string. This path leads to `format_str`, which then calls `lib2to3_parse`. The root cause is the unsafe indexing in `lib2to3_parse` when given an empty input string, causing the crash before any formatting logic can correctly determine that empty input should result in empty output.",
+      "suspected_files": [
+        "black.py"
+      ],
+      "suspected_functions": [
+        "format_str",
+        "lib2to3_parse"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [
+        "[EV-002] E1 (Test parsing an empty string input): matched_assertion (L=0.15)"
+      ],
+      "initial_rank": 3,
+      "weight": 0.0,
+      "status": "Contradicted",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.35714285714285715,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test parsing an empty string input",
+      "what_is_tested": "The behavior of `lib2to3_parse` when provided with an empty source string (`''`).",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from black import lib2to3_parse\n# Test case: Empty string input\nsrc_contents = \"\"\ntry:\n    lib2to3_parse(src_contents)\nexcept IndexError:\n    print('DIAG_H1_BUG')\nexcept Exception as e:\n    # Catch other potential errors but only report the specific one expected by H1\n    pass",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG on current buggy code if H1 holds (IndexError when parsing empty string)",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6884607881323346,
+      "expected_information_gain": 0.3115392118676654,
+      "selection_score": 1.0384640395588849,
+      "status": "Completed",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised black.py:lib2to3_parse)",
+      "executed_workspace_files": [
+        "black.py",
+        "blib2to3/__init__.py",
+        "blib2to3/pgen2/__init__.py",
+        "blib2to3/pgen2/driver.py",
+        "blib2to3/pgen2/grammar.py",
+        "blib2to3/pgen2/parse.py",
+        "blib2to3/pgen2/pgen.py",
+        "blib2to3/pgen2/token.py",
+        "blib2to3/pgen2/tokenize.py",
+        "blib2to3/pygram.py",
+        "blib2to3/pytree.py"
+      ],
+      "executed_workspace_functions": [
+        "black.py:lib2to3_parse"
+      ],
+      "actual_outcome": "matched_assertion (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-002"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_12e8d8a3",
+      "invocation_id": "inv_0002_12e8d8a3",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:38:39.029983+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test parsing an empty string input) -> matched_assertion (exit=0; valid_evidence: causally exercised target software and discriminated hypotheses (exercised black.py:lib2to3_parse))",
+      "artifact_ref": "art_0012_c679b5ab",
+      "invocation_id": "inv_0012_c679b5ab",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion",
+      "validity": "valid_evidence",
+      "validity_reason": "valid_evidence: causally exercised target software and discriminated hypotheses (exercised black.py:lib2to3_parse)",
+      "hypothesis_impacts": {
+        "H1": "supporting",
+        "H2": "contradicting",
+        "H3": "contradicting",
+        "H_UNK": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:39:13.472631+00:00"
+    }
+  ],
+  "supported_hypothesis_id": "H1",
+  "root_cause_explanation": "The function `lib2to3_parse` crashes with an `IndexError` when processing an empty input string (`src_txt = \"\"`) because it attempts to access `src_txt[-1]`. This check must be guarded by a check for an empty string first. Additionally, if the input is empty, we should return early or handle it gracefully before attempting to modify it.",
+  "root_cause_evidence_refs": [
+    "art_0002_12e8d8a3",
+    "EV-002"
+  ],
+  "suspected_root_cause_files": [
+    "black.py"
+  ],
+  "suspected_root_cause_functions": [
+    "lib2to3_parse"
+  ],
+  "final_patch": "diff --git a/black.py b/black.py\nindex 46c0907..aacb135 100644\n--- a/black.py\n+++ b/black.py\n@@ -623,6 +623,8 @@ GRAMMARS = [\n def lib2to3_parse(src_txt: str) -> Node:\n     \"\"\"Given a string with source, return the lib2to3 Node.\"\"\"\n     grammar = pygram.python_grammar_no_print_statement\n+    if not src_txt:\n+        return None, None, None\n     if src_txt[-1] != \"\\n\":\n         src_txt += \"\\n\"\n     for grammar in GRAMMARS:\n",
+  "visible_verification": {
+    "passed": false,
+    "command": "python -m unittest -q tests.test_black.BlackTestCase.test_empty tests.test_black.BlackTestCase.test_empty_ff",
+    "exit_status": 1,
+    "stdout": "",
+    "stderr": "======================================================================\nERROR: test_empty (tests.test_black.BlackTestCase.test_empty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Python313\\Lib\\unittest\\mock.py\", line 1426, in patched\n    return func(*newargs, **newkeywargs)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_610d552be0\\tests\\test_black.py\", line 106, in test_empty\n    actual = fs(source)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_610d552be0\\black.py\", line 579, in format_str\n    future_imports = get_future_imports(src_node)\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_610d552be0\\black.py\", line 2819, in get_future_imports\n    for child in node.children:\n                 ^^^^^^^^^^^^^\nAttributeError: 'tuple' object has no attribute 'children'\n\n======================================================================\nERROR: test_empty_ff (tests.test_black.BlackTestCase.test_empty_ff)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_610d552be0\\tests\\test_black.py\", line 115, in test_empty_ff\n    self.assertFalse(ff(tmp_file, write_back=black.WriteBack.YES))\n                     ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_610d552be0\\black.py\", line 475, in format_file_in_place\n    src_contents, encoding, newline = decode_bytes(buf.read())\n                                      ~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\projects\\Ai\\HypoCode\\.hypocode_tmp\\c5_frozen_fresh_opensource_gemma4_r2\\w_610d552be0\\black.py\", line 610, in decode_bytes\n    newline = \"\\r\\n\" if b\"\\r\\n\" == lines[0][-2:] else \"\\n\"\n                                   ~~~~~^^^\nIndexError: list index out of range\n\n----------------------------------------------------------------------\nRan 2 tests in 0.005s\n\nFAILED (errors=2)\n",
+    "duration_seconds": 0.44662799988873303,
+    "artifact_ref": "art_0019_f0ad3f3b",
+    "is_independent": false,
+    "regression_failures": 1,
+    "notes": null
+  },
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 1,
+    "tool_calls": 19,
+    "model_calls": 4,
+    "source_code_edits": 2,
+    "time_to_supported_root_cause_seconds": 34.994794,
+    "total_duration_seconds": 50.46462,
+    "input_tokens": 19755,
+    "output_tokens": 1317,
+    "total_tokens": 21072,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_always_r1",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-014_hypocode_always_r1\\events.jsonl"
+}

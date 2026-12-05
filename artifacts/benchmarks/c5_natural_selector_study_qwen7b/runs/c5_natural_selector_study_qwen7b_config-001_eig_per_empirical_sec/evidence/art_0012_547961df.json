@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0012_547961df",
+  "invocation_id": "inv_0012_547961df",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from cfgstack.loader import load_runtime_settings\nprint(load_runtime_settings(environ={'APP_VERIFY_SSL': 'false', 'APP_MAX_RETRIES': '0'}))",
+    "description": "Check if environment variables are correctly handled by `load_runtime_settings` function"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Check if environment variables are correctly handled by `load_runtime_settings` function)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.17243760009296238,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:23:49.412405+00:00"
+}

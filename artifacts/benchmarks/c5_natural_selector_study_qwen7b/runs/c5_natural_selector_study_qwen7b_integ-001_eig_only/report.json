@@ -1,0 +1,471 @@
+{
+  "run_id": "c5_natural_selector_study_qwen7b_integ-001_eig_only",
+  "case_id": "integ-001",
+  "split": "development",
+  "source_type": "seeded",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "qwen2.5-coder:7b",
+  "is_scripted_provider": false,
+  "bug_report": "Orders without promo codes or with a 50% promo ('HALF50') charge the expected total, but orders using asymmetric percentage promos such as 'SAVE20' (20% off $100.00) charge $20.00 + tax instead of $80.00 + tax.",
+  "reproduction_command": "pytest -q tests/test_reproduce.py",
+  "started_at": "2026-12-05T14:27:06.264896+00:00",
+  "completed_at": "2026-12-05T14:27:38.671300+00:00",
+  "final_status": "failed_verification",
+  "status_reason": "Repair attempt 2 failed to apply cleanly: Edit #1 is a no-op (old_text == new_text)",
+  "reproduction_evidence_ref": "art_0002_adf6e8b1",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `compute_promo_cents` function in `orderflow/discounts.py` is incorrectly calculating the discount for asymmetric percentage promos like 'SAVE20'. The function should apply the promo rate directly to the subtotal, but it might be applying it to a different amount.",
+      "suspected_files": [
+        "orderflow/discounts.py"
+      ],
+      "suspected_functions": [
+        "compute_promo_cents"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The `finalize_checkout` function in `orderflow/checkout.py` is incorrectly calculating the net subtotal and discount for asymmetric percentage promos. It might be using the gross subtotal instead of the net subtotal when applying the promo rate.",
+      "suspected_files": [
+        "orderflow/checkout.py"
+      ],
+      "suspected_functions": [
+        "finalize_checkout"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-005"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The `calculate_sales_tax` function in `orderflow/tax.py` is incorrectly calculating the tax for the net subtotal. It might be using the gross subtotal instead of the net subtotal when applying the tax rate.",
+      "suspected_files": [
+        "orderflow/tax.py"
+      ],
+      "suspected_functions": [
+        "calculate_sales_tax"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Check if `compute_promo_cents` correctly calculates the discount for 'SAVE20'",
+      "what_is_tested": "The correctness of the `compute_promo_cents` function in handling the 'SAVE20' promo code.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "H1_pass"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H1_fail"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.discounts import compute_promo_cents\nprint('H1_pass') if compute_promo_cents(10_000, 'SAVE20')[0] == 2_000 else print('H1_fail')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "H1_pass",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('H1_pass')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7754153130997644,
+      "status": "Completed",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "executed_workspace_files": [
+        "orderflow/__init__.py",
+        "orderflow/checkout.py",
+        "orderflow/discounts.py",
+        "orderflow/ledger.py",
+        "orderflow/tax.py"
+      ],
+      "executed_workspace_functions": [
+        "orderflow/discounts.py:compute_promo_cents"
+      ],
+      "actual_outcome": "matched_assertion [non_diagnostic] (exit=0)",
+      "assertion_matched": true,
+      "evidence_ref": "EV-003"
+    },
+    {
+      "id": "E2",
+      "title": "Check if `finalize_checkout` correctly calculates the net subtotal and discount for 'SAVE20'",
+      "what_is_tested": "The correctness of the `finalize_checkout` function in handling the 'SAVE20' promo code.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H2_fail"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "H2_pass"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.checkout import finalize_checkout\nreceipt = finalize_checkout('ord-3', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, promo_code='SAVE20')\nprint('H2_pass') if receipt.discount_cents == 2_000 else print('H2_fail')",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "H2_pass",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('H2_pass')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7754153130997644,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "orderflow/__init__.py",
+        "orderflow/checkout.py",
+        "orderflow/discounts.py",
+        "orderflow/ledger.py",
+        "orderflow/tax.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-004"
+    },
+    {
+      "id": "E3",
+      "title": "Check if `calculate_sales_tax` correctly calculates the tax for the net subtotal",
+      "what_is_tested": "The correctness of the `calculate_sales_tax` function in handling the net subtotal.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H3_fail"
+        },
+        "H2": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H3_fail"
+        },
+        "H3": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "H3_pass"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.tax import calculate_sales_tax\nprint('H3_pass') if calculate_sales_tax(8_000, 1_000) == 200 else print('H3_fail')",
+      "probe_name": "probe_e3",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "H3_pass",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('H3_pass')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6307961007372924,
+      "expected_information_gain": 0.3692038992627076,
+      "selection_score": 1.0782824160709918,
+      "status": "Completed",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "executed_workspace_files": [
+        "orderflow/__init__.py",
+        "orderflow/checkout.py",
+        "orderflow/discounts.py",
+        "orderflow/ledger.py",
+        "orderflow/tax.py"
+      ],
+      "executed_workspace_functions": [
+        "orderflow/tax.py:calculate_sales_tax"
+      ],
+      "actual_outcome": "mismatched_assertion [non_diagnostic] (exit=0)",
+      "assertion_matched": false,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E4",
+      "title": "Run the test suite to see if the bug is still present",
+      "what_is_tested": "The overall correctness of the codebase as a whole.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.2,
+          "expected_observation": "exit_zero"
+        },
+        "H2": {
+          "pass_likelihood": 0.2,
+          "expected_observation": "exit_nonzero"
+        },
+        "H3": {
+          "pass_likelihood": 0.6,
+          "expected_observation": "exit_nonzero"
+        }
+      },
+      "tool_name": "run_tests",
+      "tool_arguments": {},
+      "probe_code": null,
+      "probe_name": null,
+      "estimated_cost": 0.7734,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "exit_zero",
+        "value": "",
+        "case_sensitive": true
+      },
+      "observable_assertion": "exit_zero('')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.8992676931323833,
+      "expected_information_gain": 0.1007323068676167,
+      "selection_score": 0.1302460652542238,
+      "status": "Skipped",
+      "validity": "unexecuted",
+      "validity_reason": "",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": null,
+      "assertion_matched": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "E5",
+      "title": "Check if the bug is present in a different promo code scenario",
+      "what_is_tested": "The correctness of the codebase with another promo code that might be affected.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "H2_fail"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "H2_pass"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {},
+      "probe_code": "from orderflow.checkout import finalize_checkout\nreceipt = finalize_checkout('ord-4', [LineItem('monitor', 10_000, 1)], tax_rate_bps=1_000, promo_code='SAVE30')\nprint('H2_pass') if receipt.discount_cents == 3_000 else print('H2_fail')",
+      "probe_name": "probe_e5",
+      "estimated_cost": 0.3424,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "H2_pass",
+        "case_sensitive": true
+      },
+      "observable_assertion": "stdout_contains('H2_pass')",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.7344977967946407,
+      "expected_information_gain": 0.26550220320535933,
+      "selection_score": 0.7754153130997644,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "executed_workspace_files": [
+        "orderflow/__init__.py",
+        "orderflow/checkout.py",
+        "orderflow/discounts.py",
+        "orderflow/ledger.py",
+        "orderflow/tax.py"
+      ],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-005"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_adf6e8b1",
+      "invocation_id": "inv_0002_adf6e8b1",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:27:07.098763+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E3",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E3 (Check if `calculate_sales_tax` correctly calculates the tax for the net subtotal) -> mismatched_assertion [non_diagnostic] (exit=0; non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string))",
+      "artifact_ref": "art_0010_b62d2530",
+      "invocation_id": "inv_0010_b62d2530",
+      "exit_status": 0,
+      "observed_outcome": "mismatched_assertion [non_diagnostic]",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:27:07.960351+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Check if `compute_promo_cents` correctly calculates the discount for 'SAVE20') -> matched_assertion [non_diagnostic] (exit=0; non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string))",
+      "artifact_ref": "art_0012_17ba8a11",
+      "invocation_id": "inv_0012_17ba8a11",
+      "exit_status": 0,
+      "observed_outcome": "matched_assertion [non_diagnostic]",
+      "validity": "non_diagnostic",
+      "validity_reason": "non_diagnostic: probe called project code without inspecting/using its output (discarded the return value and printed an independent predetermined string)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:27:08.746848+00:00"
+    },
+    {
+      "evidence_id": "EV-004",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Check if `finalize_checkout` correctly calculates the net subtotal and discount for 'SAVE20') -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0014_6702e0b1",
+      "invocation_id": "inv_0014_6702e0b1",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:27:09.542028+00:00"
+    },
+    {
+      "evidence_id": "EV-005",
+      "experiment_id": "E5",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E5 (Check if the bug is present in a different promo code scenario) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: unresolved import or symbol (NameError))",
+      "artifact_ref": "art_0016_4c1665a0",
+      "invocation_id": "inv_0016_4c1665a0",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: unresolved import or symbol (NameError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:27:10.329111+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `compute_promo_cents` function is incorrectly calculating the discount for asymmetric percentage promos like 'SAVE20'. The function should apply the promo rate directly to the subtotal, but it might be applying it to a different amount.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "orderflow/discounts.py"
+  ],
+  "suspected_root_cause_functions": [
+    "compute_promo_cents"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 4,
+    "tool_calls": 21,
+    "model_calls": 4,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 32.406407,
+    "input_tokens": 12593,
+    "output_tokens": 688,
+    "total_tokens": 13281,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_natural_selector_study_qwen7b\\runs\\c5_natural_selector_study_qwen7b_integ-001_eig_only",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_natural_selector_study_qwen7b\\runs\\c5_natural_selector_study_qwen7b_integ-001_eig_only\\events.jsonl"
+}

@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0015_cce41ec1",
+  "invocation_id": "inv_0015_cce41ec1",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e3",
+    "python_code": "from tqdm._tqdm import format_meter\nimport itertools\n\n# Setup: Use an unsized generator and a non-default unit_scale (e.g., 10)\nunsized_gen = (i for i in range(5))\n\n# Call the function under test, simulating the failure condition.\n# We pass None for total to simulate iteration over an unsized source.\ntry:\n    format_meter(n=2, total=None, elapsed=0.1, unit='it', unit_scale=10)\nexcept TypeError as e:\n    print('DIAG_H1_BUG')\nelse:\n    print('DIAG_H1_CLEAN')",
+    "description": "Test format_meter with unsized generator and unit_scale"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e3.py (Test format_meter with unsized generator and unit_scale)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.22342159994877875,
+  "affected_files": [
+    ".hypocode_probes/probe_e3.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T15:13:47.401628+00:00"
+}

@@ -1,0 +1,281 @@
+{
+  "run_id": "c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_to_minisweagent_h3_r1_diag",
+  "case_id": "real-015",
+  "split": "heldout",
+  "source_type": "real_world",
+  "strategy": "hypocode",
+  "provider_kind": "ollama",
+  "model_name": "gemma4:e4b",
+  "is_scripted_provider": false,
+  "bug_report": "Converting raw DFXP/TTML subtitle byte streams (including documents declared with non-UTF-8 XML encodings such as UTF-16 as well as UTF-8 and legacy TTML namespace documents) into SRT text via youtube_dl.utils.dfxp2srt and FFmpegSubtitlesConvertorPP fails instead of parsing raw subtitle bytes and writing valid UTF-8 .srt output.",
+  "reproduction_command": "python -m unittest -q test.test_utils.TestUtil.test_dfxp2srt",
+  "started_at": "2026-12-05T14:42:37.378606+00:00",
+  "completed_at": "2026-12-05T14:43:23.655446+00:00",
+  "final_status": "inconclusive",
+  "status_reason": "Investigation budget exhausted without supporting a root-cause hypothesis.",
+  "reproduction_evidence_ref": "art_0002_e5181c92",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "description": "The `dfxp2srt` function assumes that the input `dfxp_data` will be a string (`str`) when it attempts to perform string replacement operations like `.replace(ns, k)`. However, if the raw subtitle bytes are passed (as suggested by the bug report), `dfxp_data` is likely a `bytes` object, leading to the `TypeError: a bytes-like object is required, not 'str'` when Python tries to use string arguments (`ns`, `k`) for replacement on bytes.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "dfxp2srt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 1,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H2",
+      "description": "The function needs explicit encoding handling at the start of `dfxp2srt`. Since the input is raw subtitle *bytes* (potentially non-UTF-8), the initial step must decode these bytes into a string using the correct encoding derived from the document metadata, before any string manipulation like namespace replacement can occur. The current implementation seems to treat the input as already decoded or assumes it's always text.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "dfxp2srt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 2,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H3",
+      "description": "The error occurs during namespace replacement (`dfxp_data = dfxp_data.replace(ns, k)`). If `dfxp_data` is bytes, then both the search term `ns` and the replacement string `k` must also be encoded to bytes (e.g., using `.encode('utf-8')`) before calling `.replace()` on the byte stream.",
+      "suspected_files": [
+        "youtube_dl/utils.py"
+      ],
+      "suspected_functions": [
+        "dfxp2srt"
+      ],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 3,
+      "weight": 0.25,
+      "status": "Inconclusive",
+      "evidence_refs": [
+        "EV-002",
+        "EV-003"
+      ],
+      "is_unknown_placeholder": false,
+      "revision_round": 0
+    },
+    {
+      "id": "H_UNK",
+      "description": "Unmodeled or alternative root cause not captured by the current explicit hypotheses.",
+      "suspected_files": [],
+      "suspected_functions": [],
+      "supporting_observations": [],
+      "contradicting_observations": [],
+      "initial_rank": 4,
+      "weight": 0.25,
+      "status": "Untested",
+      "evidence_refs": [],
+      "is_unknown_placeholder": true,
+      "revision_round": 0
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "title": "Test dfxp2srt with raw UTF-16 bytes input",
+      "what_is_tested": "Whether `dfxp2srt` handles byte inputs (specifically simulating UTF-16) correctly during string replacement operations, which is the core failure mode described.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.15,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.1,
+          "expected_observation": "DIAG_H1_CLEAN"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function": "dfxp2srt",
+        "input_data": "Simulated raw UTF-16 bytes data that triggers the TypeError."
+      },
+      "probe_code": "from youtube_dl.utils import dfxp2srt\n# Simulate a byte input (e.g., from reading a non-UTF8 file)\n# The failure is expected when string replacement methods are called on bytes.\nraw_bytes = b'<<ttml:seq>Some content</ttml:seq>>'.encode('utf-16')\ntry:\ndfxp2srt(raw_bytes)\nprint('DIAG_H1_CLEAN')\nexcept TypeError:\n    # This specific exception is expected if H1 is true (str used on bytes)\n    print('DIAG_H1_BUG')",
+      "probe_name": "probe_e1",
+      "estimated_cost": 0.3,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if H1 is correct (TypeError when str operations are used on bytes).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.6591633026823525,
+      "expected_information_gain": 0.34083669731764754,
+      "selection_score": 1.1361223243921585,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-002"
+    },
+    {
+      "id": "E2",
+      "title": "Test dfxp2srt with raw UTF-8 bytes input",
+      "what_is_tested": "Whether `dfxp2srt` handles byte inputs that *are* valid UTF-8, testing the boundary condition between H1 and H3.",
+      "distinguishes_hypotheses": [
+        "H1",
+        "H2",
+        "H3"
+      ],
+      "predictions": {
+        "H1": {
+          "pass_likelihood": 0.85,
+          "expected_observation": "DIAG_H1_BUG"
+        },
+        "H2": {
+          "pass_likelihood": 0.9,
+          "expected_observation": "DIAG_H1_CLEAN"
+        },
+        "H3": {
+          "pass_likelihood": 0.5,
+          "expected_observation": "DIAG_H1_BUG"
+        }
+      },
+      "tool_name": "run_probe",
+      "tool_arguments": {
+        "function": "dfxp2srt",
+        "input_data": "Simulated raw UTF-8 bytes data."
+      },
+      "probe_code": "from youtube_dl.utils import dfxp2srt\n# Simulate a byte input that is valid UTF-8\nraw_bytes = b'<ttml:seq>Some content</ttml:seq>>'.encode('utf-8')\ntry:\ndfxp2srt(raw_bytes)\nprint('DIAG_H1_CLEAN')\nexcept Exception as e:\n    # Catching general exception to ensure probe exits 0 if the bug is not a TypeError\n    if isinstance(e, TypeError):\n        print('DIAG_H1_BUG')\n    else:\n        pass",
+      "probe_name": "probe_e2",
+      "estimated_cost": 0.35,
+      "required_preconditions": [],
+      "temporarily_modifies_code": false,
+      "observable_check": {
+        "kind": "stdout_contains",
+        "value": "DIAG_H1_BUG",
+        "case_sensitive": true
+      },
+      "observable_assertion": "Probe prints DIAG_H1_BUG if H1 is correct (TypeError when str operations are used on bytes, even if UTF-8).",
+      "current_entropy": 2.0,
+      "expected_remaining_entropy": 1.8736707420418628,
+      "expected_information_gain": 0.1263292579581372,
+      "selection_score": 0.3609407370232492,
+      "status": "Failed",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "executed_workspace_files": [],
+      "executed_workspace_functions": [],
+      "actual_outcome": "inconclusive_execution_error [execution_failed] (exit=1)",
+      "assertion_matched": null,
+      "evidence_ref": "EV-003"
+    }
+  ],
+  "evidence_records": [
+    {
+      "evidence_id": "EV-REPRO",
+      "experiment_id": null,
+      "stage": "REPRODUCE",
+      "summary": "Reproduction command exited with status 1.",
+      "artifact_ref": "art_0002_e5181c92",
+      "invocation_id": "inv_0002_e5181c92",
+      "exit_status": 1,
+      "observed_outcome": "reproduced_failure",
+      "validity": "valid_evidence",
+      "validity_reason": "",
+      "hypothesis_impacts": {},
+      "timestamp": "2026-12-05T14:42:45.396735+00:00"
+    },
+    {
+      "evidence_id": "EV-002",
+      "experiment_id": "E1",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E1 (Test dfxp2srt with raw UTF-16 bytes input) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (IndentationError))",
+      "artifact_ref": "art_0007_c9aefb83",
+      "invocation_id": "inv_0007_c9aefb83",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:43:23.101713+00:00"
+    },
+    {
+      "evidence_id": "EV-003",
+      "experiment_id": "E2",
+      "stage": "UPDATE_EVIDENCE",
+      "summary": "Experiment E2 (Test dfxp2srt with raw UTF-8 bytes input) -> inconclusive_execution_error [execution_failed] (exit=1; execution_failed: probe syntax error (IndentationError))",
+      "artifact_ref": "art_0009_f5eb6dfa",
+      "invocation_id": "inv_0009_f5eb6dfa",
+      "exit_status": 1,
+      "observed_outcome": "inconclusive_execution_error [execution_failed]",
+      "validity": "execution_failed",
+      "validity_reason": "execution_failed: probe syntax error (IndentationError)",
+      "hypothesis_impacts": {
+        "H1": "inconclusive",
+        "H2": "inconclusive",
+        "H3": "inconclusive"
+      },
+      "timestamp": "2026-12-05T14:43:23.653449+00:00"
+    }
+  ],
+  "supported_hypothesis_id": null,
+  "root_cause_explanation": "The `dfxp2srt` function assumes that the input `dfxp_data` will be a string (`str`) when it attempts to perform string replacement operations like `.replace(ns, k)`. However, if the raw subtitle bytes are passed (as suggested by the bug report), `dfxp_data` is likely a `bytes` object, leading to the `TypeError: a bytes-like object is required, not 'str'` when Python tries to use string arguments (`ns`, `k`) for replacement on bytes.",
+  "root_cause_evidence_refs": [],
+  "suspected_root_cause_files": [
+    "youtube_dl/utils.py"
+  ],
+  "suspected_root_cause_functions": [
+    "dfxp2srt"
+  ],
+  "final_patch": "",
+  "visible_verification": null,
+  "independent_verification": null,
+  "metrics": {
+    "experiments_executed": 2,
+    "tool_calls": 9,
+    "model_calls": 2,
+    "source_code_edits": 0,
+    "time_to_supported_root_cause_seconds": null,
+    "total_duration_seconds": 46.276844,
+    "input_tokens": 7571,
+    "output_tokens": 1456,
+    "total_tokens": 9027,
+    "estimated_cost_usd": null,
+    "regression_failures": 0
+  },
+  "artifacts_dir": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_to_minisweagent_h3_r1\\phase1_hypocode_diag",
+  "events_jsonl_path": "D:\\projects\\Ai\\HypoCode\\artifacts\\benchmarks\\c5_frozen_fresh_opensource_gemma4_r2\\runs\\c5_frozen_fresh_opensource_gemma4_r2_real-015_hypocode_to_minisweagent_h3_r1\\phase1_hypocode_diag\\events.jsonl"
+}

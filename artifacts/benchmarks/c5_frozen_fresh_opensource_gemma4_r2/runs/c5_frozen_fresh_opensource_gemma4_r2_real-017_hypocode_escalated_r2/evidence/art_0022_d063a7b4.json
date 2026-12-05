@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_0022_d063a7b4",
+  "invocation_id": "inv_0022_d063a7b4",
+  "tool_name": "inspect_git_diff",
+  "validated_arguments": {
+    "file_path": null,
+    "stat_only": false
+  },
+  "exit_status": 0,
+  "raw_stdout": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..ddb6316 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -357,7 +357,7 @@ class tqdm(Comparable):\n             pass\n \n         # total is known: we can predict some stats\n-        if total:\n+        if total and n is not None and total is not None:\n             # fractional and percentage progress\n             frac = n / total\n             percentage = frac * 100\n",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.13920619990676641,
+  "affected_files": [
+    "tqdm/_tqdm.py"
+  ],
+  "git_diff_after": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex df6414e..ddb6316 100644\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -357,7 +357,7 @@ class tqdm(Comparable):\n             pass\n \n         # total is known: we can predict some stats\n-        if total:\n+        if total and n is not None and total is not None:\n             # fractional and percentage progress\n             frac = n / total\n             percentage = frac * 100\n",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T16:00:52.034066+00:00"
+}

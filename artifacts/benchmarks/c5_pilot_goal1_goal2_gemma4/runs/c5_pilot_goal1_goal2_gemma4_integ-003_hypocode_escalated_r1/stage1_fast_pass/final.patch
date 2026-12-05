@@ -1,0 +1,14 @@
+diff --git a/metricpipe/exporter.py b/metricpipe/exporter.py
+index ced6421..58d4466 100644
+--- a/metricpipe/exporter.py
++++ b/metricpipe/exporter.py
+@@ -4,6 +4,9 @@ from metricpipe.aggregator import RouteSummary
+ 
+ 
+ def _to_ms(value: float, unit: str) -> float:
++    # Assuming that if the input is derived from seconds recorded via record_seconds,
++    # it has already been converted to milliseconds (as per LatencyCollector.record_seconds).
++    # If the summary unit indicates 's', we convert it; otherwise, we assume it's ms.
+     if unit == "ms":
+         return value
+     if unit == "s":

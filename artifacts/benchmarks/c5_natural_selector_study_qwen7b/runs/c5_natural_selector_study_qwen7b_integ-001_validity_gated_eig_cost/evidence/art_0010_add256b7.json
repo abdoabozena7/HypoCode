@@ -1,0 +1,23 @@
+{
+  "artifact_id": "art_0010_add256b7",
+  "invocation_id": "inv_0010_add256b7",
+  "tool_name": "create_probe",
+  "validated_arguments": {
+    "probe_name": "probe_e2",
+    "python_code": "from orderflow.discounts import compute_promo_cents\nres = compute_promo_cents(10_000, 'SAVE20')\nprint('DIAG_H1_BUG' if res != (2_000, 8_000) else 'DIAG_H1_CLEAN')",
+    "description": "Test `compute_promo_cents` with asymmetric promo"
+  },
+  "exit_status": 0,
+  "raw_stdout": "Created diagnostic probe .hypocode_probes/probe_e2.py (Test `compute_promo_cents` with asymmetric promo)",
+  "raw_stderr": "",
+  "stdout_truncated_in_context": false,
+  "stderr_truncated_in_context": false,
+  "duration_seconds": 0.24065429996699095,
+  "affected_files": [
+    ".hypocode_probes/probe_e2.py"
+  ],
+  "git_diff_after": "",
+  "error_info": null,
+  "execution_trace": null,
+  "created_at": "2026-12-05T14:26:21.096117+00:00"
+}
